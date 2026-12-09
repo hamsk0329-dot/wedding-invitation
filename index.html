@@ -3895,7 +3895,7 @@
         const dy = Math.round((p.height - dh) / 2);
         pc.drawImage(sp, 0, 0, sp.width, sh, dx, dy, dw, dh);
         if (guest.avatar && guest.avatar.sdFace) {
-          drawPhotoFaceAccents(pc, 34, dy, dw, dh, guest.avatar, { eyeYf: 0.563, eyeHF: 0.074, cheekYf: 0.74 });
+          drawPhotoFaceAccents(pc, 34, dy, dw, dh, guest.avatar, { eyeYf: 0.733, eyeHF: 0.080, cheekYf: 0.878 });
         } else {
           const pg = guest.avatar && guest.avatar.pixelGrid;
           if (Array.isArray(pg) && pg.length) {
@@ -5503,19 +5503,22 @@
       const f = (cfg && cfg.sdFace) || null;
       if (!f) return;
       const g0 = geo || {};
-      const eyeY = dy + gh * (g0.eyeYf == null ? 0.262 : g0.eyeYf);
-      const eyeOff = gw * 0.128;
-      const eyeHalfW = gw * 0.062;
-      const eyeHalfH = gh * (g0.eyeHF == null ? 0.028 : g0.eyeHF);
+      const eyeY = dy + gh * (g0.eyeYf == null ? 0.330 : g0.eyeYf);
+      const eyeOff = gw * 0.130;
+      const eyeHalfW = gw * 0.072;
+      const eyeHalfH = gh * (g0.eyeHF == null ? 0.036 : g0.eyeHF);
       const prevSmooth = ctx.imageSmoothingEnabled;
       ctx.imageSmoothingEnabled = false;
       if (f.glasses) {
-        const lw = Math.max(1, gw * 0.035);
-        ctx.strokeStyle = "#5b4636";
-        ctx.lineWidth = lw;
         [x - eyeOff, x + eyeOff].forEach(ex => {
+          ctx.fillStyle = "rgba(255,255,255,0.20)";
+          ctx.fillRect(Math.round(ex - eyeHalfW), Math.round(eyeY - eyeHalfH), Math.round(eyeHalfW * 2), Math.round(eyeHalfH * 2));
+          ctx.strokeStyle = "#6b503a";
+          ctx.lineWidth = 1;
           ctx.strokeRect(Math.round(ex - eyeHalfW), Math.round(eyeY - eyeHalfH), Math.round(eyeHalfW * 2), Math.round(eyeHalfH * 2));
         });
+        ctx.strokeStyle = "#6b503a";
+        ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(Math.round(x - eyeOff + eyeHalfW), Math.round(eyeY));
         ctx.lineTo(Math.round(x + eyeOff - eyeHalfW), Math.round(eyeY));
@@ -5523,8 +5526,8 @@
       }
       const blush = f.blushStrength == null ? 0.5 : f.blushStrength;
       if (blush > 0.45) {
-        const cheekY = dy + gh * (g0.cheekYf == null ? 0.335 : g0.cheekYf);
-        const rr = gw * 0.10;
+        const cheekY = dy + gh * (g0.cheekYf == null ? 0.395 : g0.cheekYf);
+        const rr = gw * 0.095;
         const col = f.blush || "#f08b95";
         [-1, 1].forEach(dir => {
           const bx = x + dir * gw * 0.135;
