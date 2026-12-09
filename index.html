@@ -1892,6 +1892,16 @@
       return Math.round(actorY + bob - GUEST_BUBBLE_LIFT);
     }
 
+    // 버찌's sprite (96×118px) is drawn 58px wide → ~71px tall, with its feet on the
+    // actor's y and no transparent padding above the ears. So the bubble has to clear
+    // a whole sprite height, unlike the human guests. drawSpeechBubble8Bit() ends the
+    // tail 64px above the y it is handed, so anchor it there to leave a small gap.
+    const BEOZZI_BUBBLE_TAIL_OFFSET = 64;
+    const BEOZZI_BUBBLE_GAP = 7;
+    function beozziBubbleY(actorY, spriteH) {
+      return Math.round(actorY - spriteH - BEOZZI_BUBBLE_GAP + BEOZZI_BUBBLE_TAIL_OFFSET);
+    }
+
     function drawSpeechBubble8Bit(x, y, text) {
       mctx.font = "bold 14px Galmuri11, Pretendard, sans-serif";
       const maxW = Math.min(240, LW - 24);
@@ -2041,7 +2051,8 @@
 
           drawCrispLabel(mctx, "🐾 버찌", beozziActor.x, beozziActor.y + 4);
           if (beozziActor.happyTimer > 0) {
-            drawSpeechBubble8Bit(beozziActor.x, beozziActor.y + 24, "^ ◡ ^ 멍! 좋아 💕");
+            // Bubble tail sits just above 버찌's ears instead of over its head
+            drawSpeechBubble8Bit(beozziActor.x, beozziBubbleY(beozziActor.y + walkBob, bh), "^ ◡ ^ 멍! 좋아 💕");
           }
         }
       });
