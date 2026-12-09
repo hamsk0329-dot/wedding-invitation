@@ -3036,11 +3036,13 @@
               if (bgm.wantOn || bgm.on) { bgm.on = true; bgmRenderUI(); bgmApply(); }
             },
             onStateChange: function (e) {
+              bgmBtn.dataset.state = String(e.data);
               if (e.data === 0) {
                 try { bgm.player.seekTo(0); if (bgm.on) bgm.player.playVideo(); } catch (_) {}
               }
             },
             onError: function () {
+              bgmBtn.dataset.state = "error";
               bgm.failed = true;
               bgm.on = false;
               bgm.wantOn = false;
