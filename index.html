@@ -4,6 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>동진 🤍선경 우리 결혼합니다! 모바일청첩장</title>
+  <!-- 카카오톡·SNS 링크 미리보기 카드 -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="동진 🤍 선경 모바일청첩장" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:title" content="동진 🤍 선경 우리 결혼합니다!" />
+  <meta property="og:description" content="2027년 10월 30일 토요일 · 대전 유성구 이튼하우스" />
+  <meta property="og:url" content="https://hamsk0329-dot.github.io/wedding-invitation/" />
+  <meta property="og:image" content="https://hamsk0329-dot.github.io/wedding-invitation/envelope-art.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="동진 🤍 선경 우리 결혼합니다!" />
+  <meta name="twitter:description" content="2027년 10월 30일 토요일 · 대전 유성구 이튼하우스" />
+  <meta name="twitter:image" content="https://hamsk0329-dot.github.io/wedding-invitation/envelope-art.png" />
   <!-- 픽셀 폰트 Galmuri11 — 결혼식맵 UI 전용 (시작화면 청첩장 카드는 세리프 유지) -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" />
@@ -530,8 +542,8 @@
     .action-dock {
       pointer-events: auto;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
     }
 
     .dock-btn {
@@ -560,6 +572,16 @@
       color: #fdfbf6;
       border-color: #435c46;
       outline-color: rgba(255, 255, 255, 0.85);
+    }
+    .dock-btn.party {
+      background: #fff6f7;
+      color: #a45b6b;
+      border-color: #e7c3ca;
+      white-space: nowrap;
+      padding: 12px 13px;
+    }
+    .dock-btn.party:active {
+      background: #ffecef;
     }
     .dock-btn:active {
       transform: translateY(1px);
@@ -795,6 +817,152 @@
       display: none;
     }
     .error-msg.show { display: block; }
+
+    /* ============ 마음 전하실 곳 (계좌) ============ */
+    .acct-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 1.5px solid #e0e7d9;
+      border-radius: 5px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+    .acct-main { flex: 1; min-width: 0; }
+    .acct-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+    .acct-bank {
+      font-size: 12.5px;
+      color: #2f4132;
+      margin-top: 2px;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .acct-holder {
+      font-size: 10.5px;
+      color: #7b8a7c;
+      margin-top: 1px;
+    }
+
+    /* ============ RSVP ============ */
+    .rsvp-done {
+      display: none;
+      margin-top: 8px;
+      padding: 9px 10px;
+      background: #eef6eb;
+      border: 1.5px dashed #b9c9b4;
+      border-radius: 4px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #3f5a43;
+    }
+    .rsvp-done.show { display: block; }
+    .rsvp-list-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      padding: 5px 0;
+      border-bottom: 1px dashed #e2ddd2;
+    }
+    .rsvp-list-row:last-child { border-bottom: 0; }
+
+    /* ============ 추억 앨범 팝업 ============ */
+    .album-stage {
+      border: 2px solid #e2d6c4;
+      border-radius: 6px;
+      background: linear-gradient(#fbfdf8, #eef4e8);
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+    .album-stage img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      display: block;
+    }
+    .album-cover-label {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green-dark);
+      margin-bottom: 10px;
+    }
+    .album-note {
+      text-align: center;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: #5f6f5b;
+      margin: 4px 0 10px;
+    }
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .album-card {
+      border: 1.5px dashed #c2cfbc;
+      border-radius: 6px;
+      background: #fbfdf8;
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: #6d786c;
+    }
+    .album-card img {
+      width: 100%;
+      height: 84px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .album-card .album-card-ph {
+      height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #c3d2bd;
+      margin-bottom: 4px;
+    }
+
+    /* ============ 픽셀 토스트 ============ */
+    .px-toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(104px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(8px);
+      background: #354736;
+      color: #fdfbf6;
+      border: 1.5px solid #d4b982;
+      border-radius: 4px;
+      padding: 9px 14px;
+      font-family: "Galmuri11", monospace;
+      font-size: 12px;
+      line-height: 1.2;
+      max-width: 82vw;
+      text-align: center;
+      z-index: 400;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s steps(3), transform 0.2s steps(3);
+    }
+    .px-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
@@ -879,6 +1047,7 @@
     <div class="action-dock">
       <button class="dock-btn photo" id="btn-group-photo">📸 단체 사진</button>
       <button class="dock-btn write" id="btn-write-open">✍️ 방명록 쓰기</button>
+      <button class="dock-btn party" id="btn-celebrate" type="button" aria-label="축하 꽃잎·하트 터뜨리기">🌸 축하</button>
     </div>
   </div>
 
@@ -973,7 +1142,125 @@
           <div style="font-weight:700; margin-bottom:4px;">🌿 픽셀 하우스 웨딩 안내</div>
           <div style="font-size:12px; line-height:1.55;">
             · 맵 안의 캐릭터를 탭하면 축하 메시지를 읽을 수 있어요.<br />
-            · 하단 [📸 단체 사진]으로 하객들과 기념사진을 찍어 저장할 수 있어요!
+            · 하단 [📸 단체 사진]으로 하객들과 기념사진을 찍어 저장할 수 있어요!<br />
+            · 케이크 · 벽의 사진틀 · 창밖을 지나는 비행기를 콕 눌러보면 작은 선물이 숨어 있어요 ✨
+          </div>
+        </div>
+
+        <!-- 마음 전하실 곳 (계좌 복사) -->
+        <div class="info-card" style="background:#fffaf3;">
+          <div style="font-weight:700; margin-bottom:6px;">🤍 마음 전하실 곳</div>
+          <div style="font-size:12px; line-height:1.6; color:#4a634d; margin-bottom:10px;">
+            참석이 어려우신 분들을 위해 작은 마음을 전하실 수 있는 곳을 마련했습니다. 축복해 주시는 따뜻한 마음에 깊이 감사드립니다. 🤍
+          </div>
+          <div class="acct-row">
+            <div class="acct-main">
+              <div class="acct-name">🤵 신랑 측</div>
+              <div class="acct-bank">국민은행 <strong>76610101557921</strong></div>
+              <div class="acct-holder">예금주 김동진</div>
+            </div>
+            <button class="px-chip" type="button" data-copy-account="76610101557921">복사</button>
+          </div>
+          <div class="acct-row" style="margin-bottom:0;">
+            <div class="acct-main">
+              <div class="acct-name">👰 신부 측</div>
+              <div class="acct-bank">하나은행 <strong>67091093031707</strong></div>
+              <div class="acct-holder">예금주 함선경</div>
+            </div>
+            <button class="px-chip" type="button" data-copy-account="67091093031707">복사</button>
+          </div>
+        </div>
+
+        <!-- 참석 여부 (RSVP) -->
+        <div class="info-card" style="background:#f7fbf4;">
+          <div style="font-weight:700; margin-bottom:2px;">💐 참석 여부 (RSVP)</div>
+          <div style="font-size:11.5px; color:#5f6f5b; margin-bottom:4px;">참석 여부를 미리 알려주시면 정성껏 준비할게요 🤍</div>
+
+          <div id="rsvp-form">
+            <label class="field-label" for="rsvp-name">성함</label>
+            <input type="text" id="rsvp-name" maxlength="20" placeholder="예: 김민지" />
+
+            <label class="field-label">구분</label>
+            <div class="chip-row" id="rsvp-side-chips">
+              <button class="px-chip active" type="button" data-side="신랑측">신랑측</button>
+              <button class="px-chip" type="button" data-side="신부측">신부측</button>
+            </div>
+
+            <label class="field-label">참석 여부</label>
+            <div class="chip-row" id="rsvp-attend-chips">
+              <button class="px-chip active" type="button" data-attend="참석">참석</button>
+              <button class="px-chip" type="button" data-attend="미정">미정</button>
+              <button class="px-chip" type="button" data-attend="불참">불참</button>
+            </div>
+
+            <label class="field-label">식사 여부</label>
+            <div class="chip-row" id="rsvp-meal-chips">
+              <button class="px-chip active" type="button" data-meal="식사 함">식사 함</button>
+              <button class="px-chip" type="button" data-meal="안 함">안 함</button>
+              <button class="px-chip" type="button" data-meal="미정">미정</button>
+            </div>
+
+            <label class="field-label" for="rsvp-party">동반 인원 (본인 포함)</label>
+            <select id="rsvp-party">
+              <option value="1">1명</option>
+              <option value="2">2명</option>
+              <option value="3">3명</option>
+              <option value="4">4명</option>
+              <option value="5">5명</option>
+            </select>
+
+            <div class="error-msg" id="rsvp-error"></div>
+            <button class="pixel-btn primary" id="btn-rsvp-submit" type="button" style="width:100%; margin-top:10px;">참석 여부 보내기</button>
+          </div>
+
+          <div class="rsvp-done" id="rsvp-done"></div>
+
+          <button class="px-chip" id="btn-rsvp-admin" type="button" style="width:100%; margin-top:10px; padding:8px 6px;">🔐 신랑·신부 RSVP 현황</button>
+          <div id="rsvp-admin-box" style="display:none; margin-top:8px; border:1.5px solid #d4cbbd; background:#fbfaf4; border-radius:5px; padding:10px;">
+            <div id="rsvp-admin-auth">
+              <div style="font-size:11.5px; font-weight:700; color:var(--green-dark); margin-bottom:6px;">🔐 신랑·신부 비밀번호</div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <input type="password" inputmode="numeric" id="rsvp-admin-pw" maxlength="8" placeholder="비밀번호" style="flex:1; margin:0; padding:6px 8px; font-size:12px;" />
+                <button class="px-chip" id="btn-rsvp-admin-ok" type="button" style="padding:6px 10px;">확인</button>
+              </div>
+              <div class="error-msg" id="rsvp-admin-err"></div>
+            </div>
+            <div id="rsvp-summary" style="display:none;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: 추억 앨범 (이스터에그 — 벽의 사진틀을 탭하면 열려요) -->
+  <div class="modal-backdrop" id="modal-album">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span>📸 동진 &amp; 선경 &amp; 버찌 추억 앨범</span>
+        <button class="modal-close" data-close="modal-album">X</button>
+      </div>
+      <div class="modal-body">
+        <div class="album-stage">
+          <img src="couple-happy-sprite.png" alt="동진과 선경" />
+        </div>
+        <div class="album-cover-label">🤍 우리의 가장 빛나는 순간 🤍</div>
+        <div class="album-note">추억 사진들이 곧 업데이트될 예정이에요 🤍</div>
+        <div class="album-grid">
+          <div class="album-card">
+            <img src="beozzi-happy-sprite.png" alt="버찌" />
+            🐾 버찌와 함께
+          </div>
+          <div class="album-card">
+            <img src="couple-sprite.png" alt="동진과 선경" />
+            💍 우리 둘의 하루
+          </div>
+          <div class="album-card">
+            <div class="album-card-ph">🖼️</div>
+            사진 준비 중
+          </div>
+          <div class="album-card">
+            <div class="album-card-ph">📷</div>
+            사진 준비 중
           </div>
         </div>
       </div>
@@ -1069,6 +1356,8 @@
     </div>
   </div>
 
+  <div class="px-toast" id="px-toast" role="status" aria-live="polite"></div>
+
   <script>
     /* ================= STATE & INIT DATA ================= */
     const init = window.initialData || {};
@@ -1085,6 +1374,9 @@
     const SUPABASE_ON = !!(SUPABASE_URL && SUPABASE_KEY && window.fetch);
     const GUEST_COLUMNS = "id,author,relation,avatar_data,badge,message,user_id,created_at";
     const STORY_COLUMNS = "id,title,story_date,body,has_image,created_at";
+    // RSVP 는 같은 guestbook 테이블을 쓰되, author 에 이 마커를 넣어 구분한다.
+    // (테이블 스키마·RLS 를 바꾸지 않고도 동작하도록)
+    const RSVP_MARK = "__RSVP__";
 
     function sbHeaders(extra) {
       const h = {
@@ -1140,7 +1432,26 @@
         message: row.message || "",
         avatar: parseAvatar(row.avatar_data || row.avatar),
         created_at: row.created_at || "",
-        is_system: row.user_id === "system"
+        is_system: row.user_id === "system",
+        is_rsvp: String(row.author || row.name || "").indexOf(RSVP_MARK) === 0
+      };
+    }
+    function isRsvpEntry(g) {
+      if (!g) return false;
+      if (g.is_rsvp === true) return true;
+      return String(g.name || g.author || "").trim().indexOf(RSVP_MARK) === 0;
+    }
+    function rsvpFromEntry(g) {
+      let data = {};
+      try { data = JSON.parse(g.message || "{}") || {}; } catch (_) { data = {}; }
+      return {
+        id: g.id,
+        name: String(data.name || "").trim(),
+        side: data.side || "신랑측",
+        attend: data.attend || "미정",
+        meal: data.meal || "미정",
+        party: Math.min(5, Math.max(1, Number(data.party) || 1)),
+        at: data.at || g.created_at || ""
       };
     }
     async function apiLoadBoard() {
@@ -1187,6 +1498,30 @@
       const ok = await sbRpc("couple_password_ok", { p_password: code || "" });
       return ok === true;
     }
+    // RSVP 저장: guestbook 테이블에 마커 행으로 넣는다 (author = __RSVP__, message = JSON)
+    async function apiSendRsvp(data) {
+      const payload = JSON.stringify({
+        t: "rsvp",
+        name: data.name,
+        side: data.side,
+        attend: data.attend,
+        meal: data.meal,
+        party: data.party,
+        at: new Date().toISOString()
+      });
+      return apiAddGuest({
+        author: RSVP_MARK,
+        relation: "",
+        message: payload,
+        avatar_data: "",
+        badge: "heart",
+        owner_token: getOwnerToken()
+      });
+    }
+    async function apiLoadRsvps() {
+      const rows = await sbGet("guestbook?select=" + GUEST_COLUMNS + "&order=id.desc&limit=200");
+      return (rows || []).map(guestFromRow).filter(isRsvpEntry).map(rsvpFromEntry);
+    }
     async function apiCreateStory(payload) {
       return sbRpc("create_story", payload || {});
     }
@@ -1215,6 +1550,7 @@
         image_data: "", created_at: "2026-12-08 23:01" }
     ];
     let guests = Array.isArray(init.guests) ? init.guests : STATIC_GUESTBOOK.slice();
+    let rsvps = [];
     let stories = Array.isArray(init.stories) ? init.stories : STATIC_STORIES.slice();
     const BAD_WORDS = ["시발","씨발","ㅅㅂ","병신","ㅂㅅ","개새","미친","ㅈㄹ","지랄","존나","꺼져","죽어","닥쳐","fuck","shit","bitch"];
 
@@ -1824,7 +2160,7 @@
     }
     function syncActors() {
       const prev = new Map(actors.map(a => [a.id, a]));
-      actors = guests.filter(g => !isPetWelcomeEntry(g)).map((g, idx) => {
+      actors = guests.filter(g => !isPetWelcomeEntry(g) && !isRsvpEntry(g)).map((g, idx) => {
         const old = prev.get(g.id);
         if (old) {
           old.guest = g;
@@ -1852,26 +2188,228 @@
     bgImg.onload = () => { bgLoaded = true; };
     bgImg.src = "eaton-house-bg.png";
 
-    function drawEatonHouse8Bit() {
-      const midX = Math.floor(LW / 2);
+    /* ================= 결혼식장 이스터에그 (케이크 · 사진틀 · 비행기) ================= */
+    // 배경은 cover-fit 으로 그려지므로, 이미지 좌표를 캔버스 좌표로 옮기는
+    // 변환을 배경 그리기와 클릭 판정이 똑같이 나눠 쓴다.
+    function bgMapping() {
+      const iw = bgImg.naturalWidth || bgImg.width || 941;
+      const ih = bgImg.naturalHeight || bgImg.height || 1672;
+      const imgAspect = iw / ih;
+      const canAspect = LW / LH;
+      let sx = 0, sy = 0, sw = iw, sh = ih;
+      if (canAspect > imgAspect) {
+        sh = iw / canAspect;
+        sy = Math.max(0, (ih - sh) * 0.18);
+      } else {
+        sw = ih * canAspect;
+        sx = (iw - sw) / 2;
+      }
+      return { sx, sy, sw, sh };
+    }
+    function bgPoint(ix, iy) {
+      const m = bgMapping();
+      return { x: (ix - m.sx) * (LW / m.sw), y: (iy - m.sy) * (LH / m.sh) };
+    }
 
+    // 배경 사진(eaton-house-bg.png) 실측 좌표
+    const EGG_CAKE = { ix: 152, iy: 1146 };            // 왼쪽 테이블 위 케이크
+    const EGG_FRAMES = [{ ix: 237, iy: 145 }, { ix: 698, iy: 145 }]; // 벽의 금빛 타원 사진틀
+
+    const eggPlane = { active: false, x: -80, y: 0, dir: 1, t: 0, nextAt: 0 };
+    let mapEntered = false;
+    let coupleBubbleText = "축하해줘서 고마워요🤍";
+
+    function launchPlane() {
+      eggPlane.active = true;
+      eggPlane.dir = Math.random() < 0.5 ? 1 : -1;
+      eggPlane.x = eggPlane.dir > 0 ? -70 : LW + 70;
+      eggPlane.y = Math.round(LH * (0.085 + Math.random() * 0.032));
+      eggPlane.t = 0;
+    }
+
+    // 창밖 하늘을 가로지르는 비행기: 8~12초에 한 번씩 지나간다.
+    function updatePlane() {
+      if (eggPlane.active) {
+        eggPlane.x += 1.7 * eggPlane.dir;
+        eggPlane.t++;
+        if ((eggPlane.dir > 0 && eggPlane.x > LW + 80) || (eggPlane.dir < 0 && eggPlane.x < -80)) {
+          eggPlane.active = false;
+          eggPlane.nextAt = tick + 60 * (9 + Math.random() * 4);
+        }
+        return;
+      }
+      if (mapEntered && tick >= eggPlane.nextAt) launchPlane();
+    }
+
+    function drawAirplane() {
+      if (!eggPlane.active) return;
+      const bob = Math.sin(eggPlane.t * 0.09) * 3;
+      const x = Math.round(eggPlane.x);
+      const y = Math.round(eggPlane.y + bob);
+      mctx.save();
+      // 구름 잔상 (contrail)
+      for (let k = 1; k <= 7; k++) {
+        mctx.globalAlpha = Math.max(0.05, 0.42 - k * 0.055);
+        mctx.fillStyle = "#ffffff";
+        mctx.fillRect(Math.round(x - eggPlane.dir * (20 + k * 8)), y + 1, 7, 3);
+      }
+      mctx.globalAlpha = 1;
+      mctx.translate(x, y);
+      if (eggPlane.dir < 0) mctx.scale(-1, 1);
+      mctx.fillStyle = "#eef2f4";
+      mctx.fillRect(-2, -12, 13, 9);        // 위 날개
+      mctx.fillStyle = "#dde6ea";
+      mctx.fillRect(-4, 3, 12, 6);          // 아래 날개
+      mctx.fillStyle = "#fdfbf6";
+      mctx.fillRect(-17, -3, 34, 6);        // 동체
+      mctx.fillStyle = "#e3e9ec";
+      mctx.fillRect(-17, 1, 34, 2);
+      mctx.fillStyle = "#f7f4ec";
+      mctx.fillRect(17, -2, 4, 4);          // 기수
+      mctx.fillStyle = "#e7dcc6";
+      mctx.fillRect(-18, -9, 6, 7);         // 꼬리날개
+      mctx.fillStyle = "#9dbfd4";
+      for (let w = 0; w < 4; w++) mctx.fillRect(-8 + w * 6, -1, 2, 2);
+      mctx.restore();
+    }
+
+    function drawCakeProp() {
+      if (!bgLoaded) return;
+      const p = bgPoint(EGG_CAKE.ix, EGG_CAKE.iy);
+      const cx = Math.round(p.x);
+      const cy = Math.round(p.y);
+      if (cx < -50 || cx > LW + 50) return;
+      mctx.save();
+      // 테이블 위 그림자
+      mctx.fillStyle = "rgba(53,71,54,0.16)";
+      mctx.beginPath();
+      mctx.ellipse(cx, cy, 30, 6, 0, 0, Math.PI * 2);
+      mctx.fill();
+      // 접시
+      mctx.fillStyle = "#e6dcc8";
+      mctx.fillRect(cx - 29, cy - 3, 58, 3);
+      // 아래층
+      mctx.fillStyle = "#fdfbf6";
+      mctx.fillRect(cx - 25, cy - 20, 50, 17);
+      mctx.fillStyle = "#f0e8d8";
+      mctx.fillRect(cx - 25, cy - 20, 50, 3);
+      mctx.fillStyle = "#c9d8bf";
+      mctx.fillRect(cx - 25, cy - 11, 50, 2);
+      // 가운데층
+      mctx.fillStyle = "#fdfbf6";
+      mctx.fillRect(cx - 18, cy - 33, 36, 13);
+      mctx.fillStyle = "#f0e8d8";
+      mctx.fillRect(cx - 18, cy - 33, 36, 2);
+      // 맨 위층
+      mctx.fillStyle = "#fdfbf6";
+      mctx.fillRect(cx - 11, cy - 44, 22, 11);
+      mctx.fillStyle = "#f0e8d8";
+      mctx.fillRect(cx - 11, cy - 44, 22, 2);
+      // 작은 하트 포인트
+      mctx.fillStyle = "#e8b7bf";
+      mctx.fillRect(cx - 9, cy - 17, 3, 2);
+      mctx.fillRect(cx + 6, cy - 17, 3, 2);
+      mctx.fillRect(cx - 4, cy - 30, 3, 2);
+      mctx.fillRect(cx + 2, cy - 30, 3, 2);
+      // 초와 불꽃
+      mctx.fillStyle = "#d9c3a0";
+      mctx.fillRect(cx - 1, cy - 52, 2, 8);
+      mctx.fillStyle = "#f4c15b";
+      mctx.fillRect(cx - 2, cy - 58, 4, 5);
+      mctx.fillStyle = "#fff2c8";
+      mctx.fillRect(cx - 1, cy - 57, 2, 3);
+      // 반짝임
+      const tw = (Math.sin(tick * 0.12) + 1) / 2;
+      mctx.globalAlpha = 0.35 + tw * 0.5;
+      mctx.fillStyle = "#ffffff";
+      mctx.fillRect(cx + 12, cy - 62, 2, 2);
+      mctx.fillRect(cx + 16, cy - 66, 2, 2);
+      mctx.fillRect(cx - 16, cy - 50, 2, 2);
+      mctx.restore();
+    }
+
+    function cakeHit(lx, ly) {
+      if (!bgLoaded) return false;
+      const p = bgPoint(EGG_CAKE.ix, EGG_CAKE.iy);
+      return Math.abs(lx - p.x) < 42 && ly > p.y - 80 && ly < p.y + 22;
+    }
+    function frameHit(lx, ly) {
+      if (!bgLoaded) return false;
+      return EGG_FRAMES.some(f => {
+        const p = bgPoint(f.ix, f.iy);
+        return Math.abs(lx - p.x) < 34 && Math.abs(ly - p.y) < 52;
+      });
+    }
+    function planeHit(lx, ly) {
+      if (!eggPlane.active) return false;
+      return Math.abs(lx - eggPlane.x) < 48 && Math.abs(ly - eggPlane.y) < 34;
+    }
+
+    /* ================= 축하 꽃잎·하트 폭죽 ================= */
+    const confettiParticles = [];
+    function burstConfetti() {
+      const emojis = ["🤍", "🌸", "✨", "💗", "🌼", "💛"];
+      for (let i = 0; i < 54; i++) {
+        const life = 110 + Math.floor(Math.random() * 50);
+        confettiParticles.push({
+          x: LW * (0.08 + Math.random() * 0.84),
+          y: LH - 16 - Math.random() * 40,
+          vx: (Math.random() - 0.5) * 4.6,
+          vy: -8.5 - Math.random() * 6.5,
+          g: 0.16 + Math.random() * 0.05,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.34,
+          emoji: emojis[i % emojis.length],
+          size: 15 + Math.floor(Math.random() * 12),
+          life: life,
+          maxLife: life
+        });
+      }
+      // 하단에서 위로 솟구치는 느낌을 한 번 더
+      for (let k = 0; k < 8; k++) {
+        heartParticles.push({
+          x: LW * (0.12 + Math.random() * 0.76),
+          y: LH - 40 - Math.random() * 60,
+          emoji: ["💖", "🤍"][k % 2],
+          life: 55 + Math.floor(Math.random() * 30)
+        });
+      }
+    }
+    function updateAndDrawConfetti() {
+      for (let i = confettiParticles.length - 1; i >= 0; i--) {
+        const c = confettiParticles[i];
+        c.x += c.vx;
+        c.y += c.vy;
+        c.vy += c.g;
+        c.vx *= 0.995;
+        c.rot += c.vr;
+        c.life--;
+        mctx.save();
+        mctx.globalAlpha = Math.max(0, Math.min(1, c.life / 45));
+        mctx.translate(c.x, c.y);
+        mctx.rotate(c.rot);
+        mctx.font = c.size + "px sans-serif";
+        mctx.textAlign = "center";
+        mctx.textBaseline = "middle";
+        mctx.fillText(c.emoji, 0, 0);
+        mctx.restore();
+        if (c.life <= 0) confettiParticles.splice(i, 1);
+      }
+    }
+
+    function drawEatonHouse8Bit() {
       if (bgLoaded) {
         // Cover-fit vertical pixel-art hall while keeping center aligned
-        const imgAspect = bgImg.width / bgImg.height;
-        const canAspect = LW / LH;
-        let sx = 0, sy = 0, sw = bgImg.width, sh = bgImg.height;
-        if (canAspect > imgAspect) {
-          sh = bgImg.width / canAspect;
-          sy = Math.max(0, (bgImg.height - sh) * 0.18);
-        } else {
-          sw = bgImg.height * canAspect;
-          sx = (bgImg.width - sw) / 2;
-        }
-        mctx.drawImage(bgImg, sx, sy, sw, sh, 0, 0, LW, LH);
+        const m = bgMapping();
+        mctx.drawImage(bgImg, m.sx, m.sy, m.sw, m.sh, 0, 0, LW, LH);
       } else {
         mctx.fillStyle = "#efe7d8";
         mctx.fillRect(0, 0, LW, LH);
       }
+
+      // 이스터에그 소품: 테이블 위 케이크 · 창밖 비행기
+      if (bgLoaded) drawCakeProp();
+      drawAirplane();
 
       // Bride & Groom standing on the marble dais centered on the wooden door opening
       const doorCenterX = Math.round(LW * 0.5064);
@@ -1898,7 +2436,7 @@
         coupleTalkTimer--;
         const lean = Math.round(Math.sin(tick * 0.25) * 2);
         // Place speech bubble cleanly ABOVE their heads & veil so it never covers them
-        drawSpeechBubble8Bit(doorCenterX, coupleTopY + 54 + lean, "축하해줘서 고마워요🤍");
+        drawSpeechBubble8Bit(doorCenterX, coupleTopY + 54 + lean, coupleBubbleText || "축하해줘서 고마워요🤍");
       }
 
       // Gentle fluttering small white flower petals drifting across the hall
@@ -1965,6 +2503,7 @@
 
     function renderLoop() {
       tick++;
+      updatePlane();
       drawEatonHouse8Bit();
 
       // Move or line up actors
@@ -2117,9 +2656,60 @@
         });
       }
 
+      updateAndDrawConfetti();
+
       requestAnimationFrame(renderLoop);
     }
     requestAnimationFrame(renderLoop);
+
+    /* ================= 신랑·신부 다이얼로그 공통 ================= */
+    function showCoupleDialog(nameText, text) {
+      selectedGuest = null;
+      document.getElementById("rpg-name-row").classList.remove("beozzi-name");
+      document.getElementById("rpg-name-txt").textContent = nameText;
+      document.getElementById("rpg-text-txt").textContent = text;
+      const p = document.getElementById("rpg-portrait");
+      p.classList.add("couple");
+      p.width = 108;
+      p.height = 72;
+      const pc = p.getContext("2d");
+      pc.imageSmoothingEnabled = false;
+      pc.clearRect(0, 0, p.width, p.height);
+      const srcCouple = coupleHappyLoaded ? coupleHappyImg : coupleImg;
+      if (coupleLoaded || coupleHappyLoaded) {
+        // 신랑·신부가 프레임 정중앙에 오도록: 스프라이트 폭을 거의 그대로 쓰되
+        // 프레임 비율(108:72 = 1.5:1)에 맞는 높이만 "머리부터" 잘라내고,
+        // 남는 여백(레터박스) 없이 프레임을 꽉 채워 중앙에 그린다.
+        const frameAR = p.width / p.height;
+        const inset = Math.max(1, Math.round(srcCouple.width * 0.018));
+        const sx = inset;
+        const sw = srcCouple.width - inset * 2;
+        const sh = Math.min(srcCouple.height, Math.round(sw / frameAR));
+        const sy = Math.round(srcCouple.height * 0.01);
+        const scale = Math.min(p.width / sw, p.height / sh);
+        const dw = Math.round(sw * scale);
+        const dh = Math.round(sh * scale);
+        const dx = Math.round((p.width - dw) / 2);
+        const dy = Math.round((p.height - dh) / 2);
+        pc.drawImage(srcCouple, sx, sy, sw, sh, dx, dy, dw, dh);
+      }
+      document.getElementById("rpg-del-btn").style.display = "none";
+      document.getElementById("rpg-pin-row").style.display = "none";
+      document.getElementById("rpg-del-err").style.display = "none";
+      document.getElementById("rpg-dialog").classList.add("show");
+    }
+
+    function coupleHearts(bx, by, count) {
+      const cEmojis = ["🤍", "💖", "💕", "✨"];
+      for (let k = 0; k < (count || 6); k++) {
+        heartParticles.push({
+          x: bx + (Math.random() * 54 - 27),
+          y: by - Math.random() * 20,
+          emoji: cEmojis[k % cEmojis.length],
+          life: 50 + Math.floor(Math.random() * 25)
+        });
+      }
+    }
 
     /* ================= TAP CHARACTER, COUPLE, OR BEOZZI ON FULLSCREEN MAP ================= */
     mapCanvas.addEventListener("click", (e) => {
@@ -2132,51 +2722,39 @@
       const lx = (e.clientX - offX) / scale;
       const ly = (e.clientY - offY) / scale;
 
+      // 0. 창밖 비행기 ✈️ — 작은 동부부의 신혼여행 힌트
+      if (planeHit(lx, ly)) {
+        coupleTalkTimer = 180;
+        coupleBubbleText = "신혼여행은 🇪🇸➕🇵🇹 😁😁";
+        coupleHearts(Math.round(LW * 0.5064), Math.round(LH * 0.25) - 80, 8);
+        showCoupleDialog("💍 김동진 ♥ 함선경", "신혼여행은 🇪🇸➕🇵🇹 😁😁");
+        return;
+      }
+
+      // 0-1. 테이블 위 케이크 🎂
+      if (cakeHit(lx, ly)) {
+        const cp = bgPoint(EGG_CAKE.ix, EGG_CAKE.iy);
+        coupleHearts(cp.x, cp.y - 40, 8);
+        coupleTalkTimer = 150;
+        coupleBubbleText = "우리는 내년이면 10년차!🎂";
+        showCoupleDialog("🎂 우리의 케이크", "우리는 내년이면 10년차!🎂");
+        return;
+      }
+
+      // 0-2. 벽의 금빛 사진틀 📸 → 추억 앨범
+      if (frameHit(lx, ly)) {
+        openModal("modal-album");
+        return;
+      }
+
       // 1. Check Bride & Groom at the altar!
       const doorCenterX = Math.round(LW * 0.5064);
       const altarY = Math.round(LH * 0.25);
       if (Math.abs(lx - doorCenterX) < 72 && ly > altarY - 145 && ly < altarY + 32) {
         coupleTalkTimer = 150;
-        const cEmojis = ["🤍", "💖", "💕", "✨"];
-        for (let k = 0; k < 6; k++) {
-          heartParticles.push({
-            x: doorCenterX + (Math.random() * 54 - 27),
-            y: altarY - 75 - Math.random() * 20,
-            emoji: cEmojis[k % cEmojis.length],
-            life: 50 + Math.floor(Math.random() * 25)
-          });
-        }
-        selectedGuest = null;
-        document.getElementById("rpg-name-row").classList.remove("beozzi-name");
-        document.getElementById("rpg-name-txt").textContent = "💍 김동진 ♥ 함선경";
-        document.getElementById("rpg-text-txt").textContent = "축하해줘서 고마워요🤍";
-        const p = document.getElementById("rpg-portrait");
-        p.classList.add("couple");
-        p.width = 108;
-        p.height = 72;
-        const pc = p.getContext("2d");
-        pc.imageSmoothingEnabled = false;
-        pc.clearRect(0, 0, p.width, p.height);
-        const srcCouple = coupleHappyLoaded ? coupleHappyImg : coupleImg;
-        if (coupleLoaded || coupleHappyLoaded) {
-          // 신랑·신부가 프레임 정중앙에 오도록: 스프라이트 폭을 거의 그대로 쓰되
-          // 프레임 비율(108:72 = 1.5:1)에 맞는 높이만 "머리부터" 잘라내고,
-          // 남는 여백(레터박스) 없이 프레임을 꽉 채워 중앙에 그린다.
-          const frameAR = p.width / p.height;
-          const inset = Math.max(1, Math.round(srcCouple.width * 0.018));
-          const sx = inset;
-          const sw = srcCouple.width - inset * 2;
-          const sh = Math.min(srcCouple.height, Math.round(sw / frameAR));
-          const sy = Math.round(srcCouple.height * 0.01);
-          const scale = Math.min(p.width / sw, p.height / sh);
-          const dw = Math.round(sw * scale);
-          const dh = Math.round(sh * scale);
-          const dx = Math.round((p.width - dw) / 2);
-          const dy = Math.round((p.height - dh) / 2);
-          pc.drawImage(srcCouple, sx, sy, sw, sh, dx, dy, dw, dh);
-        }
-        document.getElementById("rpg-del-btn").style.display = "none";
-        document.getElementById("rpg-dialog").classList.add("show");
+        coupleBubbleText = "축하해줘서 고마워요🤍";
+        coupleHearts(doorCenterX, altarY - 75, 6);
+        showCoupleDialog("💍 김동진 ♥ 함선경", "축하해줘서 고마워요🤍");
         return;
       }
 
@@ -3293,7 +3871,9 @@
     /* ================= GUESTBOOK LIST ================= */
     function renderGuestList() {
       const wrap = document.getElementById("guestbook-list-body");
-      if (!guests.length) {
+      // RSVP 응답은 방명록 목록에 절대 섞이지 않게 한다.
+      const list = guests.filter(g => !isRsvpEntry(g));
+      if (!list.length) {
         wrap.innerHTML = '<div style="text-align:center; padding:24px; color:#556b58;">아직 방명록이 없어요. 첫 번째 하객이 되어 주세요!</div>';
         return;
       }
@@ -3301,7 +3881,7 @@
       const myIds = getMyGuestIds();
       const savedCode = isCoupleUnlocked() ? couplePasscode : "";
       const isCouple = isCoupleUnlocked();
-      guests.forEach(g => {
+      list.forEach(g => {
         const canDel = isCouple || myIds.includes(g.id);
         const row = document.createElement("div");
         row.className = "guest-row";
@@ -3336,6 +3916,197 @@
     }
     renderGuestList();
 
+    /* ================= 픽셀 토스트 & 계좌번호 복사 ================= */
+    let toastTimer = null;
+    function showToast(text) {
+      const el = document.getElementById("px-toast");
+      if (!el) return;
+      el.textContent = text;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1900);
+    }
+    async function copyToClipboard(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (_) {}
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        ta.style.top = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return !!ok;
+      } catch (_) { return false; }
+    }
+    document.querySelectorAll("[data-copy-account]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const num = btn.getAttribute("data-copy-account") || "";
+        const ok = await copyToClipboard(num);
+        showToast(ok ? "계좌번호가 복사되었어요!" : ("계좌번호: " + num));
+      });
+    });
+
+    /* ================= RSVP (참석 여부) ================= */
+    const rsvpDraft = { side: "신랑측", attend: "참석", meal: "식사 함" };
+
+    function bindRsvpChipRow(rowId, key) {
+      const row = document.getElementById(rowId);
+      if (!row) return;
+      row.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-" + key + "]");
+        if (!btn) return;
+        row.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        rsvpDraft[key] = btn.getAttribute("data-" + key);
+      });
+    }
+    bindRsvpChipRow("rsvp-side-chips", "side");
+    bindRsvpChipRow("rsvp-attend-chips", "attend");
+    bindRsvpChipRow("rsvp-meal-chips", "meal");
+
+    function rsvpDoneHtml(r) {
+      return `🤍 <b>${escapeHtml(r.name)}</b>님, 참석 여부가 전해치어요!<br />` +
+        `${escapeHtml(r.side)} · ${escapeHtml(r.attend)} · ${escapeHtml(r.meal)} · ${r.party}명<br />` +
+        `<span style="color:#7b8a7c; font-size:11px;">따뜻한 마음 감사합니다. 식사 준비에 정성껏 반영할게요 ✨</span>`;
+    }
+
+    function showRsvpDone(r) {
+      document.getElementById("rsvp-form").style.display = "none";
+      const done = document.getElementById("rsvp-done");
+      done.innerHTML = rsvpDoneHtml(r) +
+        '<div style="margin-top:8px;"><button class="px-chip" id="btn-rsvp-again" type="button" style="font-size:10.5px; padding:4px 8px;">✏️ 다시 보내기</button></div>';
+      done.classList.add("show");
+      const again = document.getElementById("btn-rsvp-again");
+      if (again) {
+        again.addEventListener("click", () => {
+          done.classList.remove("show");
+          document.getElementById("rsvp-form").style.display = "block";
+        });
+      }
+    }
+
+    document.getElementById("btn-rsvp-submit").addEventListener("click", async () => {
+      const nameEl = document.getElementById("rsvp-name");
+      const err = document.getElementById("rsvp-error");
+      const name = (nameEl.value || "").trim();
+      err.classList.remove("show");
+      if (!name) {
+        err.textContent = "성함을 적어주세요!";
+        err.classList.add("show");
+        return;
+      }
+      const party = Number(document.getElementById("rsvp-party").value) || 1;
+      const data = { name, side: rsvpDraft.side, attend: rsvpDraft.attend, meal: rsvpDraft.meal, party };
+      const btn = document.getElementById("btn-rsvp-submit");
+      const prevText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "보내는 중...";
+      let row = null, errMsg = "";
+      try {
+        row = await apiSendRsvp(data);
+      } catch (e) {
+        errMsg = koreanMessage(e);
+      }
+      btn.disabled = false;
+      btn.textContent = prevText;
+      if (!row || !row.id) {
+        err.textContent = errMsg || "참석 여부를 전하지 못했어요. 잠시 후 다시 시도해 주세요.";
+        err.classList.add("show");
+        return;
+      }
+      const saved = rsvpFromEntry(guestFromRow(row));
+      if (!saved.name) saved.name = name;
+      rsvps.unshift(saved);
+      try { localStorage.setItem("wedding_my_rsvp", JSON.stringify(saved)); } catch (_) {}
+      nameEl.value = "";
+      showRsvpDone(saved);
+      showToast("참석 여부가 전해치어요! 🤍");
+    });
+
+    function rsvpSummaryHtml() {
+      const latest = new Map();
+      rsvps.slice().sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0)).forEach(r => {
+        const key = (r.name || "").trim() + "|" + r.side;
+        if (!latest.has(key)) latest.set(key, r);
+      });
+      const rows = [...latest.values()];
+      let yes = 0, maybe = 0, no = 0, heads = 0;
+      rows.forEach(r => {
+        if (r.attend === "참석") { yes++; heads += Number(r.party) || 1; }
+        else if (r.attend === "미정") maybe++;
+        else no++;
+      });
+      let html = `<div style="font-size:12.5px; font-weight:700; color:var(--green-dark); margin-bottom:5px;">📊 총 ${rows.length}팀 응답</div>` +
+        `<div style="font-size:11.5px; line-height:1.55; color:#3f5a43;">참석 <b>${yes}팀</b> (${heads}명) · 미정 ${maybe}팀 · 불참 ${no}팀</div>`;
+      if (!rows.length) {
+        html += '<div style="font-size:11.5px; color:#7b8a7c; padding:8px 0;">아직 도착한 참석 여부가 없어요.</div>';
+      } else {
+        html += "<div style=\"margin-top:8px;\">" + rows.map(r =>
+          `<div class="rsvp-list-row"><span><b>${escapeHtml(r.name)}</b> <span style="color:#7b8a7c; font-size:10.5px;">${escapeHtml(r.side)}</span></span>` +
+          `<span>${escapeHtml(r.attend)}${r.attend === "참석" ? " · " + escapeHtml(r.meal) + " · " + r.party + "명" : ""}</span></div>`
+        ).join("") + "</div>";
+      }
+      return html;
+    }
+
+    async function openRsvpAdmin() {
+      const box = document.getElementById("rsvp-admin-box");
+      const auth = document.getElementById("rsvp-admin-auth");
+      const summary = document.getElementById("rsvp-summary");
+      if (box.style.display === "block" && summary.style.display === "block") {
+        box.style.display = "none";
+        return;
+      }
+      box.style.display = "block";
+      if (!isCoupleUnlocked()) {
+        auth.style.display = "block";
+        summary.style.display = "none";
+        document.getElementById("rsvp-admin-pw").focus();
+        return;
+      }
+      auth.style.display = "none";
+      summary.style.display = "block";
+      summary.innerHTML = '<div style="font-size:11.5px; color:#7b8a7c;">불러오는 중...</div>';
+      if (SUPABASE_ON) {
+        try { rsvps = await apiLoadRsvps(); } catch (_) {}
+      }
+      summary.innerHTML = rsvpSummaryHtml();
+    }
+
+    document.getElementById("btn-rsvp-admin").addEventListener("click", openRsvpAdmin);
+    document.getElementById("btn-rsvp-admin-ok").addEventListener("click", async () => {
+      const pwEl = document.getElementById("rsvp-admin-pw");
+      const err = document.getElementById("rsvp-admin-err");
+      const pw = (pwEl.value || "").trim();
+      err.classList.remove("show");
+      if (!pw) return;
+      const ok = await rememberCoupleCode(pw);
+      if (!ok) {
+        err.textContent = "비밀번호가 맞지 않아요.";
+        err.classList.add("show");
+        return;
+      }
+      pwEl.value = "";
+      document.getElementById("rsvp-admin-auth").style.display = "none";
+      const summary = document.getElementById("rsvp-summary");
+      summary.style.display = "block";
+      summary.innerHTML = '<div style="font-size:11.5px; color:#7b8a7c;">불러오는 중...</div>';
+      if (SUPABASE_ON) {
+        try { rsvps = await apiLoadRsvps(); } catch (_) {}
+      }
+      summary.innerHTML = rsvpSummaryHtml();
+    });
+
     /* ================= MODALS & START SCREEN ================= */
     function openModal(id) { document.getElementById(id).classList.add("open"); }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
@@ -3358,6 +4129,16 @@
     document.getElementById("btn-start").addEventListener("click", () => {
       bgmSetOn(true);
       document.getElementById("start-screen").classList.add("hidden");
+      // 입장하자마자 비행기가 한 번 지나가도록 (약 2.3초 뒤)
+      mapEntered = true;
+      if (!eggPlane.active) eggPlane.nextAt = tick + 140;
+    });
+
+    document.getElementById("btn-celebrate").addEventListener("click", () => {
+      burstConfetti();
+      coupleTalkTimer = Math.max(coupleTalkTimer, 140);
+      coupleBubbleText = "축하해 주셔서 감사해요! 🤍";
+      showToast("🌸 축하 꽃잎과 하트가 날아올랐어요!");
     });
 
     /* ================= BGM (YouTube) : Morten Harket – Can't Take My Eyes Off You ================= */
@@ -3511,7 +4292,11 @@
       if (!SUPABASE_ON) return;
       try {
         const data = await apiLoadBoard();
-        if (Array.isArray(data.guestbook)) guests = data.guestbook;
+        if (Array.isArray(data.guestbook)) {
+          // RSVP 마커 행은 방명록/캐릭터에서 빠지고 부부용 현황으로만 쓰인다.
+          rsvps = data.guestbook.filter(isRsvpEntry).map(rsvpFromEntry);
+          guests = data.guestbook.filter(g => !isRsvpEntry(g));
+        }
         if (Array.isArray(data.stories)) stories = data.stories;
         syncActors();
         renderGallery();
