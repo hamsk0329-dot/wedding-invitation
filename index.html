@@ -8553,7 +8553,8 @@
       const delBtn = document.getElementById("btn-ig-delete");
       delBtn.style.display = st.pinned ? "none" : "inline-block";
       const editBtn = document.getElementById("btn-ig-edit");
-      if (editBtn) editBtn.style.display = st.pinned ? "none" : "inline-block";
+      // 버찌 고정 편지도 이제 수정할 수 있다 (0529 인증 후 사진·편지 편집)
+      if (editBtn) editBtn.style.display = (st.pinned && !st.beozziPinned) ? "none" : "inline-block";
     }
 
     // 괘종시계를 누르면 갤러리를 열고 곷바로 '우리의 9년 요약'으로 들어간다.
@@ -8624,6 +8625,27 @@
     function storyDisplayTitle(st) {
       const t = String((st && st.title) || "");
       return t.indexOf(BEOZZI_TAG) === 0 ? t.slice(BEOZZI_TAG.length).trim() : t;
+    }
+
+    /* ---------- 🐾 버찌 편지 수정 (신랑·신부 0529 인증) ----------
+       stories 테이블에 숨김 태그(__BEOZZI_LETTER__:)를 달은 행 하나로 편지 글·사진 목록을
+       덮어쓴다. 그 행은 메인 갤러리에도, 버찌 피드 타일에도 나오지 않고
+       고정 편지(BEOZZI_PINNED) 내용만 바꾼다. 수정한 적이 없으면 코드에 들어 있는
+       기본 편지 + 사진 20장을 그대로 쓴다. */
+    const BEOZZI_LETTER_TAG = "__BEOZZI_LETTER__:";
+    let editingBeozziLetter = false;
+    function beozziLetterRow() {
+      return (stories || []).find(s => String((s && s.title) || "").indexOf(BEOZZI_LETTER_TAG) === 0) || null;
+    }
+    function applyBeozziLetterOverride() {
+      const row = beozziLetterRow();
+      if (!row) return;
+      const t = String(row.title || "").slice(BEOZZI_LETTER_TAG.length).trim();
+      if (t) BEOZZI_PINNED.title = t;
+      if (row.body) BEOZZI_PINNED.body = row.body;
+      const media = storyMediaList(row);
+      if (media.length) BEOZZI_PINNED.image_data = JSON.stringify(media.map(m => ({ t: m.type, u: m.src })));
+      BEOZZI_PINNED.dbId = row.id;
     }
 
     function mediaKindOf(src, hint) {
@@ -8925,8 +8947,10 @@
     })();
 
     function galleryFeed() {
-      if (galleryMode === "beozzi") return [BEOZZI_PINNED].concat(stories.filter(isBeozziStory));
-      return [PINNED_STORY].concat(stories.filter(s => !isBeozziStory(s)));
+      // 숨김 태그(__BEOZZI_LETTER__:) 행은 편지 내용만 덮어쓰는 관리용 행이라 목록에는 빼준다
+      const isHiddenLetter = s => String((s && s.title) || "").indexOf(BEOZZI_LETTER_TAG) === 0;
+      if (galleryMode === "beozzi") return [BEOZZI_PINNED].concat(stories.filter(s => isBeozziStory(s) && !isHiddenLetter(s)));
+      return [PINNED_STORY].concat(stories.filter(s => !isBeozziStory(s) && !isHiddenLetter(s)));
     }
 
     function openGalleryModal(mode) {
@@ -8956,7 +8980,7 @@
       grid.innerHTML = "";
       const feed = galleryFeed();
       countEl.textContent = galleryMode === "beozzi"
-        ? `버찌 기록 ${feed.length - 1 + BEOZZI_BUNDLED.length}개`
+        ? `버찌 기록 ${feed.length - 1 + storyMediaList(BEOZZI_PINNED).length}개`
         : `게시물 ${feed.length}개`;
 
       if (galleryMode === "beozzi" && feed.length <= 1) {
@@ -8994,7 +9018,7 @@
       if (st.beozziPinned) {
         return `<img src="${st.cover}" alt="${escapeHtml(storyDisplayTitle(st))}" />`
           + `<span class="ig-tile-pin">📌 버찌 편지</span>`
-          + `<span class="ig-tile-badge">❐ ${BEOZZI_BUNDLED.length}</span>`;
+          + `<span class="ig-tile-badge">❐ ${storyMediaList(BEOZZI_PINNED).length}</span>`;
       }
       if (st.pinned && st.cover) {
         return `<img src="${st.cover}" alt="${escapeHtml(st.title || "우리의 기록")}" /><span class="ig-tile-pin">📌 9년 요약</span>`;
@@ -9045,6 +9069,8 @@
         document.getElementById("couple-code-input").value = "";
         errEl.textContent = "";
         updateCoupleUploadUI(true);
+        // 버찌 편지 수정 중이었다면 인증 직후 바로 편집 패널을 열어 준다
+        if (openedStory && openedStory.beozziPinned) { try { startBeozziLetterEditor(); } catch (_) {} }
       } else {
         errEl.textContent = "비밀번호가 맞지 않아요. 신랑·신부만 사진을 올릴 수 있어요 🤍";
       }
@@ -9058,6 +9084,7 @@
         document.getElementById("couple-code-input").focus();
         return;
       }
+      if (openedStory.beozziPinned) { startBeozziLetterEditor(); return; }
       startStoryEditor(openedStory);
     });
 
@@ -9296,6 +9323,7 @@
 
     function resetStoryEditor() {
       editingStoryId = null;
+      editingBeozziLetter = false;
       editingMedia = [];
       editingStoryIsBeozzi = false;
       storyFiles = [];
@@ -9318,6 +9346,41 @@
       if (cancel) cancel.style.display = "none";
       const err = document.getElementById("story-upload-err");
       if (err) err.textContent = "";
+    }
+
+    /* 🐾 버찌 편지·사진 고치기 (0529 인증 후) — 갤러리와 같은 편집 패널을 재사용한다 */
+    function startBeozziLetterEditor() {
+      const row = beozziLetterRow();
+      editingStoryId = row ? row.id : null;
+      editingBeozziLetter = true;
+      editingStoryIsBeozzi = true;
+      editingMedia = storyMediaList(BEOZZI_PINNED);
+      storyFiles = [];
+      storyPhotos = [];
+      storyMediaFallback = false;
+      const t = document.getElementById("story-title");
+      const b = document.getElementById("story-body");
+      const picker = document.getElementById("story-photo");
+      if (t) t.value = BEOZZI_PINNED.title || "우리의 영원한 첫사랑 버찌🐾";
+      if (b) b.value = BEOZZI_PINNED.body || "";
+      if (picker) picker.value = "";
+      renderStoryStrip();
+      updateStoryFileLabel();
+      const panelTitle = document.getElementById("story-panel-title");
+      if (panelTitle) panelTitle.textContent = "✏️ 버찌 편지 · 사진 수정";
+      const submit = document.getElementById("btn-submit-story");
+      if (submit) { submit.textContent = "수정 저장"; submit.disabled = false; }
+      const cancel = document.getElementById("btn-cancel-edit");
+      if (cancel) cancel.style.display = "inline-block";
+      const err = document.getElementById("story-upload-err");
+      if (err) err.textContent = "";
+      const authBox = document.getElementById("couple-auth-box");
+      if (authBox) authBox.style.display = "none";
+      const panel = document.getElementById("couple-upload-panel");
+      if (panel) {
+        panel.style.display = "block";
+        try { panel.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (_) {}
+      }
     }
 
     function startStoryEditor(st) {
@@ -9402,7 +9465,7 @@
           try { console.warn("[story] 미디어 일부를 올리지 못했습니다", e); } catch (_) {}
         }
       }
-      if (!media.length) {
+      if (!media.length && !editingBeozziLetter) {
         if (submitBtn) submitBtn.disabled = false;
         if (nameEl) nameEl.textContent = "";
         errEl.textContent = "사진·영상을 올리지 못했어요. 잠시 후 다시 시도해 주세요.";
@@ -9410,6 +9473,70 @@
       }
       if (failedCount && nameEl) nameEl.textContent = failedCount + "개는 올리지 못해 제외했어요";
       let imageData = media.length ? JSON.stringify(media) : "";
+
+      /* ---------- 🐾 버찌 편지 수정 저장 ---------- */
+      if (editingBeozziLetter) {
+        const letterTitle = BEOZZI_LETTER_TAG + (rawTitle || "우리의 영원한 첫사랑 버찌🐾");
+        const saveLetter = async (payloadMedia) => {
+          const pImage = payloadMedia.length ? JSON.stringify(payloadMedia) : "";
+          if (editingStoryId) {
+            await sbRpc("update_story", {
+              p_id: editingStoryId,
+              p_password: couplePasscode,
+              p_title: letterTitle,
+              p_body: body,
+              p_story_date: "",
+              p_image_data: pImage
+            });
+          } else {
+            const json2 = await apiCreateStory({
+              p_password: couplePasscode,
+              p_title: letterTitle,
+              p_body: body,
+              p_story_date: "",
+              p_image_data: pImage
+            });
+            const saved = (json2 && json2.item) ? json2.item : null;
+            if (saved && saved.id) editingStoryId = saved.id;
+          }
+          return pImage;
+        };
+        let savedImage = "";
+        let saved = false;
+        try {
+          savedImage = await saveLetter(media);
+          saved = true;
+        } catch (e) {
+          const inlineCount2 = media.filter(m => String(m.u || "").indexOf("data:") === 0).length;
+          const slim2 = media.filter(m => String(m.u || "").indexOf("data:") !== 0);
+          if (inlineCount2 && slim2.length) {
+            try {
+              savedImage = await saveLetter(slim2);
+              media.length = 0; slim2.forEach(m => media.push(m));
+              failedCount += inlineCount2;
+              saved = true;
+            } catch (e3) { if (nameEl) nameEl.textContent = ""; if (submitBtn) submitBtn.disabled = false; errEl.textContent = koreanMessage(e3) || "버찌 사진첩을 수정하지 못했어요."; return; }
+          } else {
+            if (submitBtn) submitBtn.disabled = false;
+            if (nameEl) nameEl.textContent = "";
+            errEl.textContent = koreanMessage(e) || "버찌 사진첩을 수정하지 못했어요.";
+            return;
+          }
+        }
+        if (saved) {
+          BEOZZI_PINNED.title = rawTitle || "우리의 영원한 첫사랑 버찌🐾";
+          BEOZZI_PINNED.body = body;
+          BEOZZI_PINNED.image_data = savedImage || JSON.stringify(media.map(m => ({ t: m.type, u: m.src })));
+          if (editingStoryId) BEOZZI_PINNED.dbId = editingStoryId;
+          if (submitBtn) submitBtn.disabled = false;
+          if (nameEl) nameEl.textContent = "";
+          resetStoryEditor();
+          renderGallery();
+          showToast("✏️ 버찌 사진첩을 수정했어요!");
+          openStoryDetail(BEOZZI_PINNED);
+        }
+        return;
+      }
 
       /* ---------- 수정 저장 ---------- */
       if (editingStoryId) {
@@ -10279,6 +10406,7 @@
           guests = data.guestbook.filter(g => !isRsvpEntry(g));
         }
         if (Array.isArray(data.stories)) stories = data.stories;
+        try { applyBeozziLetterOverride(); } catch (_) {}
         syncActors();
         renderGallery();
         renderGuestList();
