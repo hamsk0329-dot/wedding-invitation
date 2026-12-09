@@ -636,6 +636,7 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
+    }
     .ig-header {
       display: flex;
       flex-wrap: wrap;
@@ -1852,11 +1853,18 @@
     }
 
     function drawSpeechBubble8Bit(x, y, text) {
-      const label = text.length > 12 ? text.slice(0, 12) + ".." : text;
       mctx.font = "bold 14px Galmuri11, Pretendard, sans-serif";
-      const tw = Math.min(180, Math.max(64, mctx.measureText(label).width + 20));
+      const maxW = Math.min(240, LW - 24);
+      let label = String(text || "축하해요!").replace(/\s+/g, " ").trim() || "축하해요!";
+      // Keep the text inside the bubble (and the bubble inside the map)
+      if (mctx.measureText(label).width > maxW - 20) {
+        while (label.length > 1 && mctx.measureText(label + "..").width > maxW - 20) label = label.slice(0, -1);
+        label = label.replace(/\s+$/, "") + "..";
+      }
+      const tw = Math.min(maxW, Math.max(64, mctx.measureText(label).width + 20));
       const bx = Math.max(8, Math.min(LW - tw - 8, Math.round(x - tw / 2)));
       const by = Math.max(12, Math.round(y - 96));
+      const tailX = Math.max(bx + 8, Math.min(bx + tw - 8, Math.round(x)));
 
       mctx.fillStyle = "var(--ink)";
       mctx.fillStyle = "#354736";
@@ -1864,7 +1872,7 @@
       mctx.fillStyle = "#ffffff";
       mctx.fillRect(bx, by, tw, 24);
       mctx.fillStyle = "#354736";
-      mctx.fillRect(Math.round(x) - 3, by + 27, 6, 5);
+      mctx.fillRect(tailX - 3, by + 27, 6, 5);
 
       mctx.fillStyle = "#354736";
       mctx.textAlign = "center";
@@ -2610,8 +2618,8 @@
         } catch (_) {}
       }
       photoBox.innerHTML = imgSrc
-        ? `<img src="${imgSrc}" alt="${st.title || ""}" />`
-        : `<div style="padding:22px; text-align:center; color:#5a6b59; font-size:13px; line-height:1.5;">💍 ${st.title || "동진 ♥ 선경"}</div>`;
+        ? `<img src="${imgSrc}" alt="${escapeHtml(st.title || "")}" />`
+        : `<div style="padding:22px; text-align:center; color:#5a6b59; font-size:13px; line-height:1.5;">💍 ${escapeHtml(st.title || "동진 ♥ 선경")}</div>`;
 
       document.getElementById("ig-post-title").textContent = st.title || "우리의 기록";
       document.getElementById("ig-post-body").textContent = st.body || "";
@@ -2641,15 +2649,15 @@
         tile.className = "ig-tile";
         const imgSrc = st.image_data || st.photo || "";
         tile.innerHTML = imgSrc
-          ? `<img src="${imgSrc}" alt="${st.title || ""}" />`
-          : `<div class="ig-tile-text">${st.title || "웨딩 스토리"}</div>`;
+          ? `<img src="${imgSrc}" alt="${escapeHtml(st.title || "")}" />`
+          : `<div class="ig-tile-text">${escapeHtml(st.title || "웨딩 스토리")}</div>`;
         tile.onclick = () => openStoryDetail(st);
         grid.appendChild(tile);
         if (!imgSrc && st.id && st.has_image) {
           apiStoryImage(st.id).then(img => {
             if (img) {
               st.image_data = img;
-              tile.innerHTML = `<img src="${st.image_data}" alt="${st.title || ""}" />`;
+              tile.innerHTML = `<img src="${st.image_data}" alt="${escapeHtml(st.title || "")}" />`;
             }
           }).catch(() => {});
         }
@@ -2779,6 +2787,12 @@
       renderGallery();
     });
 
+    function escapeHtml(v) {
+      return String(v === null || v === undefined ? "" : v).replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
     /* ================= GUESTBOOK LIST ================= */
     function renderGuestList() {
       const wrap = document.getElementById("guestbook-list-body");
@@ -2796,8 +2810,8 @@
         row.className = "guest-row";
         row.innerHTML = `
           <div style="flex:1;">
-            <div style="font-weight:700; font-size:12.5px; color:#1e3d24; margin-bottom:2px;">${g.name}</div>
-            <div style="font-size:12.5px; line-height:1.45;">${g.message}</div>
+            <div style="font-weight:700; font-size:12.5px; color:#1e3d24; margin-bottom:2px;">${escapeHtml(g.name)}</div>
+            <div style="font-size:12.5px; line-height:1.45;">${escapeHtml(g.message)}</div>
           </div>
           ${canDel ? '<button class="px-chip" style="color:#d94c4c; font-size:10.5px;">삭제</button>' : ""}
         `;
