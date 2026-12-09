@@ -2357,8 +2357,31 @@
 
     /* ================= 축하 꽃잎·하트 폭죽 ================= */
     const confettiParticles = [];
+    // 흰 데이지 (유니코드에 순수 흰 데이지가 없어 캔버스에 직접 그린다)
+    function drawDaisyPetal(x, y, size, rot, alpha, shade) {
+      const u = size / 10;
+      mctx.save();
+      mctx.translate(x, y);
+      mctx.rotate(rot);
+      mctx.globalAlpha = alpha;
+      mctx.fillStyle = shade;
+      // 8장의 꽃잎
+      const petals = [[0, -3.1], [0, 3.1], [-3.1, 0], [3.1, 0], [-2.3, -2.3], [2.3, -2.3], [-2.3, 2.3], [2.3, 2.3]];
+      petals.forEach(([px, py], i) => {
+        const w = (i < 4 ? 3.0 : 2.4) * u;
+        mctx.fillStyle = py > 0.1 ? shade : "#ffffff";
+        mctx.fillRect(Math.round(px * u - w / 2), Math.round(py * u - w / 2), Math.round(w), Math.round(w));
+      });
+      // 노란 꽃술
+      mctx.fillStyle = "#f3c949";
+      mctx.fillRect(Math.round(-1.5 * u), Math.round(-1.5 * u), Math.round(3 * u), Math.round(3 * u));
+      mctx.fillStyle = "#ffe9a0";
+      mctx.fillRect(Math.round(-0.5 * u), Math.round(-0.5 * u), Math.round(1.6 * u), Math.round(1.6 * u));
+      mctx.restore();
+    }
+
     function burstConfetti() {
-      const emojis = ["🤍", "🌸", "✨", "💗", "🌼", "💛"];
+      const emojis = ["🤍", "💚", "🌿"];
       for (let i = 0; i < 66; i++) {
         const life = 130 + Math.floor(Math.random() * 60);
         confettiParticles.push({
@@ -2369,6 +2392,7 @@
           g: 0.15 + Math.random() * 0.05,
           rot: Math.random() * Math.PI * 2,
           vr: (Math.random() - 0.5) * 0.34,
+          kind: (i % 5 < 2) ? "daisy" : "emoji",
           emoji: emojis[i % emojis.length],
           size: 16 + Math.floor(Math.random() * 14),
           life: life,
@@ -2380,7 +2404,7 @@
         heartParticles.push({
           x: LW * (0.12 + Math.random() * 0.76),
           y: LH - 40 - Math.random() * 60,
-          emoji: ["💖", "🤍"][k % 2],
+          emoji: k % 2 ? "💚" : "🤍",
           life: 55 + Math.floor(Math.random() * 30)
         });
       }
@@ -2394,15 +2418,20 @@
         c.vx *= 0.995;
         c.rot += c.vr;
         c.life--;
-        mctx.save();
-        mctx.globalAlpha = Math.max(0, Math.min(1, c.life / 45));
-        mctx.translate(c.x, c.y);
-        mctx.rotate(c.rot);
-        mctx.font = c.size + "px sans-serif";
-        mctx.textAlign = "center";
-        mctx.textBaseline = "middle";
-        mctx.fillText(c.emoji, 0, 0);
-        mctx.restore();
+        const alpha = Math.max(0, Math.min(1, c.life / 45));
+        if (c.kind === "daisy") {
+          drawDaisyPetal(c.x, c.y, c.size * 1.15, c.rot, alpha, "#eef4e8");
+        } else {
+          mctx.save();
+          mctx.globalAlpha = alpha;
+          mctx.translate(c.x, c.y);
+          mctx.rotate(c.rot);
+          mctx.font = c.size + "px sans-serif";
+          mctx.textAlign = "center";
+          mctx.textBaseline = "middle";
+          mctx.fillText(c.emoji, 0, 0);
+          mctx.restore();
+        }
         if (c.life <= 0) confettiParticles.splice(i, 1);
       }
     }
