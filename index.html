@@ -1598,8 +1598,8 @@
           </div>
         </div>
 
-        <label class="field-label">이름 / 닉네임</label>
-        <input type="text" id="guest-name" maxlength="16" placeholder="예: 민지, 대학동기 철수" />
+        <label class="field-label">이름 / 닉네임 <span style="font-weight:400;color:#7b8a7c;">(최대 7자)</span></label>
+        <input type="text" id="guest-name" maxlength="7" placeholder="예: 민지, 철수" />
 
         <div id="custom-avatar-controls">
           <label class="field-label">성별</label>
@@ -1617,7 +1617,11 @@
               </label>
               <button class="pixel-btn" id="btn-clear-pet" style="font-size:10.5px; padding:6px 8px; display:none;">기본 강아지로</button>
             </div>
-            <div style="font-size:10.5px; line-height:1.45; color:#5f6f5b; margin-top:6px;">💡 반려동물의 <b>얼굴이나 특징이 잘 보이는 사진</b>으로 올려주세요!<br />사진에서 <b>털색 · 귀색</b>을 읽어 64비트 SD 픽셀 강아지로 그려드려요.</div>
+            <div style="display:flex; gap:5px; margin-top:7px;" id="pet-kind-row">
+              <button type="button" class="px-chip active" data-petkind="dog" style="font-size:10.5px; padding:4px 9px;">🐶 강아지</button>
+              <button type="button" class="px-chip" data-petkind="cat" style="font-size:10.5px; padding:4px 9px;">🐱 고양이</button>
+            </div>
+            <div style="font-size:10.5px; line-height:1.45; color:#5f6f5b; margin-top:6px;">💡 반려동물의 <b>얼굴이 잘 보이는 사진</b>으로 올려주세요!<br />사진의 <b>털색·무닌</b>을 읽어 가장 닮은 64비트 SD 반려동물로 그려드려요.</div>
           </div>
         </div>
 
@@ -2624,10 +2628,9 @@
       // 64비트 SD 셀카 머리: 몸통 스프라이트(84x150)의 머리와 같은 크기·위치에 겹쳐
       // 그려서 얼굴만 자연스럽게 바뀌도록 한다 (18x19 units ≈ 스프라이트 머리 56x58px).
       if (cfg && cfg.sdFace) {
-        const fW = 17, fH = 18.2;
-        const fx = x - fW / 2;
-        const fy = dy + 2.6;
-        drawSdHead(ctx, fx, fy, fW, fH, Object.assign({ gender: cfg.gender === "male" ? "male" : "female" }, cfg.sdFace));
+        // 얼굴은 스프라이트 원화 그대로! 사진 특징은 머리카락 색(위에서 틴트)과
+        // 안경·볼터치 정도만 살짝 얹는다 (캔버스로 눈·코·입을 다시 그리지 않는다).
+        drawPhotoFaceAccents(ctx, x, dy, gw, gh, cfg);
       } else if (cfg && Array.isArray(cfg.pixelGrid) && cfg.pixelGrid.length) {
         // 옛 방명록 호환: 예전 픽셀 그리드도 그대로 그려 준다
         const fSize = 24;
@@ -3892,7 +3895,7 @@
         const dy = Math.round((p.height - dh) / 2);
         pc.drawImage(sp, 0, 0, sp.width, sh, dx, dy, dw, dh);
         if (guest.avatar && guest.avatar.sdFace) {
-          drawSdHead(pc, 6, 3, 56, 59, Object.assign({ gender: guest.avatar.gender === "male" ? "male" : "female" }, guest.avatar.sdFace));
+          drawPhotoFaceAccents(pc, 34, dy, dw, dh, guest.avatar, { eyeYf: 0.563, eyeHF: 0.074, cheekYf: 0.74 });
         } else {
           const pg = guest.avatar && guest.avatar.pixelGrid;
           if (Array.isArray(pg) && pg.length) {
@@ -5494,6 +5497,46 @@
   return c;
 }
 
+    // 사진에서 읽은 특징 중 '얼굴을 바꾸지 않는' 것만 살짝 얹는다:
+    // 안경 · 볼터치. 눈·코·입은 스프라이트 원화 그대로 둔다.
+    function drawPhotoFaceAccents(ctx, x, dy, gw, gh, cfg, geo) {
+      const f = (cfg && cfg.sdFace) || null;
+      if (!f) return;
+      const g0 = geo || {};
+      const eyeY = dy + gh * (g0.eyeYf == null ? 0.263 : g0.eyeYf);
+      const eyeOff = gw * 0.131;
+      const eyeHalfW = gw * 0.083;
+      const eyeHalfH = gh * (g0.eyeHF == null ? 0.048 : g0.eyeHF);
+      const prevSmooth = ctx.imageSmoothingEnabled;
+      ctx.imageSmoothingEnabled = false;
+      if (f.glasses) {
+        ctx.strokeStyle = "#3b2820";
+        ctx.lineWidth = 1.2;
+        [x - eyeOff, x + eyeOff].forEach(ex => {
+          ctx.strokeRect(Math.round(ex - eyeHalfW), Math.round(eyeY - eyeHalfH), Math.round(eyeHalfW * 2), Math.round(eyeHalfH * 2));
+        });
+        ctx.beginPath();
+        ctx.moveTo(Math.round(x - eyeOff + eyeHalfW), Math.round(eyeY));
+        ctx.lineTo(Math.round(x + eyeOff - eyeHalfW), Math.round(eyeY));
+        ctx.stroke();
+      }
+      const blush = f.blushStrength == null ? 0.5 : f.blushStrength;
+      if (blush > 0.45) {
+        const cheekY = dy + gh * (g0.cheekYf == null ? 0.335 : g0.cheekYf);
+        const rr = gw * 0.10;
+        const col = f.blush || "#f08b95";
+        [-1, 1].forEach(dir => {
+          const bx = x + dir * gw * 0.135;
+          const rg = ctx.createRadialGradient(bx, cheekY, 0.5, bx, cheekY, rr);
+          rg.addColorStop(0, sdAlpha(col, 0.20));
+          rg.addColorStop(1, sdAlpha(col, 0));
+          ctx.fillStyle = rg;
+          ctx.fillRect(bx - rr, cheekY - rr, rr * 2, rr * 2);
+        });
+      }
+      ctx.imageSmoothingEnabled = prevSmooth;
+    }
+
     function drawSdHead(ctx, x, y, w, h, f) {
       const c = sdHeadCanvas(f);
       const prev = ctx.imageSmoothingEnabled;
@@ -5723,14 +5766,56 @@
       return c;
     }
 
+    /* ===== AI 로 그린 64비트 SD 반려동물 스프라이트 (beozzi-sprite.png 와 같은 화법) =====
+       사진에서 읽은 털색을 가장 가까운 스프라이트에 매칭해 그린다. */
+    const PET_VARIANTS = { white: 1, brown: 1, black: 1, bicolor: 1, golden: 1, cat: 1 };
+    const PET_IMGS = {};
+    Object.keys(PET_VARIANTS).forEach(k => {
+      const im = new Image();
+      im.onload = () => { im._loaded = true; try { renderAvatarPreview(); } catch (_) {} };
+      im.src = "pets/pet-" + k + ".png";
+      PET_IMGS[k] = im;
+    });
+
+    // 털색 · 무늬 · 종류(강아지/고양이)로 가장 닮은 스프라이트를 고른다.
+    function petVariantFor(f) {
+      const ff = f || {};
+      if (ff.kind === "cat") return "cat";
+      const coat = String(ff.coat || "#f0dcc0");
+      const n = parseInt(coat.replace("#", ""), 16) || 0;
+      const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      const sat = mx ? (mx - mn) / mx : 0;
+      let hue = 0;
+      if (mx !== mn) {
+        if (mx === r) hue = 60 * (((g - b) / (mx - mn)) % 6);
+        else if (mx === g) hue = 60 * (((b - r) / (mx - mn)) + 2);
+        else hue = 60 * (((r - g) / (mx - mn)) + 4);
+        if (hue < 0) hue += 360;
+      }
+      if (lum < 92) return "black";
+      if (ff.pattern === "bicolor" && lum > 150) return "bicolor";
+      if (sat < 0.12 && lum > 205) return "white";
+      if (hue >= 18 && hue <= 45) return lum > 165 ? "golden" : "brown";
+      if (sat < 0.16 && lum > 185) return "white";
+      return "golden";
+    }
+
     function drawSdPuppy(ctx, px, py, size, f) {
-      const c = sdPuppyCanvas(f);
+      const key = petVariantFor(f);
+      const im = PET_IMGS[key] || PET_IMGS.golden;
       const prev = ctx.imageSmoothingEnabled;
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
+      ctx.imageSmoothingEnabled = false;
       const h = size;
-      const w = h * (SD_PET_W / SD_PET_H);
-      ctx.drawImage(c, Math.round(px - w / 2), Math.round(py - h), Math.round(w), Math.round(h));
+      if (im && im._loaded && im.naturalWidth) {
+        const w = h * (im.naturalWidth / im.naturalHeight);
+        ctx.drawImage(im, Math.round(px - w / 2), Math.round(py - h), Math.round(w), Math.round(h));
+      } else {
+        const c = sdPuppyCanvas(f);
+        const w = h * (SD_PET_W / SD_PET_H);
+        ctx.drawImage(c, Math.round(px - w / 2), Math.round(py - h), Math.round(w), Math.round(h));
+      }
       ctx.imageSmoothingEnabled = prev;
     }
 
@@ -5891,6 +5976,7 @@
         img.onload = () => {
           try {
             draftAvatar.petSd = sdAnalyzePet(img);
+            draftAvatar.petSd.kind = draftAvatar.petKind || "dog";
             draftAvatar.petGrid = null;
           } catch (err) {
             draftAvatar.petSd = null;
@@ -5901,6 +5987,16 @@
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
+    });
+
+    document.querySelectorAll("#pet-kind-row [data-petkind]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#pet-kind-row [data-petkind]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        draftAvatar.petKind = btn.getAttribute("data-petkind") || "dog";
+        if (draftAvatar.petSd) draftAvatar.petSd.kind = draftAvatar.petKind;
+        renderAvatarPreview();
+      });
     });
 
     document.getElementById("btn-clear-pet").addEventListener("click", () => {
@@ -5991,7 +6087,7 @@
 
     /* ================= SUBMIT GUESTBOOK ================= */
     document.getElementById("btn-submit-guest").addEventListener("click", async () => {
-      const name = document.getElementById("guest-name").value.trim();
+      const name = document.getElementById("guest-name").value.trim().slice(0, 7);
       const message = document.getElementById("guest-msg").value.trim();
       const err = document.getElementById("write-error");
       err.classList.remove("show");
