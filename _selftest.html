@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>self-test</title>
+<style>
+  body { font-family: -apple-system, "Malgun Gothic", sans-serif; background:#f7f5ef; margin:0; padding:16px; color:#28352a; }
+  h1 { font-size:16px; margin:0 0 12px; }
+  .wrap { display:flex; gap:16px; align-items:flex-start; }
+  .col { flex:1; min-width:0; }
+  .row { display:flex; gap:12px; align-items:center; background:#fff; border:1px solid #ddd6c6; border-radius:8px; padding:10px; margin-bottom:10px; }
+  img.photo, canvas.shot { width:150px; height:auto; border-radius:6px; display:block; }
+  canvas.shot { width:190px; image-rendering:auto; }
+  pre { font-size:11px; white-space:pre-wrap; background:#fff; border:1px solid #ddd6c6; border-radius:8px; padding:8px; max-height:260px; overflow:auto; }
+  iframe { width:390px; height:844px; border:1px solid #bbb; border-radius:8px; background:#fff; }
+  .cap { font-size:11px; color:#6b7a6a; margin-top:4px; }
+</style>
+</head>
+<body>
+<h1>wedding-invitation self-test (preview branch)</h1>
+<div class="wrap">
+  <div class="col">
+    <div class="row" id="row-bride"><div>loading…</div></div>
+    <div class="row" id="row-groom"><div>loading…</div></div>
+    <div class="row" id="row-slacks"><div>loading…</div></div>
+    <div class="row" id="row-pet"><div>loading…</div></div>
+    <div class="row" id="row-tile"><div>loading…</div></div>
+    <pre id="log">boot</pre>
+  </div>
+  <div class="col" style="flex:0 0 390px;">
+    <iframe id="app" src="index.html"></iframe>
+    <div class="cap">live iframe: gallery carousel test</div>
+  </div>
+</div>
+<script>
+const logEl = document.getElementById("log");
+const out = {};
+function log(k, v) { out[k] = v; logEl.textContent = JSON.stringify(out, null, 2); }
+const frame = document.getElementById("app");
+let W, D;
+function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+async function loadImg(src) {
+  // raw.githack 리다이렉트로 캔버스가 오염되지 않도록 blob URL 로 읽는다
+  const res = await fetch(src, { cache: "no-store" });
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  return new Promise((ok, no) => {
+    const im = new Image();
+    im.onload = () => ok(im);
+    im.onerror = () => no(new Error("img fail " + src));
+    im.src = url;
+  });
+}
+function cannon(src, w, h, smooth) {
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  g.imageSmoothingEnabled = !!smooth;
+  g.drawImage(src, 0, 0, w, h);
+  c.className = "shot";
+  return c;
+}
+
+frame.onload = () => { W = frame.contentWindow; D = frame.contentDocument; boot(); };
+
+async function boot() {
+  for (let i = 0; i < 60; i++) {
+    if (W && typeof W.sdAnalyzeSelfie === "function" && typeof W.sdHeadCanvas === "function") break;
+    await wait(200);
+  }
+  if (typeof W.sdAnalyzeSelfie !== "function") { log("fatal", "page functions missing"); return; }
+  await faces();
+  await slacks();
+  await pet();
+  await carousel();
+  window.SELFTEST_DONE = true;
+  log("done", true);
+}
+
+async function faces() {
+  try {
+    const b = await loadImg("_selftest/bride.jpg");
+    const g1 = await loadImg("_selftest/groom.jpg");
+    const t0 = Date.now();
+    const fb = await W.sdAnalyzeSelfie(b);
+    const fg = await W.sdAnalyzeSelfie(g1);
+    log("engine", [fb.engine, fg.engine, (Date.now() - t0) + "ms"]);
+    log("bride", fb);
+    log("groom", fg);
+    fillRow("row-bride", b, fb, "bride");
+    fillRow("row-groom", g1, fg, "groom");
+  } catch (e) {
+    log("faces_error", String(e && e.message || e));
+  }
+}
+
+function fillRow(id, img, f, label) {
+  const row = document.getElementById(id);
+  row.innerHTML = "";
+  const ph = document.createElement("img");
+  ph.src = img.src; ph.className = "photo";
+  row.appendChild(ph);
+  const gx = document.createElement("div");
+  gx.appendChild(cannon(W.sdHeadCanvas(f), 256, 272, false));
+  const cap = document.createElement("div");
+  cap.className = "cap";
+  cap.textContent = label + " · " + (f.faceShape || "") + " / " + (f.eyeShape || "") + " / " + (f.lipShape || "");
+  gx.appendChild(cap);
+  row.appendChild(gx);
+  // 실제 아바타 미리보기와 같은 수식으로 몸통 스프라이트 + SD 머리 합성
+  const cfg = {
+    gender: (f.gender && (f.genderConf || 0) >= 0.6) ? f.gender : "female",
+    outfit: "f-dress",
+    hair: "long",
+    hairColor: f.hair,
+    sdFace: f,
+    glasses: !!f.glasses
+  };
+  const prev = document.createElement("canvas");
+  prev.width = 144; prev.height = 168;
+  const pg = prev.getContext("2d");
+  pg.imageSmoothingEnabled = false;
+  pg.save();
+  pg.translate(72, 152);
+  pg.scale(2.98, 2.98);
+  W.draw64BitGuestSprite(pg, 0, 0, cfg, 0);
+  pg.restore();
+  const wrap2 = document.createElement("div");
+  wrap2.appendChild(cannon(prev, 288, 336, true));
+  row.appendChild(wrap2);
+}
+
+async function slacks() {
+  try {
+    const row = document.getElementById("row-slacks");
+    row.innerHTML = "";
+    const cfg = { gender: "female", outfit: "f-shirt", hair: "long", hairColor: "#2d221c", sdFace: null, glasses: false };
+    const prev = document.createElement("canvas");
+    prev.width = 144; prev.height = 168;
+    const pg = prev.getContext("2d");
+    pg.imageSmoothingEnabled = false;
+    pg.save();
+    pg.translate(72, 152);
+    pg.scale(2.98, 2.98);
+    W.draw64BitGuestSprite(pg, 0, 0, cfg, 0);
+    pg.restore();
+    row.appendChild(cannon(prev, 432, 504, true));
+    const cap = document.createElement("div");
+    cap.className = "cap";
+    cap.textContent = "셔츠·네이비 슬랙스 미리보기 (머리 잘림 확인)";
+    row.appendChild(cap);
+    log("preview_canvas", prev.width + "x" + prev.height);
+  } catch (e) { log("slacks_error", String(e)); }
+}
+
+async function pet() {
+  try {
+    const row = document.getElementById("row-pet");
+    row.innerHTML = "";
+    const p = await loadImg("_selftest/pet.jpg");
+    const pf = W.sdAnalyzePet(p);
+    log("pet", pf);
+    row.appendChild(cannon(W.sdPuppyCanvas(pf), 256, 312, false));
+    const cap = document.createElement("div");
+    cap.className = "cap"; cap.textContent = "custom pet (64-bit)";
+    row.appendChild(cap);
+  } catch (e) { log("pet_error", String(e)); }
+}
+
+function synth(w, h, a, b, label) {
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  const grd = g.createLinearGradient(0, 0, w, h);
+  grd.addColorStop(0, a); grd.addColorStop(1, b);
+  g.fillStyle = grd; g.fillRect(0, 0, w, h);
+  g.fillStyle = "rgba(255,255,255,0.85)";
+  g.font = "bold 40px sans-serif"; g.textAlign = "center";
+  g.fillText(label, w / 2, h / 2 + 14);
+  return c.toDataURL("image/jpeg", 0.7);
+}
+
+async function carousel() {
+  try {
+    const photos = [
+      synth(460, 340, "#8fae8b", "#dfe9d5", "1"),
+      synth(340, 460, "#d9b48a", "#f6e7cf", "2"),
+      synth(420, 420, "#9ab8cf", "#e8f1f6", "3")
+    ];
+    const fake = { id: 99001, title: "테스트 멀티포토", body: "사진 3장 캐러셀", story_date: "2026.12.09", image_data: JSON.stringify(photos), has_image: true };
+    // 그리드 배지
+    const tileRow = document.getElementById("row-tile");
+    tileRow.innerHTML = "";
+    const tile = document.createElement("div");
+    tile.className = "ig-tile";
+    tile.style.cssText = "width:180px;height:180px;position:relative;";
+    tile.innerHTML = W.galleryTileHtml(fake);
+    tileRow.appendChild(tile);
+    const cap = document.createElement("div");
+    cap.className = "cap"; cap.textContent = "grid tile badge: " + tile.textContent;
+    tileRow.appendChild(cap);
+    log("tile_html_has_badge", tile.innerHTML.indexOf("ig-tile-badge") >= 0);
+
+    // 상세 캐러셀
+    W.openModal("modal-gallery");
+    await W.openStoryDetail(fake);
+    await wait(400);
+    const count1 = D.getElementById("ig-car-count").textContent;
+    const nextBtn = D.getElementById("ig-car-next");
+    nextBtn.click();
+    await wait(700);
+    const count2 = D.getElementById("ig-car-count").textContent;
+    nextBtn.click();
+    await wait(700);
+    const count3 = D.getElementById("ig-car-count").textContent;
+    const dots = D.querySelectorAll(".ig-car-dot").length;
+    const onIdx = Array.from(D.querySelectorAll(".ig-car-dot")).findIndex(d => d.classList.contains("on"));
+    log("carousel", { count1, count2, count3, dots, onIdx, slides: D.querySelectorAll(".ig-car-slide").length });
+  } catch (e) {
+    log("carousel_error", String(e && e.stack || e));
+  }
+}
+</script>
+</body>
+</html>
