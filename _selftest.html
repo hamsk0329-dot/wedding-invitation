@@ -39,12 +39,16 @@ function log(k, v) { out[k] = v; logEl.textContent = JSON.stringify(out, null, 2
 const frame = document.getElementById("app");
 let W, D;
 function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
-function loadImg(src) {
-  return new Promise((res, rej) => {
+async function loadImg(src) {
+  // raw.githack 리다이렉트로 캔버스가 오염되지 않도록 blob URL 로 읽는다
+  const res = await fetch(src, { cache: "no-store" });
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  return new Promise((ok, no) => {
     const im = new Image();
-    im.onload = () => res(im);
-    im.onerror = () => rej(new Error("img fail " + src));
-    im.src = src;
+    im.onload = () => ok(im);
+    im.onerror = () => no(new Error("img fail " + src));
+    im.src = url;
   });
 }
 function cannon(src, w, h, smooth) {
@@ -103,13 +107,24 @@ function fillRow(id, img, f, label) {
   cap.textContent = label + " · " + (f.faceShape || "") + " / " + (f.eyeShape || "") + " / " + (f.lipShape || "");
   gx.appendChild(cap);
   row.appendChild(gx);
-  // 실제 아바타 미리보기 (몸통 스프라이트에 합성된 모습)
-  W.draftAvatar.sdFace = f;
-  W.draftAvatar.glasses = !!f.glasses;
-  if (f.gender && (f.genderConf || 0) >= 0.6) W.draftAvatar.gender = f.gender;
-  if (f.hair) W.draftAvatar.hairColor = f.hair;
-  W.renderAvatarPreview();
-  const prev = D.getElementById("avatar-preview");
+  // 실제 아바타 미리보기와 같은 수식으로 몸통 스프라이트 + SD 머리 합성
+  const cfg = {
+    gender: (f.gender && (f.genderConf || 0) >= 0.6) ? f.gender : "female",
+    outfit: "f-dress",
+    hair: "long",
+    hairColor: f.hair,
+    sdFace: f,
+    glasses: !!f.glasses
+  };
+  const prev = document.createElement("canvas");
+  prev.width = 144; prev.height = 168;
+  const pg = prev.getContext("2d");
+  pg.imageSmoothingEnabled = false;
+  pg.save();
+  pg.translate(72, 152);
+  pg.scale(2.98, 2.98);
+  W.draw64BitGuestSprite(pg, 0, 0, cfg, 0);
+  pg.restore();
   const wrap2 = document.createElement("div");
   wrap2.appendChild(cannon(prev, 288, 336, true));
   row.appendChild(wrap2);
@@ -119,10 +134,16 @@ async function slacks() {
   try {
     const row = document.getElementById("row-slacks");
     row.innerHTML = "";
-    W.draftAvatar.gender = "female";
-    W.draftAvatar.outfit = "f-shirt";
-    W.renderAvatarPreview();
-    const prev = D.getElementById("avatar-preview");
+    const cfg = { gender: "female", outfit: "f-shirt", hair: "long", hairColor: "#2d221c", sdFace: null, glasses: false };
+    const prev = document.createElement("canvas");
+    prev.width = 144; prev.height = 168;
+    const pg = prev.getContext("2d");
+    pg.imageSmoothingEnabled = false;
+    pg.save();
+    pg.translate(72, 152);
+    pg.scale(2.98, 2.98);
+    W.draw64BitGuestSprite(pg, 0, 0, cfg, 0);
+    pg.restore();
     row.appendChild(cannon(prev, 432, 504, true));
     const cap = document.createElement("div");
     cap.className = "cap";
