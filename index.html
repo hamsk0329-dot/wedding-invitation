@@ -4465,7 +4465,7 @@
     bindRsvpChipRow("rsvp-meal-chips", "meal");
 
     function rsvpDoneHtml(r) {
-      return `🤍 <b>${escapeHtml(r.name)}</b>님, 참석 여부가 전해치어요!<br />` +
+      return `🤍 <b>${escapeHtml(r.name)}</b>님, 참석 여부가 전해졌어요!<br />` +
         `${escapeHtml(r.side)} · ${escapeHtml(r.attend)} · ${escapeHtml(r.meal)} · ${r.party}명<br />` +
         `<span style="color:#7b8a7c; font-size:11px;">따뜻한 마음 감사합니다. 식사 준비에 정성껏 반영할게요 ✨</span>`;
     }
@@ -4520,7 +4520,7 @@
       try { localStorage.setItem("wedding_my_rsvp", JSON.stringify(saved)); } catch (_) {}
       nameEl.value = "";
       showRsvpDone(saved);
-      showToast("참석 여부가 전해치어요! 🤍");
+      showToast("참석 여부가 전해졌어요! 🤍");
     });
 
     function rsvpSummaryHtml() {
