@@ -1854,7 +1854,7 @@
       </div>
       <div class="modal-body">
         <div class="album-stage">
-          <img src="couple-happy-sprite.png" alt="동진과 선경" />
+          <img src="couple-happy-sprite.png?v=20261210a" alt="동진과 선경" />
         </div>
         <div class="album-cover-label">🤍 우리의 가장 빛나는 순간 🤍</div>
         <div class="album-note">추억 사진들이 곧 업데이트될 예정이에요 🤍</div>
@@ -1864,7 +1864,7 @@
             🐾 버찌와 함께
           </div>
           <div class="album-card">
-            <img src="couple-sprite.png" alt="동진과 선경" />
+            <img src="couple-sprite.png?v=20261210a" alt="동진과 선경" />
             💍 우리 둘의 하루
           </div>
           <div class="album-card">
@@ -2795,12 +2795,12 @@
     const coupleImg = new Image();
     let coupleLoaded = false;
     coupleImg.onload = () => { coupleLoaded = true; drawPreviewStart(); };
-    coupleImg.src = "couple-sprite.png";
+    coupleImg.src = "couple-sprite.png?v=20261210a";
 
     const coupleHappyImg = new Image();
     let coupleHappyLoaded = false;
     coupleHappyImg.onload = () => { coupleHappyLoaded = true; };
-    coupleHappyImg.src = "couple-happy-sprite.png";
+    coupleHappyImg.src = "couple-happy-sprite.png?v=20261210a";
 
     // Load Beozzi 16-bit Papillon sprite (from user's actual photos!)
     const beozziImg = new Image();
@@ -7731,7 +7731,8 @@
 
     /* ===== AI 로 그린 64비트 SD 반려동물 스프라이트 (beozzi-sprite.png 와 같은 화법) =====
        사진에서 읽은 털색을 가장 가까운 스프라이트에 매칭해 그린다. */
-    const PET_VARIANTS = { white: 1, brown: 1, black: 1, bicolor: 1, golden: 1, cat: 1 };
+    const PET_VARIANTS = { white: 1, brown: 1, black: 1, bicolor: 1, golden: 1, cat: 1,
+      "cat-white": 1, "cat-black": 1, "cat-calico": 1, "cat-tabby": 1, "cat-mackerel": 1, "cat-russian": 1 };
     const PET_IMGS = {};
     Object.keys(PET_VARIANTS).forEach(k => {
       const im = new Image();
@@ -7746,12 +7747,25 @@
     const PET_BREEDS = [
       { id: "maltese", label: "말티즈", src: "pets/pet-maltese.png", size: "small", note: "하얀 장모 · 쪼꼬미 단추코" },
       { id: "pomeranian", label: "포메라니안", src: "pets/pet-pomeranian.png", size: "small", note: "복실복실 오렌지 털 · 여우 얼굴" },
+      { id: "pomeranian-white", label: "화이트 포메", src: "pets/pet-pomeranian-white.png", size: "small", note: "눈처럼 하얀 복실복실 포메" },
+      { id: "pomeranian-blacktan", label: "블랙탄 포메", src: "pets/pet-pomeranian-blacktan.png", size: "small", note: "블랙&탄 · 또렷한 눈썹점" },
       { id: "poodle", label: "푸들", src: "pets/pet-poodle.png", size: "small", note: "곱슬곱슬 살구색 테디컷" },
+      { id: "poodle-cream", label: "크림 푸들", src: "pets/pet-poodle-cream.png", size: "small", note: "아이보리 크림 곱슬 · 테디컷" },
+      { id: "poodle-black", label: "블랙 푸들", src: "pets/pet-poodle-black.png", size: "small", note: "윤기나는 검정 곱슬" },
       { id: "bichon", label: "비숑프리제", src: "pets/pet-bichon.png", size: "small", note: "구름 같은 하얀 곱슬" },
       { id: "chihuahua", label: "치와와", src: "pets/pet-chihuahua.png", size: "small", note: "커다란 박쥐 귀 · 초롱초롱" },
+      { id: "chihuahua-blacktan", label: "블랙탄 치와와", src: "pets/pet-chihuahua-blacktan.png", size: "small", note: "블랙&탄 장모 · 박쥐 귀" },
       { id: "dachshund", label: "닥스훈트", src: "pets/pet-dachshund.png", size: "small", note: "긴 몸 · 짧은 다리 숏다리" },
+      { id: "dachshund-choco", label: "초코 닥스훈트", src: "pets/pet-dachshund-choco.png", size: "small", note: "초콜릿빛 털 · 부드러운 긴 귀" },
+      { id: "dachshund-cream", label: "크림 닥스훈트", src: "pets/pet-dachshund-cream.png", size: "small", note: "크림빛 단모 · 쫑긋 귀" },
       { id: "dachshund-long", label: "장모 닥스훈트", src: "pets/pet-dachshund-long.png", size: "small", note: "베이지 장모 · 부드러운 긴 귀" },
+      { id: "pug", label: "퍼그", src: "pets/pet-pug.png", size: "small", note: "파운 털 · 검은 마스크 얼굴" },
+      { id: "schnauzer", label: "미니 슈나우저", src: "pets/pet-schnauzer.png", size: "small", note: "솔트&페퍼 · 수염과 눈썹" },
       { id: "shiba", label: "시바견", src: "pets/pet-shiba.png", size: "medium", note: "고구마 꼬리 · 씩씩한 눈매" },
+      { id: "shiba-black", label: "흑시바", src: "pets/pet-shiba-black.png", size: "medium", note: "검정 털 · 하얀 우라지로" },
+      { id: "beagle", label: "비글", src: "pets/pet-beagle.png", size: "medium", note: "삼색 무늬 · 쫑긋 긴 귀" },
+      { id: "cocker", label: "코커 스패니얼", src: "pets/pet-cocker.png", size: "medium", note: "골든 장모 · 물결 긴 귀" },
+      { id: "husky", label: "시베리안 허스키", src: "pets/pet-husky.png", size: "large", note: "회색&화이트 마스크 · 파란 눈" },
       { id: "bordercollie", label: "보더콜리", src: "pets/pet-bordercollie.png", size: "medium", note: "블랙&화이트 · 똑똑한 목양견" },
       { id: "frenchie", label: "프렌치불독", src: "pets/pet-frenchie.png", size: "small", note: "파프라이 털 · 납작한 얼굴" },
       { id: "yorkie", label: "요크셔테리어", src: "pets/pet-yorkie.png", size: "small", note: "실버블루&탠 · 실키한 장모" },
@@ -7763,9 +7777,20 @@
       { id: "cat", label: "고양이", src: "pets/pet-cat.png", size: "small", note: "크림빛 고양이" },
       { id: "cat-calico", label: "삼색이", src: "pets/pet-cat-calico.png", size: "small", note: "삼색 털 · 초록 눈" },
       { id: "cat-tabby", label: "치즈태비", src: "pets/pet-cat-tabby.png", size: "small", note: "치즈빛 줄무닌 고양이" },
+      { id: "cat-mackerel", label: "고등어태비", src: "pets/pet-cat-mackerel.png", size: "small", note: "회색 줄무늬 · 하얀 앞가슴" },
+      { id: "cat-tuxedo", label: "턱시도", src: "pets/pet-cat-tuxedo.png", size: "small", note: "검정 털 + 하얀 가슴·발" },
+      { id: "cat-white", label: "흰고양이", src: "pets/pet-cat-white.png", size: "small", note: "새하얀 장모 · 파란 눈" },
+      { id: "cat-black", label: "검정고양이", src: "pets/pet-cat-black.png", size: "small", note: "까만 털 · 노란 눈" },
+      { id: "cat-siamese", label: "샴", src: "pets/pet-cat-siamese.png", size: "small", note: "크림 몸 · 갈색 포인트" },
+      { id: "cat-persian", label: "페르시안", src: "pets/pet-cat-persian.png", size: "small", note: "복슬복슬 장모 · 동글 얼굴" },
       { id: "cat-russian", label: "러시안불루", src: "pets/pet-cat-russian.png", size: "small", note: "은빛 회색 털 · 초록 눈" }
     ];
     const PET_SIZE_LABEL = { small: "소형견", medium: "중형견", large: "대형견" };
+    // 고양이 종류는 견종 크기 대신 '고양이'로 표기
+    function petSizeLabelOf(info) {
+      if (!info) return "";
+      return String(info.id || "").indexOf("cat") === 0 ? "고양이" : (PET_SIZE_LABEL[info.size] || "");
+    }
     function petBreedInfo(id) {
       return PET_BREEDS.find(b => b.id === id) || null;
     }
@@ -7784,7 +7809,6 @@
     // 털색 · 무늬 · 종류(강아지/고양이)로 가장 닮은 스프라이트를 고른다.
     function petVariantFor(f) {
       const ff = f || {};
-      if (ff.kind === "cat") return "cat";
       const coat = String(ff.coat || "#f0dcc0");
       const n = parseInt(coat.replace("#", ""), 16) || 0;
       const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
@@ -7797,6 +7821,20 @@
         else if (mx === g) hue = 60 * (((b - r) / (mx - mn)) + 2);
         else hue = 60 * (((r - g) / (mx - mn)) + 4);
         if (hue < 0) hue += 360;
+      }
+      // 고양이: 털색·무니로 흰/검정/삼색/치즈태비/고등어태비/러시안불루 중에 고른다
+      if (ff.kind === "cat") {
+        if (ff.secondRatio > 0.12 || ff.pattern === "bicolor") {
+          if (lum > 190) return "cat-calico";
+          if (lum > 120) return "cat-tabby";
+          return "cat-tuxedo";
+        }
+        if (sat < 0.10 && lum > 200) return "cat-white";
+        if (lum < 85) return "cat-black";
+        if (sat < 0.22 && lum >= 85 && lum < 165) return "cat-mackerel";
+        if (hue >= 170 && hue <= 265 && sat < 0.24) return "cat-russian";
+        if (hue >= 10 && hue <= 55 && lum > 140) return "cat-tabby";
+        return "cat-mackerel";
       }
       if (lum < 92) return "black";
       if (ff.pattern === "bicolor" && lum > 150) return "bicolor";
@@ -7839,8 +7877,16 @@
       /* ---------- 고양이 ---------- */
       if (ff.kind === "cat") {
         if (cool && sat < 0.24 && lum > 105 && lum < 200) return out("cat-russian", "은빛 청회색 단모");
-        if (white > 0.58 && sat > 0.20) return out("cat-tabby", "크림 바탕에 진한 줄무늬");
-        if (ff.pattern === "bicolor" || secondRatio > 0.14) return out("cat-calico", "여러 색이 얼룩진 털");
+        if (lum > 208 && sat < 0.12) return out("cat-white", "새하얀 털");
+        if (lum < 78) return out("cat-black", "까만 털");
+        // 밝은 가슴·발 + 어두운 몸 = 턱시도
+        if (dark > 0.28 && white > 0.12) return out("cat-tuxedo", "검정 털에 하얀 가슴·발");
+        // 세 가지 색이 섞인 삼색이
+        if ((ff.pattern === "bicolor" && secondRatio > 0.18) || (white > 0.24 && secondRatio > 0.14 && midRatio > 0.18)) return out("cat-calico", "여러 색이 얼룩진 삼색 털");
+        // 오렌지·치즈 계열 줄무니
+        if (warm && lum > 150) return out("cat-tabby", "치즈빛 바탕에 진한 줄무늬");
+        // 회색·갈색 줄무니 (고등어태비)
+        if (contrast > 96 || (sat < 0.26 && lum >= 78 && lum < 175)) return out("cat-mackerel", "회갈색 바탕에 고른 줄무늬");
         return out("cat", "크림빛 고양이 털");
       }
 
@@ -7852,6 +7898,12 @@
       // 아주 검은 털
       if (lum < 60) return sat >= 0.13 ? out("dachshund", "어두운 초콜릿 털") : out("retriever-black", "윤기나는 검정 털");
       if (lum < 102) return sat > 0.13 ? out("dachshund", "어두운 초콜릿 털") : out("retriever-black", "검은 털");
+      // 진한 초코색 단모 = 초코 닥스훈트
+      if (lum >= 102 && lum < 126 && sat > 0.32 && warm) return out("dachshund-choco", "진한 초콜릿빛 단모");
+      // 삼색(검정+흰+갈색) = 비글
+      if (dark > 0.16 && white > 0.16 && warm) return out("beagle", "삼색 무늬 털");
+      // 회색+흰 고대비 = 시베리안 허스키
+      if (cool && white > 0.14 && contrast > 118) return out("husky", "회색&화이트 마스크 털");
       // 흰 계열 (몰티즈 · 비숑 · 사모예드 · 진돗개)
       if (lum > 205 && sat < 0.20) {
         if (sat >= 0.11) return out("jindo", "살짝 크림빛 도는 흰 털");
@@ -8156,7 +8208,7 @@
           b.className = "px-chip" + (curBreed === p.id ? " active" : "");
           b.textContent = p.label;
           const info = petBreedInfo(p.id);
-          if (info) b.title = info.note + " · " + (PET_SIZE_LABEL[info.size] || "");
+          if (info) b.title = info.note + " · " + petSizeLabelOf(info);
           else if (p.note) b.title = p.note;
           b.onclick = () => {
             draftAvatar.petBreed = p.id;
@@ -8187,7 +8239,7 @@
         if (pickedBreed) {
           pvImg.src = pickedBreed.src;
           pvImg.style.display = "block";
-          pvDesc.innerHTML = "<b>" + escapeHtml(pickedBreed.label) + "</b> <span style='color:#6b7f6d;'>· " + escapeHtml(PET_SIZE_LABEL[pickedBreed.size] || "") + "</span><br />" + escapeHtml(pickedBreed.note);
+          pvDesc.innerHTML = "<b>" + escapeHtml(pickedBreed.label) + "</b> <span style='color:#6b7f6d;'>· " + escapeHtml(petSizeLabelOf(pickedBreed)) + "</span><br />" + escapeHtml(pickedBreed.note);
           pvWrap.style.display = "flex";
         } else if (curBreed === "default") {
           pvImg.src = "pet-default-sprite.png";
@@ -8231,7 +8283,7 @@
             const noteEl = document.getElementById("pet-breed-desc");
             if (noteEl && gInfo) {
               noteEl.innerHTML = "<b>사진 속 아이는 " + escapeHtml(gInfo.label) + "</b><br />" +
-                escapeHtml(guess.why) + " · " + escapeHtml(PET_SIZE_LABEL[gInfo.size] || "") +
+                escapeHtml(guess.why) + " · " + escapeHtml(petSizeLabelOf(gInfo)) +
                 "<br /><span style='color:#7b8a7c;'>칩에서 다른 견종으로 바꿀 수 있어요</span>";
             }
           } else {
