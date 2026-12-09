@@ -5013,6 +5013,17 @@
   g.ellipse(cx + capW * 0.46, faceTop - 3.2, capW * 0.30, 1.6, 0.2, 0, Math.PI * 2);
   g.fillStyle = sdAlpha(hairHi, 0.30);
   g.fill();
+  // 가르마에서 흘러내리는 잔머리 결 (앞머리에 결을 준다)
+  for (let k = 0; k < 3; k++) {
+    const dir = k === 1 ? 1 : -1;
+    const spread = [0.30, 0.44, 0.62][k];
+    g.beginPath();
+    g.moveTo(cx + dir * capW * 0.10, faceTop - 11 + k * 0.8);
+    g.quadraticCurveTo(cx + dir * capW * spread * 0.7, faceTop - 5.0, cx + dir * capW * spread, faceTop + 4.2);
+    g.lineWidth = k === 0 ? 1.4 : 1.1;
+    g.strokeStyle = sdAlpha(hairHi2, k === 0 ? 0.5 : 0.34);
+    g.stroke();
+  }
   g.restore();
 
   // ---------- 옆머리 (얼굴을 감싸는 갈래) ----------
