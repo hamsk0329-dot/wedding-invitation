@@ -8646,7 +8646,10 @@
       BEOZZI_PINNED.dbId = row.id;
       const useMedia = (raw) => {
         const media = storyMediaList({ image_data: raw });
-        if (media.length) BEOZZI_PINNED.image_data = JSON.stringify(media.map(m => ({ t: m.type, u: m.src })));
+        if (media.length) {
+          BEOZZI_PINNED.image_data = JSON.stringify(media.map(m => ({ t: m.type, u: m.src })));
+          BEOZZI_PINNED.mediaFromDb = true;
+        }
       };
       if (row.image_data) { useMedia(row.image_data); return; }
       // 목록 조회는 image_data 를 빼고 오기 때문에(행 크기) 사진은 따로 받아 온다
