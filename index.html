@@ -3341,7 +3341,7 @@
       const src = mapCanvas;
       const padX = Math.round(LW * 0.055);
       const padTop = Math.round(LW * 0.055);
-      const padBot = Math.round(LW * 0.105);
+      const padBot = Math.round(LW * 0.135);
       const out = document.createElement("canvas");
       out.width = (LW + padX * 2) * 2;
       out.height = (LH + padTop + padBot) * 2;
@@ -3396,17 +3396,21 @@
       }
 
       // 푸터: 필기체 + 픽셀 폰트
-      const cy = out.height - padBot * 0.55 * 2;
+      const cy = out.height - padBot * 1.05;
       ox.textAlign = "center";
       ox.fillStyle = "#4a3a2c";
-      ox.font = 'italic 600 ' + Math.round(15 * S) + 'px "Dancing Script", "Great Vibes", Georgia, cursive';
-      ox.fillText("We are getting married!", out.width / 2, cy - Math.round(9 * S));
+      ox.font = 'italic 600 ' + Math.round(out.width * 0.026) + 'px "Dancing Script", "Great Vibes", Georgia, cursive';
+      ox.fillText("We are getting married!", out.width / 2, cy - Math.round(out.width * 0.012));
       ox.fillStyle = "#3b4a3c";
-      ox.font = "bold " + Math.round(9.5 * S) + "px Galmuri11, Pretendard, sans-serif";
-      ox.fillText("2027.10.30 · 동진 ♥ 선경 · 이튼하우스", out.width / 2, cy + Math.round(10 * S));
-      // 작은 하트
-      ox.fillStyle = "#c9a24b";
-      ox.fillRect(out.width / 2 - 1.5 * S, cy + Math.round(17 * S), 3 * S, 3 * S);
+      ox.font = "bold " + Math.round(out.width * 0.0165) + "px Galmuri11, Pretendard, sans-serif";
+      ox.fillText("2027.10.30 · 동진 ♥ 선경 · 이튼하우스", out.width / 2, cy + Math.round(out.width * 0.022));
+      // 장식선
+      ox.strokeStyle = "#cdb489";
+      ox.lineWidth = Math.max(1, out.width * 0.0012);
+      ox.beginPath();
+      ox.moveTo(out.width * 0.30, cy - out.width * 0.028);
+      ox.lineTo(out.width * 0.70, cy - out.width * 0.028);
+      ox.stroke();
       return out.toDataURL("image/png");
     }
 
