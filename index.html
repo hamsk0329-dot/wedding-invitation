@@ -2380,6 +2380,12 @@
       mctx.restore();
     }
 
+    // 탭 반응 공통 파티클: 🤍 · 💚 · 🌿 + 흰 데이지
+    const TAP_EMOJIS = ["🤍", "💚", "🌿"];
+    function tapParticleSpec(i) {
+      return (i % 4 === 3) ? { kind: "daisy", emoji: "" } : { kind: "emoji", emoji: TAP_EMOJIS[i % 3] };
+    }
+
     function burstConfetti() {
       const emojis = ["🤍", "💚", "🌿"];
       for (let i = 0; i < 66; i++) {
@@ -2401,12 +2407,11 @@
       }
       // 하단에서 위로 솟구치는 느낌을 한 번 더
       for (let k = 0; k < 8; k++) {
-        heartParticles.push({
+        heartParticles.push(Object.assign({
           x: LW * (0.12 + Math.random() * 0.76),
           y: LH - 40 - Math.random() * 60,
-          emoji: k % 2 ? "💚" : "🤍",
           life: 55 + Math.floor(Math.random() * 30)
-        });
+        }, tapParticleSpec(k + 1)));
       }
     }
     function updateAndDrawConfetti() {
@@ -2630,12 +2635,20 @@
             mctx.save();
             mctx.textAlign = "center";
             if (a.reactType === "firework") {
-              const fw = ["🎉", "✨", "🎊", "💖"];
               for (let k = 0; k < 4; k++) {
                 const ang = (k / 4) * Math.PI * 2 + tick * 0.08;
                 const rad = 22 + ((110 - a.reactTimer) % 24);
-                mctx.font = "16px sans-serif";
-                mctx.fillText(fw[k], Math.round(a.x + Math.cos(ang) * rad), Math.round(a.y - 78 + Math.sin(ang) * (rad * 0.6)));
+                const px2 = Math.round(a.x + Math.cos(ang) * rad);
+                const py2 = Math.round(a.y - 78 + Math.sin(ang) * (rad * 0.6));
+                const sp = tapParticleSpec(k);
+                if (sp.kind === "daisy") {
+                  drawDaisyPetal(px2, py2, 15, tick * 0.02 + k, 1, "#eef4e8");
+                } else {
+                  mctx.font = "16px sans-serif";
+                  mctx.textAlign = "center";
+                  mctx.textBaseline = "middle";
+                  mctx.fillText(sp.emoji, px2, py2);
+                }
               }
             } else {
               const clapBob = Math.floor(tick / 5) % 2 === 0 ? -4 : 0;
@@ -2674,12 +2687,16 @@
         hp.y -= 1.2;
         hp.x += Math.sin((tick + i * 7) * 0.15) * 0.6;
         hp.life--;
-        mctx.save();
-        mctx.globalAlpha = Math.max(0, Math.min(1, hp.life / 35));
-        mctx.font = "20px sans-serif";
-        mctx.textAlign = "center";
-        mctx.fillText(hp.emoji, Math.round(hp.x), Math.round(hp.y));
-        mctx.restore();
+        if (hp.kind === "daisy") {
+          drawDaisyPetal(Math.round(hp.x), Math.round(hp.y), 16, (i + tick) * 0.03, Math.max(0, Math.min(1, hp.life / 35)), "#eef4e8");
+        } else {
+          mctx.save();
+          mctx.globalAlpha = Math.max(0, Math.min(1, hp.life / 35));
+          mctx.font = "20px sans-serif";
+          mctx.textAlign = "center";
+          mctx.fillText(hp.emoji, Math.round(hp.x), Math.round(hp.y));
+          mctx.restore();
+        }
         if (hp.life <= 0) heartParticles.splice(i, 1);
       }
 
@@ -2739,14 +2756,12 @@
     }
 
     function coupleHearts(bx, by, count) {
-      const cEmojis = ["🤍", "💖", "💕", "✨"];
       for (let k = 0; k < (count || 6); k++) {
-        heartParticles.push({
+        heartParticles.push(Object.assign({
           x: bx + (Math.random() * 54 - 27),
           y: by - Math.random() * 20,
-          emoji: cEmojis[k % cEmojis.length],
           life: 50 + Math.floor(Math.random() * 25)
-        });
+        }, tapParticleSpec(k)));
       }
     }
 
@@ -2801,14 +2816,12 @@
       const bd = Math.hypot(lx - beozziActor.x, ly - (beozziActor.y - 26));
       if (bd < 44) {
         beozziActor.happyTimer = 110;
-        const emojis = ["💖", "💕", "❤️", "✨"];
         for (let k = 0; k < 6; k++) {
-          heartParticles.push({
+          heartParticles.push(Object.assign({
             x: beozziActor.x + (Math.random() * 34 - 17),
             y: beozziActor.y - 42 - Math.random() * 14,
-            emoji: emojis[k % emojis.length],
             life: 45 + Math.floor(Math.random() * 25)
-          });
+          }, tapParticleSpec(k)));
         }
         // Show Beozzi in the RPG dialog!
         selectedGuest = null;
