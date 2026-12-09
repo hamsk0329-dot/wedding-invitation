@@ -1229,6 +1229,17 @@
     .quiz-feedback.no { color: #a4604a; }
     .quiz-actions { display: flex; gap: 8px; margin-top: 10px; }
     .quiz-actions .pixel-btn { flex: 1; font-size: 12px; padding: 9px 8px; }
+    .quiz-complete {
+      background: #f2f8ee;
+      border: 1.5px solid #c3dcbc;
+      border-radius: 6px;
+      padding: 16px 14px;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: #2f5230;
+      text-align: center;
+      font-weight: 700;
+    }
     .qburst {
       position: fixed;
       inset: 0;
@@ -3433,8 +3444,8 @@
         if (cakeLit) {
           coupleBubbleText = "🕯️💚 초 9개가 반짝!";
           burstConfetti();
-          showToast("🕯️💚 연두빛 초 9개가 반짝! 함께 축부해 주셔서 감사해요 🤍");
-          showCoupleDialog("Wedding Cake 💚", "우리는 내년이면 10년차! 초 9개로 축부해 주셔서 고마워요 🕯️💚", { cursive: true });
+          showToast("🕯️💚 연두빛 초 9개가 반짝! 함께 축복해 주셔서 감사해요 🤍");
+          showCoupleDialog("Wedding Cake 💚", "우리는 내년이면 10년차! 초 9개로 축복해 주셔서 고마워요 🕯️💚", { cursive: true });
         } else {
           coupleBubbleText = "🕯️ 초를 살포시 껐어요 🤍";
           showCoupleDialog("Wedding Cake 💚", "촛불을 다시 껐어요. 케이크를 누르면 다시 켜져요 🕯️", { cursive: true });
@@ -6520,19 +6531,81 @@
       "정답이에요! ❤️‍🔥 이 정도면 신랑·신부 우등생 인정이에요!"
     ];
     const QUIZ_WRONG_MSG = "아쉬워요! 괘종시계나 비행기를 한번 눌러보세요 😉";
+    const QUIZ_SOLVED_KEY = "wedding_quiz_solved";
     let quizIndex = -1;
     let quizSolved = false;
+    // 이미 맞힌 문제는 다시 나오지 않는다 (새로고침해도 유지)
+    const solvedQuizIndices = new Set();
+    (function loadSolvedQuizzes() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(QUIZ_SOLVED_KEY) || "[]");
+        if (Array.isArray(raw)) {
+          raw.forEach(function (i) {
+            const n = Number(i);
+            if (Number.isInteger(n) && n >= 0 && n < QUIZ_POOL.length) solvedQuizIndices.add(n);
+          });
+        }
+      } catch (_) {}
+    })();
+
+    function unsolvedQuizIndices() {
+      const out = [];
+      for (let i = 0; i < QUIZ_POOL.length; i++) if (!solvedQuizIndices.has(i)) out.push(i);
+      return out;
+    }
 
     function pickQuizIndex() {
-      if (QUIZ_POOL.length < 2) return 0;
-      let i = quizIndex;
-      while (i === quizIndex) i = Math.floor(Math.random() * QUIZ_POOL.length);
+      const pool = unsolvedQuizIndices();
+      if (!pool.length) return -1;
+      let i = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && i === quizIndex) i = pool[(pool.indexOf(i) + 1) % pool.length];
       return i;
+    }
+
+    function markQuizSolved(idx) {
+      if (idx < 0 || idx >= QUIZ_POOL.length) return;
+      solvedQuizIndices.add(idx);
+      try { localStorage.setItem(QUIZ_SOLVED_KEY, JSON.stringify(Array.from(solvedQuizIndices))); } catch (_) {}
     }
 
     function openQuiz() {
       openModal("modal-quiz");
-      showQuizQuestion(pickQuizIndex());
+      startQuizRound();
+    }
+
+    // 아직 안 푼 문제 중 하나를 보여준다. 다 풀었으면 완료 화면.
+    function startQuizRound() {
+      const idx = pickQuizIndex();
+      if (idx < 0) { showQuizComplete(); return; }
+      showQuizQuestion(idx);
+    }
+
+    function showQuizComplete() {
+      quizIndex = -1;
+      quizSolved = true;
+      const numEl = document.getElementById("quiz-num");
+      if (numEl) numEl.textContent = "ALL CLEAR · " + QUIZ_POOL.length + " / " + QUIZ_POOL.length;
+      document.getElementById("quiz-question").textContent = "🎉 모든 퀴즈 완료!";
+      const fb = document.getElementById("quiz-feedback");
+      fb.textContent = "";
+      fb.className = "quiz-feedback";
+      const box = document.getElementById("quiz-opts");
+      box.innerHTML = '<div class="quiz-complete">🎉 모든 퀴즈 완료! 신랑·신부를 정말 잘 아시네요 🤍<br />결혼 축하해 주셔서 감사합니다🤍</div>'
+        + '<button class="pixel-btn" id="btn-quiz-reset" type="button" style="margin-top:10px; font-size:11.5px; padding:8px 10px;">🔄 다시 풀기</button>';
+      const resetBtn = box.querySelector("#btn-quiz-reset");
+      if (resetBtn) resetBtn.addEventListener("click", resetQuizProgress);
+      const again = document.getElementById("btn-quiz-again");
+      if (again) again.style.display = "none";
+      quizEmojiBurst();
+    }
+
+    function resetQuizProgress() {
+      solvedQuizIndices.clear();
+      try { localStorage.removeItem(QUIZ_SOLVED_KEY); } catch (_) {}
+      const again = document.getElementById("btn-quiz-again");
+      if (again) again.style.display = "";
+      startQuizRound();
+      showToast("🔄 퀴즈를 처음부터 다시 풀 수 있어요!");
     }
 
     function showQuizQuestion(idx) {
@@ -6541,7 +6614,10 @@
       quizIndex = idx;
       quizSolved = false;
       const numEl = document.getElementById("quiz-num");
-      if (numEl) numEl.textContent = "Q" + (idx + 1) + " / " + QUIZ_POOL.length + " · 랜덤 1문제";
+      if (numEl) numEl.textContent = "Q" + (idx + 1) + " / " + QUIZ_POOL.length
+        + " · 푼 문제 " + solvedQuizIndices.size + "/" + QUIZ_POOL.length;
+      const againBtn = document.getElementById("btn-quiz-again");
+      if (againBtn) againBtn.style.display = "";
       document.getElementById("quiz-question").textContent = item.q;
       const fb = document.getElementById("quiz-feedback");
       fb.textContent = "";
@@ -6613,9 +6689,15 @@
     }
 
     function showQuizSuccess() {
+      markQuizSolved(quizIndex);
       const fb = document.getElementById("quiz-feedback");
       fb.textContent = QUIZ_RIGHT_MSG[Math.floor(Math.random() * QUIZ_RIGHT_MSG.length)];
       fb.className = "quiz-feedback ok";
+      const again = document.getElementById("btn-quiz-again");
+      if (again) {
+        again.style.display = "";
+        again.textContent = solvedQuizIndices.size >= QUIZ_POOL.length ? "🎉 결과 보기" : "🎲 다른 문제 풀기";
+      }
       quizEmojiBurst();
     }
 
@@ -6647,7 +6729,11 @@
     }
 
     document.getElementById("btn-quiz").addEventListener("click", openQuiz);
-    document.getElementById("btn-quiz-again").addEventListener("click", () => showQuizQuestion(pickQuizIndex()));
+    document.getElementById("btn-quiz-again").addEventListener("click", () => {
+      const btn = document.getElementById("btn-quiz-again");
+      if (btn) btn.textContent = "🎲 다른 문제 풀기";
+      startQuizRound();
+    });
 
     document.getElementById("btn-info").addEventListener("click", () => openModal("modal-info"));
     document.getElementById("btn-gallery").addEventListener("click", () => {
