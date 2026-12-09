@@ -3480,34 +3480,41 @@
       if (!sn) { sr = 224; sg = 178; sb = 152; sn = 1; }
       const skinHex = sdToHex(sr / sn, sg / sn, sb / sn);
       const blushHex = sdToHex(sr / sn + 12, sg / sn - 26, sb / sn - 20);
-      // 헤어색: 얼굴 바로 바깥 띠(위·옆)에서 자주 나오는 후보 중 가장 어두운 색
-      const buckets = new Map();
-      const addBucket = (x, y) => {
+      // 헤어색: 얼굴 바로 위 띠(머리숱)를 우선, 없으면 옆 띠에서
+      const topB = new Map(), sideB = new Map();
+      const addTo = (map, x, y) => {
         if (x < 0 || y < 0 || x >= S || y >= S) return;
         const p = at(x, y);
         if (sdIsSkin(p[0], p[1], p[2])) return;
         if (sdLuma(p[0], p[1], p[2]) > 215) return;
         const key = ((p[0] >> 4) << 8) | ((p[1] >> 4) << 4) | (p[2] >> 4);
-        const cur = buckets.get(key) || { n: 0, r: 0, g: 0, b: 0 };
+        const cur = map.get(key) || { n: 0, r: 0, g: 0, b: 0 };
         cur.n++; cur.r += p[0]; cur.g += p[1]; cur.b += p[2];
-        buckets.set(key, cur);
+        map.set(key, cur);
       };
       for (let y = Math.max(0, Math.round(ft - fh * 0.26)); y <= Math.min(S - 1, Math.round(ft + fh * 0.12)); y++) {
-        for (let x = Math.round(fl - fw * 0.02); x <= Math.round(fr + fw * 0.02); x++) addBucket(x, y);
+        for (let x = Math.round(fl - fw * 0.02); x <= Math.round(fr + fw * 0.02); x++) addTo(topB, x, y);
       }
       for (let y = Math.round(ft + fh * 0.05); y <= Math.round(ft + fh * 0.85); y++) {
-        for (let k = 1; k <= Math.round(fw * 0.28); k++) { addBucket(Math.round(fl - k), y); addBucket(Math.round(fr + k), y); }
+        for (let k = 1; k <= Math.round(fw * 0.28); k++) { addTo(sideB, Math.round(fl - k), y); addTo(sideB, Math.round(fr + k), y); }
       }
-      let hairHex = "#3a261c";
-      if (buckets.size) {
-        const list = [...buckets.values()].sort((a, b) => b.n - a.n);
-        const maxN = list[0].n;
-        const cand = list.filter(v => v.n >= maxN * 0.45).map(v => {
+      const pickHair = (map, darkest) => {
+        if (!map.size) return null;
+        const list = [...map.values()].filter(v => v.n >= 8).map(v => {
           const r = v.r / v.n, g = v.g / v.n, b = v.b / v.n;
-          return { r, g, b, l: sdLuma(r, g, b) };
-        }).filter(c => c.l < 205).sort((a, b) => a.l - b.l);
-        if (cand.length) hairHex = sdToHex(cand[0].r, cand[0].g, cand[0].b);
-      }
+          return { r, g, b, n: v.n, l: sdLuma(r, g, b) };
+        }).filter(c => c.l < 205);
+        if (!list.length) return null;
+        if (!darkest) {
+          list.sort((a, b) => b.n - a.n);
+          const c = list[0];
+          return sdToHex(c.r, c.g, c.b);
+        }
+        const maxN = Math.max(...list.map(c => c.n));
+        const cand = list.filter(c => c.n >= maxN * 0.45).sort((a, b) => a.l - b.l);
+        return cand.length ? sdToHex(cand[0].r, cand[0].g, cand[0].b) : null;
+      };
+      const hairHex = pickHair(topB, false) || pickHair(sideB, true) || "#3a261c";
       const hcNum = parseInt(hairHex.slice(1), 16);
       const hr = (hcNum >> 16) & 255, hg = (hcNum >> 8) & 255, hb = hcNum & 255;
       const hairish = (r, g, b) => Math.abs(r - hr) + Math.abs(g - hg) + Math.abs(b - hb) < 96;
