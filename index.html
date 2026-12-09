@@ -4024,7 +4024,7 @@
       }
       if (!sn) { sr = 224; sg = 178; sb = 152; sn = 1; }
       let skinHex = sdToHex(sr / sn, sg / sn, sb / sn);
-      skinHex = sdMixHex(skinHex, "#f6cfb2", 0.18);   // 사진 조명 색이 너무 강하지 않게
+      skinHex = sdMixHex(skinHex, "#f6cfb2", 0.55);   // 사진 조명 색을 살리되 SD 톤으로 정규화
       // 볼터치: 볼 vs 이마의 붉은기
       const cheekL = patch(fl + fw * 0.20, ft + fh * 0.60, fw * 0.11);
       const cheekR = patch(fl + fw * 0.80, ft + fh * 0.60, fw * 0.11);
@@ -4247,7 +4247,7 @@
           lipFull: lipFull,
           lipShape: lipShape,
           mouthYr: mouthYr,
-          gender: gender,
+          gender: genderConf >= 0.6 ? gender : null,
           genderConf: genderConf,
           engine: "landmark"
         }
@@ -4346,14 +4346,18 @@
       }
       const main = list[0];
       const mr = main.r / main.n, mg = main.g / main.n, mb = main.b / main.n;
-      const coatHex = sdToHex(mr, mg, mb);
+      // 검은 반려동물도 SD 캐릭터로는 형태가 보이게 살짝 밝힌다
+      const coatLum = sdLuma(mr, mg, mb);
+      let coatHex = coatLum < 95
+        ? sdMixHex(sdToHex(mr, mg, mb), "#d9c6ae", 0.34)
+        : sdToHex(mr, mg, mb);
       let second = null;
       for (let i = 1; i < list.length; i++) {
         const nr = list[i].r / list[i].n, ng = list[i].g / list[i].n, nb = list[i].b / list[i].n;
         const dist = Math.abs(nr - mr) + Math.abs(ng - mg) + Math.abs(nb - mb);
         if (dist > 70 && list[i].n > total * 0.14) { second = sdToHex(nr, ng, nb); break; }
       }
-      const dark = sdLuma(mr, mg, mb) < 70;
+      const dark = coatLum < 70;
       return {
         coat: coatHex,
         coatDark: sdShade(coatHex, dark ? 16 : -30),
@@ -4413,9 +4417,9 @@
 
       const eyeYr = pxClamp(ff.eyeYr || 0.40, 0.28, 0.52);
       const eyeY = faceTop + faceH * eyeYr;
-      const eyeW = pxClamp((ff.eyeWr || 0.21) * hw * 2 * 1.5, 7, 13.5);
+      const eyeW = pxClamp((ff.eyeWr || 0.21) * hw * 2 * 1.35, 7, 12.5);
       const eyeOpen = pxClamp(ff.eyeOpen || 0.33, 0.12, 0.6);
-      const eyeH = pxClamp(6 + (eyeOpen - 0.12) * 24, 6, 14);
+      const eyeH = pxClamp(6 + (eyeOpen - 0.12) * 21, 6, 13);
       const eyeGapPx = pxClamp((ff.eyeGap || 0.24) * hw * 2 * 0.85, 3, 11);
       const eyeLX = 32 - eyeGapPx / 2 - eyeW / 2;
       const eyeRX = 32 + eyeGapPx / 2 + eyeW / 2;
@@ -4423,7 +4427,7 @@
       const noseY = pxClamp(faceTop + faceH * (ff.noseYr || 0.62), eyeY + eyeH * 0.75, chinY - 9);
       const noseW = pxClamp((ff.noseW || 0.17) * hw * 2 * 0.62, 3, 8);
       const mouthY = pxClamp(faceTop + faceH * (ff.mouthYr || 0.78), noseY + 4, chinY - 3.5);
-      const mouthW = pxClamp((ff.mouthW || 0.26) * hw * 2 * 0.88, 6.5, 17);
+      const mouthW = pxClamp((ff.mouthW || 0.26) * hw * 2 * 0.74, 6, 14.5);
       const lipFull = ff.lipFull == null ? 0.45 : pxClamp((ff.lipFull - 0.055) / 0.08, 0, 1);
       const lipShape = ff.lipShape || "soft";
       const smile = lipShape === "smile" ? 1 : lipShape === "soft" ? 0.35 : 0;
