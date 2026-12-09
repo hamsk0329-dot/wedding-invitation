@@ -14,7 +14,8 @@
   <div class="wrap">
     <div>
       <div class="cap">390 x 844</div>
-      <iframe class="phone" src="./index.html?harness=1"></iframe>
+      <iframe class="phone" id="phone" src="./index.html"></iframe>
+  <script>document.getElementById("phone").src = "./index.html?t=" + Date.now();</script>
     </div>
   </div>
 </body>
