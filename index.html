@@ -395,6 +395,43 @@
       box-shadow: 0 1px 4px rgba(72, 62, 50, 0.12);
     }
 
+    /* BGM 음소거 토글 (상단 바 오른쪽 끝) */
+    .hud-bgm {
+      padding: 6px 7px;
+      font-size: 12px;
+      line-height: 1;
+      min-width: 30px;
+      text-align: center;
+      transition: background 0.16s steps(2), color 0.16s steps(2), border-color 0.16s steps(2);
+    }
+    .hud-bgm.is-muted {
+      background: rgba(238, 243, 234, 0.95);
+      color: #7b8a7c;
+      border-color: #c9d5c3;
+    }
+    .hud-bgm:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    /* 화면 밖 1px 유튜브 플레이어 (BGM 전용) */
+    .bgm-host {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      opacity: 0.01;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bgm-host iframe {
+      width: 1px;
+      height: 1px;
+      border: 0;
+    }
+
     /* ============ FLOATING ROMANTIC LACE BOTTOM BAR ============ */
     .hud-bottom {
       position: fixed;
@@ -787,8 +824,12 @@
       <button class="hud-btn" id="btn-info">💌 예식</button>
       <button class="hud-btn" id="btn-gallery">🖼️ 갤러리</button>
       <button class="hud-btn" id="btn-list">📜 방명록</button>
+      <button class="hud-btn hud-bgm is-muted" id="btn-bgm" type="button" aria-pressed="false" aria-label="배경음악 켜기" title="BGM 켜기">🔇</button>
     </div>
   </div>
+
+  <!-- OFFSCREEN YOUTUBE BGM PLAYER (Morten Harket – Can't Take My Eyes Off You) -->
+  <div class="bgm-host" aria-hidden="true"><div id="bgm-player"></div></div>
 
   <!-- FLOATING BOTTOM HUD -->
   <div class="hud-bottom">
@@ -2911,6 +2952,7 @@
 
     const openEnvelope = () => {
       document.getElementById("env-stage").classList.add("opened");
+      bgmSetOn(true);
     };
     document.getElementById("pixel-envelope").addEventListener("click", openEnvelope);
     document.getElementById("btn-pearl").addEventListener("click", (e) => {
@@ -2920,8 +2962,116 @@
     document.getElementById("env-hint").addEventListener("click", openEnvelope);
 
     document.getElementById("btn-start").addEventListener("click", () => {
+      bgmSetOn(true);
       document.getElementById("start-screen").classList.add("hidden");
     });
+
+    /* ================= BGM (YouTube) : Morten Harket – Can't Take My Eyes Off You ================= */
+    const BGM_VIDEO_ID = "VQc5O5nvXJA";
+    const bgmBtn = document.getElementById("btn-bgm");
+    const bgm = { player: null, ready: false, on: false, wantOn: false, failed: false };
+
+    function bgmRenderUI() {
+      bgmBtn.textContent = bgm.on ? "🔊" : "🔇";
+      bgmBtn.classList.toggle("is-muted", !bgm.on);
+      bgmBtn.setAttribute("aria-pressed", bgm.on ? "true" : "false");
+      bgmBtn.setAttribute("aria-label", bgm.on ? "배경음악 끄기" : "배경음악 켜기");
+      bgmBtn.setAttribute("title", bgm.on ? "BGM 끄기" : "BGM 켜기");
+    }
+
+    function bgmApply() {
+      if (!bgm.player || !bgm.ready || bgm.failed) return;
+      try {
+        if (bgm.on) {
+          if (typeof bgm.player.setVolume === "function") bgm.player.setVolume(60);
+          bgm.player.unMute();
+          bgm.player.playVideo();
+        } else {
+          bgm.player.mute();
+          bgm.player.pauseVideo();
+        }
+      } catch (_) {}
+    }
+
+    function bgmSetOn(on) {
+      bgm.on = !!on;
+      bgm.wantOn = bgm.on;
+      bgmRenderUI();
+      if (bgm.failed) return;
+      if (!bgm.player || !bgm.ready) return;
+      bgmApply();
+    }
+
+    // 유튜브 플레이어가 준비된 뒤에 탭이 들어온 경우, 브라우저가 재생을 막을 수 있어
+    // 다음 탭에서도 재생을 한 번 더 시도한다.
+    function bgmKick() {
+      if (!bgm.on || bgm.failed || !bgm.player || !bgm.ready) return;
+      try {
+        const playing = (window.YT && YT.PlayerState) ? YT.PlayerState.PLAYING : 1;
+        if (bgm.player.getPlayerState() !== playing) bgmApply();
+      } catch (_) {}
+    }
+
+    function bgmCreatePlayer() {
+      try {
+        bgm.player = new YT.Player("bgm-player", {
+          height: "1",
+          width: "1",
+          videoId: BGM_VIDEO_ID,
+          playerVars: {
+            playsinline: 1,
+            controls: 0,
+            disablekb: 1,
+            fs: 0,
+            loop: 1,
+            playlist: BGM_VIDEO_ID,
+            rel: 0,
+            modestbranding: 1,
+            iv_load_policy: 3,
+            autoplay: 0
+          },
+          events: {
+            onReady: function () {
+              bgm.ready = true;
+              if (bgm.wantOn || bgm.on) { bgm.on = true; bgmRenderUI(); bgmApply(); }
+            },
+            onStateChange: function (e) {
+              if (e.data === 0) {
+                try { bgm.player.seekTo(0); if (bgm.on) bgm.player.playVideo(); } catch (_) {}
+              }
+            },
+            onError: function () {
+              bgm.failed = true;
+              bgm.on = false;
+              bgm.wantOn = false;
+              bgmRenderUI();
+              bgmBtn.disabled = true;
+            }
+          }
+        });
+      } catch (_) {
+        bgm.failed = true;
+        bgmBtn.disabled = true;
+      }
+    }
+
+    bgmRenderUI();
+    bgmBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      bgmSetOn(!bgm.on);
+    });
+    document.addEventListener("touchend", bgmKick, { passive: true });
+    document.addEventListener("click", bgmKick);
+
+    (function bgmBoot() {
+      if (window.YT && window.YT.Player) { bgmCreatePlayer(); return; }
+      window.onYouTubeIframeAPIReady = bgmCreatePlayer;
+      const apiScript = document.createElement("script");
+      apiScript.src = "https://www.youtube.com/iframe_api";
+      apiScript.async = true;
+      apiScript.onerror = function () { bgm.failed = true; bgmBtn.disabled = true; };
+      document.head.appendChild(apiScript);
+    })();
     document.getElementById("btn-write-open").addEventListener("click", () => openModal("modal-write"));
     document.getElementById("btn-info").addEventListener("click", () => openModal("modal-info"));
     document.getElementById("btn-gallery").addEventListener("click", () => {
