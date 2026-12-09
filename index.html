@@ -1844,7 +1844,7 @@
           <textarea id="story-body" maxlength="300" placeholder="짧은 이야기" style="min-height:58px; margin-bottom:6px;"></textarea>
           <div style="display:flex; gap:8px; align-items:center;">
             <label class="pixel-btn" style="font-size:11px; padding:7px 10px;">
-              📷 사진·영상 선택 (최대 5개)
+              📷 사진·영상 선택 (최대 15개)
               <input type="file" id="story-photo" accept="image/*,video/*" multiple style="display:none;" />
             </label>
             <button class="pixel-btn primary" id="btn-submit-story" style="flex:1; font-size:12px; padding:8px;">게시하기</button>
@@ -6129,11 +6129,11 @@
     }
 
     /* ---------- 인스타그램형 멀티 미디어 ----------
-       한 게시글에 사진·영상을 최대 5개까지 올린다. 새 파일은 Supabase Storage
+       한 게시글에 사진·영상을 최대 15개까지 올린다. 새 파일은 Supabase Storage
        (wedding-media 버킷)에 원본 화질로 올리고 공개 URL 만 image_data 에
        [{"t":"image"|"video","u":"https://..."}, ...] 로 저장한다.
        예전 data: URL · 로컬 파일명(nine-years-cover.jpg) · 문자열 배열도 그대로 읽는다. */
-    const STORY_MAX_PHOTOS = 5;
+    const STORY_MAX_PHOTOS = 15;
     const MEDIA_BUCKET = "wedding-media";
     const VIDEO_MAX_BYTES = 50 * 1024 * 1024;      // Supabase 무료 버킷의 파일 1개 제한
     const IMAGE_RAW_MAX = 12 * 1024 * 1024;         // 이보다 크면 2048px·q0.92 로만 줄인다
