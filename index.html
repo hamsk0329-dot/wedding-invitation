@@ -526,6 +526,13 @@
       align-items: center;
       gap: 8px;
     }
+    .rpg-name.cursive #rpg-name-txt {
+      font-family: "Dancing Script", "Great Vibes", "Brush Script MT", Georgia, cursive;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      color: #41603f;
+    }
 
     /* 버찌's long line must stay on ONE line inside the dialog, on any phone width */
     .rpg-name.beozzi-name #rpg-name-txt {
@@ -2567,7 +2574,7 @@
     const cakeSpriteImg = new Image();
     let cakeSpriteLoaded = false;
     cakeSpriteImg.onload = () => { cakeSpriteLoaded = true; };
-    cakeSpriteImg.src = "wedding-cake-sprite.png";
+    cakeSpriteImg.src = "wedding-cake-sprite.png?v=20261209g";
 
     // 오른쪽 창가 포토테이블 (사진틀·생화·아이보리 테이블보) — 누르면 웨딩 갤러리
     const photoTableImg = new Image();
@@ -2794,11 +2801,52 @@
       mctx.restore();
     }
 
+    /* ===== 케이크 초 9자루 (wedding-cake-sprite.png 194x330 기준) ===== */
+    // 초를 누르면 불이 켜지면서 꽃잎 폭죽이 터진다.
+    const CAKE_CANDLES = [66, 73, 80, 87, 94, 101, 108, 115, 121].map(function (cx, i) {
+      const ch = [15, 18, 21, 24, 22, 24, 20, 17, 14][i];
+      const by = 40 + Math.round(2.6 * Math.pow((cx - 94) / 30, 2));
+      return { x: cx, y: by - ch - 4 };
+    });
+    let cakeLit = false;
+
+    function drawCakeFlames(cx, baseY, w, h) {
+      const k = w / 194;                 // 스프라이트 1px → 캔버스 배율
+      const topY = baseY - h;
+      CAKE_CANDLES.forEach(function (c, i) {
+        const fx = cx - w / 2 + c.x * k;
+        const fy = topY + c.y * k;
+        const flick = 0.82 + Math.sin(tick * 0.23 + i * 1.7) * 0.18;
+        const r = Math.max(1.8, 3.4 * k * flick);
+        // 따뜻한 불빛 글로우
+        mctx.save();
+        mctx.globalCompositeOperation = "lighter";
+        const gg = mctx.createRadialGradient(fx, fy, 0, fx, fy, r * 4.2);
+        gg.addColorStop(0, "rgba(255,206,124," + (0.45 * flick).toFixed(3) + ")");
+        gg.addColorStop(0.55, "rgba(255,196,96," + (0.16 * flick).toFixed(3) + ")");
+        gg.addColorStop(1, "rgba(255,190,90,0)");
+        mctx.fillStyle = gg;
+        mctx.beginPath();
+        mctx.arc(fx, fy, r * 4.2, 0, Math.PI * 2);
+        mctx.fill();
+        mctx.restore();
+        // 불꽃 (골드빛 외곽 + 아이보리 심)
+        mctx.beginPath();
+        mctx.ellipse(fx, fy - r * 0.5, r * 0.66, r * 1.4, 0, 0, Math.PI * 2);
+        mctx.fillStyle = "#ffb75c";
+        mctx.fill();
+        mctx.beginPath();
+        mctx.ellipse(fx, fy - r * 0.25, r * 0.36, r * 0.9, 0, 0, Math.PI * 2);
+        mctx.fillStyle = "#fff4ca";
+        mctx.fill();
+      });
+    }
+
     function drawCakeProp() {
       if (!bgLoaded) return;
       const p = bgPoint(EGG_CAKE.ix, EGG_CAKE.iy);
       const h = Math.round(LH * 0.106);
-      const w = Math.round(h * (194 / 300));
+      const w = Math.round(h * (194 / 330));
       const cx = Math.round(p.x);
       const baseY = Math.round(p.y);
       if (cx < -w || cx > LW + w) return;
@@ -2813,6 +2861,7 @@
         mctx.imageSmoothingEnabled = true;
         mctx.drawImage(cakeSpriteImg, cx - w / 2, baseY - h, w, h);
         mctx.imageSmoothingEnabled = prevSmooth;
+        if (cakeLit) drawCakeFlames(cx, baseY, w, h);
         // 반짝임
         const tw = (Math.sin(tick * 0.12) + 1) / 2;
         mctx.globalAlpha = 0.3 + tw * 0.55;
@@ -2838,7 +2887,7 @@
       if (!bgLoaded) return false;
       const p = bgPoint(EGG_CAKE.ix, EGG_CAKE.iy);
       const h = Math.round(LH * 0.106);
-      const w = h * (194 / 300);
+      const w = h * (194 / 330);
       return Math.abs(lx - p.x) < w * 0.62 && ly > p.y - h * 1.06 && ly < p.y + h * 0.10;
     }
     function drawPhotoTableProp() {
@@ -3307,9 +3356,11 @@
     requestAnimationFrame(renderLoop);
 
     /* ================= 신랑·신부 다이얼로그 공통 ================= */
-    function showCoupleDialog(nameText, text) {
+    function showCoupleDialog(nameText, text, opts) {
       selectedGuest = null;
-      document.getElementById("rpg-name-row").classList.remove("beozzi-name");
+      const nameRow = document.getElementById("rpg-name-row");
+      nameRow.classList.remove("beozzi-name");
+      nameRow.classList.toggle("cursive", !!(opts && opts.cursive));
       document.getElementById("rpg-name-txt").textContent = nameText;
       document.getElementById("rpg-text-txt").textContent = text;
       const p = document.getElementById("rpg-portrait");
@@ -3373,13 +3424,21 @@
         return;
       }
 
-      // 0-1. 테이블 위 케이크 🎂
+      // 0-1. 테이블 위 케이크 🎂 — 누르면 연두빛 초 9개에 불이 들어오고 꽃잎 폭죽이 터진다
       if (cakeHit(lx, ly)) {
         const cp = bgPoint(EGG_CAKE.ix, EGG_CAKE.iy);
+        cakeLit = !cakeLit;
         coupleHearts(cp.x, cp.y - 40, 8);
         coupleTalkTimer = 150;
-        coupleBubbleText = "우리는 내년이면 10년차!🎂";
-        showCoupleDialog("🎂 우리의 케이크", "우리는 내년이면 10년차!🎂");
+        if (cakeLit) {
+          coupleBubbleText = "🕯️💚 초 9개가 반짝!";
+          burstConfetti();
+          showToast("🕯️💚 연두빛 초 9개가 반짝! 함께 축부해 주셔서 감사해요 🤍");
+          showCoupleDialog("Wedding Cake 💚", "우리는 내년이면 10년차! 초 9개로 축부해 주셔서 고마워요 🕯️💚", { cursive: true });
+        } else {
+          coupleBubbleText = "🕯️ 초를 살포시 껐어요 🤍";
+          showCoupleDialog("Wedding Cake 💚", "촛불을 다시 껐어요. 케이크를 누르면 다시 켜져요 🕯️", { cursive: true });
+        }
         return;
       }
 
@@ -3426,6 +3485,7 @@
         }
         // Show Beozzi in the RPG dialog!
         selectedGuest = null;
+        document.getElementById("rpg-name-row").classList.remove("cursive");
         document.getElementById("rpg-name-row").classList.add("beozzi-name");
         document.getElementById("rpg-name-txt").textContent = "사랑스러운 아기로 다시 만날 버찌🤎";
         document.getElementById("rpg-text-txt").textContent = "엄마 아빠 결혼 축하해요!🤎";
@@ -3477,7 +3537,9 @@
 
     function openRpgDialog(guest) {
       selectedGuest = guest;
-      document.getElementById("rpg-name-row").classList.remove("beozzi-name");
+      const nameRowEl = document.getElementById("rpg-name-row");
+      nameRowEl.classList.remove("beozzi-name");
+      nameRowEl.classList.remove("cursive");
       document.getElementById("rpg-name-txt").textContent = guest.name;
       document.getElementById("rpg-text-txt").textContent = guest.message;
       const p = document.getElementById("rpg-portrait");
