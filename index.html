@@ -2553,13 +2553,13 @@
       mctx.strokeStyle = "#6f5a45";
       mctx.lineWidth = 1.4;
       mctx.beginPath();
-      mctx.moveTo(bx + 8, -5);
-      mctx.quadraticCurveTo(bx + 2, by - 6, bx - 2, by - 4 + wave * 0.5);
-      mctx.moveTo(bx + 8, 2);
-      mctx.quadraticCurveTo(bx + 2, by + 4, bx - 2, by + 4 + wave * 0.5);
+      mctx.moveTo(bx + 4, -4);
+      mctx.quadraticCurveTo(bx - 4, by - 8, bx - 12, by - 5 + wave * 0.5);
+      mctx.moveTo(bx + 4, 2);
+      mctx.quadraticCurveTo(bx - 4, by + 2, bx - 12, by + 3 + wave * 0.5);
       mctx.stroke();
       mctx.save();
-      mctx.translate(bx - PLANE_BANNER_W + 6, by);
+      mctx.translate(bx - PLANE_BANNER_W - 8, by);
       mctx.rotate(tilt);
       // 천 (살짝 흔들리는 사각형)
       const bgr = mctx.createLinearGradient(0, -PLANE_BANNER_H / 2, 0, PLANE_BANNER_H / 2);
