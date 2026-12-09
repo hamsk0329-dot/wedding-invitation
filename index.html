@@ -888,6 +888,7 @@
               </label>
               <button class="pixel-btn" id="btn-clear-selfie" style="font-size:10.5px; padding:6px 8px; display:none;">초기화</button>
             </div>
+            <div style="font-size:10.5px; line-height:1.45; color:#5f6f5b; margin-top:6px;">💡 얼굴이나 특징이 잘 보이는 <b>정면 셀카</b>로 올려주세요!<br />얼굴이 크게 나온 사진일수록 픽셀 캐릭터가 예뻐져요.</div>
           </div>
         </div>
 
@@ -910,6 +911,7 @@
               </label>
               <button class="pixel-btn" id="btn-clear-pet" style="font-size:10.5px; padding:6px 8px; display:none;">기본 강아지로</button>
             </div>
+            <div style="font-size:10.5px; line-height:1.45; color:#5f6f5b; margin-top:6px;">💡 반려동물의 <b>얼굴이나 특징이 잘 보이는 사진</b>으로 올려주세요!<br />배경이 단순한 사진이면 픽셀 실루엣이 더 또렷해져요.</div>
           </div>
         </div>
 
@@ -1424,23 +1426,7 @@
       // 3. Cute Big Round 64-bit SD Chibi Head
       const hy = cy - 27.5 + bob;
       if (cfg.pixelGrid && Array.isArray(cfg.pixelGrid)) {
-        ctx.fillStyle = "#2b2420";
-        ctx.beginPath();
-        ctx.roundRect(cx - 9.5, hy - 9.5, 19, 19, 6);
-        ctx.fill();
-        ctx.save();
-        ctx.beginPath();
-        ctx.roundRect(cx - 8.5, hy - 8.5, 17, 17, 5);
-        ctx.clip();
-        const dim = cfg.pixelGrid.length === 256 ? 16 : 8;
-        const step = 17 / dim;
-        for (let r = 0; r < dim; r++) {
-          for (let c = 0; c < dim; c++) {
-            ctx.fillStyle = cfg.pixelGrid[r * dim + c] || skin;
-            ctx.fillRect(cx - 8.5 + c * step, hy - 8.5 + r * step, step + 0.3, step + 0.3);
-          }
-        }
-        ctx.restore();
+        drawPixelGridArt(ctx, cx - 8.5, hy - 8.5, 17, 17, cfg.pixelGrid);
       } else {
         // Back hair for long/perm/bob/bride
         if (cfg.hair === "long" || cfg.hair === "perm" || isBride) {
@@ -1623,23 +1609,14 @@
     function drawPixelPetGrid(ctx, px, py, petGrid, frame = 0) {
       if (!Array.isArray(petGrid) || !petGrid.length) return;
       const bounce = (frame % 2 === 1) ? -1 : 0;
-      const dim = Math.round(Math.sqrt(petGrid.length));
       const size = 14;
-      const step = size / dim;
       const sx = Math.round(px - size / 2);
       const sy = Math.round(py - size + bounce);
       ctx.fillStyle = "rgba(42,36,28,0.2)";
       ctx.beginPath();
       ctx.ellipse(Math.round(px), Math.round(py) - 1, 6, 2, 0, 0, Math.PI * 2);
       ctx.fill();
-      for (let r = 0; r < dim; r++) {
-        for (let c = 0; c < dim; c++) {
-          const col = petGrid[r * dim + c];
-          if (!col) continue;
-          ctx.fillStyle = col;
-          ctx.fillRect(sx + c * step, sy + r * step, step + 0.2, step + 0.2);
-        }
-      }
+      drawPixelGridArt(ctx, sx, sy, size, size, petGrid);
     }
 
     function draw64BitGuestSprite(ctx, x, y, cfg, frame = 0) {
@@ -1666,27 +1643,12 @@
       ctx.drawImage(sprite, dx, dy, gw, gh);
 
       // Crisp 24x24 (or 16x16) selfie pixelGrid head overlay if uploaded
+      // Chibi pixel head (oval silhouette + 1px outline) instead of a photo square
       if (cfg && Array.isArray(cfg.pixelGrid) && cfg.pixelGrid.length) {
-        const dim = Math.round(Math.sqrt(cfg.pixelGrid.length)) || 16;
         const fSize = 21;
-        const step = fSize / dim;
         const fx = Math.round(x - fSize / 2);
         const fy = dy + 1;
-        ctx.save();
-        ctx.beginPath();
-        if (ctx.roundRect) {
-          ctx.roundRect(fx, fy, fSize, fSize, 6);
-        } else {
-          ctx.rect(fx, fy, fSize, fSize);
-        }
-        ctx.clip();
-        for (let r = 0; r < dim; r++) {
-          for (let c = 0; c < dim; c++) {
-            ctx.fillStyle = cfg.pixelGrid[r * dim + c] || "#fde0c8";
-            ctx.fillRect(fx + c * step, fy + r * step, step + 0.25, step + 0.25);
-          }
-        }
-        ctx.restore();
+        drawPixelGridArt(ctx, fx, fy, fSize, fSize, cfg.pixelGrid);
       }
     }
 
@@ -2291,6 +2253,10 @@
         const dx = Math.round((p.width - dw) / 2);
         const dy = Math.round((p.height - dh) / 2);
         pc.drawImage(sp, 0, 0, sp.width, sh, dx, dy, dw, dh);
+        const pg = guest.avatar && guest.avatar.pixelGrid;
+        if (Array.isArray(pg) && pg.length) {
+          drawPixelGridArt(pc, dx + dw * 0.17, dy + dh * 0.13, dw * 0.66, dh * 0.80, pg, false);
+        }
       } else {
         pc.save();
         pc.translate(34, 121);
@@ -2407,6 +2373,400 @@
         groupPhotoMode = false;
       }, 950);
     });
+
+    /* ================= 64-BIT PIXEL PHOTO CONVERTER ================= */
+    // Uploaded selfies and pet photos become small hand-drawn-looking pixel grids
+    // (24x24 face / 20x20 pet, hex colours, "" = transparent). Faces get a chibi
+    // oval head silhouette, pets a trimmed / rounded silhouette, and both get a
+    // crisp 1px dark outline at draw time — so they read as pixel art instead of
+    // a pasted rectangular photo. Grids stay ~5KB (well under the 20,000 chars
+    // avatar_data limit) and older rgb()/16x16 grids keep working.
+    const PX_OUTLINE = "#3b2820";
+    const PX_HEAD_DIM = 24;
+    const PX_PET_DIM = 20;
+
+    function pxHex(r, g, b) {
+      const to = (v) => {
+        const h = Math.max(0, Math.min(255, Math.round(v))).toString(16);
+        return h.length < 2 ? "0" + h : h;
+      };
+      return "#" + to(r) + to(g) + to(b);
+    }
+
+    function pxClamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+    function pxSkinMask(data, w, h) {
+      const m = new Uint8Array(w * h);
+      for (let i = 0; i < w * h; i++) {
+        const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
+        const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+        const rgbRule = r > 80 && g > 30 && b > 15 && mx - mn > 12 && r > g + 6 && r > b + 10;
+        const yy = 0.299 * r + 0.587 * g + 0.114 * b;
+        const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+        const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+        const ycc = cb > 76 && cb < 130 && cr > 132 && cr < 178 && yy > 50;
+        m[i] = (rgbRule && ycc) ? 1 : 0;
+      }
+      return m;
+    }
+
+    // 4-connected components of a 0/1 mask, returned as arrays of cell indices.
+    function pxComponents(mask, w, h) {
+      const seen = new Uint8Array(w * h);
+      const out = [];
+      const stack = [];
+      for (let s = 0; s < w * h; s++) {
+        if (!mask[s] || seen[s]) continue;
+        const pts = [];
+        stack.length = 0;
+        stack.push(s);
+        seen[s] = 1;
+        while (stack.length) {
+          const cur = stack.pop();
+          pts.push(cur);
+          const cy = (cur / w) | 0, cx = cur % w;
+          if (cy > 0 && mask[cur - w] && !seen[cur - w]) { seen[cur - w] = 1; stack.push(cur - w); }
+          if (cy < h - 1 && mask[cur + w] && !seen[cur + w]) { seen[cur + w] = 1; stack.push(cur + w); }
+          if (cx > 0 && mask[cur - 1] && !seen[cur - 1]) { seen[cur - 1] = 1; stack.push(cur - 1); }
+          if (cx < w - 1 && mask[cur + 1] && !seen[cur + 1]) { seen[cur + 1] = 1; stack.push(cur + 1); }
+        }
+        out.push(pts);
+      }
+      return out;
+    }
+
+    function pxKMeans(rgb, n, k, iters) {
+      const lum = new Float32Array(n);
+      for (let i = 0; i < n; i++) lum[i] = 0.299 * rgb[i * 3] + 0.587 * rgb[i * 3 + 1] + 0.114 * rgb[i * 3 + 2];
+      const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => lum[a] - lum[b]);
+      const cent = [];
+      for (let j = 0; j < k; j++) {
+        const idx = order[Math.floor((j + 0.5) * (n - 1) / k)];
+        cent.push([rgb[idx * 3], rgb[idx * 3 + 1], rgb[idx * 3 + 2]]);
+      }
+      const lab = new Uint8Array(n);
+      for (let it = 0; it < iters; it++) {
+        for (let i = 0; i < n; i++) {
+          let best = 0, bd = Infinity;
+          for (let j = 0; j < k; j++) {
+            const dr = rgb[i * 3] - cent[j][0], dg = rgb[i * 3 + 1] - cent[j][1], db = rgb[i * 3 + 2] - cent[j][2];
+            const d = dr * dr + dg * dg + db * db;
+            if (d < bd) { bd = d; best = j; }
+          }
+          lab[i] = best;
+        }
+        const sum = [];
+        for (let j = 0; j < k; j++) sum.push([0, 0, 0, 0]);
+        for (let i = 0; i < n; i++) {
+          const s = sum[lab[i]];
+          s[0] += rgb[i * 3]; s[1] += rgb[i * 3 + 1]; s[2] += rgb[i * 3 + 2]; s[3]++;
+        }
+        for (let j = 0; j < k; j++) {
+          if (sum[j][3]) cent[j] = [sum[j][0] / sum[j][3], sum[j][1] / sum[j][3], sum[j][2] / sum[j][3]];
+        }
+      }
+      return { cent: cent, lab: lab };
+    }
+
+    // Palette reduction + auto-levels + a touch of contrast/saturation, which is
+    // what makes a small grid look like a deliberately drawn sprite palette.
+    function pxQuantize(rgb, n, k, con, sat) {
+      const km = pxKMeans(rgb, n, k, 8);
+      const out = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        const c = km.cent[km.lab[i]];
+        out[i * 3] = c[0]; out[i * 3 + 1] = c[1]; out[i * 3 + 2] = c[2];
+      }
+      const lums = new Array(n);
+      for (let i = 0; i < n; i++) lums[i] = 0.299 * out[i * 3] + 0.587 * out[i * 3 + 1] + 0.114 * out[i * 3 + 2];
+      const sorted = lums.slice().sort((a, b) => a - b);
+      const lo = sorted[Math.floor(n * 0.06)];
+      const hi = sorted[Math.floor(n * 0.94)];
+      const lift = (hi - lo) > 8;
+      for (let i = 0; i < n; i++) {
+        let r = out[i * 3], g = out[i * 3 + 1], b = out[i * 3 + 2];
+        if (lift) {
+          const sc = 168 / (hi - lo);
+          r = (r - lo) * sc + 62; g = (g - lo) * sc + 62; b = (b - lo) * sc + 62;
+        }
+        let m = (r + g + b) / 3;
+        r = m + (r - m) * con; g = m + (g - m) * con; b = m + (b - m) * con;
+        m = (r + g + b) / 3;
+        r = m + (r - m) * sat; g = m + (g - m) * sat; b = m + (b - m) * sat;
+        out[i * 3] = pxClamp(r, 0, 255); out[i * 3 + 1] = pxClamp(g, 0, 255); out[i * 3 + 2] = pxClamp(b, 0, 255);
+      }
+      return out;
+    }
+
+    function pxImageToRgb(img, sw, sh) {
+      const cv = document.createElement("canvas");
+      cv.width = sw; cv.height = sh;
+      const ctx = cv.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, 0, 0, sw, sh);
+      const d = ctx.getImageData(0, 0, sw, sh).data;
+      const rgb = new Float32Array(sw * sh * 3);
+      for (let i = 0; i < sw * sh; i++) {
+        rgb[i * 3] = d[i * 4]; rgb[i * 3 + 1] = d[i * 4 + 1]; rgb[i * 3 + 2] = d[i * 4 + 2];
+      }
+      return { rgb: rgb, data: d };
+    }
+
+    // Find the face: biggest flesh-toned blob on a 64px copy, then a square crop
+    // around it (clamped to the photo). Returns the crop and the face centre.
+    function pxFaceBox(img) {
+      const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+      const base = Math.min(W, H) * 0.94;
+      const sw = 64, sh = Math.max(1, Math.round(64 * H / W));
+      const small = pxImageToRgb(img, sw, sh);
+      const comps = pxComponents(pxSkinMask(small.data, sw, sh), sw, sh)
+        .filter((c) => c.length > 12)
+        .sort((a, b) => b.length - a.length);
+      if (!comps.length) {
+        return { left: (W - base) / 2, top: Math.max(0, H * 0.42 - base / 2), side: base, fx: null, fy: null };
+      }
+      const pts = comps[0];
+      let xmin = 1e9, xmax = -1, ymin = 1e9, ymax = -1;
+      for (let i = 0; i < pts.length; i++) {
+        const y = (pts[i] / sw) | 0, x = pts[i] % sw;
+        if (x < xmin) xmin = x;
+        if (x > xmax) xmax = x;
+        if (y < ymin) ymin = y;
+        if (y > ymax) ymax = y;
+      }
+      const bw = (xmax - xmin + 1) / sw * W;
+      const bh = (ymax - ymin + 1) / sh * H;
+      const fx = (xmin + xmax + 1) / 2 / sw * W;
+      const fy = ymin / sh * H + Math.min(bh, bw * 1.15) * 0.5;
+      const side = Math.max(base * 0.34, Math.min(base, bw * 1.45));
+      const left = pxClamp(fx - side / 2, 0, W - side);
+      const top = pxClamp(fy - side * 0.04 - side / 2, 0, H - side);
+      return { left: left, top: top, side: side, fx: fx, fy: fy };
+    }
+
+    function pxShiftRgb(rgb, dim, dx, dy) {
+      const out = new Float32Array(dim * dim * 3);
+      for (let r = 0; r < dim; r++) {
+        const sr = pxClamp(r - dy, 0, dim - 1);
+        for (let c = 0; c < dim; c++) {
+          const sc = pxClamp(c - dx, 0, dim - 1);
+          const si = (sr * dim + sc) * 3, di = (r * dim + c) * 3;
+          out[di] = rgb[si]; out[di + 1] = rgb[si + 1]; out[di + 2] = rgb[si + 2];
+        }
+      }
+      return out;
+    }
+
+    // Chibi head silhouette: wide crown/cheeks, softly tapered chin.
+    function pxHeadMask(dim) {
+      const m = new Uint8Array(dim * dim);
+      for (let r = 0; r < dim; r++) {
+        const ny = (r + 0.5) / dim;
+        const ey = Math.abs(ny - 0.5) / 0.53;
+        const taper = 1 - 0.5 * Math.max(0, (ny - 0.5) / 0.5);
+        for (let c = 0; c < dim; c++) {
+          const nx = ((c + 0.5) / dim) * 2 - 1;
+          const ex = Math.abs(nx) / (0.99 * taper);
+          if (Math.pow(ex, 2.5) + Math.pow(ey, 2.5) <= 1) m[r * dim + c] = 1;
+        }
+      }
+      return m;
+    }
+
+    function pxSuperellipseMask(dim, n, pad) {
+      const m = new Uint8Array(dim * dim);
+      const k = 1 - (pad || 0);
+      for (let r = 0; r < dim; r++) {
+        const y = ((r + 0.5) / dim) * 2 - 1;
+        for (let c = 0; c < dim; c++) {
+          const x = ((c + 0.5) / dim) * 2 - 1;
+          if (Math.pow(Math.abs(x), n) + Math.pow(Math.abs(y), n) <= k) m[r * dim + c] = 1;
+        }
+      }
+      return m;
+    }
+
+    function pxSelfieGrid(img) {
+      const dim = PX_HEAD_DIM;
+      const box = pxFaceBox(img);
+      const cv = document.createElement("canvas");
+      cv.width = dim; cv.height = dim;
+      const ctx = cv.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, box.left, box.top, box.side, box.side, 0, 0, dim, dim);
+      const d = ctx.getImageData(0, 0, dim, dim).data;
+      const rgb = new Float32Array(dim * dim * 3);
+      for (let i = 0; i < dim * dim; i++) {
+        rgb[i * 3] = d[i * 4]; rgb[i * 3 + 1] = d[i * 4 + 1]; rgb[i * 3 + 2] = d[i * 4 + 2];
+      }
+      const fcx = box.fx == null ? dim / 2 : (box.fx - box.left) / box.side * dim;
+      const fcy = box.fy == null ? dim / 2 : (box.fy - box.top) / box.side * dim;
+      const shifted = pxShiftRgb(rgb, dim, Math.round(dim / 2 - fcx), Math.round(dim / 2 - fcy));
+      const q = pxQuantize(shifted, dim * dim, 18, 1.05, 1.12);
+      const mask = pxHeadMask(dim);
+      const grid = new Array(dim * dim).fill("");
+      for (let i = 0; i < dim * dim; i++) {
+        if (mask[i]) grid[i] = pxHex(q[i * 3], q[i * 3 + 1], q[i * 3 + 2]);
+      }
+      return grid;
+    }
+
+    // Flood the background inward from the border, one colour family per seed.
+    function pxFloodBg(rgb, dim, tol) {
+      const bg = new Uint8Array(dim * dim);
+      const stack = [];
+      const seeds = [];
+      for (let c = 0; c < dim; c++) { seeds.push(c, dim * (dim - 1) + c); }
+      for (let r = 0; r < dim; r++) { seeds.push(r * dim, r * dim + dim - 1); }
+      for (let s = 0; s < seeds.length; s++) {
+        const start = seeds[s];
+        if (bg[start]) continue;
+        const sr = rgb[start * 3], sg = rgb[start * 3 + 1], sb = rgb[start * 3 + 2];
+        bg[start] = 1;
+        stack.length = 0;
+        stack.push(start);
+        while (stack.length) {
+          const cur = stack.pop();
+          const cy = (cur / dim) | 0, cx = cur % dim;
+          const nbrs = [];
+          if (cy > 0) nbrs.push(cur - dim);
+          if (cy < dim - 1) nbrs.push(cur + dim);
+          if (cx > 0) nbrs.push(cur - 1);
+          if (cx < dim - 1) nbrs.push(cur + 1);
+          for (let k = 0; k < nbrs.length; k++) {
+            const nb = nbrs[k];
+            if (bg[nb]) continue;
+            const d = (Math.abs(rgb[nb * 3] - sr) + Math.abs(rgb[nb * 3 + 1] - sg) + Math.abs(rgb[nb * 3 + 2] - sb)) / 3;
+            if (d < tol) { bg[nb] = 1; stack.push(nb); }
+          }
+        }
+      }
+      return bg;
+    }
+
+    // Fill background pockets that are fully enclosed by the subject.
+    function pxFillHoles(keep, dim) {
+      const outside = new Uint8Array(dim * dim);
+      const stack = [];
+      const push = (i) => { if (!keep[i] && !outside[i]) { outside[i] = 1; stack.push(i); } };
+      for (let c = 0; c < dim; c++) { push(c); push(dim * (dim - 1) + c); }
+      for (let r = 0; r < dim; r++) { push(r * dim); push(r * dim + dim - 1); }
+      while (stack.length) {
+        const cur = stack.pop();
+        const cy = (cur / dim) | 0, cx = cur % dim;
+        if (cy > 0) push(cur - dim);
+        if (cy < dim - 1) push(cur + dim);
+        if (cx > 0) push(cur - 1);
+        if (cx < dim - 1) push(cur + 1);
+      }
+      const out = new Uint8Array(dim * dim);
+      for (let i = 0; i < dim * dim; i++) out[i] = (keep[i] || !outside[i]) ? 1 : 0;
+      return out;
+    }
+
+    // Only trust a cutout that is clean: one solid subject, plausible size, and
+    // background actually removed. Otherwise the caller uses a rounded sticker.
+    function pxPetTrim(rgb, dim) {
+      const tols = [20, 24, 28];
+      for (let t = 0; t < tols.length; t++) {
+        const bg = pxFloodBg(rgb, dim, tols[t]);
+        const keep = pxFillHoles(Uint8Array.from(bg, (v) => (v ? 0 : 1)), dim);
+        const comps = pxComponents(keep, dim, dim);
+        if (!comps.length) continue;
+        comps.sort((a, b) => b.length - a.length);
+        const big = comps[0];
+        let kept = 0, xmin = 1e9, xmax = -1, ymin = 1e9, ymax = -1;
+        for (let i = 0; i < dim * dim; i++) if (keep[i]) kept++;
+        for (let i = 0; i < big.length; i++) {
+          const y = (big[i] / dim) | 0, x = big[i] % dim;
+          if (x < xmin) xmin = x;
+          if (x > xmax) xmax = x;
+          if (y < ymin) ymin = y;
+          if (y > ymax) ymax = y;
+        }
+        const bbox = (xmax - xmin + 1) * (ymax - ymin + 1);
+        const solid = big.length / bbox;
+        const cov = big.length / (dim * dim);
+        if (big.length >= 0.65 * kept && cov >= 0.16 && cov <= 0.72 && solid >= 0.55 && bbox <= 0.9 * dim * dim) {
+          const m = new Uint8Array(dim * dim);
+          for (let i = 0; i < big.length; i++) m[big[i]] = 1;
+          return { mask: m, r0: ymin, r1: ymax, c0: xmin, c1: xmax };
+        }
+      }
+      return null;
+    }
+
+    function pxPetGrid(img) {
+      const dim = PX_PET_DIM;
+      const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+      const side = Math.min(W, H) * 0.94;
+      const left = (W - side) / 2;
+      const top = Math.max(0, (H - side) * 0.42);
+      const cv = document.createElement("canvas");
+      cv.width = dim; cv.height = dim;
+      const ctx = cv.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, left, top, side, side, 0, 0, dim, dim);
+      const d = ctx.getImageData(0, 0, dim, dim).data;
+      const rgb = new Float32Array(dim * dim * 3);
+      for (let i = 0; i < dim * dim; i++) {
+        rgb[i * 3] = d[i * 4]; rgb[i * 3 + 1] = d[i * 4 + 1]; rgb[i * 3 + 2] = d[i * 4 + 2];
+      }
+      const q = pxQuantize(rgb, dim * dim, 16, 1.04, 1.10);
+      const trim = pxPetTrim(rgb, dim);
+      const mask = new Uint8Array(dim * dim);
+      if (trim) {
+        const rr = Math.max(1, (trim.r1 - trim.r0 + 1) * 0.16);
+        for (let r = 0; r < dim; r++) {
+          for (let c = 0; c < dim; c++) {
+            const i = r * dim + c;
+            if (!trim.mask[i]) continue;
+            const dx = Math.max(trim.r0 + rr - r, r - (trim.r1 - rr), 0);
+            const dy = Math.max(trim.c0 + rr - c, c - (trim.c1 - rr), 0);
+            if (Math.pow(dx / rr, 2) + Math.pow(dy / rr, 2) > 1) continue;
+            mask[i] = 1;
+          }
+        }
+      } else {
+        const soft = pxSuperellipseMask(dim, 3.2, 0);
+        for (let i = 0; i < dim * dim; i++) mask[i] = soft[i];
+      }
+      const grid = new Array(dim * dim).fill("");
+      for (let i = 0; i < dim * dim; i++) {
+        if (mask[i]) grid[i] = pxHex(q[i * 3], q[i * 3 + 1], q[i * 3 + 2]);
+      }
+      return grid;
+    }
+
+    // Draws a colour grid (any dim, old rgb() or new hex cells) as crisp blocks
+    // and paints a computed 1px #3b2820 outline around the silhouette.
+    function drawPixelGridArt(ctx, x, y, w, h, grid, outline) {
+      const dim = Math.max(1, Math.round(Math.sqrt(grid.length)));
+      const sx = w / dim, sy = h / dim;
+      const filled = (r, c) => r >= 0 && r < dim && c >= 0 && c < dim && !!grid[r * dim + c];
+      if (outline !== false) {
+        ctx.fillStyle = PX_OUTLINE;
+        for (let r = 0; r < dim; r++) {
+          for (let c = 0; c < dim; c++) {
+            if (filled(r, c)) continue;
+            if (filled(r - 1, c) || filled(r + 1, c) || filled(r, c - 1) || filled(r, c + 1)) {
+              ctx.fillRect(x + c * sx - 0.12, y + r * sy - 0.12, sx + 0.24, sy + 0.24);
+            }
+          }
+        }
+      }
+      for (let r = 0; r < dim; r++) {
+        for (let c = 0; c < dim; c++) {
+          const v = grid[r * dim + c];
+          if (!v) continue;
+          ctx.fillStyle = v;
+          ctx.fillRect(x + c * sx, y + r * sy, sx + 0.3, sy + 0.3);
+        }
+      }
+    }
 
     /* ================= AVATAR CUSTOMIZER & SELFIE PIXELIZER ================= */
     function renderAvatarPreview() {
@@ -2560,34 +2920,11 @@
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const dim = 20;
-          const tmp = document.createElement("canvas");
-          tmp.width = dim;
-          tmp.height = dim;
-          const tx = tmp.getContext("2d");
-          const s = Math.min(img.width, img.height);
-          tx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, dim, dim);
-          const data = tx.getImageData(0, 0, dim, dim).data;
-          // Sample corner background color to key out flat background softly
-          const corners = [0, (dim - 1) * 4, (dim * (dim - 1)) * 4, (dim * dim - 1) * 4];
-          let bgR = 0, bgG = 0, bgB = 0;
-          corners.forEach(idx => { bgR += data[idx]; bgG += data[idx + 1]; bgB += data[idx + 2]; });
-          bgR /= 4; bgG /= 4; bgB /= 4;
-          const grid = [];
-          for (let r = 0; r < dim; r++) {
-            for (let c = 0; c < dim; c++) {
-              const i = (r * dim + c) * 4;
-              const dr = data[i] - bgR, dg = data[i + 1] - bgG, db = data[i + 2] - bgB;
-              const dist = Math.hypot(dr, dg, db);
-              const edge = r === 0 || r === dim - 1 || c === 0 || c === dim - 1;
-              if (edge && dist < 48) {
-                grid.push("");
-              } else {
-                grid.push(`rgb(${data[i]},${data[i + 1]},${data[i + 2]})`);
-              }
-            }
+          try {
+            draftAvatar.petGrid = pxPetGrid(img);
+          } catch (err) {
+            draftAvatar.petGrid = null;
           }
-          draftAvatar.petGrid = grid;
           document.getElementById("btn-clear-pet").style.display = "inline-block";
           renderAvatarPreview();
         };
@@ -2610,19 +2947,11 @@
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const dim = 24;
-          const tmp = document.createElement("canvas");
-          tmp.width = dim;
-          tmp.height = dim;
-          const tx = tmp.getContext("2d");
-          const s = Math.min(img.width, img.height);
-          tx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, dim, dim);
-          const data = tx.getImageData(0, 0, dim, dim).data;
-          const grid = [];
-          for (let i = 0; i < data.length; i += 4) {
-            grid.push(`rgb(${data[i]},${data[i + 1]},${data[i + 2]})`);
+          try {
+            draftAvatar.pixelGrid = pxSelfieGrid(img);
+          } catch (err) {
+            draftAvatar.pixelGrid = null;
           }
-          draftAvatar.pixelGrid = grid;
           document.getElementById("btn-clear-selfie").style.display = "inline-block";
           renderAvatarPreview();
         };
