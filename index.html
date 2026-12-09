@@ -1426,7 +1426,7 @@
       // 3. Cute Big Round 64-bit SD Chibi Head
       const hy = cy - 27.5 + bob;
       if (cfg.pixelGrid && Array.isArray(cfg.pixelGrid)) {
-        drawPixelGridArt(ctx, cx - 8.5, hy - 8.5, 17, 17, cfg.pixelGrid);
+        drawPixelGridArt(ctx, cx - 8.5, hy - 8.5, 17, 17, cfg.pixelGrid, { head: true });
       } else {
         // Back hair for long/perm/bob/bride
         if (cfg.hair === "long" || cfg.hair === "perm" || isBride) {
@@ -1648,7 +1648,7 @@
         const fSize = 21;
         const fx = Math.round(x - fSize / 2);
         const fy = dy + 1;
-        drawPixelGridArt(ctx, fx, fy, fSize, fSize, cfg.pixelGrid);
+        drawPixelGridArt(ctx, fx, fy, fSize, fSize, cfg.pixelGrid, { head: true });
       }
     }
 
@@ -2255,7 +2255,7 @@
         pc.drawImage(sp, 0, 0, sp.width, sh, dx, dy, dw, dh);
         const pg = guest.avatar && guest.avatar.pixelGrid;
         if (Array.isArray(pg) && pg.length) {
-          drawPixelGridArt(pc, dx + dw * 0.17, dy + dh * 0.13, dw * 0.66, dh * 0.80, pg, false);
+          drawPixelGridArt(pc, dx + dw * 0.17, dy + dh * 0.13, dw * 0.66, dh * 0.80, pg, { head: true, outline: false });
         }
       } else {
         pc.save();
@@ -2743,11 +2743,20 @@
 
     // Draws a colour grid (any dim, old rgb() or new hex cells) as crisp blocks
     // and paints a computed 1px #3b2820 outline around the silhouette.
-    function drawPixelGridArt(ctx, x, y, w, h, grid, outline) {
+    // opts.head clips to the chibi oval (also fixes older square photo grids);
+    // opts.outline=false skips the outline where the grid is drawn over a face.
+    const PX_HEAD_MASK_CACHE = {};
+    function pxHeadMaskCached(dim) {
+      if (!PX_HEAD_MASK_CACHE[dim]) PX_HEAD_MASK_CACHE[dim] = pxHeadMask(dim);
+      return PX_HEAD_MASK_CACHE[dim];
+    }
+
+    function drawPixelGridArt(ctx, x, y, w, h, grid, opts) {
       const dim = Math.max(1, Math.round(Math.sqrt(grid.length)));
       const sx = w / dim, sy = h / dim;
-      const filled = (r, c) => r >= 0 && r < dim && c >= 0 && c < dim && !!grid[r * dim + c];
-      if (outline !== false) {
+      const headMask = (opts && opts.head && dim >= 16) ? pxHeadMaskCached(dim) : null;
+      const filled = (r, c) => r >= 0 && r < dim && c >= 0 && c < dim && !!grid[r * dim + c] && (!headMask || headMask[r * dim + c]);
+      if (!opts || opts.outline !== false) {
         ctx.fillStyle = PX_OUTLINE;
         for (let r = 0; r < dim; r++) {
           for (let c = 0; c < dim; c++) {
