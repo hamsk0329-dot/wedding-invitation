@@ -3708,8 +3708,8 @@
             beozziActor.ty = Math.round(LH * 0.28) + Math.random() * Math.round(LH * 0.45);
           } else {
             beozziActor.dir = dx >= 0 ? 1 : -1;
-            beozziActor.x += (dx / dist) * 0;
-            beozziActor.y += (dy / dist) * 0;
+            beozziActor.x += (dx / dist) * 1.15;
+            beozziActor.y += (dy / dist) * 1.15;
           }
         }
       }
@@ -3946,7 +3946,7 @@
         beozziActor.happyTimer = 110;
         // 🐾 버찌를 3번 톡톡 두드리면 비밀 사진첩이 열린다 (2.5초 넘으면 처음부터)
         const nowTap = Date.now();
-        beozziTapCount = (nowTap - beozziLastTap > 60000) ? 1 : (beozziTapCount + 1);
+        beozziTapCount = (nowTap - beozziLastTap > 2500) ? 1 : (beozziTapCount + 1);
         beozziLastTap = nowTap;
         if (beozziTapCount >= 3) {
           beozziTapCount = 0;
@@ -9524,10 +9524,17 @@
           }
         }
         if (saved) {
+          const savedId = editingStoryId;
           BEOZZI_PINNED.title = rawTitle || "우리의 영원한 첫사랑 버찌🐾";
           BEOZZI_PINNED.body = body;
           BEOZZI_PINNED.image_data = savedImage || JSON.stringify(media.map(m => ({ t: m.type, u: m.src })));
-          if (editingStoryId) BEOZZI_PINNED.dbId = editingStoryId;
+          if (savedId) BEOZZI_PINNED.dbId = savedId;
+          // 다음 수정이 새 행을 또 만들지 않도록 메모리 목록에도 같은 숨김 행을 유지한다
+          if (savedId) {
+            const rowObj = { id: savedId, title: letterTitle, body: body, image_data: BEOZZI_PINNED.image_data, has_image: !!BEOZZI_PINNED.image_data };
+            const exist = stories.find(s => s.id === savedId);
+            if (exist) Object.assign(exist, rowObj); else stories.push(rowObj);
+          }
           if (submitBtn) submitBtn.disabled = false;
           if (nameEl) nameEl.textContent = "";
           resetStoryEditor();
