@@ -1189,6 +1189,8 @@
       { id: "m-shirt", label: "👔 스트라이프 셔츠", src: "guest-m-shirt.png" },
       { id: "m-coat", label: "🧥 카멜 코트·수트", src: "guest-m-coat.png" }
     ];
+    // Cache-buster for the guest sprite PNGs (GitHub Pages caches PNGs for 10 min)
+    const SPRITE_VER = "?v=20261209d";
     const GUEST_SPRITES = {};
     [...FEMALE_OUTFITS, ...MALE_OUTFITS].forEach(o => {
       const im = new Image();
@@ -1198,7 +1200,7 @@
           renderAvatarPreview();
         }
       };
-      im.src = o.src;
+      im.src = o.src + SPRITE_VER;
       GUEST_SPRITES[o.id] = im;
     });
     function getGuestSpriteImg(cfg) {
@@ -1596,7 +1598,9 @@
       const bob = (frame % 2 === 1) ? -1.5 : 0;
       const gh = 45;
       const gw = Math.round(gh * (sprite.naturalWidth / sprite.naturalHeight));
-      const dx = Math.round(x - gw / 2);
+      // Fractional (not rounded) position keeps the sprite exactly centred on x:
+      // rounding 25/2 to 12 shifted every character +0.5px right.
+      const dx = x - gw / 2;
       const dy = Math.round(y - gh + bob);
 
       // Soft ground shadow
@@ -1699,12 +1703,12 @@
     const guestFemaleImg = new Image();
     let guestFemaleLoaded = false;
     guestFemaleImg.onload = () => { guestFemaleLoaded = true; if (typeof renderAvatarPreview === "function") renderAvatarPreview(); };
-    guestFemaleImg.src = "guest-female.png";
+    guestFemaleImg.src = "guest-female.png" + SPRITE_VER;
 
     const guestMaleImg = new Image();
     let guestMaleLoaded = false;
     guestMaleImg.onload = () => { guestMaleLoaded = true; if (typeof renderAvatarPreview === "function") renderAvatarPreview(); };
-    guestMaleImg.src = "guest-male.png";
+    guestMaleImg.src = "guest-male.png" + SPRITE_VER;
 
     const beozziActor = {
       x: 360,
@@ -2356,7 +2360,9 @@
       cx.translate(72, 152);
       cx.scale(3.4, 3.4);
       const hasPet = !!(draftAvatar.hasPet || (Array.isArray(draftAvatar.petGrid) && draftAvatar.petGrid.length > 0));
-      const px = hasPet ? -6 : 0;
+      // The person always sits dead-centre; the pet stands beside them, so toggling
+      // the pet or changing the outfit never moves the character.
+      const px = 0;
       draw64BitGuestSprite(cx, px, 0, draftAvatar, 0);
       if (Array.isArray(draftAvatar.petGrid) && draftAvatar.petGrid.length > 0) {
         drawPixelPetGrid(cx, px + 14, 0, draftAvatar.petGrid, 0);
