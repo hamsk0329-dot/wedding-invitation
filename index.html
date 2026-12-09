@@ -835,6 +835,18 @@
       border: none;
       background: transparent;
     }
+    .ig-post-photo.pinned {
+      border: none;
+      background: transparent;
+      max-height: none;
+    }
+    .ig-post-photo.pinned img {
+      width: auto;
+      max-width: 100%;
+      max-height: 380px;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
     .ig-carousel {
       position: relative;
       width: 100%;
@@ -5670,9 +5682,10 @@
         } catch (_) {}
       }
       if (st.pinned && st.cover) {
-        photoBox.classList.remove("multi");
+        photoBox.className = "ig-post-photo pinned";
         photoBox.innerHTML = `<img src="${st.cover}" alt="${escapeHtml(st.title)}" />`;
       } else {
+        photoBox.className = "ig-post-photo";
         photoBox.classList.toggle("multi", photos.length > 1);
         buildPostCarousel(photoBox, photos, st.title);
       }
