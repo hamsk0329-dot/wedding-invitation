@@ -4666,7 +4666,7 @@
 
       // ---------- 앞머리 (정수리) ----------
       const crownBaseY = faceTop + faceH * 0.30;
-      const crownR = hw + 2.4;
+      const crownR = hw + (isMale ? 1.0 : 1.8);
       const crown = new Path2D();
       crown.ellipse(32, crownBaseY, crownR, crownR * 1.02, 0, Math.PI, Math.PI * 2);
       if (ff.bangs === false) {
@@ -4689,12 +4689,12 @@
 
       // ---------- 옆머리 (얼굴을 감싸는 머리카락) ----------
       [-1, 1].forEach(dir => {
-        const xo = 32 + dir * (hw + 1.4);
+        const xo = 32 + dir * (hw + 1.0);
         const lock = new Path2D();
-        lock.moveTo(32 + dir * hw * 0.62, faceTop + 1.0);
-        lock.bezierCurveTo(xo + dir * 1.4, faceTop + 9, xo + dir * 1.8, lockEnd - 12, xo - dir * 1.2, lockEnd - 0.5);
-        lock.quadraticCurveTo(xo - dir * 6.6, lockEnd - 2.5, xo - dir * 5.8, lockEnd - 17);
-        lock.bezierCurveTo(xo - dir * 4.2, faceTop + 13, xo - dir * 3.4, faceTop + 3, 32 + dir * hw * 0.26, faceTop + 0.2);
+        lock.moveTo(32 + dir * hw * 0.70, faceTop + 1.0);
+        lock.bezierCurveTo(xo + dir * 0.8, faceTop + 9, xo + dir * 1.2, lockEnd - 12, xo - dir * 1.0, lockEnd - 0.5);
+        lock.quadraticCurveTo(xo - dir * 5.2, lockEnd - 2.5, xo - dir * 4.6, lockEnd - 15);
+        lock.bezierCurveTo(xo - dir * 3.2, faceTop + 13, xo - dir * 2.8, faceTop + 3, 32 + dir * hw * 0.30, faceTop + 0.2);
         lock.closePath();
         const lg = g.createLinearGradient(32 + dir * (hw - 4), 0, 32 + dir * (hw + 3), 0);
         lg.addColorStop(0, hair);
@@ -4719,6 +4719,16 @@
       g.moveTo(32 - hw * 0.86, crownBaseY - crownR * 0.30);
       g.quadraticCurveTo(32 - hw * 0.62, crownBaseY - crownR * 0.66, 32 - hw * 0.34, crownBaseY - crownR * 0.74);
       g.stroke();
+      g.restore();
+
+      // ---------- 턱선 (머리카락에 가려지지 않게 한 번 더) ----------
+      g.save();
+      g.beginPath();
+      g.rect(0, eyeY + 3, SD_HEAD_W, SD_HEAD_H);
+      g.clip();
+      g.lineWidth = 1.5;
+      g.strokeStyle = sdAlpha(SD_OL, 0.92);
+      g.stroke(face);
       g.restore();
 
       // ---------- 안경 ----------
