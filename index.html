@@ -2844,6 +2844,8 @@
     };
     const heartParticles = [];
     let coupleTalkTimer = 0;
+    // 신랑·신부가 실제로 그려진 화면 영역 (터치 판정용, drawEatonHouse8Bit 에서 매 프레임 갱신)
+    let coupleHitRect = null;
 
     function drawCrispLabel(ctx, text, x, y) {
       ctx.font = "bold 16px Galmuri11, Pretendard, sans-serif";
@@ -3416,6 +3418,15 @@
       return Math.abs(lx - gm.cx) < gm.w * 0.62 && ly > gm.baseY - gm.h - 8 && ly < gm.baseY + 8;
     }
 
+    /* 신랑·신부 터치 — 뒤에 걸린 괘종시계보다 항상 우선한다.
+       (예전엔 괘종시계 판정이 먼저라 캐릭터를 눌러도 시계만 열렸다) */
+    function coupleHit(lx, ly) {
+      const doorCenterX = Math.round(LW * 0.5064);
+      const altarY = Math.round(LH * 0.25);
+      const r = coupleHitRect || { x: doorCenterX - 60, y: altarY - 134, w: 112, h: 134 };
+      return lx >= r.x - 6 && lx <= r.x + r.w + 6 && ly >= r.y - 6 && ly <= r.y + r.h + 10;
+    }
+
     function frameHit(lx, ly) {
       if (!bgLoaded) return false;
       return EGG_FRAMES.some(f => {
@@ -3543,11 +3554,15 @@
       let coupleTopY = altarY - 115;
       if (coupleLoaded) {
         const activeCouple = (coupleTalkTimer > 0 && coupleHappyLoaded) ? coupleHappyImg : coupleImg;
-        const cw = 112;
-        const ch = Math.round(cw * (activeCouple.height / activeCouple.width));
+        // 서 있는 키(높이)를 기존 스프라이트와 똑같이 134px로 고정한다. (width 기준으로 잡으면
+        // 그림의 가로세로 비율에 따라 작아 보임)
+        const ch = 134;
+        const cw = Math.round(ch * (activeCouple.width / activeCouple.height));
         const bob = 0;
         coupleTopY = altarY - ch + bob;
         const coupleDrawX = Math.round(doorCenterX - cw * 0.5319);
+        // 터치 히트박스: 실제로 그려진 신랑·신부 영역만 (괘종시계 클릭을 빼앗지 않도록)
+        coupleHitRect = { x: coupleDrawX, y: coupleTopY, w: cw, h: ch };
         mctx.fillStyle = "rgba(53,71,54,0.22)";
         mctx.fillRect(doorCenterX - 54, altarY - 4, 108, 8);
         mctx.drawImage(activeCouple, coupleDrawX, coupleTopY, cw, ch);
@@ -3893,7 +3908,16 @@
         return;
       }
 
-      // 0-2-1. 신부·신랑 뒤 빈티지 괘종시계 🕰️ → 갤러리 '우리의 9년 요약💌'
+      // 0-2-1. 신랑·신부 캐릭터가 괘종시계 앞에 서 있으니 캐릭터 터치를 먼저 본다
+      if (coupleHit(lx, ly)) {
+        coupleTalkTimer = 150;
+        coupleBubbleText = "축하해줘서 고마워요🤍";
+        coupleHearts(Math.round(LW * 0.5064), Math.round(LH * 0.25) - 75, 6);
+        showCoupleDialog("💍 김동진 ♥ 함선경", "축하해줘서 고마워요🤍");
+        return;
+      }
+
+      // 0-2-2. 신부·신랑 뒤 빈티지 괘종시계 🕰️ → 갤러리 '우리의 9년 요약💌'
       if (clockHit(lx, ly)) {
         openPinned9Years();
         return;
@@ -3905,7 +3929,7 @@
         return;
       }
 
-      // 1. Check Bride & Groom at the altar!
+      // 1. (캐릭터 터치는 위에서 처리) 남은 영역은 예전과 같게 둔다
       const doorCenterX = Math.round(LW * 0.5064);
       const altarY = Math.round(LH * 0.25);
       if (Math.abs(lx - doorCenterX) < 72 && ly > altarY - 145 && ly < altarY + 32) {
