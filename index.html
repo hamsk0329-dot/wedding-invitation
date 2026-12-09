@@ -1974,14 +1974,18 @@
 
     function draw64BitGuestSprite(ctx, x, y, cfg, frame = 0) {
       const isFemale = !cfg || cfg.gender !== "male";
-      const sprite = getGuestSpriteImg(cfg);
-      if (!sprite || !sprite.complete || !sprite.naturalWidth) {
+      let sprite = getGuestSpriteImg(cfg);
+      if (cfg && cfg.sdFace && cfg.sdFace.hair) sprite = sdTintedSprite(sprite, cfg.sdFace.hair);
+      const isCanvas = sprite && sprite instanceof HTMLCanvasElement;
+      const spriteW = sprite ? (isCanvas ? sprite.width : sprite.naturalWidth) : 0;
+      const spriteH = sprite ? (isCanvas ? sprite.height : sprite.naturalHeight) : 0;
+      if (!spriteW || !spriteH || (!isCanvas && !sprite.complete)) {
         draw8BitPerson(ctx, x, y, cfg, frame, false, false, "");
         return;
       }
       const bob = (frame % 2 === 1) ? -1.5 : 0;
       const gh = 45;
-      const gw = Math.round(gh * (sprite.naturalWidth / sprite.naturalHeight));
+      const gw = Math.round(gh * (spriteW / spriteH));
       // Fractional (not rounded) position keeps the sprite exactly centred on x:
       // rounding 25/2 to 12 shifted every character +0.5px right.
       const dx = x - gw / 2;
@@ -3712,6 +3716,51 @@
       SD_HEAD_CACHE.set(key, c);
       return c;
     }
+    // 사진에서 읽은 머리색에 맞춰 스프라이트의 머리칼(어깨로 흐르는 부분)만 같은 계열로 물들인다.
+    // (얼굴은 SD 헤드가 덮으므로, 남는 머리칼이 다른 색이면 이질감이 생기기 때문)
+    const SD_SPRITE_CACHE = new Map();
+    function sdSpriteFor(sprite) {
+      return sprite;
+    }
+    function sdTintedSprite(sprite, hairHex) {
+      if (!sprite || !sprite.complete || !sprite.naturalWidth || !hairHex) return sprite;
+      const key = (sprite.src || sprite.currentSrc || "sprite") + "|" + hairHex + "|" + sprite.naturalWidth;
+      if (SD_SPRITE_CACHE.has(key)) return SD_SPRITE_CACHE.get(key);
+      let out = sprite;
+      try {
+        const c = document.createElement("canvas");
+        c.width = sprite.naturalWidth; c.height = sprite.naturalHeight;
+        const g = c.getContext("2d", { willReadFrequently: true });
+        g.drawImage(sprite, 0, 0);
+        const img = g.getImageData(0, 0, c.width, c.height);
+        const d = img.data;
+        const hc = parseInt(String(hairHex).replace("#", ""), 16);
+        const tr = (hc >> 16) & 255, tg = (hc >> 8) & 255, tb = hc & 255;
+        const limitY = Math.round(c.height * 0.58);
+        for (let y = 0; y < limitY; y++) {
+          for (let x = 0; x < c.width; x++) {
+            const i = (y * c.width + x) * 4;
+            if (d[i + 3] < 30) continue;
+            const r = d[i], g2 = d[i + 1], b = d[i + 2];
+            const mx = Math.max(r, g2, b), mn = Math.min(r, g2, b);
+            const v = mx / 255, s = mx ? (mx - mn) / mx : 0;
+            // 갈색 머리칼 범위(어두운 갈색 · 따뜻한 채도)만
+            if (v > 0.07 && v < 0.56 && s > 0.24 && r >= g2 && g2 >= b && (r - b) > 12) {
+              const t = Math.min(1, Math.max(0, (v - 0.07) / 0.49));
+              const f = 0.62 + 0.62 * t;
+              d[i] = Math.min(255, Math.round(tr * f));
+              d[i + 1] = Math.min(255, Math.round(tg * f));
+              d[i + 2] = Math.min(255, Math.round(tb * f));
+            }
+          }
+        }
+        g.putImageData(img, 0, 0);
+        out = c;
+      } catch (_) { return sprite; }
+      SD_SPRITE_CACHE.set(key, out);
+      return out;
+    }
+
     function drawSdHead(ctx, x, y, w, h, f) {
       const c = sdHeadCanvas(f);
       const prev = ctx.imageSmoothingEnabled;
