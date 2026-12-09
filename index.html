@@ -4471,11 +4471,6 @@
         outline(back, 1.9);
       }
 
-      // ---------- 목 ----------
-      g.beginPath();
-      g.ellipse(32, chinY + 3, 8, 9, 0, 0, Math.PI * 2);
-      g.fillStyle = skinD;
-      g.fill();
 
       // ---------- 얼굴형 ----------
       const jawF = 0.46 + 0.42 * jawT;
@@ -4679,7 +4674,7 @@
 
       // ---------- 앞머리 (정수리) ----------
       const crownBaseY = faceTop + faceH * 0.30;
-      const crownR = hw + (isMale ? 1.0 : 1.8);
+      const crownR = hw + (isMale ? 0.4 : 1.8);
       const crown = new Path2D();
       crown.ellipse(32, crownBaseY, crownR, crownR * 1.02, 0, Math.PI, Math.PI * 2);
       if (ff.bangs === false) {
