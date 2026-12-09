@@ -5996,13 +5996,22 @@
                 try { bgm.player.seekTo(0, true); if (bgm.on) bgm.player.playVideo(); } catch (_) {}
               }
             },
-            onError: function () {
+            onError: function (ev) {
+              // 101/150/100 = 임베드 재생 불가(영구). 그 밖의 오류는 일시적일 수 있어
+              // 버튼을 잠그지 않고 다음 탭에서 한 번 더 재생을 시도한다.
+              const code = ev && ev.data;
               bgmBtn.dataset.state = "error";
-              bgm.failed = true;
-              bgm.on = false;
-              bgm.wantOn = false;
-              bgmRenderUI();
-              bgmBtn.disabled = true;
+              bgmBtn.dataset.err = String(code);
+              if (code === 101 || code === 150 || code === 100) {
+                bgm.failed = true;
+                bgm.on = false;
+                bgm.wantOn = false;
+                bgmRenderUI();
+                bgmBtn.disabled = true;
+              } else {
+                bgm.on = false;
+                bgmRenderUI();
+              }
             }
           }
         });
