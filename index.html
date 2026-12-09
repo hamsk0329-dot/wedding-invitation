@@ -4802,15 +4802,21 @@
   // ---------- 뒤머리 ----------
   if (style !== "short") {
     const bw = hw + 4.0;
+    // 뒤머리는 턱 아래에서 둥글게 끝내고, 가운데는 목이 보이도록 아치로 비운다.
+    // (예전에는 lockEnd(78)까지 채워 캔버스(높이 68) 아래로 잘리면서
+    //  턱·목 위에 검은 가로 막대가 남았다.)
+    const hbSide = Math.min(lockEnd - 3, chinY + 2);
+    const hbMid = chinY - 1.2;
     const back = new Path2D();
     back.moveTo(cx - bw, faceTop - 5);
-    back.bezierCurveTo(cx - bw - 2.4, faceTop + 10, cx - bw - 1.2, lockEnd - 18, cx - bw + 1.2, lockEnd - 3);
-    back.quadraticCurveTo(cx - bw * 0.5, lockEnd + 2.4, cx, lockEnd + 1.4);
-    back.quadraticCurveTo(cx + bw * 0.5, lockEnd + 2.4, cx + bw - 1.2, lockEnd - 3);
-    back.bezierCurveTo(cx + bw + 1.2, lockEnd - 18, cx + bw + 2.4, faceTop + 10, cx + bw, faceTop - 5);
+    back.bezierCurveTo(cx - bw - 2.4, faceTop + 10, cx - bw - 1.2, hbSide - 12, cx - bw + 1.6, hbSide);
+    back.quadraticCurveTo(cx - bw * 0.62, hbSide + 0.8, cx - hw * 0.62, hbMid + 0.6);
+    back.quadraticCurveTo(cx, hbMid - 2.2, cx + hw * 0.62, hbMid + 0.6);
+    back.quadraticCurveTo(cx + bw * 0.62, hbSide + 0.8, cx + bw - 1.6, hbSide);
+    back.bezierCurveTo(cx + bw + 1.2, hbSide - 12, cx + bw + 2.4, faceTop + 10, cx + bw, faceTop - 5);
     back.bezierCurveTo(cx + bw - 3, faceTop - 17, cx - bw + 3, faceTop - 17, cx - bw, faceTop - 5);
     back.closePath();
-    const bg = g.createLinearGradient(0, faceTop - 16, 0, lockEnd);
+    const bg = g.createLinearGradient(0, faceTop - 16, 0, hbSide + 2);
     bg.addColorStop(0, hairHi);
     bg.addColorStop(0.28, hair);
     bg.addColorStop(1, hairDD);
@@ -5101,7 +5107,7 @@
   [-1, 1].forEach(dir => {
     const xo = cx + dir * (hw + 0.6);
     const lock = new Path2D();
-    const lockTo = Math.min(lockEnd - 3, chinY + (style === "short" ? 1 : 12));
+    const lockTo = Math.min(lockEnd - 3, chinY + (style === "short" ? 1 : 12), 64.5);
     lock.moveTo(cx + dir * (hw - 2.2), faceTop - 1.5);
     lock.bezierCurveTo(xo + dir * 1.5, faceTop + 8, xo + dir * 1.0, lockTo - 8, xo - dir * 0.6, lockTo);
     lock.quadraticCurveTo(xo - dir * 3.6, lockTo - 2.0, xo - dir * 3.4, lockTo - 9);
@@ -6474,11 +6480,11 @@
         "BEGIN:VEVENT",
         "UID:dongjin-seongyeong-wedding-20271030@eatonhouse",
         "DTSTAMP:20261209T000000Z",
-        "DTSTART;TZID=Asia/Seoul:20271030T120000",
-        "DTEND;TZID=Asia/Seoul:20271030T140000",
+        "DTSTART;TZID=Asia/Seoul:20271030T123000",
+        "DTEND;TZID=Asia/Seoul:20271030T143000",
         "SUMMARY:동진 ♥ 선경 결혼식",
-        "LOCATION:대전 유성구 현충원로 378 101호 이튼하우스",
-        "DESCRIPTION:김동진 ♥ 함선경 결혼식에 초대합니다. 이튼하우스 (EATON HOUSE)",
+        "LOCATION:이튼하우스 (대전 유성구 현충원로 378 101호)",
+        "DESCRIPTION:김동진 ♥ 함선경 결혼식에 초대합니다.\\n이튼하우스 (대전 유성구 현충원로 378 101호)",
         "STATUS:CONFIRMED",
         "TRANSP:OPAQUE",
         "BEGIN:VALARM",
