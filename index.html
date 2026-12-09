@@ -52,6 +52,8 @@
       width: 100%;
       height: 100%;
       display: block;
+      object-fit: contain;
+      background: #d8cdb8;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
       cursor: pointer;
@@ -2040,8 +2042,13 @@
     /* ================= TAP CHARACTER, COUPLE, OR BEOZZI ON FULLSCREEN MAP ================= */
     mapCanvas.addEventListener("click", (e) => {
       const rect = mapCanvas.getBoundingClientRect();
-      const lx = ((e.clientX - rect.left) / rect.width) * LW;
-      const ly = ((e.clientY - rect.top) / rect.height) * LH;
+      // The map keeps its aspect ratio inside the screen (object-fit: contain),
+      // so account for the letterboxing before mapping to canvas coordinates.
+      const scale = Math.min(rect.width / LW, rect.height / LH) || 1;
+      const offX = rect.left + (rect.width - LW * scale) / 2;
+      const offY = rect.top + (rect.height - LH * scale) / 2;
+      const lx = (e.clientX - offX) / scale;
+      const ly = (e.clientY - offY) / scale;
 
       // 1. Check Bride & Groom at the altar!
       const doorCenterX = Math.round(LW * 0.5064);
