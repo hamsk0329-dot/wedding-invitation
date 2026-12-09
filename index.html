@@ -3883,8 +3883,9 @@
       cx.clearRect(0, 0, c.width, c.height);
       cx.save();
       cx.translate(72, 152);
-      cx.scale(3.4, 3.4);
-      const hasPet = !!(draftAvatar.hasPet || (Array.isArray(draftAvatar.petGrid) && draftAvatar.petGrid.length > 0));
+      // 위아래로 숨 쉴 여백을 두고 그린다 (머리카락·발끝이 잘리지 않게)
+      cx.scale(2.98, 2.98);
+      const hasPet = !!(draftAvatar.hasPet || (Array.isArray(draftAvatar.petGrid) && draftAvatar.petGrid.length > 0) || draftAvatar.petSd);
       // The person always sits dead-centre; the pet stands beside them, so toggling
       // the pet or changing the outfit never moves the character.
       const px = 0;
