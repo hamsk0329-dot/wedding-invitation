@@ -426,6 +426,20 @@
       box-shadow: 0 1px 4px rgba(72, 62, 50, 0.12);
     }
 
+    /* 💌 예식 안내 · 오시는 길 — 가장 먼저 눈에 들어오는 세이지 그린 버튼 */
+    .hud-btn.hud-btn-info {
+      background: #5b7c5c;
+      color: #fffdf9;
+      border-color: #3f5a41;
+      padding: 6px 13px;
+      letter-spacing: 0.2px;
+      box-shadow: 0 3px 11px rgba(45, 66, 46, 0.30), 0 0 0 3px rgba(255, 255, 255, 0.55);
+    }
+    .hud-btn.hud-btn-info:active {
+      background: #4b6a4c;
+      box-shadow: 0 1px 4px rgba(45, 66, 46, 0.25);
+    }
+
     /* BGM 음소거 토글 (상단 바 오른쪽 끝) */
     .hud-bgm {
       padding: 4px 7px;
@@ -795,21 +809,26 @@
     }
     .ig-post-photo {
       width: 100%;
-      max-height: 300px;
+      max-height: 250px;
+      max-width: 340px;
+      margin: 0 auto 10px;
       overflow: hidden;
       border-radius: 6px;
       border: 1.5px solid #cfd9cb;
       background: #f6f3eb;
-      margin-bottom: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
     .ig-post-photo img {
       width: 100%;
-      max-height: 300px;
+      max-height: 250px;
       object-fit: contain;
       display: block;
+    }
+    .ig-post-photo.multi {
+      max-width: 100%;
+      max-height: none;
     }
 
     .guest-row {
@@ -850,7 +869,7 @@
     .ig-post-photo.pinned img {
       width: auto;
       max-width: 100%;
-      max-height: 380px;
+      max-height: 320px;
       margin: 0 auto;
       border-radius: 6px;
     }
@@ -880,7 +899,7 @@
       align-items: center;
       justify-content: center;
       background: #f6f3eb;
-      height: clamp(240px, 62vw, 420px);
+      height: clamp(200px, 52vw, 280px);
     }
     .ig-car-slide img {
       max-width: 100%;
@@ -1050,7 +1069,7 @@
     }
     .ig-post-photo > video {
       width: 100%;
-      max-height: 300px;
+      max-height: 250px;
       display: block;
       background: #111;
     }
@@ -1462,6 +1481,7 @@
       .hud-title { font-size: 11.5px; }
       .hud-menu { gap: 5px; max-width: 220px; }
       .hud-btn { font-size: 10.5px; padding: 5px 7px; }
+      .hud-btn.hud-btn-info { font-size: 10.5px; padding: 5px 9px; }
       .hud-bgm { padding: 3px 6px; min-width: 26px; font-size: 13px; }
     }
   </style>
@@ -1516,7 +1536,7 @@
       <span class="hud-dday" id="dday-chip">D-DAY</span>
     </div>
     <div class="hud-menu">
-      <button class="hud-btn" id="btn-info">💌 예식</button>
+      <button class="hud-btn hud-btn-info" id="btn-info">💌 예식 안내 · 오시는 길</button>
       <button class="hud-btn" id="btn-gallery">🖼️ 갤러리</button>
       <button class="hud-btn" id="btn-list">📜 방명록</button>
       <button class="hud-btn" id="btn-quiz">🎮 퀴즈</button>
@@ -1776,7 +1796,7 @@
   <div class="modal-backdrop" id="modal-gallery">
     <div class="modal-box">
       <div class="modal-head">
-        <span>🖼️ 웨딩 갤러리</span>
+        <span id="gallery-modal-title">🖼️ 웨딩 갤러리</span>
         <button class="modal-close" data-close="modal-gallery">✕</button>
       </div>
       <div class="modal-body">
@@ -1784,7 +1804,7 @@
         <div id="gallery-grid-view">
           <div class="ig-header">
             <div>
-              <div style="font-size:13px; font-weight:700; color:var(--green-dark);">💍 동진 ♥ 선경 피드</div>
+              <div style="font-size:13px; font-weight:700; color:var(--green-dark);" id="ig-feed-title">💍 동진 ♥ 선경 피드</div>
               <div style="font-size:11px; color:#6d786c;" id="ig-post-count">게시물 0개</div>
             </div>
             <button class="px-chip" id="btn-couple-unlock" style="font-size:11px; padding:5px 9px;">🔒 신랑·신부 올리기</button>
@@ -2215,6 +2235,7 @@
     let storyMediaFallback = false;
     let editingStoryId = null;
     let editingMedia = [];
+    let editingStoryIsBeozzi = false;
     let openedStory = null;
     let activeGalleryIdx = 0;
     let selectedGuest = null;
@@ -2223,10 +2244,32 @@
 
     /* ================= D-DAY ================= */
     (function updateDday() {
-      const target = new Date("2027-10-30T00:00:00+09:00");
-      const now = new Date();
-      const diff = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
-      document.getElementById("dday-chip").textContent = diff > 0 ? `D-${diff}` : (diff === 0 ? "D-DAY" : `D+${Math.abs(diff)}`);
+      const WED = { y: 2027, m: 10, d: 30 };
+      // Asia/Seoul 기준 오늘 날짜 (연·월·일)
+      let y, m, d;
+      try {
+        const kst = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Seoul" }));
+        y = kst.getFullYear();
+        m = kst.getMonth() + 1;
+        d = kst.getDate();
+      } catch (_) {
+        const now = new Date();
+        y = now.getFullYear(); m = now.getMonth() + 1; d = now.getDate();
+      }
+      const DAY = 24 * 60 * 60 * 1000;
+      const diffDays = Math.round((Date.UTC(WED.y, WED.m - 1, WED.d) - Date.UTC(y, m - 1, d)) / DAY);
+      let label;
+      if (diffDays > 0) {
+        label = "D-" + diffDays;
+      } else if (diffDays === 0) {
+        label = "D-DAY 🤍";
+      } else if (m === WED.m && d === WED.d && y > WED.y) {
+        // 결혼기념일 당일에는 몇 주년인지 보여준다
+        label = (y - WED.y) + "주년 🤍";
+      } else {
+        label = "D+" + Math.abs(diffDays);
+      }
+      document.getElementById("dday-chip").textContent = label;
     })();
 
     /* ================= 32-BIT DETAILED PIXEL SPRITE ENGINE ================= */
@@ -3101,6 +3144,67 @@
       const w = h * (194 / 346);
       return Math.abs(lx - p.x) < w * 0.62 && ly > p.y - h * 1.06 && ly < p.y + h * 0.10;
     }
+    /* 버진로드 꽃을 포토테이블보다 앞으로!
+       배경(eaton-house-bg.png)에서 꽃·잎 부분만 떠서 테이블 스프라이트 위에 덧그린다.
+       테이블 왼쪽 아래 드레이프가 꽃을 덮던 부분이 자연스럽게 꽃 뒤로 들어간다. */
+    let aisleFlowerPatch = null;
+    const AISLE_PATCH_RECT = { x: 614, y: 441, w: 58, h: 92 };
+
+    function buildAisleFlowerPatch() {
+      if (aisleFlowerPatch || !bgLoaded) return;
+      try {
+        const R = AISLE_PATCH_RECT;
+        const c = document.createElement("canvas");
+        c.width = R.w;
+        c.height = R.h;
+        const g = c.getContext("2d", { willReadFrequently: true });
+        g.drawImage(bgImg, R.x, R.y, R.w, R.h, 0, 0, R.w, R.h);
+        const img = g.getImageData(0, 0, R.w, R.h);
+        const d = img.data;
+        const n = R.w * R.h;
+        const fol = new Uint8Array(n);
+        const petal = new Uint8Array(n);
+        for (let i = 0; i < n; i++) {
+          const r = d[i * 4] / 255, gg = d[i * 4 + 1] / 255, b = d[i * 4 + 2] / 255;
+          const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b);
+          const v = mx, s = mx ? (mx - mn) / mx : 0;
+          let hDeg = 0;
+          if (mx !== mn) {
+            if (mx === r) hDeg = 60 * (((gg - b) / (mx - mn)) % 6);
+            else if (mx === gg) hDeg = 60 * (((b - r) / (mx - mn)) + 2);
+            else hDeg = 60 * (((r - gg) / (mx - mn)) + 4);
+            if (hDeg < 0) hDeg += 360;
+          }
+          if (hDeg > 40 && hDeg < 175 && s > 0.15 && v > 0.10) fol[i] = 1;
+          if (v > 0.72 && s < 0.26) petal[i] = 1;
+        }
+        // 잎 주변의 밝은 꽃잎만 남긴다 (대리석 바닥은 떨어져 있어 빠진다)
+        const near = new Uint8Array(n);
+        const RAD = 6;
+        for (let y = 0; y < R.h; y++) {
+          for (let x = 0; x < R.w; x++) {
+            if (!fol[y * R.w + x]) continue;
+            for (let dy = -RAD; dy <= RAD; dy++) {
+              const yy = y + dy;
+              if (yy < 0 || yy >= R.h) continue;
+              for (let dx = -RAD; dx <= RAD; dx++) {
+                const xx = x + dx;
+                if (xx < 0 || xx >= R.w) continue;
+                near[yy * R.w + xx] = 1;
+              }
+            }
+          }
+        }
+        for (let i = 0; i < n; i++) {
+          d[i * 4 + 3] = (fol[i] || (petal[i] && near[i])) ? 255 : 0;
+        }
+        g.putImageData(img, 0, 0);
+        aisleFlowerPatch = { canvas: c, x0: R.x, y0: R.y, w: R.w, h: R.h };
+      } catch (_) {
+        aisleFlowerPatch = null;
+      }
+    }
+
     function drawPhotoTableProp() {
       const p = bgPoint(EGG_PHOTOTABLE.ix, EGG_PHOTOTABLE.iy);
       // 케이크와 같은 높이·같은 바닥선 (대칭)
@@ -3119,6 +3223,16 @@
         mctx.imageSmoothingEnabled = false;
         mctx.drawImage(photoTableImg, cx - w / 2, baseY - h, w, h);
         mctx.imageSmoothingEnabled = prevSmooth;
+        // 꽃이 테이블 드레이프보다 앞으로 나오게 (배경의 꽃 패치를 덧그리기)
+        if (!aisleFlowerPatch) buildAisleFlowerPatch();
+        if (aisleFlowerPatch) {
+          const m0 = bgMapping();
+          const sc = LW / m0.sw;
+          const p0 = bgPoint(aisleFlowerPatch.x0, aisleFlowerPatch.y0);
+          mctx.globalAlpha = 1;
+          mctx.drawImage(aisleFlowerPatch.canvas, Math.round(p0.x), Math.round(p0.y),
+            Math.ceil(aisleFlowerPatch.w * sc), Math.ceil(aisleFlowerPatch.h * sc));
+        }
         // 반짝임 (사진틀 유리)
         const tw = (Math.sin(tick * 0.10 + 1.4) + 1) / 2;
         mctx.globalAlpha = 0.25 + tw * 0.5;
@@ -3655,8 +3769,7 @@
 
       // 0-2. 오른쪽 창가 포토테이블 📸 → 웨딩 갤러리
       if (photoTableHit(lx, ly)) {
-        openModal("modal-gallery");
-        renderGallery();
+        openGalleryModal("main");
         return;
       }
 
@@ -3687,6 +3800,14 @@
       const bd = Math.hypot(lx - beozziActor.x, ly - (beozziActor.y - 26));
       if (bd < 44) {
         beozziActor.happyTimer = 110;
+        // 🐾 버찌를 3번 톡톡 두드리면 비밀 사진첩이 열린다 (2.5초 넘으면 처음부터)
+        const nowTap = Date.now();
+        beozziTapCount = (nowTap - beozziLastTap > 2500) ? 1 : (beozziTapCount + 1);
+        beozziLastTap = nowTap;
+        if (beozziTapCount >= 3) {
+          beozziTapCount = 0;
+          setTimeout(() => { try { openGalleryModal("beozzi"); } catch (_) {} }, 240);
+        }
         for (let k = 0; k < 6; k++) {
           heartParticles.push(Object.assign({
             x: beozziActor.x + (Math.random() * 34 - 17),
@@ -5984,7 +6105,7 @@
         buildPostCarousel(photoBox, media, st.title);
       }
 
-      document.getElementById("ig-post-title").textContent = st.title || "우리의 기록";
+      document.getElementById("ig-post-title").textContent = storyDisplayTitle(st) || (galleryMode === "beozzi" ? "🐾 버찌의 하루" : "우리의 기록");
       document.getElementById("ig-post-body").textContent = st.body || "";
       document.getElementById("ig-post-date").textContent = st.story_date || st.created_at || "";
 
@@ -5996,7 +6117,12 @@
 
     // 괘종시계를 누르면 갤러리를 열고 곷바로 '우리의 9년 요약'으로 들어간다.
     function openPinned9Years() {
+      galleryMode = "main";
       openedStoryId = null;
+      const t = document.getElementById("gallery-modal-title");
+      if (t) t.textContent = "🖼️ 웨딩 갤러리";
+      const feedTitle = document.getElementById("ig-feed-title");
+      if (feedTitle) feedTitle.textContent = "💍 동진 ♥ 선경 피드";
       renderGallery();
       openModal("modal-gallery");
       openStoryDetail(PINNED_STORY);
@@ -6011,6 +6137,22 @@
     const MEDIA_BUCKET = "wedding-media";
     const VIDEO_MAX_BYTES = 50 * 1024 * 1024;      // Supabase 무료 버킷의 파일 1개 제한
     const IMAGE_RAW_MAX = 12 * 1024 * 1024;         // 이보다 크면 2048px·q0.92 로만 줄인다
+
+    /* ---------- 🐾 우리 버찌 사진첩 (비밀 앨범) ----------
+       같은 stories 테이블을 쓰되 제목 앞에 숨김 태그를 붙여 메인 갤러리에서는
+       100% 걸러지고 버찌를 3번 톡톡 두드리면 열라는 팝업에서만 보이게 한다. */
+    const BEOZZI_TAG = "__BEOZZI__:";
+    const BEOZZI_EMPTY_MSG = "사랑스러운 우리 버찌의 추억을 담는 비밀 사진첩이에요 🐾🤎";
+    let galleryMode = "main";
+    let beozziTapCount = 0;
+    let beozziLastTap = 0;
+    function isBeozziStory(st) {
+      return String((st && st.title) || "").indexOf(BEOZZI_TAG) === 0;
+    }
+    function storyDisplayTitle(st) {
+      const t = String((st && st.title) || "");
+      return t.indexOf(BEOZZI_TAG) === 0 ? t.slice(BEOZZI_TAG.length).trim() : t;
+    }
 
     function mediaKindOf(src, hint) {
       const h = String(hint || "").toLowerCase();
@@ -6310,6 +6452,24 @@
       });
     })();
 
+    function galleryFeed() {
+      if (galleryMode === "beozzi") return stories.filter(isBeozziStory);
+      return [PINNED_STORY].concat(stories.filter(s => !isBeozziStory(s)));
+    }
+
+    function openGalleryModal(mode) {
+      galleryMode = mode === "beozzi" ? "beozzi" : "main";
+      openedStoryId = null;
+      openedStory = null;
+      resetStoryEditor();
+      const t = document.getElementById("gallery-modal-title");
+      if (t) t.textContent = galleryMode === "beozzi" ? "🐾 우리 버찌 사진첩 🤎" : "🖼️ 웨딩 갤러리";
+      const feedTitle = document.getElementById("ig-feed-title");
+      if (feedTitle) feedTitle.textContent = galleryMode === "beozzi" ? "🐾 버찌의 하루하루" : "💍 동진 ♥ 선경 피드";
+      renderGallery();
+      openModal("modal-gallery");
+    }
+
     function renderGallery() {
       const grid = document.getElementById("gallery-grid");
       const countEl = document.getElementById("ig-post-count");
@@ -6318,11 +6478,13 @@
       updateCoupleUploadUI(false);
 
       grid.innerHTML = "";
-      const feed = [PINNED_STORY].concat(stories);
-      countEl.textContent = `게시물 ${feed.length}개`;
+      const feed = galleryFeed();
+      countEl.textContent = galleryMode === "beozzi" ? `버찌 기록 ${feed.length}개` : `게시물 ${feed.length}개`;
 
       if (!feed.length) {
-        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:26px 10px; color:#6d786c; font-size:12px;">아직 올라온 웨딩 사진이 없어요.<br />신랑·신부가 첫 기록을 올릴 예정이에요 🤍</div>';
+        grid.innerHTML = galleryMode === "beozzi"
+          ? '<div style="grid-column:1/-1; text-align:center; padding:26px 14px; color:#6d786c; font-size:12px; line-height:1.7;">' + BEOZZI_EMPTY_MSG + '</div>'
+          : '<div style="grid-column:1/-1; text-align:center; padding:26px 10px; color:#6d786c; font-size:12px;">아직 올라온 웨딩 사진이 없어요.<br />신랑·신부가 첫 기록을 올릴 예정이에요 🤍</div>';
         return;
       }
 
@@ -6626,6 +6788,7 @@
     function resetStoryEditor() {
       editingStoryId = null;
       editingMedia = [];
+      editingStoryIsBeozzi = false;
       storyFiles = [];
       storyPhotos = [];
       storyMediaFallback = false;
@@ -6638,7 +6801,8 @@
       renderStoryStrip();
       updateStoryFileLabel();
       const panelTitle = document.getElementById("story-panel-title");
-      if (panelTitle) panelTitle.textContent = "➕ 신랑·신부 새 게시글 올리기";
+      if (panelTitle) panelTitle.textContent = galleryMode === "beozzi" ? "🐾 버찌 사진 추가하기" : "➕ 신랑·신부 새 게시글 올리기";
+      if (t) t.placeholder = galleryMode === "beozzi" ? "제목 (예: 버찌 산책)" : "제목 (예: 우리 첫 만남)";
       const submit = document.getElementById("btn-submit-story");
       if (submit) { submit.textContent = "게시하기"; submit.disabled = false; }
       const cancel = document.getElementById("btn-cancel-edit");
@@ -6651,19 +6815,20 @@
       if (!st || st.pinned) { showToast("이 게시글은 수정할 수 없어요"); return; }
       editingStoryId = st.id;
       editingMedia = storyMediaList(st);
+      editingStoryIsBeozzi = isBeozziStory(st);
       storyFiles = [];
       storyPhotos = [];
       storyMediaFallback = false;
       const t = document.getElementById("story-title");
       const b = document.getElementById("story-body");
       const picker = document.getElementById("story-photo");
-      if (t) t.value = st.title || "";
+      if (t) t.value = storyDisplayTitle(st);
       if (b) b.value = st.body || "";
       if (picker) picker.value = "";
       renderStoryStrip();
       updateStoryFileLabel();
       const panelTitle = document.getElementById("story-panel-title");
-      if (panelTitle) panelTitle.textContent = "✏️ 게시글 수정";
+      if (panelTitle) panelTitle.textContent = editingStoryIsBeozzi ? "✏️ 버찌 사진 수정" : "✏️ 게시글 수정";
       const submit = document.getElementById("btn-submit-story");
       if (submit) submit.textContent = "수정 저장";
       const cancel = document.getElementById("btn-cancel-edit");
@@ -6704,7 +6869,12 @@
         errEl.textContent = "신랑·신부 인증 후 올릴 수 있어요.";
         return;
       }
-      const title = document.getElementById("story-title").value.trim() || "우리의 기록";
+      const rawTitle = document.getElementById("story-title").value.trim()
+        || (editingStoryId
+          ? (editingStoryIsBeozzi ? "🐾 버찌의 하루" : "우리의 기록")
+          : (galleryMode === "beozzi" ? "🐾 버찌의 하루" : "우리의 기록"));
+      const titleTag = editingStoryId ? (editingStoryIsBeozzi ? BEOZZI_TAG : "") : (galleryMode === "beozzi" ? BEOZZI_TAG : "");
+      const title = titleTag + rawTitle;
       const body = document.getElementById("story-body").value.trim();
       const submitBtn = document.getElementById("btn-submit-story");
       const files = (storyFiles || []).slice(0, STORY_MAX_PHOTOS);
@@ -7510,9 +7680,7 @@
 
     document.getElementById("btn-info").addEventListener("click", () => openModal("modal-info"));
     document.getElementById("btn-gallery").addEventListener("click", () => {
-      openedStoryId = null;
-      renderGallery();
-      openModal("modal-gallery");
+      openGalleryModal("main");
     });
     document.getElementById("btn-list").addEventListener("click", () => openModal("modal-list"));
 
