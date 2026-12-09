@@ -8643,9 +8643,21 @@
       const t = String(row.title || "").slice(BEOZZI_LETTER_TAG.length).trim();
       if (t) BEOZZI_PINNED.title = t;
       if (row.body) BEOZZI_PINNED.body = row.body;
-      const media = storyMediaList(row);
-      if (media.length) BEOZZI_PINNED.image_data = JSON.stringify(media.map(m => ({ t: m.type, u: m.src })));
       BEOZZI_PINNED.dbId = row.id;
+      const useMedia = (raw) => {
+        const media = storyMediaList({ image_data: raw });
+        if (media.length) BEOZZI_PINNED.image_data = JSON.stringify(media.map(m => ({ t: m.type, u: m.src })));
+      };
+      if (row.image_data) { useMedia(row.image_data); return; }
+      // 목록 조회는 image_data 를 빼고 오기 때문에(행 크기) 사진은 따로 받아 온다
+      if (row.has_image && row.id) {
+        apiStoryImage(row.id).then(img => {
+          if (!img) return;
+          row.image_data = img;
+          useMedia(img);
+          try { renderGallery(); } catch (_) {}
+        }).catch(() => {});
+      }
     }
 
     function mediaKindOf(src, hint) {
