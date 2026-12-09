@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>bgm-test</title>
+<style>
+  body { font-family: sans-serif; background:#f6f4ee; padding:14px; }
+  .card { background:#fff; border:1px solid #ddd; border-radius:8px; padding:10px; margin-bottom:12px; }
+  iframe { width: 320px; height: 180px; border:0; }
+  pre { font-size: 12px; background:#faf9f4; padding:8px; border-radius:6px; }
+</style>
+</head>
+<body>
+<h1 style="font-size:15px;">BGM 후보 임베드 테스트</h1>
+<div id="host"></div>
+<pre id="log">loading…</pre>
+<script>
+const IDS = ["3V_7-7myPxM", "ZPWWel-1m80", "14abewN8SEU"];
+const log = {};
+const logEl = document.getElementById("log");
+function flush() { logEl.textContent = JSON.stringify(log, null, 2); window.BGM_DONE = Object.keys(log).length >= IDS.length; }
+window.onYouTubeIframeAPIReady = function () {
+  IDS.forEach((id, i) => {
+    log[id] = { state: "init" };
+    const card = document.createElement("div");
+    card.className = "card";
+    const holder = document.createElement("div");
+    holder.id = "p" + i;
+    card.appendChild(holder);
+    document.getElementById("host").appendChild(card);
+    new YT.Player("p" + i, {
+      videoId: id,
+      height: "180",
+      width: "320",
+      playerVars: { autoplay: 0, controls: 1, playsinline: 1, origin: location.origin },
+      events: {
+        onReady: (e) => { log[id].ready = true; flush(); try { e.target.mute(); e.target.playVideo(); } catch (err) { log[id].playErr = String(err); flush(); } },
+        onStateChange: (e) => { log[id].state = e.data; log[id].states = (log[id].states || []).concat([e.data]); flush(); },
+        onError: (e) => { log[id].error = e.data; flush(); }
+      }
+    });
+  });
+};
+const s = document.createElement("script");
+s.src = "https://www.youtube.com/iframe_api";
+document.head.appendChild(s);
+setTimeout(() => { log.timeout = true; flush(); }, 20000);
+</script>
+</body>
+</html>
