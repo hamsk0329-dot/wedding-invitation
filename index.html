@@ -1658,9 +1658,9 @@
       // Crisp 24x24 (or 16x16) selfie pixelGrid head overlay if uploaded
       // Chibi pixel head (oval silhouette + 1px outline) instead of a photo square
       if (cfg && Array.isArray(cfg.pixelGrid) && cfg.pixelGrid.length) {
-        const fSize = 21;
+        const fSize = 24;
         const fx = Math.round(x - fSize / 2);
-        const fy = dy + 1;
+        const fy = dy + 0.5;
         drawPixelGridArt(ctx, fx, fy, fSize, fSize, cfg.pixelGrid, { head: true });
       }
     }
@@ -2757,16 +2757,41 @@
     // Draws a colour grid (any dim, old rgb() or new hex cells) as crisp blocks
     // and paints a computed 1px #3b2820 outline around the silhouette.
     // opts.head clips to the chibi oval (also fixes older square photo grids);
-    // opts.outline=false skips the outline where the grid is drawn over a face.
+    // opts.pet rounds legacy square pet photos; opts.outline=false skips the rim.
     const PX_HEAD_MASK_CACHE = {};
+    const PX_ART_CACHE = new WeakMap();
     function pxHeadMaskCached(dim) {
       if (!PX_HEAD_MASK_CACHE[dim]) PX_HEAD_MASK_CACHE[dim] = pxHeadMask(dim);
       return PX_HEAD_MASK_CACHE[dim];
     }
 
+    function pxBuildGridCanvas(grid, dim, headMask, petMask, outline) {
+      const cv = document.createElement("canvas");
+      cv.width = dim; cv.height = dim;
+      const g = cv.getContext("2d");
+      const on = (r, c) => r >= 0 && r < dim && c >= 0 && c < dim && !!grid[r * dim + c] &&
+        (!headMask || headMask[r * dim + c]) && (!petMask || petMask[r * dim + c]);
+      if (outline) {
+        g.fillStyle = PX_OUTLINE;
+        for (let r = 0; r < dim; r++) {
+          for (let c = 0; c < dim; c++) {
+            if (on(r, c)) continue;
+            if (on(r - 1, c) || on(r + 1, c) || on(r, c - 1) || on(r, c + 1)) g.fillRect(c, r, 1, 1);
+          }
+        }
+      }
+      for (let r = 0; r < dim; r++) {
+        for (let c = 0; c < dim; c++) {
+          if (!on(r, c)) continue;
+          g.fillStyle = grid[r * dim + c];
+          g.fillRect(c, r, 1, 1);
+        }
+      }
+      return cv;
+    }
+
     function drawPixelGridArt(ctx, x, y, w, h, grid, opts) {
       const dim = Math.max(1, Math.round(Math.sqrt(grid.length)));
-      const sx = w / dim, sy = h / dim;
       const headMask = (opts && opts.head && dim >= 16) ? pxHeadMaskCached(dim) : null;
       let petMask = null;
       if (opts && opts.pet && dim >= 14) {
@@ -2774,30 +2799,17 @@
         for (let i = 0; i < grid.length; i++) if (grid[i]) on++;
         if (on / grid.length > 0.92) petMask = pxSuperellipseMask(dim, 3.2, 0);
       }
-      const painted = (r, c) => r >= 0 && r < dim && c >= 0 && c < dim && !!grid[r * dim + c] && (!headMask || headMask[r * dim + c]) && (!petMask || petMask[r * dim + c]);
-      const filled = painted;
-      if (!opts || opts.outline !== false) {
-        ctx.fillStyle = PX_OUTLINE;
-        for (let r = 0; r < dim; r++) {
-          for (let c = 0; c < dim; c++) {
-            if (filled(r, c)) continue;
-            if (filled(r - 1, c) || filled(r + 1, c) || filled(r, c - 1) || filled(r, c + 1)) {
-              ctx.fillRect(x + c * sx - 0.12, y + r * sy - 0.12, sx + 0.24, sy + 0.24);
-            }
-          }
-        }
+      const outline = !opts || opts.outline !== false;
+      const key = (headMask ? "h" : "") + (petMask ? "p" : "") + (outline ? "o" : "n");
+      let entry = PX_ART_CACHE.get(grid);
+      if (!entry || entry.key !== key) {
+        entry = { key: key, canvas: pxBuildGridCanvas(grid, dim, headMask, petMask, outline) };
+        PX_ART_CACHE.set(grid, entry);
       }
-      for (let r = 0; r < dim; r++) {
-        for (let c = 0; c < dim; c++) {
-          const i = r * dim + c;
-          const v = grid[i];
-          if (!v) continue;
-          if (headMask && !headMask[i]) continue;
-          if (petMask && !petMask[i]) continue;
-          ctx.fillStyle = v;
-          ctx.fillRect(x + c * sx, y + r * sy, sx + 0.3, sy + 0.3);
-        }
-      }
+      const prev = ctx.imageSmoothingEnabled;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(entry.canvas, x, y, w, h);
+      ctx.imageSmoothingEnabled = prev;
     }
 
     /* ================= AVATAR CUSTOMIZER & SELFIE PIXELIZER ================= */
