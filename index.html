@@ -4499,9 +4499,7 @@
       // ---------- 얼굴 명암 · 볼터치 ----------
       const cheekY = mouthY - 4;
       g.save();
-      g.beginPath();
-      g.rect(0, 0, SD_HEAD_W, SD_HEAD_H);
-      g.clip();
+      g.clip(face);
       // 이마 하이라이트
       const hl = g.createRadialGradient(32, faceTop + 4, 1, 32, faceTop + 4, hw * 0.95);
       hl.addColorStop(0, sdAlpha(skinL, 0.55));
@@ -4663,19 +4661,22 @@
       }
 
       // ---------- 앞머리 (정수리) ----------
+      const crownBaseY = faceTop + faceH * 0.30;
+      const crownR = hw + 2.4;
       const crown = new Path2D();
-      crown.moveTo(32 - hw - 2.6, faceTop + faceH * 0.32);
-      crown.bezierCurveTo(32 - hw - 3.2, 10, 32 + hw + 3.2, 10, 32 + hw + 2.6, faceTop + faceH * 0.32);
+      crown.ellipse(32, crownBaseY, crownR, crownR * 1.02, 0, Math.PI, Math.PI * 2);
       if (ff.bangs === false) {
-        crown.bezierCurveTo(32 + hw * 0.85, faceTop + faceH * 0.16, 32 + hw * 0.42, faceTop - 2.5, 32 + 1.2, faceTop - 1.6);
-        crown.bezierCurveTo(32 - hw * 0.42, faceTop - 2.5, 32 - hw * 0.85, faceTop + faceH * 0.16, 32 - hw - 2.6, faceTop + faceH * 0.32);
+        // 가르마: 이마를 드러내는 두 갈래
+        crown.bezierCurveTo(32 + hw * 0.74, crownBaseY - 1.5, 32 + hw * 0.34, faceTop - 1.5, 32 + 0.8, faceTop + 0.5);
+        crown.bezierCurveTo(32 - hw * 0.34, faceTop - 1.5, 32 - hw * 0.74, crownBaseY - 1.5, 32 - crownR, crownBaseY);
       } else {
-        crown.bezierCurveTo(32 + hw * 0.92, faceTop + faceH * 0.28, 32 + hw * 0.45, faceTop + faceH * 0.13, 32 + hw * 0.10, faceTop + faceH * 0.20);
-        crown.bezierCurveTo(32 - hw * 0.30, faceTop + faceH * 0.26, 32 - hw * 0.55, faceTop + faceH * 0.05, 32 - hw - 1.6, faceTop + faceH * 0.24);
+        // 앞머리: 눈썹 위로 살짝 내려오는 뱅 (가운데가 자연스럽게 갈라짐)
+        crown.bezierCurveTo(32 + hw * 0.82, crownBaseY, 32 + hw * 0.40, faceTop + faceH * 0.10, 32 + hw * 0.04, faceTop + faceH * 0.16);
+        crown.bezierCurveTo(32 - hw * 0.34, faceTop + faceH * 0.21, 32 - hw * 0.66, faceTop + faceH * 0.04, 32 - crownR, crownBaseY);
       }
       crown.closePath();
-      const cg = g.createLinearGradient(32 - hw, 8, 32 + hw, faceTop + faceH * 0.35);
-      cg.addColorStop(0, sdMixHex(hair, "#ffffff", 0.16));
+      const cg = g.createLinearGradient(0, crownBaseY - crownR, 0, crownBaseY);
+      cg.addColorStop(0, sdMixHex(hair, "#ffffff", 0.20));
       cg.addColorStop(0.55, hair);
       cg.addColorStop(1, hairD);
       g.fillStyle = cg;
@@ -4684,12 +4685,12 @@
 
       // ---------- 옆머리 (얼굴을 감싸는 머리카락) ----------
       [-1, 1].forEach(dir => {
-        const xo = 32 + dir * (hw + 2.2);
+        const xo = 32 + dir * (hw + 1.4);
         const lock = new Path2D();
-        lock.moveTo(32 + dir * hw * 0.92, faceTop - 1.5);
-        lock.bezierCurveTo(xo + dir * 2.4, faceTop + 10, xo + dir * 2.6, lockEnd - 14, xo - dir * 1.6, lockEnd - 0.5);
-        lock.quadraticCurveTo(xo - dir * 8, lockEnd - 3, xo - dir * 6.8, lockEnd - 18);
-        lock.bezierCurveTo(xo - dir * 5.4, faceTop + 14, xo - dir * 4.4, faceTop + 4, 32 + dir * hw * 0.42, faceTop + 1.5);
+        lock.moveTo(32 + dir * hw * 0.62, faceTop + 1.0);
+        lock.bezierCurveTo(xo + dir * 1.4, faceTop + 9, xo + dir * 1.8, lockEnd - 12, xo - dir * 1.2, lockEnd - 0.5);
+        lock.quadraticCurveTo(xo - dir * 6.6, lockEnd - 2.5, xo - dir * 5.8, lockEnd - 17);
+        lock.bezierCurveTo(xo - dir * 4.2, faceTop + 13, xo - dir * 3.4, faceTop + 3, 32 + dir * hw * 0.26, faceTop + 0.2);
         lock.closePath();
         const lg = g.createLinearGradient(32 + dir * (hw - 4), 0, 32 + dir * (hw + 3), 0);
         lg.addColorStop(0, hair);
@@ -4701,18 +4702,18 @@
 
       // ---------- 머리카락 광택 ----------
       g.save();
-      g.globalAlpha = 0.55;
-      g.strokeStyle = sdAlpha(hairHi, 0.85);
-      g.lineWidth = 2.4;
+      g.globalAlpha = 0.5;
+      g.strokeStyle = sdAlpha(hairHi, 0.9);
+      g.lineWidth = 2.2;
       g.beginPath();
-      g.moveTo(32 - hw * 0.72, faceTop - 0.5);
-      g.quadraticCurveTo(32 - hw * 0.30, 8.5, 32 + hw * 0.26, 11.5);
+      g.moveTo(32 - hw * 0.62, crownBaseY - crownR * 0.58);
+      g.quadraticCurveTo(32 - hw * 0.18, crownBaseY - crownR * 0.98, 32 + hw * 0.34, crownBaseY - crownR * 0.80);
       g.stroke();
-      g.globalAlpha = 0.32;
-      g.lineWidth = 1.5;
+      g.globalAlpha = 0.28;
+      g.lineWidth = 1.4;
       g.beginPath();
-      g.moveTo(32 - hw * 0.95, faceTop + 1.5);
-      g.quadraticCurveTo(32 - hw * 0.68, 13, 32 - hw * 0.42, 14.5);
+      g.moveTo(32 - hw * 0.86, crownBaseY - crownR * 0.30);
+      g.quadraticCurveTo(32 - hw * 0.62, crownBaseY - crownR * 0.66, 32 - hw * 0.34, crownBaseY - crownR * 0.74);
       g.stroke();
       g.restore();
 
