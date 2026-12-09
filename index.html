@@ -976,6 +976,189 @@
       object-fit: cover;
       background: #fff;
     }
+    .story-thumb-wrap {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 auto;
+    }
+    .story-thumb-wrap .story-thumb { width: 100%; height: 100%; display: block; }
+    .story-thumb-wrap .story-thumb-del {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid #b9c7b3;
+      background: #fffdf9;
+      color: #c95b5b;
+      font-size: 9px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      cursor: pointer;
+      z-index: 2;
+    }
+    .story-thumb-wrap .story-thumb-play {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 14px;
+      color: #fffdf9;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+      pointer-events: none;
+    }
+
+    /* 영상 썸네일 · 슬라이드 */
+    .ig-tile video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background: #1b1b1b;
+      pointer-events: none;
+    }
+    .ig-tile-play {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      min-width: 32px;
+      height: 32px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(20, 20, 20, 0.58);
+      color: #fffdf9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      letter-spacing: 0.4px;
+      pointer-events: none;
+    }
+    .ig-car-slide video {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      display: block;
+      background: #111;
+    }
+    .ig-post-photo > video {
+      width: 100%;
+      max-height: 300px;
+      display: block;
+      background: #111;
+    }
+    .ig-post-photo.multi { background: transparent; }
+
+    /* 전체화면 라이트박스 (원본 화질 · 핀치/더블탭 확대) */
+    #media-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: rgba(10, 10, 10, 0.95);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    #media-lightbox.open { display: flex; }
+    #media-lightbox .lb-stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #media-lightbox img.lb-media {
+      max-width: 100vw;
+      max-height: 100vh;
+      width: auto;
+      height: auto;
+      display: block;
+      transform-origin: center center;
+      will-change: transform;
+      -webkit-user-drag: none;
+      cursor: zoom-in;
+    }
+    #media-lightbox img.lb-media.zoomed { cursor: grab; }
+    #media-lightbox video.lb-media {
+      max-width: 100vw;
+      max-height: 100vh;
+      width: auto;
+      height: auto;
+      display: block;
+      background: #000;
+    }
+    #media-lightbox .lb-close {
+      position: absolute;
+      top: calc(10px + env(safe-area-inset-top, 0px));
+      right: 12px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.4px solid rgba(255, 255, 255, 0.45);
+      background: rgba(0, 0, 0, 0.45);
+      color: #fffdf9;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 4;
+    }
+    #media-lightbox .lb-count {
+      position: absolute;
+      top: calc(20px + env(safe-area-inset-top, 0px));
+      left: 16px;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 4;
+    }
+    #media-lightbox .lb-hint {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      text-align: center;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 10.5px;
+      line-height: 1.4;
+      pointer-events: none;
+      z-index: 4;
+    }
+    #media-lightbox .lb-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.2px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fffdf9;
+      font-size: 20px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 4;
+    }
+    #media-lightbox .lb-nav.prev { left: 10px; }
+    #media-lightbox .lb-nav.next { right: 10px; }
+    #media-lightbox .lb-nav[hidden] { display: none; }
+    body.lb-open { overflow: hidden; }
 
     /* 갤러리 모달은 사진이 크게 보이도록 넓고 길게 */
     #modal-gallery .modal-box {
@@ -1613,7 +1796,10 @@
         <div id="gallery-post-view" style="display:none;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <button class="px-chip" id="btn-ig-back" style="font-size:11.5px; padding:5px 10px;">← 갤러리 목록으로</button>
-            <button class="px-chip" id="btn-ig-delete" style="color:#c95b5b; font-size:11px; padding:4px 9px;">🗑️ 삭제</button>
+            <div style="display:flex; gap:6px;">
+              <button class="px-chip" id="btn-ig-edit" style="color:#2f5b3a; font-size:11px; padding:4px 9px;">✏️ 수정</button>
+              <button class="px-chip" id="btn-ig-delete" style="color:#c95b5b; font-size:11px; padding:4px 9px;">🗑️ 삭제</button>
+            </div>
           </div>
           <div class="ig-post-photo" id="ig-post-photo"></div>
           <div style="font-size:13.5px; font-weight:700; color:var(--green-dark); margin-bottom:4px;" id="ig-post-title"></div>
@@ -1633,16 +1819,17 @@
 
         <!-- COUPLE-ONLY UPLOAD PANEL -->
         <div id="couple-upload-panel" style="display:none; border-top:1.5px dashed #d4cbbd; padding-top:10px; margin-top:8px;">
-          <div style="font-size:12px; font-weight:700; color:var(--green-dark); margin-bottom:6px;">➕ 신랑·신부 새 게시글 올리기</div>
+          <div id="story-panel-title" style="font-size:12px; font-weight:700; color:var(--green-dark); margin-bottom:6px;">➕ 신랑·신부 새 게시글 올리기</div>
           <input type="text" id="story-title" maxlength="40" placeholder="제목 (예: 우리 첫 만남)" style="margin-bottom:6px;" />
           <textarea id="story-body" maxlength="300" placeholder="짧은 이야기" style="min-height:58px; margin-bottom:6px;"></textarea>
           <div style="display:flex; gap:8px; align-items:center;">
             <label class="pixel-btn" style="font-size:11px; padding:7px 10px;">
-              📷 사진 선택 (최대 5장)
-              <input type="file" id="story-photo" accept="image/*" multiple style="display:none;" />
+              📷 사진·영상 선택 (최대 5개)
+              <input type="file" id="story-photo" accept="image/*,video/*" multiple style="display:none;" />
             </label>
             <button class="pixel-btn primary" id="btn-submit-story" style="flex:1; font-size:12px; padding:8px;">게시하기</button>
           </div>
+          <button class="px-chip" id="btn-cancel-edit" type="button" style="display:none; margin-top:6px; font-size:10.5px; padding:4px 9px;">↩︎ 수정 취소</button>
           <div id="story-photo-strip" class="story-thumb-strip"></div>
           <div id="story-file-name" style="font-size:11px; color:#47614a; margin-top:4px;"></div>
           <div class="error-msg" id="story-upload-err" style="margin-top:4px;"></div>
@@ -1702,6 +1889,16 @@
   </div>
 
   <div class="px-toast" id="px-toast" role="status" aria-live="polite"></div>
+
+  <!-- 전체화면 미디어 라이트박스 (원본 화질 확대 보기) -->
+  <div id="media-lightbox" aria-hidden="true">
+    <span class="lb-count" id="lb-count"></span>
+    <button class="lb-close" id="lb-close" type="button" aria-label="닫기">✕</button>
+    <button class="lb-nav prev" id="lb-prev" type="button" aria-label="이전 사진">‹</button>
+    <button class="lb-nav next" id="lb-next" type="button" aria-label="다음 사진">›</button>
+    <div class="lb-stage" id="lb-stage"></div>
+    <div class="lb-hint" id="lb-hint">두 번 탭하거나 핀치하면 확대할 수 있어요</div>
+  </div>
 
   <script>
     /* ================= STATE & INIT DATA ================= */
@@ -2014,6 +2211,11 @@
       petSd: null
     };
     let storyPhotos = [];
+    let storyFiles = [];
+    let storyMediaFallback = false;
+    let editingStoryId = null;
+    let editingMedia = [];
+    let openedStory = null;
     let activeGalleryIdx = 0;
     let selectedGuest = null;
     let groupPhotoMode = false;
@@ -5752,30 +5954,34 @@
     }
 
     async function openStoryDetail(st) {
+      openedStory = st;
+      resetStoryEditor();
       openedStoryId = st.pinned ? null : st.id;
       document.getElementById("gallery-grid-view").style.display = "none";
       document.getElementById("gallery-post-view").style.display = "block";
       document.getElementById("couple-upload-panel").style.display = "none";
 
       const photoBox = document.getElementById("ig-post-photo");
-      let photos = storyPhotoList(st);
-      if (!photos.length && st.id && st.has_image) {
+      let media = storyMediaList(st);
+      if (!media.length && st.id && st.has_image) {
         photoBox.innerHTML = '<div style="padding:22px; text-align:center; color:#5a6b59; font-size:12px;">사진 불러오는 중...</div>';
         try {
           const img = await apiStoryImage(st.id);
           if (img) {
             st.image_data = img;
-            photos = storyPhotoList(st);
+            media = storyMediaList(st);
           }
         } catch (_) {}
       }
       if (st.pinned && st.cover) {
         photoBox.className = "ig-post-photo pinned";
-        photoBox.innerHTML = `<img src="${st.cover}" alt="${escapeHtml(st.title)}" />`;
+        photoBox.innerHTML = `<img src="${st.cover}" alt="${escapeHtml(st.title)}" data-lb-single="1" style="cursor:zoom-in;" />`;
+        const coverImg = photoBox.querySelector("img");
+        if (coverImg) coverImg.addEventListener("click", () => openLightbox([{ type: "image", src: st.cover }], 0));
       } else {
         photoBox.className = "ig-post-photo";
-        photoBox.classList.toggle("multi", photos.length > 1);
-        buildPostCarousel(photoBox, photos, st.title);
+        photoBox.classList.toggle("multi", media.length > 1);
+        buildPostCarousel(photoBox, media, st.title);
       }
 
       document.getElementById("ig-post-title").textContent = st.title || "우리의 기록";
@@ -5784,6 +5990,8 @@
 
       const delBtn = document.getElementById("btn-ig-delete");
       delBtn.style.display = st.pinned ? "none" : "inline-block";
+      const editBtn = document.getElementById("btn-ig-edit");
+      if (editBtn) editBtn.style.display = st.pinned ? "none" : "inline-block";
     }
 
     // 괘종시계를 누르면 갤러리를 열고 곷바로 '우리의 9년 요약'으로 들어간다.
@@ -5794,74 +6002,313 @@
       openStoryDetail(PINNED_STORY);
     }
 
-    /* ---------- 인스타그램형 멀티 포토 ----------
-       한 게시글에 사진을 최대 5장까지 올린다. 여러 장이면 image_data 에 JSON 배열
-       ([ "data:image/jpeg;...", ... ]) 로 저장하고, 예전 한 장짜리 글은 문자열
-       그대로 읽어 그대로 보여준다 (완전 하위 호환). */
+    /* ---------- 인스타그램형 멀티 미디어 ----------
+       한 게시글에 사진·영상을 최대 5개까지 올린다. 새 파일은 Supabase Storage
+       (wedding-media 버킷)에 원본 화질로 올리고 공개 URL 만 image_data 에
+       [{"t":"image"|"video","u":"https://..."}, ...] 로 저장한다.
+       예전 data: URL · 로컬 파일명(nine-years-cover.jpg) · 문자열 배열도 그대로 읽는다. */
     const STORY_MAX_PHOTOS = 5;
-    function storyPhotoList(st) {
+    const MEDIA_BUCKET = "wedding-media";
+    const VIDEO_MAX_BYTES = 50 * 1024 * 1024;      // Supabase 무료 버킷의 파일 1개 제한
+    const IMAGE_RAW_MAX = 12 * 1024 * 1024;         // 이보다 크면 2048px·q0.92 로만 줄인다
+
+    function mediaKindOf(src, hint) {
+      const h = String(hint || "").toLowerCase();
+      if (h.indexOf("video") >= 0) return "video";
+      const s = String(src || "");
+      if (/^data:video\//i.test(s)) return "video";
+      if (/\.(mp4|m4v|mov|webm|ogv|3gp)(\?|#|$)/i.test(s)) return "video";
+      return "image";
+    }
+
+    function storyMediaList(st) {
       const raw = st && (st.image_data || st.photo);
       if (!raw) return [];
       const s = String(raw).trim();
+      let arr = null;
       if (s.charAt(0) === "[") {
         try {
-          const arr = JSON.parse(s);
-          if (Array.isArray(arr)) return arr.filter(x => typeof x === "string" && x.length > 20);
+          const v = JSON.parse(s);
+          if (Array.isArray(v)) arr = v;
         } catch (_) {}
       }
-      return s ? [s] : [];
+      if (!arr) arr = [s];
+      const out = [];
+      arr.forEach(it => {
+        if (it && typeof it === "object") {
+          const u = it.u || it.url || it.src || "";
+          if (typeof u === "string" && u.length > 8) {
+            out.push({ type: mediaKindOf(u, it.t || it.type), src: u });
+          }
+        } else if (typeof it === "string" && it.trim().length > 8) {
+          out.push({ type: mediaKindOf(it, ""), src: it.trim() });
+        }
+      });
+      return out;
+    }
+    // 하위 호환: 주소 문자열만 필요한 곳을 위해 남겨 둔다.
+    function storyPhotoList(st) {
+      return storyMediaList(st).map(m => m.src);
     }
 
-    function buildPostCarousel(box, photos, title) {
-      if (!photos.length) {
+    function mediaSlideHtml(m, alt, i) {
+      const src = escapeHtml(m.src);
+      if (m.type === "video") {
+        return `<video src="${src}" controls playsinline preload="metadata" controlslist="nodownload"></video>`;
+      }
+      return `<img src="${src}" alt="${alt} ${i + 1}" data-lb-index="${i}" loading="lazy" />`;
+    }
+
+    function buildPostCarousel(box, media, title) {
+      if (!media.length) {
         box.innerHTML = `<div style="padding:22px; text-align:center; color:#5a6b59; font-size:13px; line-height:1.5;">💍 ${escapeHtml(title || "동진 ♥ 선경")}</div>`;
         return;
       }
-      if (photos.length === 1) {
-        box.innerHTML = `<img src="${photos[0]}" alt="${escapeHtml(title || "")}" />`;
-        return;
-      }
       const alt = escapeHtml(title || "웨딩 사진");
-      box.innerHTML = `
+      if (media.length === 1) {
+        box.innerHTML = mediaSlideHtml(media[0], alt, 0);
+      } else {
+        box.innerHTML = `
         <div class="ig-carousel">
           <div class="ig-car-track" id="ig-car-track">
-            ${photos.map((src, i) => `<div class="ig-car-slide"><img src="${src}" alt="${alt} ${i + 1}" /></div>`).join("")}
+            ${media.map((m, i) => `<div class="ig-car-slide">${mediaSlideHtml(m, alt, i)}</div>`).join("")}
           </div>
           <button class="ig-car-btn prev" id="ig-car-prev" type="button" aria-label="이전 사진">‹</button>
           <button class="ig-car-btn next" id="ig-car-next" type="button" aria-label="다음 사진">›</button>
-          <span class="ig-car-count" id="ig-car-count">1/${photos.length}</span>
+          <span class="ig-car-count" id="ig-car-count">1/${media.length}</span>
           <div class="ig-car-dots" id="ig-car-dots">
-            ${photos.map((_, i) => `<span class="ig-car-dot${i === 0 ? " on" : ""}"></span>`).join("")}
+            ${media.map((_, i) => `<span class="ig-car-dot${i === 0 ? " on" : ""}"></span>`).join("")}
           </div>
         </div>`;
-      const track = box.querySelector("#ig-car-track");
-      const countEl = box.querySelector("#ig-car-count");
-      const dots = Array.from(box.querySelectorAll(".ig-car-dot"));
-      const currentIdx = () => {
-        const w = Math.max(1, track.clientWidth);
-        return Math.min(photos.length - 1, Math.max(0, Math.round(track.scrollLeft / w)));
-      };
-      const update = (idx) => {
-        if (countEl) countEl.textContent = (idx + 1) + "/" + photos.length;
-        dots.forEach((d, i) => d.classList.toggle("on", i === idx));
-      };
-      const go = (i, smooth) => {
-        const n = photos.length;
-        const idx = ((i % n) + n) % n;
-        track.scrollTo({ left: track.clientWidth * idx, behavior: smooth === false ? "auto" : "smooth" });
-        update(idx);
-      };
-      const prevBtn = box.querySelector("#ig-car-prev");
-      const nextBtn = box.querySelector("#ig-car-next");
-      if (prevBtn) prevBtn.onclick = () => go(currentIdx() - 1);
-      if (nextBtn) nextBtn.onclick = () => go(currentIdx() + 1);
-      dots.forEach((d, i) => { d.onclick = () => go(i); });
-      let raf = 0;
-      track.addEventListener("scroll", () => {
-        if (raf) return;
-        raf = requestAnimationFrame(() => { raf = 0; update(currentIdx()); });
-      }, { passive: true });
+        const track = box.querySelector("#ig-car-track");
+        const countEl = box.querySelector("#ig-car-count");
+        const dots = Array.from(box.querySelectorAll(".ig-car-dot"));
+        const currentIdx = () => {
+          const w = Math.max(1, track.clientWidth);
+          return Math.min(media.length - 1, Math.max(0, Math.round(track.scrollLeft / w)));
+        };
+        const update = (idx) => {
+          if (countEl) countEl.textContent = (idx + 1) + "/" + media.length;
+          dots.forEach((d, i) => d.classList.toggle("on", i === idx));
+        };
+        const go = (i, smooth) => {
+          const n = media.length;
+          const idx = ((i % n) + n) % n;
+          track.scrollTo({ left: track.clientWidth * idx, behavior: smooth === false ? "auto" : "smooth" });
+          update(idx);
+        };
+        const prevBtn = box.querySelector("#ig-car-prev");
+        const nextBtn = box.querySelector("#ig-car-next");
+        if (prevBtn) prevBtn.onclick = () => go(currentIdx() - 1);
+        if (nextBtn) nextBtn.onclick = () => go(currentIdx() + 1);
+        dots.forEach((d, i) => { d.onclick = () => go(i); });
+        let raf = 0;
+        track.addEventListener("scroll", () => {
+          if (raf) return;
+          raf = requestAnimationFrame(() => { raf = 0; update(currentIdx()); });
+        }, { passive: true });
+      }
+      // 사진을 누르면 전체화면 라이트박스(원본 화질)로 연다.
+      box.querySelectorAll("img[data-lb-index]").forEach(img => {
+        img.style.cursor = "zoom-in";
+        img.addEventListener("click", () => openLightbox(media, Number(img.getAttribute("data-lb-index")) || 0));
+      });
     }
+
+    /* ---------- 전체화면 라이트박스: 원본 화질 · 핀치/더블탭 확대 ---------- */
+    const lbState = { open: false, media: [], idx: 0, scale: 1, tx: 0, ty: 0, pointers: new Map(), pinchDist: 0, pinchScale: 1, drag: null, lastTapAt: 0, suppressTap: false };
+
+    function lbNodes() {
+      return {
+        el: document.getElementById("media-lightbox"),
+        stage: document.getElementById("lb-stage"),
+        count: document.getElementById("lb-count"),
+        hint: document.getElementById("lb-hint"),
+        prev: document.getElementById("lb-prev"),
+        next: document.getElementById("lb-next"),
+        close: document.getElementById("lb-close")
+      };
+    }
+
+    function lbClampPan() {
+      const nodes = lbNodes();
+      const stage = nodes.stage;
+      const node = stage && stage.firstElementChild;
+      if (!node) return;
+      const w = node.clientWidth || node.naturalWidth || 1;
+      const h = node.clientHeight || node.naturalHeight || 1;
+      const maxX = Math.max(0, (w * lbState.scale - stage.clientWidth) / 2);
+      const maxY = Math.max(0, (h * lbState.scale - stage.clientHeight) / 2);
+      lbState.tx = Math.max(-maxX, Math.min(maxX, lbState.tx));
+      lbState.ty = Math.max(-maxY, Math.min(maxY, lbState.ty));
+    }
+
+    function lbPaint() {
+      const nodes = lbNodes();
+      const node = nodes.stage && nodes.stage.firstElementChild;
+      if (!node || node.tagName !== "IMG") return;
+      lbState.scale = Math.max(1, Math.min(5, lbState.scale));
+      node.style.transform = "translate(" + lbState.tx + "px," + lbState.ty + "px) scale(" + lbState.scale + ")";
+      node.classList.toggle("zoomed", lbState.scale > 1.02);
+    }
+
+    function lbZoomAt(clientX, clientY, targetScale) {
+      const nodes = lbNodes();
+      const stage = nodes.stage;
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const s = Math.max(1, Math.min(5, targetScale));
+      if (s <= 1.02) {
+        lbState.scale = 1;
+        lbState.tx = 0;
+        lbState.ty = 0;
+      } else {
+        const k = s / (lbState.scale || 1);
+        lbState.tx = (clientX - cx) - ((clientX - cx) - lbState.tx) * k;
+        lbState.ty = (clientY - cy) - ((clientY - cy) - lbState.ty) * k;
+        lbState.scale = s;
+      }
+      lbClampPan();
+      lbPaint();
+    }
+
+    function lbRender() {
+      const nodes = lbNodes();
+      const m = lbState.media[lbState.idx];
+      if (!m || !nodes.stage) { closeLightbox(); return; }
+      lbState.scale = 1;
+      lbState.tx = 0;
+      lbState.ty = 0;
+      if (m.type === "video") {
+        nodes.stage.innerHTML = '<video class="lb-media" src="' + escapeHtml(m.src) + '" controls playsinline autoplay preload="metadata"></video>';
+      } else {
+        nodes.stage.innerHTML = '<img class="lb-media" src="' + escapeHtml(m.src) + '" alt="확대 사진" draggable="false" />';
+      }
+      const multi = lbState.media.length > 1;
+      if (nodes.count) nodes.count.textContent = multi ? (lbState.idx + 1) + " / " + lbState.media.length : "";
+      if (nodes.prev) nodes.prev.hidden = !multi;
+      if (nodes.next) nodes.next.hidden = !multi;
+      if (nodes.hint) nodes.hint.textContent = m.type === "video"
+        ? "영상은 여기서 크게 재생돼요 · ✕ 로 닫기"
+        : "두 번 탭하거나 핀치하면 확대할 수 있어요";
+      lbPaint();
+    }
+
+    function openLightbox(media, idx) {
+      const nodes = lbNodes();
+      if (!nodes.el || !nodes.stage) return;
+      const list = (media || []).filter(m => m && m.src && m.src.length > 8);
+      if (!list.length) return;
+      lbState.media = list;
+      lbState.idx = Math.max(0, Math.min(list.length - 1, Number(idx) || 0));
+      lbState.open = true;
+      nodes.el.classList.add("open");
+      nodes.el.setAttribute("aria-hidden", "false");
+      document.body.classList.add("lb-open");
+      lbRender();
+    }
+
+    function closeLightbox() {
+      const nodes = lbNodes();
+      if (!nodes.el) return;
+      lbState.open = false;
+      nodes.el.classList.remove("open");
+      nodes.el.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("lb-open");
+      if (nodes.stage) nodes.stage.innerHTML = "";
+      lbState.scale = 1;
+      lbState.tx = 0;
+      lbState.ty = 0;
+      lbState.pointers.clear();
+      lbState.drag = null;
+      lbState.pinchDist = 0;
+    }
+
+    function lbGo(delta) {
+      const n = lbState.media.length;
+      if (n < 2) return;
+      lbState.idx = ((lbState.idx + delta) % n + n) % n;
+      lbRender();
+    }
+
+    (function bindLightbox() {
+      const nodes = lbNodes();
+      if (!nodes.el || !nodes.stage || !nodes.close) return;
+      nodes.close.addEventListener("click", closeLightbox);
+      if (nodes.prev) nodes.prev.addEventListener("click", () => lbGo(-1));
+      if (nodes.next) nodes.next.addEventListener("click", () => lbGo(1));
+      nodes.stage.addEventListener("click", (e) => {
+        const node = nodes.stage.firstElementChild;
+        if (!node || node.tagName !== "IMG") return;
+        if (lbState.suppressTap) { lbState.suppressTap = false; return; }
+        const now = Date.now();
+        const dbl = (now - lbState.lastTapAt) < 320;
+        lbState.lastTapAt = now;
+        lbZoomAt(e.clientX, e.clientY, (lbState.scale > 1.02 || dbl) ? 1 : 2.2);
+      });
+      nodes.stage.addEventListener("pointerdown", (e) => {
+        lbState.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (lbState.pointers.size === 2) {
+          const pts = Array.from(lbState.pointers.values());
+          lbState.pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+          lbState.pinchScale = lbState.scale;
+          lbState.drag = null;
+        } else if (lbState.pointers.size === 1) {
+          lbState.drag = { x: e.clientX, y: e.clientY, tx: lbState.tx, ty: lbState.ty, moved: false };
+        }
+      });
+      nodes.stage.addEventListener("pointermove", (e) => {
+        if (!lbState.pointers.has(e.pointerId)) return;
+        lbState.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        const pts = Array.from(lbState.pointers.values());
+        if (pts.length === 2 && lbState.pinchDist) {
+          const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+          lbState.scale = lbState.pinchScale * (d / lbState.pinchDist);
+          lbClampPan();
+          lbPaint();
+          lbState.suppressTap = true;
+        } else if (lbState.drag && lbState.scale > 1.02) {
+          const dx = e.clientX - lbState.drag.x;
+          const dy = e.clientY - lbState.drag.y;
+          if (Math.abs(dx) + Math.abs(dy) > 5) lbState.drag.moved = true;
+          lbState.tx = lbState.drag.tx + dx;
+          lbState.ty = lbState.drag.ty + dy;
+          lbClampPan();
+          lbPaint();
+        }
+      });
+      const endPointer = (e) => {
+        const had = lbState.pointers.get(e.pointerId);
+        lbState.pointers.delete(e.pointerId);
+        if (lbState.pointers.size < 2) lbState.pinchDist = 0;
+        if (lbState.pointers.size === 0) {
+          const drag = lbState.drag;
+          lbState.drag = null;
+          if (drag && drag.moved) {
+            const dx = (had ? had.x : drag.x) - drag.x;
+            if (lbState.scale <= 1.02 && Math.abs(dx) > 48) lbGo(dx < 0 ? 1 : -1);
+            lbState.suppressTap = true;
+            setTimeout(() => { lbState.suppressTap = false; }, 60);
+          }
+        }
+      };
+      nodes.stage.addEventListener("pointerup", endPointer);
+      nodes.stage.addEventListener("pointercancel", endPointer);
+      nodes.stage.addEventListener("wheel", (e) => {
+        if (!lbState.open) return;
+        if (e.target && e.target.tagName === "VIDEO") return;
+        e.preventDefault();
+        lbZoomAt(e.clientX, e.clientY, lbState.scale * (e.deltaY < 0 ? 1.15 : 0.87));
+      }, { passive: false });
+      document.addEventListener("keydown", (e) => {
+        if (!lbState.open) return;
+        if (e.key === "Escape") { e.preventDefault(); closeLightbox(); }
+        else if (e.key === "ArrowRight") lbGo(1);
+        else if (e.key === "ArrowLeft") lbGo(-1);
+      });
+    })();
 
     function renderGallery() {
       const grid = document.getElementById("gallery-grid");
@@ -5885,7 +6332,7 @@
         tile.innerHTML = galleryTileHtml(st);
         tile.onclick = () => openStoryDetail(st);
         grid.appendChild(tile);
-        if (!storyPhotoList(st).length && st.id && st.has_image) {
+        if (!storyMediaList(st).length && st.id && st.has_image) {
           apiStoryImage(st.id).then(img => {
             if (img) {
               st.image_data = img;
@@ -5900,15 +6347,24 @@
       if (st.pinned && st.cover) {
         return `<img src="${st.cover}" alt="${escapeHtml(st.title || "우리의 기록")}" /><span class="ig-tile-pin">📌 9년 요약</span>`;
       }
-      const photos = storyPhotoList(st);
-      if (!photos.length) return `<div class="ig-tile-text">${escapeHtml(st.title || "웨딩 스토리")}</div>`;
-      const badge = photos.length > 1 ? `<span class="ig-tile-badge">❐ ${photos.length}</span>` : "";
-      return `<img src="${photos[0]}" alt="${escapeHtml(st.title || "")}" />${badge}`;
+      const media = storyMediaList(st);
+      if (!media.length) return `<div class="ig-tile-text">${escapeHtml(st.title || "웨딩 스토리")}</div>`;
+      const badge = media.length > 1 ? `<span class="ig-tile-badge">❐ ${media.length}</span>` : "";
+      const first = media[0];
+      if (first.type === "video") {
+        return `<video src="${escapeHtml(first.src)}" muted playsinline preload="metadata"></video>`
+          + `<span class="ig-tile-play">▶ 영상</span>${badge}`;
+      }
+      return `<img src="${escapeHtml(first.src)}" alt="${escapeHtml(st.title || "")}" />`
+        + (media.some(m => m.type === "video") ? `<span class="ig-tile-play" style="left:auto; right:8px; top:8px; transform:none; min-width:0; width:26px; height:26px;">▶</span>` : "")
+        + badge;
     }
     renderGallery();
 
     document.getElementById("btn-ig-back").addEventListener("click", () => {
       openedStoryId = null;
+      openedStory = null;
+      resetStoryEditor();
       renderGallery();
     });
 
@@ -5942,6 +6398,23 @@
       }
     });
 
+    document.getElementById("btn-ig-edit").addEventListener("click", () => {
+      if (!openedStory) return;
+      if (!isCoupleUnlocked()) {
+        document.getElementById("couple-auth-box").style.display = "block";
+        document.getElementById("couple-auth-err").textContent = "수정하려면 신랑·신부 비밀번호를 입력해 주세요.";
+        document.getElementById("couple-code-input").focus();
+        return;
+      }
+      startStoryEditor(openedStory);
+    });
+
+    document.getElementById("btn-cancel-edit").addEventListener("click", () => {
+      resetStoryEditor();
+      const panel = document.getElementById("couple-upload-panel");
+      if (panel) panel.style.display = "none";
+    });
+
     document.getElementById("btn-ig-delete").addEventListener("click", async () => {
       if (!openedStoryId) return;
       if (!isCoupleUnlocked()) {
@@ -5969,16 +6442,88 @@
       }
     });
 
-    // 사진 한 장을 갤러리용으로 가볍게 압축 (여러 장이어도 Supabase 행이 가볍도록)
-    function compressStoryPhoto(file) {
+    /* ---------- 원본 화질 업로드 (Supabase Storage) ---------- */
+    function storyMediaPublicUrl(path) {
+      return SUPABASE_URL + "/storage/v1/object/public/" + MEDIA_BUCKET + "/" + path;
+    }
+    function mediaExt(file, kind) {
+      const name = String((file && file.name) || "");
+      const m = name.match(/\.([A-Za-z0-9]{2,5})$/);
+      if (m) return m[1].toLowerCase();
+      const t = String((file && file.type) || "");
+      if (kind === "video") {
+        if (t.indexOf("quicktime") >= 0) return "mov";
+        if (t.indexOf("webm") >= 0) return "webm";
+        if (t.indexOf("3gpp") >= 0) return "3gp";
+        return "mp4";
+      }
+      if (t.indexOf("png") >= 0) return "png";
+      if (t.indexOf("webp") >= 0) return "webp";
+      if (t.indexOf("gif") >= 0) return "gif";
+      if (t.indexOf("avif") >= 0) return "avif";
+      return "jpg";
+    }
+    async function uploadToStorage(file, kind) {
+      const now = new Date();
+      const day = now.toISOString().slice(0, 10).replace(/-/g, "");
+      const stamp = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      const path = "stories/" + day + "/" + stamp + "." + mediaExt(file, kind);
+      const type = String(file.type || "") || (kind === "video" ? "video/mp4" : "image/jpeg");
+      const res = await fetch(SUPABASE_URL + "/storage/v1/object/" + MEDIA_BUCKET + "/" + path, {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + SUPABASE_KEY,
+          "Content-Type": type,
+          "cache-control": "public, max-age=31536000"
+        },
+        body: file
+      });
+      if (!res.ok) {
+        const txt = await res.text().catch(() => "");
+        const e = new Error("storage " + res.status + " " + txt.slice(0, 140));
+        e.status = res.status;
+        throw e;
+      }
+      return storyMediaPublicUrl(path);
+    }
+
+    // 큰 사진 · HEIC 같은 브라우저 미지원 형식만 2048px·q0.92 로 살짝만 줄인다.
+    function downscaleImage(file, maxDim, quality) {
+      return new Promise(resolve => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+            else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+          }
+          const c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          const g2 = c.getContext("2d");
+          g2.imageSmoothingEnabled = true;
+          g2.imageSmoothingQuality = "high";
+          g2.drawImage(img, 0, 0, w, h);
+          URL.revokeObjectURL(url);
+          if (c.toBlob) c.toBlob(b => resolve(b || null), "image/jpeg", quality || 0.92);
+          else resolve(null);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+        img.src = url;
+      });
+    }
+
+    // 예전처럼 DB 안에 넣는 비상용(Storage 업로드 실패 시): 1400px · q0.88
+    function dataUrlFallback(file, maxDim, quality) {
       return new Promise(resolve => {
         const r = new FileReader();
         r.onload = () => {
           const img = new Image();
           img.onload = () => {
-            const maxDim = 460;
-            let w = img.width;
-            let h = img.height;
+            let w = img.width, h = img.height;
             if (w > maxDim || h > maxDim) {
               if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
               else { w = Math.round(w * (maxDim / h)); h = maxDim; }
@@ -5986,11 +6531,8 @@
             const c = document.createElement("canvas");
             c.width = w;
             c.height = h;
-            const g2 = c.getContext("2d");
-            g2.imageSmoothingEnabled = true;
-            g2.imageSmoothingQuality = "high";
-            g2.drawImage(img, 0, 0, w, h);
-            resolve(c.toDataURL("image/jpeg", 0.55));
+            c.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL("image/jpeg", quality || 0.88));
           };
           img.onerror = () => resolve("");
           img.src = r.result;
@@ -6000,27 +6542,163 @@
       });
     }
 
-    document.getElementById("story-photo").addEventListener("change", async (e) => {
-      const files = Array.from(e.target.files || []).slice(0, STORY_MAX_PHOTOS);
-      const nameEl = document.getElementById("story-file-name");
-      const stripEl = document.getElementById("story-photo-strip");
-      if (!files.length) return;
-      nameEl.textContent = "사진 " + files.length + "장 준비 중...";
-      storyPhotos = [];
-      if (stripEl) stripEl.innerHTML = "";
-      for (let i = 0; i < files.length; i++) {
-        const data = await compressStoryPhoto(files[i]);
-        if (!data) continue;
-        storyPhotos.push(data);
-        if (stripEl) stripEl.insertAdjacentHTML("beforeend", '<img class="story-thumb" src="' + data + '" alt="사진 ' + (i + 1) + '" />');
+    async function prepareStoryMedia(file) {
+      const type = String(file.type || "");
+      const name = String(file.name || "");
+      const isVideo = type.indexOf("video/") >= 0 || /\.(mp4|m4v|mov|webm|ogv|3gp)$/i.test(name);
+      if (isVideo) {
+        if (file.size > VIDEO_MAX_BYTES) {
+          throw new Error("영상은 한 개에 50MB까지만 올릴 수 있어요. (현재 " + (file.size / 1048576).toFixed(1) + "MB)");
+        }
+        const url = await uploadToStorage(file, "video");
+        return { t: "video", u: url };
       }
-      nameEl.textContent = storyPhotos.length
-        ? "사진 " + storyPhotos.length + "장 선택됨 ✓" + (storyPhotos.length > 1 ? " (게시글에서 옆으로 넘겨볼 수 있어요)" : "")
-        : "사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.";
+      // 사진: 너무 크지 않고 브라우저가 바로 보여주는 형식이면 원본 그대로 (원본 화질)
+      const webSafe = /^image\/(jpeg|png|webp|gif|avif)$/i.test(type);
+      if (webSafe && file.size <= IMAGE_RAW_MAX) {
+        try {
+          const url = await uploadToStorage(file, "image");
+          return { t: "image", u: url };
+        } catch (e) {
+          const fallback = await dataUrlFallback(file, 1400, 0.88);
+          if (fallback) return { t: "image", u: fallback, fallback: true };
+          throw e;
+        }
+      }
+      const blob = await downscaleImage(file, 2048, 0.92);
+      if (!blob) throw new Error("사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.");
+      const out = new File([blob], (name.replace(/\.[^.]+$/, "") || "photo") + ".jpg", { type: "image/jpeg" });
+      try {
+        const url = await uploadToStorage(out, "image");
+        return { t: "image", u: url };
+      } catch (e) {
+        const fallback = await dataUrlFallback(out, 1400, 0.88);
+        if (fallback) return { t: "image", u: fallback, fallback: true };
+        throw e;
+      }
+    }
+
+    /* ---------- 사진·영상 선택 스트립 (기존 미디어 · 새 파일 공통) ---------- */
+    function isVideoFile(f) {
+      return String((f && f.type) || "").indexOf("video/") >= 0 || /\.(mp4|m4v|mov|webm|ogv|3gp)$/i.test(String((f && f.name) || ""));
+    }
+
+    function updateStoryFileLabel() {
+      const nameEl = document.getElementById("story-file-name");
+      if (!nameEl) return;
+      const total = editingMedia.length + storyFiles.length;
+      if (!total) { nameEl.textContent = ""; return; }
+      const hasVideo = editingMedia.some(m => m.type === "video") || storyFiles.some(isVideoFile);
+      nameEl.textContent = "사진·영상 " + total + "개"
+        + (total > 1 ? " (게시글에서 옆으로 넘겨볼 수 있어요)" : "")
+        + (hasVideo ? " · 영상은 50MB까지" : "");
+    }
+
+    function renderStoryStrip() {
+      const stripEl = document.getElementById("story-photo-strip");
+      if (!stripEl) return;
+      stripEl.innerHTML = "";
+      editingMedia.forEach((m, i) => {
+        const inner = m.type === "video"
+          ? '<video class="story-thumb" src="' + escapeHtml(m.src) + '" muted playsinline preload="metadata"></video><span class="story-thumb-play">▶</span>'
+          : '<img class="story-thumb" src="' + escapeHtml(m.src) + '" alt="기존 사진 ' + (i + 1) + '" />';
+        stripEl.insertAdjacentHTML("beforeend", '<div class="story-thumb-wrap">' + inner
+          + '<button type="button" class="story-thumb-del" data-existing="' + i + '" aria-label="이 미디어 비우기">✕</button></div>');
+      });
+      storyFiles.forEach((f, i) => {
+        const src = URL.createObjectURL(f);
+        const inner = isVideoFile(f)
+          ? '<video class="story-thumb" src="' + src + '" muted playsinline preload="metadata"></video><span class="story-thumb-play">▶</span>'
+          : '<img class="story-thumb" src="' + src + '" alt="새 사진 ' + (i + 1) + '" />';
+        stripEl.insertAdjacentHTML("beforeend", '<div class="story-thumb-wrap">' + inner
+          + '<button type="button" class="story-thumb-del" data-new="' + i + '" aria-label="이 파일 빼기">✕</button></div>');
+      });
+      stripEl.querySelectorAll(".story-thumb-del").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (btn.hasAttribute("data-existing")) editingMedia.splice(Number(btn.getAttribute("data-existing")), 1);
+          else storyFiles.splice(Number(btn.getAttribute("data-new")), 1);
+          renderStoryStrip();
+          updateStoryFileLabel();
+        });
+      });
+    }
+
+    function resetStoryEditor() {
+      editingStoryId = null;
+      editingMedia = [];
+      storyFiles = [];
+      storyPhotos = [];
+      storyMediaFallback = false;
+      const t = document.getElementById("story-title");
+      const b = document.getElementById("story-body");
+      const picker = document.getElementById("story-photo");
+      if (t) t.value = "";
+      if (b) b.value = "";
+      if (picker) picker.value = "";
+      renderStoryStrip();
+      updateStoryFileLabel();
+      const panelTitle = document.getElementById("story-panel-title");
+      if (panelTitle) panelTitle.textContent = "➕ 신랑·신부 새 게시글 올리기";
+      const submit = document.getElementById("btn-submit-story");
+      if (submit) { submit.textContent = "게시하기"; submit.disabled = false; }
+      const cancel = document.getElementById("btn-cancel-edit");
+      if (cancel) cancel.style.display = "none";
+      const err = document.getElementById("story-upload-err");
+      if (err) err.textContent = "";
+    }
+
+    function startStoryEditor(st) {
+      if (!st || st.pinned) { showToast("이 게시글은 수정할 수 없어요"); return; }
+      editingStoryId = st.id;
+      editingMedia = storyMediaList(st);
+      storyFiles = [];
+      storyPhotos = [];
+      storyMediaFallback = false;
+      const t = document.getElementById("story-title");
+      const b = document.getElementById("story-body");
+      const picker = document.getElementById("story-photo");
+      if (t) t.value = st.title || "";
+      if (b) b.value = st.body || "";
+      if (picker) picker.value = "";
+      renderStoryStrip();
+      updateStoryFileLabel();
+      const panelTitle = document.getElementById("story-panel-title");
+      if (panelTitle) panelTitle.textContent = "✏️ 게시글 수정";
+      const submit = document.getElementById("btn-submit-story");
+      if (submit) submit.textContent = "수정 저장";
+      const cancel = document.getElementById("btn-cancel-edit");
+      if (cancel) cancel.style.display = "inline-block";
+      const err = document.getElementById("story-upload-err");
+      if (err) err.textContent = "";
+      const authBox = document.getElementById("couple-auth-box");
+      if (authBox) authBox.style.display = "none";
+      const panel = document.getElementById("couple-upload-panel");
+      if (panel) {
+        panel.style.display = "block";
+        try { panel.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (_) {}
+      }
+    }
+
+    document.getElementById("story-photo").addEventListener("change", (e) => {
+      const picked = Array.from(e.target.files || []);
+      const nameEl = document.getElementById("story-file-name");
+      if (!picked.length) return;
+      const room = Math.max(0, STORY_MAX_PHOTOS - editingMedia.length - storyFiles.length);
+      if (!room) {
+        if (nameEl) nameEl.textContent = "사진·영상은 최대 " + STORY_MAX_PHOTOS + "개까지예요";
+        e.target.value = "";
+        return;
+      }
+      storyFiles = storyFiles.concat(picked.slice(0, room));
+      storyMediaFallback = false;
+      e.target.value = "";
+      renderStoryStrip();
+      updateStoryFileLabel();
     });
 
     document.getElementById("btn-submit-story").addEventListener("click", async () => {
       const errEl = document.getElementById("story-upload-err");
+      const nameEl = document.getElementById("story-file-name");
       errEl.textContent = "";
       if (!isCoupleUnlocked()) {
         errEl.textContent = "신랑·신부 인증 후 올릴 수 있어요.";
@@ -6028,7 +6706,72 @@
       }
       const title = document.getElementById("story-title").value.trim() || "우리의 기록";
       const body = document.getElementById("story-body").value.trim();
-      const photo = storyPhotos.length > 1 ? JSON.stringify(storyPhotos) : (storyPhotos[0] || "");
+      const submitBtn = document.getElementById("btn-submit-story");
+      const files = (storyFiles || []).slice(0, STORY_MAX_PHOTOS);
+      if (submitBtn) submitBtn.disabled = true;
+      const media = editingMedia.slice();
+      try {
+        for (let i = 0; i < files.length; i++) {
+          if (nameEl) nameEl.textContent = "원본 화질로 올리는 중... (" + (i + 1) + "/" + files.length + ")";
+          const item = await prepareStoryMedia(files[i]);
+          if (item && item.fallback) storyMediaFallback = true;
+          media.push({ t: item.t, u: item.u });
+        }
+      } catch (e) {
+        if (submitBtn) { submitBtn.disabled = false; }
+        if (nameEl) nameEl.textContent = "";
+        errEl.textContent = koreanMessage(e) || (e && e.message) || "사진·영상 올리지 못했어요. 잠시 후 다시 시도해 주세요.";
+        return;
+      }
+      const imageData = media.length ? JSON.stringify(media) : "";
+
+      /* ---------- 수정 저장 ---------- */
+      if (editingStoryId) {
+        const targetId = editingStoryId;
+        let ok = false;
+        try {
+          await sbRpc("update_story", {
+            p_id: targetId,
+            p_password: couplePasscode,
+            p_title: title,
+            p_body: body,
+            p_story_date: "",
+            p_image_data: imageData
+          });
+          ok = true;
+        } catch (e) {
+          if (e && (e.status === 404 || e.status === 400)) {
+            // update_story 함수가 없는 프로젝트면 새 글을 쓰고 기존 글을 지우는 방식으로 대체
+            try {
+              await apiCreateStory({ p_password: couplePasscode, p_title: title, p_body: body, p_story_date: "", p_image_data: imageData });
+              try { await apiDeleteStory(targetId); } catch (_) {}
+              ok = true;
+            } catch (e2) {
+              e = e2;
+            }
+          }
+          if (!ok) {
+            if (submitBtn) submitBtn.disabled = false;
+            if (nameEl) nameEl.textContent = "";
+            errEl.textContent = koreanMessage(e) || "수정하지 못했어요. 잠시 후 다시 시도해 주세요.";
+            return;
+          }
+        }
+        const target = stories.find(s => s.id === targetId);
+        if (target) {
+          target.title = title;
+          target.body = body;
+          target.image_data = imageData;
+          target.has_image = !!imageData;
+        }
+        if (submitBtn) submitBtn.disabled = false;
+        resetStoryEditor();
+        renderGallery();
+        showToast("✏️ 게시글을 수정했어요!");
+        if (target) openStoryDetail(target);
+        return;
+      }
+
       let json = null;
       try {
         json = await apiCreateStory({
@@ -6036,21 +6779,28 @@
           p_title: title,
           p_body: body,
           p_story_date: "",
-          p_image_data: photo
+          p_image_data: imageData
         });
       } catch (e) {
+        if (submitBtn) submitBtn.disabled = false;
+        if (nameEl) nameEl.textContent = "";
         errEl.textContent = koreanMessage(e) || "글을 올리지 못했어요. 잠시 후 다시 시도해 주세요.";
         return;
       }
+      if (submitBtn) submitBtn.disabled = false;
       const item = (json && json.item) ? json.item : { id: Date.now(), title, body };
-      item.image_data = photo;
+      item.image_data = imageData;
       stories.unshift(item);
       storyPhotos = [];
+      storyFiles = [];
       const stripEl2 = document.getElementById("story-photo-strip");
       if (stripEl2) stripEl2.innerHTML = "";
       document.getElementById("story-title").value = "";
       document.getElementById("story-body").value = "";
       document.getElementById("story-file-name").textContent = "";
+      const picker = document.getElementById("story-photo");
+      if (picker) picker.value = "";
+      if (storyMediaFallback) showToast("앨범 저장이 지금은 안 돼서 사진을 조금 줄여 저장했어요");
       renderGallery();
     });
 
@@ -6589,12 +7339,12 @@
       quizSolved = true;
       const numEl = document.getElementById("quiz-num");
       if (numEl) numEl.textContent = "ALL CLEAR · " + QUIZ_POOL.length + " / " + QUIZ_POOL.length;
-      document.getElementById("quiz-question").textContent = "🎉 모든 퀴즈 완료!";
+      document.getElementById("quiz-question").textContent = "신랑 신부 탐구생활 완료!✅️";
       const fb = document.getElementById("quiz-feedback");
       fb.textContent = "";
       fb.className = "quiz-feedback";
       const box = document.getElementById("quiz-opts");
-      box.innerHTML = '<div class="quiz-complete">🎉 모든 퀴즈 완료! 신랑·신부를 정말 잘 아시네요 🤍<br />결혼 축하해 주셔서 감사합니다🤍</div>'
+      box.innerHTML = '<div class="quiz-complete">결혼 축하해주셔서 감사합니다🤍</div>'
         + '<button class="pixel-btn" id="btn-quiz-reset" type="button" style="margin-top:10px; font-size:11.5px; padding:8px 10px;">🔄 다시 풀기</button>';
       const resetBtn = box.querySelector("#btn-quiz-reset");
       if (resetBtn) resetBtn.addEventListener("click", resetQuizProgress);
@@ -6656,6 +7406,8 @@
       const item = QUIZ_POOL[quizIndex];
       if (!item) return;
       quizSolved = true;
+      // 맞히든 틀리든 한 문제는 "푼 문제"로 기록한다 (같은 문제가 다시 나오지 않게)
+      markQuizSolved(quizIndex);
       const buttons = Array.from(document.querySelectorAll("#quiz-opts .quiz-opt"));
       buttons.forEach(b => { b.disabled = true; });
       if (i === item.answer) {
@@ -6665,6 +7417,7 @@
         btn.classList.add("is-wrong");
         if (buttons[item.answer]) buttons[item.answer].classList.add("is-right");
         showQuizFail();
+        refreshQuizAgainBtn();
       }
     }
 
@@ -6686,10 +7439,26 @@
         if (btn) btn.disabled = true;
         showQuizSuccess();
       } else {
-        fb.textContent = "앗, ”" + input.value.trim() + "”은(는) 아니에요. 우리 집 강아지를 한번 더 떠올려 보세요 😉";
+        // 틀려도 그 문제는 푼 것으로 기록한다 (다음 문제로 넘어갈 수 있게)
+        quizSolved = true;
+        markQuizSolved(quizIndex);
+        input.disabled = true;
+        input.style.borderColor = "#d99a9a";
+        input.style.background = "#fbeeee";
+        const btn = document.getElementById("btn-quiz-submit");
+        if (btn) btn.disabled = true;
+        fb.innerHTML = "앗, ”" + escapeHtml(input.value.trim()) + "”은(는) 아니에요. 정답은 <b>버찌</b>였어요 🐾";
         fb.className = "quiz-feedback no";
-        input.select();
+        refreshQuizAgainBtn();
       }
+    }
+
+    // 맞힌 문제 수에 맞춰 '다른 문제 풀기 / 결과 보기' 버튼 문구를 맞춘다.
+    function refreshQuizAgainBtn() {
+      const again = document.getElementById("btn-quiz-again");
+      if (!again) return;
+      again.style.display = "";
+      again.textContent = solvedQuizIndices.size >= QUIZ_POOL.length ? "🎉 결과 보기" : "🎲 다른 문제 풀기";
     }
 
     function showQuizSuccess() {
