@@ -6143,6 +6143,8 @@
        100% 걸러지고 버찌를 3번 톡톡 두드리면 열라는 팝업에서만 보이게 한다. */
     const BEOZZI_TAG = "__BEOZZI__:";
     const BEOZZI_EMPTY_MSG = "사랑스러운 우리 버찌의 추억을 담는 비밀 사진첩이에요 🐾🤎";
+    // 사이트에 함께 담아 두는 버찌 사진 20장 (웨딩 갤러리에는 안 보이고 비밀 사진첩에만)
+    const BEOZZI_BUNDLED = Array.from({ length: 20 }, (_, i) => "beozzi-album/" + String(i + 1).padStart(2, "0") + ".jpg");
     let galleryMode = "main";
     let beozziTapCount = 0;
     let beozziLastTap = 0;
@@ -6479,7 +6481,25 @@
 
       grid.innerHTML = "";
       const feed = galleryFeed();
-      countEl.textContent = galleryMode === "beozzi" ? `버찌 기록 ${feed.length}개` : `게시물 ${feed.length}개`;
+      const bundled = galleryMode === "beozzi" ? BEOZZI_BUNDLED : [];
+      countEl.textContent = galleryMode === "beozzi"
+        ? `버찌 기록 ${feed.length + bundled.length}개`
+        : `게시물 ${feed.length}개`;
+
+      if (galleryMode === "beozzi" && bundled.length) {
+        const bundledMedia = bundled.map(src => ({ type: "image", src: src }));
+        const cap = document.createElement("div");
+        cap.style.cssText = "grid-column:1/-1; font-size:10.5px; line-height:1.5; color:#6d786c; margin:-2px 0 2px;";
+        cap.textContent = "🐾 버찌의 순간들 " + bundled.length + "장 · 사진을 누르면 크게 볼 수 있어요";
+        grid.appendChild(cap);
+        bundled.forEach((src, i) => {
+          const tile = document.createElement("div");
+          tile.className = "ig-tile";
+          tile.innerHTML = `<img src="${src}" alt="버찌 사진 ${i + 1}" loading="lazy" />`;
+          tile.onclick = () => openLightbox(bundledMedia, i);
+          grid.appendChild(tile);
+        });
+      }
 
       if (!feed.length) {
         grid.innerHTML = galleryMode === "beozzi"
