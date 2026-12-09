@@ -1000,6 +1000,131 @@
   <script>
     /* ================= STATE & INIT DATA ================= */
     const init = window.initialData || {};
+
+    /* ================= SUPABASE BACKEND (free tier) =================
+       Guests' letters and the couple's stories live in a Supabase Postgres
+       database so every visitor sees the same board. Only the public
+       publishable (anon) key is here: Row Level Security allows public reads
+       and guestbook writes only, and deleting/uploading stories goes through
+       database functions that check the couple password inside Postgres.
+       The couple password itself is NOT written anywhere in this file. */
+    const SUPABASE_URL = "https://hdqabjsxoszelduopgvy.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_n7dZo1yvwl0x_htxoVprIg_EBcTjOyt";
+    const SUPABASE_ON = !!(SUPABASE_URL && SUPABASE_KEY && window.fetch);
+    const GUEST_COLUMNS = "id,author,relation,avatar_data,badge,message,user_id,created_at";
+    const STORY_COLUMNS = "id,title,story_date,body,has_image,created_at";
+
+    function sbHeaders(extra) {
+      const h = {
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + SUPABASE_KEY,
+        "Content-Type": "application/json"
+      };
+      return Object.assign(h, extra || {});
+    }
+    function koreanMessage(err) {
+      const msg = (err && err.message) ? String(err.message) : "";
+      return /[가-힣]/.test(msg) ? msg : "";
+    }
+    async function sbGet(path) {
+      const res = await fetch(SUPABASE_URL + "/rest/v1/" + path, { headers: sbHeaders() });
+      if (!res.ok) {
+        const e = new Error("supabase " + res.status);
+        e.status = res.status;
+        throw e;
+      }
+      return res.json();
+    }
+    async function sbRpc(fn, args) {
+      const res = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + fn, {
+        method: "POST",
+        headers: sbHeaders(),
+        body: JSON.stringify(args || {})
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        const e = new Error((data && (data.message || data.error_description)) || "저장소 연결 준비 중이에요!");
+        e.status = res.status;
+        e.body = data;
+        throw e;
+      }
+      return data;
+    }
+    function parseAvatar(raw) {
+      if (!raw) return {};
+      if (typeof raw === "object") return raw;
+      try {
+        const v = JSON.parse(raw);
+        return (v && typeof v === "object") ? v : {};
+      } catch (_) { return {}; }
+    }
+    function guestFromRow(row) {
+      return {
+        id: row.id,
+        name: row.author || row.name || "",
+        relation: row.relation || "",
+        user_id: row.user_id || "",
+        badge: row.badge || "heart",
+        message: row.message || "",
+        avatar: parseAvatar(row.avatar_data || row.avatar),
+        created_at: row.created_at || "",
+        is_system: row.user_id === "system"
+      };
+    }
+    async function apiLoadBoard() {
+      const list = await Promise.all([
+        sbGet("guestbook?select=" + GUEST_COLUMNS + "&order=id.desc&limit=100"),
+        sbGet("stories?select=" + STORY_COLUMNS + "&order=id.desc&limit=50")
+      ]);
+      return {
+        guestbook: (list[0] || []).map(guestFromRow),
+        stories: (list[1] || []).map(s => Object.assign({}, s, { has_image: !!s.has_image }))
+      };
+    }
+    async function apiAddGuest(payload) {
+      const body = {
+        author: payload.author,
+        relation: payload.relation || "",
+        avatar_data: payload.avatar_data || "",
+        badge: payload.badge || "heart",
+        message: payload.message,
+        owner_token: payload.owner_token || ""
+      };
+      const res = await fetch(SUPABASE_URL + "/rest/v1/guestbook?select=" + GUEST_COLUMNS, {
+        method: "POST",
+        headers: sbHeaders({ "Prefer": "return=representation" }),
+        body: JSON.stringify(body)
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        const e = new Error((data && (data.message || data.error_description)) || "방명록을 저장하지 못했어요.");
+        e.status = res.status;
+        e.body = data;
+        throw e;
+      }
+      return Array.isArray(data) ? data[0] : data;
+    }
+    async function apiDeleteGuest(id, passcode) {
+      return sbRpc("delete_guestbook_entry", {
+        p_id: Number(id),
+        p_owner_token: getOwnerToken(),
+        p_password: passcode || ""
+      });
+    }
+    async function apiVerifyCouple(code) {
+      const ok = await sbRpc("couple_password_ok", { p_password: code || "" });
+      return ok === true;
+    }
+    async function apiCreateStory(payload) {
+      return sbRpc("create_story", payload || {});
+    }
+    async function apiDeleteStory(id) {
+      return sbRpc("delete_story", { p_id: Number(id), p_password: couplePasscode });
+    }
+    async function apiStoryImage(id) {
+      const rows = await sbGet("stories?select=image_data&id=eq." + encodeURIComponent(id) + "&limit=1");
+      return (rows && rows[0] && rows[0].image_data) || "";
+    }
     // Static hosting (GitHub Pages): no Flask backend yet, so keep the couple's
     // default wedding stories and the welcome guestbook entry the server would seed.
     const STATIC_GUESTBOOK = [
@@ -2079,23 +2204,16 @@
       const id = selectedGuest.id;
       const errEl = document.getElementById("rpg-del-err");
       errEl.style.display = "none";
-      let res = null;
-      let data = {};
+      let result = null;
       try {
-        res = await fetch("api/guestbook/delete", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id, owner_token: getOwnerToken(), passcode })
-        });
-        data = await res.json().catch(() => ({}));
-      } catch (_) {
-        res = null;
-        data = {};
+        result = await apiDeleteGuest(id, passcode);
+      } catch (e) {
+        errEl.textContent = koreanMessage(e) || "캐릭터 주인 또는 신랑·신부만 삭제할 수 있어요.";
+        errEl.style.display = "block";
+        return;
       }
-      if (!res || !res.ok) {
-        errEl.textContent = data.error || (res && res.status === 404
-          ? "방명록·갤러리 저장소 연결 준비 중이에요!"
-          : "캐릭터 주인 또는 신랑·신부만 삭제할 수 있어요.");
+      if (!result || result.ok !== true) {
+        errEl.textContent = (result && result.error) || "캐릭터 주인 또는 신랑·신부만 삭제할 수 있어요.";
         errEl.style.display = "block";
         return;
       }
@@ -2110,9 +2228,8 @@
     document.getElementById("rpg-del-btn").addEventListener("click", async () => {
       if (!selectedGuest) return;
       const isMine = getMyGuestIds().includes(selectedGuest.id);
-      const savedCode = sessionStorage.getItem("wedding_couple_code") || localStorage.getItem("wedding_couple_code") || "";
-      if (isMine || savedCode === "1030") {
-        await doDeleteSelectedGuest(savedCode);
+      if (isMine || isCoupleUnlocked()) {
+        await doDeleteSelectedGuest(couplePasscode);
       } else {
         document.getElementById("rpg-pin-row").style.display = "flex";
         document.getElementById("rpg-pin-input").value = "";
@@ -2123,7 +2240,7 @@
     document.getElementById("rpg-pin-ok").addEventListener("click", async () => {
       const pin = document.getElementById("rpg-pin-input").value.trim();
       if (!pin) return;
-      if (pin === "1030") sessionStorage.setItem("wedding_couple_code", pin);
+      await rememberCoupleCode(pin);
       await doDeleteSelectedGuest(pin);
     });
 
@@ -2408,39 +2525,30 @@
         return;
       }
 
-      let res = null;
-      let json = {};
+      let rawItem = null;
+      let errMsg = "";
       try {
-        res = await fetch("api/guestbook", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            author: name,
-            name,
-            message,
-            avatar_data: JSON.stringify(draftAvatar),
-            avatar: draftAvatar,
-            owner_token: getOwnerToken()
-          })
+        rawItem = await apiAddGuest({
+          author: name,
+          relation: "",
+          message,
+          avatar_data: JSON.stringify(draftAvatar),
+          badge: "heart",
+          owner_token: getOwnerToken()
         });
-        json = await res.json().catch(() => ({}));
-      } catch (_) {
-        res = null;
-        json = {};
+      } catch (e) {
+        errMsg = koreanMessage(e);
       }
-      if (!res || !res.ok) {
-        err.textContent = json.error || "방명록·갤러리 저장소 연결 준비 중이에요!";
+      if (!rawItem || !rawItem.id) {
+        err.textContent = errMsg || "방명록을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.";
         err.classList.add("show");
         return;
       }
 
-      const rawItem = json.item || json.guest;
-      const newGuest = rawItem ? {
-        id: rawItem.id,
-        name: rawItem.author || rawItem.name || name,
-        message: rawItem.message || message,
-        avatar: rawItem.avatar || draftAvatar
-      } : { id: Date.now(), name, message, avatar: { ...draftAvatar } };
+      const newGuest = guestFromRow(rawItem);
+      newGuest.name = newGuest.name || name;
+      newGuest.message = newGuest.message || message;
+      if (!newGuest.avatar || !Object.keys(newGuest.avatar).length) newGuest.avatar = { ...draftAvatar };
       if (newGuest.id) addMyGuestId(newGuest.id);
       guests.unshift(newGuest);
       syncActors();
@@ -2453,10 +2561,30 @@
 
     /* ================= INSTAGRAM-STYLE GALLERY & COUPLE-ONLY UPLOAD ================= */
     let couplePasscode = localStorage.getItem("wedding_couple_code") || "";
+    let coupleUnlocked = false;
     let openedStoryId = null;
 
+    function isCoupleUnlocked() {
+      return coupleUnlocked === true;
+    }
+
+    // The couple password never appears in this file: the database checks it.
+    async function rememberCoupleCode(code) {
+      if (!code) return false;
+      try {
+        if (await apiVerifyCouple(code)) {
+          couplePasscode = code;
+          coupleUnlocked = true;
+          localStorage.setItem("wedding_couple_code", code);
+          updateCoupleUploadUI(false);
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
     function updateCoupleUploadUI(showPanel = false) {
-      const unlocked = couplePasscode === "1030";
+      const unlocked = isCoupleUnlocked();
       const btn = document.getElementById("btn-couple-unlock");
       const panel = document.getElementById("couple-upload-panel");
       if (btn) btn.textContent = unlocked ? "➕ 글 올리기" : "🔒 신랑·신부 올리기";
@@ -2474,13 +2602,10 @@
       if (!imgSrc && st.id && st.has_image) {
         photoBox.innerHTML = '<div style="padding:22px; text-align:center; color:#5a6b59; font-size:12px;">사진 불러오는 중...</div>';
         try {
-          const r = await fetch(`api/story/${st.id}`);
-          if (r.ok) {
-            const j = await r.json();
-            if (j.item && j.item.image_data) {
-              st.image_data = j.item.image_data;
-              imgSrc = j.item.image_data;
-            }
+          const img = await apiStoryImage(st.id);
+          if (img) {
+            st.image_data = img;
+            imgSrc = img;
           }
         } catch (_) {}
       }
@@ -2521,9 +2646,9 @@
         tile.onclick = () => openStoryDetail(st);
         grid.appendChild(tile);
         if (!imgSrc && st.id && st.has_image) {
-          fetch(`api/story/${st.id}`).then(r => r.ok ? r.json() : null).then(j => {
-            if (j && j.item && j.item.image_data) {
-              st.image_data = j.item.image_data;
+          apiStoryImage(st.id).then(img => {
+            if (img) {
+              st.image_data = img;
               tile.innerHTML = `<img src="${st.image_data}" alt="${st.title || ""}" />`;
             }
           }).catch(() => {});
@@ -2538,7 +2663,7 @@
     });
 
     document.getElementById("btn-couple-unlock").addEventListener("click", () => {
-      if (couplePasscode === "1030") {
+      if (isCoupleUnlocked()) {
         const panel = document.getElementById("couple-upload-panel");
         panel.style.display = panel.style.display === "none" ? "block" : "none";
         return;
@@ -2549,47 +2674,48 @@
       document.getElementById("couple-code-input").focus();
     });
 
-    document.getElementById("btn-couple-code-ok").addEventListener("click", () => {
+    document.getElementById("btn-couple-code-ok").addEventListener("click", async () => {
       const val = document.getElementById("couple-code-input").value.trim();
       const errEl = document.getElementById("couple-auth-err");
-      if (val === "1030") {
-        couplePasscode = "1030";
-        localStorage.setItem("wedding_couple_code", "1030");
+      const okBtn = document.getElementById("btn-couple-code-ok");
+      if (!val) return;
+      if (okBtn) okBtn.disabled = true;
+      const ok = await rememberCoupleCode(val);
+      if (okBtn) okBtn.disabled = false;
+      if (ok) {
         document.getElementById("couple-auth-box").style.display = "none";
         document.getElementById("couple-code-input").value = "";
         errEl.textContent = "";
         updateCoupleUploadUI(true);
       } else {
-        errEl.textContent = "신랑·신부만 사진을 올릴 수 있어요 🤍";
+        errEl.textContent = "비밀번호가 맞지 않아요. 신랑·신부만 사진을 올릴 수 있어요 🤍";
       }
     });
 
     document.getElementById("btn-ig-delete").addEventListener("click", async () => {
       if (!openedStoryId) return;
-      if (couplePasscode !== "1030") {
+      if (!isCoupleUnlocked()) {
         document.getElementById("gallery-post-view").style.display = "none";
         document.getElementById("gallery-grid-view").style.display = "block";
         document.getElementById("couple-auth-box").style.display = "block";
-        document.getElementById("couple-auth-err").textContent = "삭제하려면 신랑·신부 비밀번호(1030)를 입력해 주세요.";
+        document.getElementById("couple-auth-err").textContent = "삭제하려면 신랑·신부 비밀번호를 입력해 주세요.";
         document.getElementById("couple-code-input").focus();
         return;
       }
-      let res = null;
+      let ok = false;
+      let errMsg = "";
       try {
-        res = await fetch("api/stories/delete", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: openedStoryId, passcode: couplePasscode })
-        });
-      } catch (_) {
-        res = null;
+        const r = await apiDeleteStory(openedStoryId);
+        ok = !!(r && r.ok === true);
+      } catch (e) {
+        errMsg = koreanMessage(e);
       }
-      if (res && res.ok) {
+      if (ok) {
         stories = stories.filter(s => s.id !== openedStoryId);
         openedStoryId = null;
         renderGallery();
       } else {
-        alert("방명록·갤러리 저장소 연결 준비 중이에요!");
+        alert(errMsg || "삭제하지 못했어요. 잠시 후 다시 시도해 주세요.");
       }
     });
 
@@ -2623,30 +2749,29 @@
     document.getElementById("btn-submit-story").addEventListener("click", async () => {
       const errEl = document.getElementById("story-upload-err");
       errEl.textContent = "";
-      if (couplePasscode !== "1030") {
+      if (!isCoupleUnlocked()) {
         errEl.textContent = "신랑·신부 인증 후 올릴 수 있어요.";
         return;
       }
       const title = document.getElementById("story-title").value.trim() || "우리의 기록";
       const body = document.getElementById("story-body").value.trim();
-      let res = null;
-      let json = {};
+      const photo = storyPhotoData;
+      let json = null;
       try {
-        res = await fetch("api/stories", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ title, body, image_data: storyPhotoData, passcode: couplePasscode })
+        json = await apiCreateStory({
+          p_password: couplePasscode,
+          p_title: title,
+          p_body: body,
+          p_story_date: "",
+          p_image_data: photo
         });
-        json = await res.json().catch(() => ({}));
-      } catch (_) {
-        res = null;
-        json = {};
-      }
-      if (!res || !res.ok) {
-        errEl.textContent = json.error || "방명록·갤러리 저장소 연결 준비 중이에요!";
+      } catch (e) {
+        errEl.textContent = koreanMessage(e) || "글을 올리지 못했어요. 잠시 후 다시 시도해 주세요.";
         return;
       }
-      stories.unshift(json.item || { id: Date.now(), title, body, image_data: storyPhotoData });
+      const item = (json && json.item) ? json.item : { id: Date.now(), title, body };
+      item.image_data = photo;
+      stories.unshift(item);
       storyPhotoData = "";
       document.getElementById("story-title").value = "";
       document.getElementById("story-body").value = "";
@@ -2663,8 +2788,8 @@
       }
       wrap.innerHTML = "";
       const myIds = getMyGuestIds();
-      const savedCode = sessionStorage.getItem("wedding_couple_code") || localStorage.getItem("wedding_couple_code") || "";
-      const isCouple = savedCode === "1030";
+      const savedCode = isCoupleUnlocked() ? couplePasscode : "";
+      const isCouple = isCoupleUnlocked();
       guests.forEach(g => {
         const canDel = isCouple || myIds.includes(g.id);
         const row = document.createElement("div");
@@ -2680,21 +2805,18 @@
         if (delBtn) {
           delBtn.onclick = async () => {
             let r = null;
+            let errMsg = "";
             try {
-              r = await fetch("api/guestbook/delete", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ id: g.id, owner_token: getOwnerToken(), passcode: savedCode })
-              });
-            } catch (_) {
-              r = null;
+              r = await apiDeleteGuest(g.id, savedCode);
+            } catch (e) {
+              errMsg = koreanMessage(e);
             }
-            if (r && r.ok) {
+            if (r && r.ok === true) {
               guests = guests.filter(item => item.id !== g.id);
               syncActors();
               renderGuestList();
             } else {
-              alert("방명록·갤러리 저장소 연결 준비 중이에요!");
+              alert(errMsg || (r && r.error) || "삭제하지 못했어요. 잠시 후 다시 시도해 주세요.");
             }
           };
         }
@@ -2735,29 +2857,27 @@
 
     drawPreviewStart();
 
-    // Refresh board on load
-    (async function refreshBoard() {
+    // Restore the couple's unlock state (the database confirms the saved code)
+    (async function restoreCoupleUnlock() {
+      if (!couplePasscode) return;
       try {
-        const res = await fetch("api/board");
-        if (res.ok) {
-          const data = await res.json();
-          const boardGuests = Array.isArray(data.guests)
-            ? data.guests
-            : (Array.isArray(data.guestbook) ? data.guestbook.map(g => ({
-                id: g.id,
-                name: g.author || g.name || "",
-                relation: g.relation || "",
-                user_id: g.user_id || "",
-                badge: g.badge || "heart",
-                message: g.message || "",
-                avatar: g.avatar || {}
-              })) : null);
-          if (boardGuests) guests = boardGuests;
-          if (Array.isArray(data.stories)) stories = data.stories;
-          syncActors();
-          renderGallery();
-          renderGuestList();
+        if (await apiVerifyCouple(couplePasscode)) {
+          coupleUnlocked = true;
+          updateCoupleUploadUI(false);
         }
+      } catch (_) {}
+    })();
+
+    // Refresh board on load (Supabase guestbook + stories, shared by every visitor)
+    (async function refreshBoard() {
+      if (!SUPABASE_ON) return;
+      try {
+        const data = await apiLoadBoard();
+        if (Array.isArray(data.guestbook)) guests = data.guestbook;
+        if (Array.isArray(data.stories)) stories = data.stories;
+        syncActors();
+        renderGallery();
+        renderGuestList();
       } catch (_) {}
     })();
   </script>
