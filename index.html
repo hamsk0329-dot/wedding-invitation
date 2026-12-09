@@ -3592,7 +3592,21 @@
       const S = 56;
       const d = sdSquareData(img, S);
       const at = (x, y) => { const i = (y * S + x) * 4; return [d[i], d[i + 1], d[i + 2]]; };
-      // 중심 타원 안쪽 = 반려동물 몬, 바깥 링 = 배경/꼬리
+      // 사진 테두리의 대표색 = 배경. 배경과 비슷한 색은 털색 후보에서 뺀다.
+      const border = new Map();
+      const addB = (x, y) => {
+        const p = at(x, y);
+        const key = ((p[0] >> 5) << 6) | ((p[1] >> 5) << 3) | (p[2] >> 5);
+        const cur = border.get(key) || { n: 0, r: 0, g: 0, b: 0 };
+        cur.n++; cur.r += p[0]; cur.g += p[1]; cur.b += p[2];
+        border.set(key, cur);
+      };
+      for (let x = 0; x < S; x++) { addB(x, 0); addB(x, 1); addB(x, S - 2); addB(x, S - 1); }
+      for (let y = 0; y < S; y++) { addB(0, y); addB(1, y); addB(S - 2, y); addB(S - 1, y); }
+      let bg = null;
+      border.forEach(v => { if (!bg || v.n > bg.n) bg = v; });
+      const bgc = bg ? [bg.r / bg.n, bg.g / bg.n, bg.b / bg.n] : [255, 255, 255];
+      // 가운데 타원(얼굴·몸) 안에서 배경색을 뺀 나머지 색을 모은다
       const cx = S / 2, cy = S * 0.55;
       const buckets = new Map();
       let total = 0;
@@ -3600,10 +3614,11 @@
         for (let x = 0; x < S; x++) {
           const dx = (x - cx) / (S * 0.34), dy = (y - cy) / (S * 0.40);
           if (dx * dx + dy * dy > 1) continue;
-          const [r, g, b] = at(x, y);
-          const key = ((r >> 5) << 6) | ((g >> 5) << 3) | (b >> 5);
+          const p = at(x, y);
+          if (Math.abs(p[0] - bgc[0]) + Math.abs(p[1] - bgc[1]) + Math.abs(p[2] - bgc[2]) < 80) continue;
+          const key = ((p[0] >> 5) << 6) | ((p[1] >> 5) << 3) | (p[2] >> 5);
           const cur = buckets.get(key) || { n: 0, r: 0, g: 0, b: 0 };
-          cur.n++; cur.r += r; cur.g += g; cur.b += b;
+          cur.n++; cur.r += p[0]; cur.g += p[1]; cur.b += p[2];
           buckets.set(key, cur);
           total++;
         }
@@ -3613,16 +3628,15 @@
         return { coat: "#f0dcc0", coatDark: "#cdb08c", coatHi: "#fff4e0", ear: "#c9a882", nose: "#3b2820", pattern: "solid", detected: false };
       }
       const main = list[0];
-      const coatHex = sdToHex(main.r / main.n, main.g / main.n, main.b / main.n);
+      const mr = main.r / main.n, mg = main.g / main.n, mb = main.b / main.n;
+      const coatHex = sdToHex(mr, mg, mb);
       let second = null;
       for (let i = 1; i < list.length; i++) {
-        const h = sdToHex(list[i].r / list[i].n, list[i].g / list[i].n, list[i].b / list[i].n);
         const nr = list[i].r / list[i].n, ng = list[i].g / list[i].n, nb = list[i].b / list[i].n;
-        const mr = main.r / main.n, mg = main.g / main.n, mb = main.b / main.n;
         const dist = Math.abs(nr - mr) + Math.abs(ng - mg) + Math.abs(nb - mb);
-        if (dist > 70 && list[i].n > total * 0.12) { second = h; break; }
+        if (dist > 70 && list[i].n > total * 0.14) { second = sdToHex(nr, ng, nb); break; }
       }
-      const dark = sdLuma(main.r / main.n, main.g / main.n, main.b / main.n) < 70;
+      const dark = sdLuma(mr, mg, mb) < 70;
       return {
         coat: coatHex,
         coatDark: sdShade(coatHex, dark ? 16 : -30),
