@@ -6094,7 +6094,7 @@
           }
         } catch (_) {}
       }
-      if (st.pinned && st.cover) {
+      if (st.pinned && st.cover && !st.beozziPinned) {
         photoBox.className = "ig-post-photo pinned";
         photoBox.innerHTML = `<img src="${st.cover}" alt="${escapeHtml(st.title)}" data-lb-single="1" style="cursor:zoom-in;" />`;
         const coverImg = photoBox.querySelector("img");
@@ -6145,6 +6145,32 @@
     const BEOZZI_EMPTY_MSG = "사랑스러운 우리 버찌의 추억을 담는 비밀 사진첩이에요 🐾🤎";
     // 사이트에 함께 담아 두는 버찌 사진 20장 (웨딩 갤러리에는 안 보이고 비밀 사진첩에만)
     const BEOZZI_BUNDLED = Array.from({ length: 20 }, (_, i) => "beozzi-album/" + String(i + 1).padStart(2, "0") + ".jpg");
+    // 버찌 사진첩 맨 앞에 늘 보이는 고정 글 (버찌 3번 톡톡 → 이 글이 바로 열린다)
+    const BEOZZI_BODY = [
+      "너무 짧아서 아쉬웠지만,",
+      "너랑 함께할 수 있어서 행복했어.",
+      "이젠 다시 우리 아기로 와주라.",
+      "기다리고 있을게🤍",
+      "맛있는 것도 같이 먹고,",
+      "멋진 곳도 같이 걷고,",
+      "재밌는 거 같이 보고,",
+      "꽃향기도 같이 맡자.",
+      "",
+      "세상에서 제일 많이 사랑해🤎",
+      "",
+      "- 버찌를 세상에서 제일 많이 사랑하는 엄마아빠가-"
+    ].join("\n");
+    const BEOZZI_PINNED = {
+      id: 0,
+      pinned: true,
+      beozziPinned: true,
+      title: "우리의 영원한 첫사랑 버찌🐾",
+      body: BEOZZI_BODY,
+      created_at: "",
+      story_date: "",
+      cover: BEOZZI_BUNDLED[0],
+      image_data: JSON.stringify(BEOZZI_BUNDLED.map(src => ({ t: "image", u: src })))
+    };
     let galleryMode = "main";
     let beozziTapCount = 0;
     let beozziLastTap = 0;
@@ -6455,7 +6481,7 @@
     })();
 
     function galleryFeed() {
-      if (galleryMode === "beozzi") return stories.filter(isBeozziStory);
+      if (galleryMode === "beozzi") return [BEOZZI_PINNED].concat(stories.filter(isBeozziStory));
       return [PINNED_STORY].concat(stories.filter(s => !isBeozziStory(s)));
     }
 
@@ -6470,6 +6496,10 @@
       if (feedTitle) feedTitle.textContent = galleryMode === "beozzi" ? "🐾 버찌의 하루하루" : "💍 동진 ♥ 선경 피드";
       renderGallery();
       openModal("modal-gallery");
+      if (galleryMode === "beozzi") {
+        // 버찌를 3번 톡톡 누르면 편지가 바로 펼쳐지게
+        openStoryDetail(BEOZZI_PINNED);
+      }
     }
 
     function renderGallery() {
@@ -6481,24 +6511,15 @@
 
       grid.innerHTML = "";
       const feed = galleryFeed();
-      const bundled = galleryMode === "beozzi" ? BEOZZI_BUNDLED : [];
       countEl.textContent = galleryMode === "beozzi"
-        ? `버찌 기록 ${feed.length + bundled.length}개`
+        ? `버찌 기록 ${feed.length - 1 + BEOZZI_BUNDLED.length}개`
         : `게시물 ${feed.length}개`;
 
-      if (galleryMode === "beozzi" && bundled.length) {
-        const bundledMedia = bundled.map(src => ({ type: "image", src: src }));
-        const cap = document.createElement("div");
-        cap.style.cssText = "grid-column:1/-1; font-size:10.5px; line-height:1.5; color:#6d786c; margin:-2px 0 2px;";
-        cap.textContent = "🐾 버찌의 순간들 " + bundled.length + "장 · 사진을 누르면 크게 볼 수 있어요";
-        grid.appendChild(cap);
-        bundled.forEach((src, i) => {
-          const tile = document.createElement("div");
-          tile.className = "ig-tile";
-          tile.innerHTML = `<img src="${src}" alt="버찌 사진 ${i + 1}" loading="lazy" />`;
-          tile.onclick = () => openLightbox(bundledMedia, i);
-          grid.appendChild(tile);
-        });
+      if (galleryMode === "beozzi" && feed.length <= 1) {
+        const hint = document.createElement("div");
+        hint.style.cssText = "grid-column:1/-1; text-align:center; padding:14px 14px 4px; color:#6d786c; font-size:11.5px; line-height:1.7;";
+        hint.textContent = BEOZZI_EMPTY_MSG;
+        grid.appendChild(hint);
       }
 
       if (!feed.length) {
@@ -6526,6 +6547,11 @@
     }
 
     function galleryTileHtml(st) {
+      if (st.beozziPinned) {
+        return `<img src="${st.cover}" alt="${escapeHtml(storyDisplayTitle(st))}" />`
+          + `<span class="ig-tile-pin">📌 버찌 편지</span>`
+          + `<span class="ig-tile-badge">❐ ${BEOZZI_BUNDLED.length}</span>`;
+      }
       if (st.pinned && st.cover) {
         return `<img src="${st.cover}" alt="${escapeHtml(st.title || "우리의 기록")}" /><span class="ig-tile-pin">📌 9년 요약</span>`;
       }
