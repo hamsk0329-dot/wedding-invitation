@@ -1003,7 +1003,9 @@
     // Static hosting (GitHub Pages): no Flask backend yet, so keep the couple's
     // default wedding stories and the welcome guestbook entry the server would seed.
     const STATIC_GUESTBOOK = [
-      { id: 1, name: "버찌", relation: "웨딩 요정", badge: "sparkle",
+      // 버찌 is the couple's dog (drawn on the map as beozzi-sprite.png) — this welcome
+      // note lives in the guestbook list only and never spawns a human guest sprite.
+      { id: 1, name: "버찌", relation: "웨딩 요정", badge: "sparkle", user_id: "system", is_system: true,
         message: "동진 ♥ 선경 결혼 축하해요! 하우스 웨딩 정원에서 함께 산책해요!",
         avatar: {} }
     ];
@@ -1612,9 +1614,20 @@
 
     // Guest runtime actors
     let actors = [];
+    // The system/pet welcome note (버찌, our dog) belongs to the guestbook list only:
+    // 버찌 already walks the hall as beozzi-sprite.png, so it must never spawn a
+    // human-shaped guest character on the map.
+    function isPetWelcomeEntry(g) {
+      if (!g) return false;
+      const name = String(g.name || g.author || "").trim();
+      const relation = String(g.relation || "");
+      if (g.is_system === true || g.user_id === "system") return true;
+      if (name.indexOf("버찌") === 0) return true;
+      return name.indexOf("버찌") >= 0 && /비서|요정/.test(relation);
+    }
     function syncActors() {
       const prev = new Map(actors.map(a => [a.id, a]));
-      actors = guests.map((g, idx) => {
+      actors = guests.filter(g => !isPetWelcomeEntry(g)).map((g, idx) => {
         const old = prev.get(g.id);
         if (old) {
           old.guest = g;
@@ -1705,6 +1718,14 @@
         mctx.fillRect(Math.round(px + 1), Math.round(py - 1), sz - 2, sz + 1);
         mctx.restore();
       }
+    }
+
+    // Guest sprites stand 45px tall inside the 2.55x scaled context (=~115px on the
+    // map), with ~8px of transparent padding above the hair. Lifting the bubble
+    // anchor this far above the actor's feet puts the tail just over the head.
+    const GUEST_BUBBLE_LIFT = 53;
+    function guestBubbleY(actorY, bob = 0) {
+      return Math.round(actorY + bob - GUEST_BUBBLE_LIFT);
     }
 
     function drawSpeechBubble8Bit(x, y, text) {
@@ -1831,7 +1852,7 @@
               mctx.fillText("👏", Math.round(a.x + 24), Math.round(a.y - 46 - clapBob));
             }
             mctx.restore();
-            drawSpeechBubble8Bit(a.x, a.y - 16, a.bubbleText || a.guest.message || "축하해요!");
+            drawSpeechBubble8Bit(a.x, guestBubbleY(a.y, reactBob), a.bubbleText || a.guest.message || "축하해요!");
           }
         } else if (beozziLoaded) {
           const activeBz = (beozziActor.happyTimer > 0 && beozziHappyLoaded) ? beozziHappyImg : beozziImg;
@@ -1874,9 +1895,9 @@
         const sortedGuests = [...actors].sort((a, b) => a.y - b.y);
         sortedGuests.forEach((a, i) => {
           if (selectedGuest && selectedGuest.id === a.id) {
-            drawSpeechBubble8Bit(a.x, a.y, a.guest.message);
+            drawSpeechBubble8Bit(a.x, guestBubbleY(a.y), a.guest.message);
           } else if ((Math.floor(tick / 120) + i) % Math.max(2, sortedGuests.length) === 0) {
-            drawSpeechBubble8Bit(a.x, a.y, a.guest.message);
+            drawSpeechBubble8Bit(a.x, guestBubbleY(a.y), a.guest.message);
           }
         });
       }
@@ -2728,6 +2749,7 @@
                 id: g.id,
                 name: g.author || g.name || "",
                 relation: g.relation || "",
+                user_id: g.user_id || "",
                 badge: g.badge || "heart",
                 message: g.message || "",
                 avatar: g.avatar || {}
