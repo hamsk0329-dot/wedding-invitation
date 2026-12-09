@@ -2444,8 +2444,8 @@
     // 꼬리에는 "We are getting married!" 필기체 플랜카드가 바람에 살랑이며 따라온다.
     const PLANE_SPEED = 1.02;          // px / frame (60fps ≈ 61px/s)
     const PLANE_BANNER_TEXT = "We are getting married!";
-    const PLANE_BANNER_W = 196;
-    const PLANE_BANNER_H = 34;
+    const PLANE_BANNER_W = 240;
+    const PLANE_BANNER_H = 38;
 
     function drawAirplane() {
       if (!eggPlane.active) return;
@@ -2592,7 +2592,7 @@
       mctx.fillStyle = "#3b2a22";
       mctx.textAlign = "center";
       mctx.textBaseline = "middle";
-      mctx.font = 'italic 600 21px "Dancing Script", "Great Vibes", "Brush Script MT", Georgia, cursive';
+      mctx.font = 'italic 600 25px "Dancing Script", "Great Vibes", "Brush Script MT", Georgia, cursive';
       mctx.fillText(PLANE_BANNER_TEXT, PLANE_BANNER_W / 2, wave + 1.5);
       mctx.restore();
     }
@@ -2689,7 +2689,7 @@
     function planeHit(lx, ly) {
       if (!eggPlane.active) return false;
       // 비행기 + 꼬리 플랜카드까지 함께 누를 수 있게 넉넉하게
-      const bx0 = eggPlane.x - 34 - PLANE_BANNER_W;
+      const bx0 = eggPlane.x - 40 - PLANE_BANNER_W;
       const bx1 = eggPlane.x + 34;
       if (lx < bx0 || lx > bx1) return false;
       return ly > eggPlane.y - 26 && ly < eggPlane.y + 34;
