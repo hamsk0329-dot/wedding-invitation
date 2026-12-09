@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>동진 🤍선경 우리 결혼합니다! 모바일청첩장</title>
+  <!-- 픽셀 폰트 Galmuri11 — 결혼식맵 UI 전용 (시작화면 청첩장 카드는 세리프 유지) -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" />
   <style>
     :root {
       --ink: #354736;
@@ -276,7 +279,7 @@
     }
 
     .pixel-btn {
-      font-family: "Hahmlet", "Galmuri11", serif;
+      font-family: "Galmuri11", monospace;
       font-weight: 700;
       font-size: 13px;
       border: 1.5px solid #cfc6b8;
@@ -347,7 +350,7 @@
     }
 
     .hud-title {
-      font-family: "Hahmlet", "Galmuri11", serif;
+      font-family: "Galmuri11", monospace;
       font-size: 12.5px;
       font-weight: 700;
       white-space: nowrap;
@@ -358,7 +361,7 @@
       background: #eef3ea;
       border: 1px solid #c5d1be;
       border-radius: 3px;
-      font-family: "Hahmlet", "Galmuri11", serif;
+      font-family: "Galmuri11", monospace;
       font-size: 10px;
       font-weight: 700;
       padding: 2px 6px;
@@ -376,7 +379,7 @@
     }
 
     .hud-btn {
-      font-family: "Hahmlet", "Galmuri11", serif;
+      font-family: "Galmuri11", monospace;
       font-size: 11px;
       font-weight: 700;
       background: rgba(255, 253, 249, 0.95);
@@ -484,7 +487,7 @@
     }
 
     .rpg-name {
-      font-family: "Hahmlet", "Galmuri11", serif;
+      font-family: "Galmuri11", monospace;
       font-size: 13px;
       font-weight: 700;
       color: var(--green-dark);
@@ -504,7 +507,7 @@
     }
 
     .rpg-text {
-      font-family: "Hahmlet", "Pretendard", serif;
+      font-family: "Galmuri11", monospace;
       font-size: 14px;
       line-height: 1.5;
       word-break: break-word;
@@ -519,7 +522,7 @@
     }
 
     .dock-btn {
-      font-family: "Hahmlet", "Galmuri11", serif;
+      font-family: "Galmuri11", monospace;
       font-size: 13px;
       font-weight: 700;
       padding: 12px 10px;
@@ -586,7 +589,7 @@
       justify-content: space-between;
       align-items: center;
       border-bottom: 1.5px solid #435c46;
-      font-family: "Hahmlet", "Galmuri11", serif;
+      font-family: "Galmuri11", monospace;
       font-size: 13.5px;
       font-weight: 700;
     }
@@ -596,7 +599,7 @@
       color: #3a4a3b;
       border: 1.5px solid #d4cbbd;
       border-radius: 3px;
-      font-family: "Hahmlet", serif;
+      font-family: "Galmuri11", monospace;
       font-size: 11px;
       font-weight: 700;
       padding: 3px 8px;
@@ -915,7 +918,7 @@
         <div class="error-msg" id="write-error"></div>
 
         <div style="margin-top:12px; display:flex; gap:8px;">
-          <button class="pixel-btn primary" id="btn-submit-guest" style="flex:1;">이튼하우스에 입장하기 ▶</button>
+          <button class="pixel-btn primary" id="btn-submit-guest" style="flex:1;">결혼식맵에 입장하기 ▶</button>
         </div>
       </div>
     </div>
@@ -2181,11 +2184,16 @@
         pc.clearRect(0, 0, p.width, p.height);
         const srcCouple = coupleHappyLoaded ? coupleHappyImg : coupleImg;
         if (coupleLoaded || coupleHappyLoaded) {
-          const sx = Math.round(srcCouple.width * 0.14);
-          const sy = Math.round(srcCouple.height * 0.04);
-          const sw = Math.round(srcCouple.width * 0.78);
-          const sh = Math.round(srcCouple.height * 0.48);
-          const scale = Math.min((p.width - 6) / sw, (p.height - 6) / sh);
+          // 신랑·신부가 프레임 정중앙에 오도록: 스프라이트 폭을 거의 그대로 쓰되
+          // 프레임 비율(108:72 = 1.5:1)에 맞는 높이만 "머리부터" 잘라내고,
+          // 남는 여백(레터박스) 없이 프레임을 꽉 채워 중앙에 그린다.
+          const frameAR = p.width / p.height;
+          const inset = Math.max(1, Math.round(srcCouple.width * 0.018));
+          const sx = inset;
+          const sw = srcCouple.width - inset * 2;
+          const sh = Math.min(srcCouple.height, Math.round(sw / frameAR));
+          const sy = Math.round(srcCouple.height * 0.01);
+          const scale = Math.min(p.width / sw, p.height / sh);
           const dw = Math.round(sw * scale);
           const dh = Math.round(sh * scale);
           const dx = Math.round((p.width - dw) / 2);
@@ -2981,8 +2989,10 @@
 
     /* ================= BGM (YouTube) : Morten Harket – Can't Take My Eyes Off You ================= */
     const BGM_VIDEO_ID = "VQc5O5nvXJA";
+    // 1:35 — 첫 후렴 "I love you, baby"(1:36 / 96.0초, 자동 자막 기준) 1초 전부터 시작
+    const BGM_START_SECONDS = 95;
     const bgmBtn = document.getElementById("btn-bgm");
-    const bgm = { player: null, ready: false, on: false, wantOn: false, failed: false };
+    const bgm = { player: null, ready: false, on: false, wantOn: false, failed: false, started: false };
 
     function bgmRenderUI() {
       bgmBtn.textContent = bgm.on ? "🔊" : "🔇";
@@ -2998,6 +3008,11 @@
         if (bgm.on) {
           if (typeof bgm.player.setVolume === "function") bgm.player.setVolume(60);
           bgm.player.unMute();
+          // 첫 재생은 하이라이트(후렴) 위치에서. 한 번 시작한 뒤에는 멈 위치에서 이어진다.
+          if (!bgm.started) {
+            bgm.started = true;
+            if (typeof bgm.player.seekTo === "function") bgm.player.seekTo(BGM_START_SECONDS, true);
+          }
           bgm.player.playVideo();
         } else {
           bgm.player.mute();
@@ -3033,6 +3048,7 @@
           videoId: BGM_VIDEO_ID,
           playerVars: {
             playsinline: 1,
+            start: BGM_START_SECONDS,
             controls: 0,
             disablekb: 1,
             fs: 0,
@@ -3051,7 +3067,8 @@
             onStateChange: function (e) {
               bgmBtn.dataset.state = String(e.data);
               if (e.data === 0) {
-                try { bgm.player.seekTo(0); if (bgm.on) bgm.player.playVideo(); } catch (_) {}
+                // 곡이 끝나면 처음부터 다시 (전체 곡 반복)
+                try { bgm.player.seekTo(0, true); if (bgm.on) bgm.player.playVideo(); } catch (_) {}
               }
             },
             onError: function () {
@@ -3097,6 +3114,13 @@
     document.getElementById("btn-list").addEventListener("click", () => openModal("modal-list"));
 
     drawPreviewStart();
+
+    // 픽셀 폰트(Galmuri11)가 늦게 도착해도 지도·미리보기 글씨가 그 폰트로 다시 그려지도록
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        try { drawPreviewStart(); } catch (_) {}
+      });
+    }
 
     // Restore the couple's unlock state (the database confirms the saved code)
     (async function restoreCoupleUnlock() {
