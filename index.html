@@ -3946,7 +3946,7 @@
         beozziActor.happyTimer = 110;
         // 🐾 버찌를 3번 톡톡 두드리면 비밀 사진첩이 열린다 (2.5초 넘으면 처음부터)
         const nowTap = Date.now();
-        beozziTapCount = (nowTap - beozziLastTap > 2500) ? 1 : (beozziTapCount + 1);
+        beozziTapCount = (nowTap - beozziLastTap > 60000) ? 1 : (beozziTapCount + 1);
         beozziLastTap = nowTap;
         if (beozziTapCount >= 3) {
           beozziTapCount = 0;
