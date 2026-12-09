@@ -2870,12 +2870,12 @@
        나무 문 상단보다는 살짝 낮게 — 커플을 가리지 않게 왼쪽으로 비켜 세운다. */
     function clockGeom() {
       const doorCenterX = Math.round(LW * 0.5064);
-      const h = Math.round(LH * 0.225);
+      const h = Math.round(LH * 0.228);
       const w = Math.round(h * (164 / 565));
       return {
         h: h,
         w: w,
-        cx: doorCenterX - Math.round(LW * 0.175),
+        cx: doorCenterX,
         baseY: Math.round(LH * 0.256)
       };
     }
