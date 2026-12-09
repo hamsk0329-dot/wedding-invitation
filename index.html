@@ -586,6 +586,16 @@
     .dock-btn.party:active {
       background: #ffecef;
     }
+    /* 하얀 데이지 아이콘 (유니코드에 흰 데이지가 없어 SVG로 그린다) */
+    .daisy-ico {
+      display: inline-block;
+      vertical-align: -2px;
+      flex-shrink: 0;
+    }
+    .px-toast .daisy-ico {
+      vertical-align: -3px;
+      margin-right: 2px;
+    }
     .dock-btn:active {
       transform: translateY(1px);
       box-shadow: 0 2px 6px rgba(72, 62, 50, 0.14);
@@ -1326,7 +1336,7 @@
     <div class="action-dock">
       <button class="dock-btn photo" id="btn-group-photo">📸 단체 사진</button>
       <button class="dock-btn write" id="btn-write-open">✍️ 방명록 쓰기</button>
-      <button class="dock-btn party" id="btn-celebrate" type="button" aria-label="축하 꽃잎·하트 터뜨리기">🌼 축하</button>
+      <button class="dock-btn party" id="btn-celebrate" type="button" aria-label="축하 꽃잎·하트 터뜨리기"><svg class="daisy-ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><g stroke="#e2d6c2" stroke-width="0.6" fill="#ffffff"><ellipse cx="7" cy="3.4" rx="1.75" ry="2.5"/><ellipse cx="7" cy="10.6" rx="1.75" ry="2.5"/><ellipse cx="3.4" cy="7" rx="2.5" ry="1.75"/><ellipse cx="10.6" cy="7" rx="2.5" ry="1.75"/><ellipse cx="4.45" cy="4.45" rx="1.55" ry="2.15" transform="rotate(-45 4.45 4.45)"/><ellipse cx="9.55" cy="4.45" rx="1.55" ry="2.15" transform="rotate(45 9.55 4.45)"/><ellipse cx="4.45" cy="9.55" rx="1.55" ry="2.15" transform="rotate(45 4.45 9.55)"/><ellipse cx="9.55" cy="9.55" rx="1.55" ry="2.15" transform="rotate(-45 9.55 9.55)"/></g><circle cx="7" cy="7" r="2.05" fill="#f3c94a" stroke="#d9ab3d" stroke-width="0.6"/></svg> 축하</button>
     </div>
   </div>
 
@@ -2918,6 +2928,8 @@
     }
 
     /* ================= 축하 꽃잎·하트 폭죽 ================= */
+    // 유니코드에 흰 데이지가 없어 버튼·토스트에는 인라인 SVG로 그린다.
+    const WHITE_DAISY_SVG = '<svg class="daisy-ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><g stroke="#e2d6c2" stroke-width="0.6" fill="#ffffff"><ellipse cx="7" cy="3.4" rx="1.75" ry="2.5"/><ellipse cx="7" cy="10.6" rx="1.75" ry="2.5"/><ellipse cx="3.4" cy="7" rx="2.5" ry="1.75"/><ellipse cx="10.6" cy="7" rx="2.5" ry="1.75"/><ellipse cx="4.45" cy="4.45" rx="1.55" ry="2.15" transform="rotate(-45 4.45 4.45)"/><ellipse cx="9.55" cy="4.45" rx="1.55" ry="2.15" transform="rotate(45 9.55 4.45)"/><ellipse cx="4.45" cy="9.55" rx="1.55" ry="2.15" transform="rotate(45 4.45 9.55)"/><ellipse cx="9.55" cy="9.55" rx="1.55" ry="2.15" transform="rotate(-45 9.55 9.55)"/></g><circle cx="7" cy="7" r="2.05" fill="#f3c94a" stroke="#d9ab3d" stroke-width="0.6"/></svg>';
     const confettiParticles = [];
     // 흰 데이지 (유니코드에 순수 흰 데이지가 없어 캔버스에 직접 그린다)
     function drawDaisyPetal(x, y, size, rot, alpha, shade) {
@@ -5997,10 +6009,10 @@
 
     /* ================= 픽셀 토스트 & 계좌번호 복사 ================= */
     let toastTimer = null;
-    function showToast(text) {
+    function showToast(text, asHtml) {
       const el = document.getElementById("px-toast");
       if (!el) return;
-      el.textContent = text;
+      if (asHtml) el.innerHTML = text; else el.textContent = text;
       el.classList.add("show");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.remove("show"), 1900);
@@ -6217,7 +6229,7 @@
       burstConfetti();
       coupleTalkTimer = Math.max(coupleTalkTimer, 140);
       coupleBubbleText = "축하해 주셔서 감사해요! 🤍";
-      showToast("🌼 축하 꽃잎과 하트가 날아올랐어요!");
+      showToast(WHITE_DAISY_SVG + " 축하의 꽃잎이 날아올랐어요!", true);
     });
 
     /* ================= BGM (YouTube) : Barry Manilow – Can't Smile Without You ================= */
