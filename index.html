@@ -18,6 +18,9 @@
   <meta name="twitter:image" content="https://hamsk0329-dot.github.io/wedding-invitation/envelope-art.png" />
   <!-- 픽셀 폰트 Galmuri11 — 결혼식맵 UI 전용 (시작화면 청첩장 카드는 세리프 유지) -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&display=swap" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" />
   <style>
     :root {
@@ -802,6 +805,162 @@
       align-items: flex-start;
     }
 
+    /* 셀카 분석 결과 태그 */
+    .face-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: #365b3a;
+      background: #eef6eb;
+      border: 1.2px solid #b9cdb3;
+      border-radius: 999px;
+      padding: 2px 7px;
+      white-space: nowrap;
+    }
+
+    /* 인스타그램형 멀티 포토 캐러셀 */
+    .ig-post-photo.multi {
+      max-height: none;
+      display: block;
+      padding: 0;
+      border: none;
+      background: transparent;
+    }
+    .ig-carousel {
+      position: relative;
+      width: 100%;
+      background: #eef1e8;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1.5px solid #cfd9cb;
+    }
+    .ig-car-track {
+      display: flex;
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .ig-car-track::-webkit-scrollbar { display: none; }
+    .ig-car-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      scroll-snap-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f6f3eb;
+      height: clamp(240px, 62vw, 420px);
+    }
+    .ig-car-slide img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+    .ig-car-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1.6px solid rgba(59, 40, 32, 0.35);
+      background: rgba(255, 253, 248, 0.86);
+      color: #354736;
+      font-size: 16px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      z-index: 2;
+    }
+    .ig-car-btn.prev { left: 7px; }
+    .ig-car-btn.next { right: 7px; }
+    .ig-car-btn:active { background: #e2ebd9; }
+    .ig-car-count {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(43, 56, 45, 0.66);
+      color: #fdfbf6;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.2px;
+      z-index: 2;
+    }
+    .ig-car-dots {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 7px;
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      z-index: 2;
+      pointer-events: auto;
+    }
+    .ig-car-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(53, 71, 54, 0.30);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      cursor: pointer;
+      transition: background 140ms ease, transform 140ms ease;
+    }
+    .ig-car-dot.on {
+      background: #3b2820;
+      transform: scale(1.18);
+    }
+    .ig-tile-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(43, 56, 45, 0.68);
+      color: #fdfbf6;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.2px;
+      pointer-events: none;
+    }
+    .story-thumb-strip {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .story-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 4px;
+      border: 1.4px solid #c3cfbd;
+      object-fit: cover;
+      background: #fff;
+    }
+
+    /* 갤러리 모달은 사진이 크게 보이도록 넓고 길게 */
+    #modal-gallery .modal-box {
+      width: 94vw;
+      max-width: 560px;
+      max-height: 90dvh;
+    }
+    #modal-gallery .modal-body {
+      padding: 12px 12px 18px;
+    }
+    #modal-gallery .ig-grid {
+      gap: 9px;
+    }
+
     .photo-preview-img {
       width: 100%;
       border: 3px solid var(--ink);
@@ -1070,7 +1229,9 @@
               </label>
               <button class="pixel-btn" id="btn-clear-selfie" style="font-size:10.5px; padding:6px 8px; display:none;">초기화</button>
             </div>
-            <div style="font-size:10.5px; line-height:1.45; color:#5f6f5b; margin-top:6px;">💡 얼굴이 잘 보이는 <b>정면 셀카</b>로 올려주세요!<br />사진에서 <b>머리색 · 머리 길이 · 피부톤 · 안경</b>을 읽어 64비트 SD 픽셀 캐릭터로 그려드려요.</div>
+            <div style="font-size:10.5px; line-height:1.45; color:#5f6f5b; margin-top:6px;">💡 얼굴이 잘 보이는 <b>정면 셀카</b>로 올려주세요!<br />얼굴형 · 눈 · 코 · 입술 · 볼터치를 정밀 분석해 64비트 SD 캐릭터로 그려드려요.</div>
+            <div id="selfie-status" style="display:none; font-size:10.5px; line-height:1.45; color:#3f5a41; margin-top:6px;"></div>
+            <div id="selfie-face-tags" style="display:none; flex-wrap:wrap; gap:4px; margin-top:6px;"></div>
           </div>
         </div>
 
@@ -1123,6 +1284,7 @@
             🏛️ <strong>이튼하우스 (EATON HOUSE)</strong><br />
             📍 대전 유성구 현충원로 378 101호
           </div>
+          <button class="pixel-btn lime" id="btn-add-calendar" type="button" style="width:100%; margin-top:10px; font-size:12px;">📅 캘린더에 일정 추가</button>
         </div>
 
         <div class="info-card" style="background:#ffffff;">
@@ -1174,7 +1336,7 @@
         <!-- 참석 여부 (RSVP) -->
         <div class="info-card" style="background:#f7fbf4;">
           <div style="font-weight:700; margin-bottom:2px;">💐 참석 여부 (RSVP)</div>
-          <div style="font-size:11.5px; color:#5f6f5b; margin-bottom:4px;">참석 여부를 미리 알려주시면 정성껏 준비할게요 🤍</div>
+          <div style="font-size: clamp(9.5px, 2.8vw, 12px); color:#5f6f5b; margin-bottom:4px; white-space: nowrap;">참석 여부를 미리 알려주시면 정성껏 준비할게요 🤍</div>
 
           <div id="rsvp-form">
             <label class="field-label" for="rsvp-name">성함</label>
@@ -1316,11 +1478,12 @@
           <textarea id="story-body" maxlength="300" placeholder="짧은 이야기" style="min-height:58px; margin-bottom:6px;"></textarea>
           <div style="display:flex; gap:8px; align-items:center;">
             <label class="pixel-btn" style="font-size:11px; padding:7px 10px;">
-              📷 사진 선택
-              <input type="file" id="story-photo" accept="image/*" style="display:none;" />
+              📷 사진 선택 (최대 5장)
+              <input type="file" id="story-photo" accept="image/*" multiple style="display:none;" />
             </label>
             <button class="pixel-btn primary" id="btn-submit-story" style="flex:1; font-size:12px; padding:8px;">게시하기</button>
           </div>
+          <div id="story-photo-strip" class="story-thumb-strip"></div>
           <div id="story-file-name" style="font-size:11px; color:#47614a; margin-top:4px;"></div>
           <div class="error-msg" id="story-upload-err" style="margin-top:4px;"></div>
         </div>
@@ -1422,14 +1585,22 @@
         return (v && typeof v === "object") ? v : {};
       } catch (_) { return {}; }
     }
+    // 버찌(우리 아이) 인사말은 DB 시드 행과 무관하게 항상 이 문구로 보여준다.
+    const BEOZZI_WELCOME = "엄마 아빠 결혼 축하해요!🤎🐾";
+    function isBeozziRow(row) {
+      if (!row) return false;
+      const nm = String(row.author || row.name || "");
+      return (row.user_id === "system" || row.is_system) && nm.indexOf("버찌") >= 0;
+    }
     function guestFromRow(row) {
+      const beozzi = isBeozziRow(row);
       return {
         id: row.id,
         name: row.author || row.name || "",
         relation: row.relation || "",
         user_id: row.user_id || "",
         badge: row.badge || "heart",
-        message: row.message || "",
+        message: beozzi ? BEOZZI_WELCOME : (row.message || ""),
         avatar: parseAvatar(row.avatar_data || row.avatar),
         created_at: row.created_at || "",
         is_system: row.user_id === "system",
@@ -1538,7 +1709,7 @@
       // 버찌 is the couple's dog (drawn on the map as beozzi-sprite.png) — this welcome
       // note lives in the guestbook list only and never spawns a human guest sprite.
       { id: 1, name: "🐾 버찌", relation: "웨딩 요정", badge: "sparkle", user_id: "system", is_system: true,
-        message: "동진 ♥ 선경 결혼 축하해요! 하우스 웨딩 정원에서 함께 산책해요!",
+        message: "엄마 아빠 결혼 축하해요!🤎🐾",
         avatar: {} }
     ];
     const STATIC_STORIES = [
@@ -1595,7 +1766,7 @@
       { id: "m-coat", label: "🧥 카멜 코트·수트", src: "guest-m-coat.png" }
     ];
     // Cache-buster for the guest sprite PNGs (GitHub Pages caches PNGs for 10 min)
-    const SPRITE_VER = "?v=20261209d";
+    const SPRITE_VER = "?v=20261209f";
     const GUEST_SPRITES = {};
     [...FEMALE_OUTFITS, ...MALE_OUTFITS].forEach(o => {
       const im = new Image();
@@ -1634,7 +1805,7 @@
       sdFace: null,
       petSd: null
     };
-    let storyPhotoData = "";
+    let storyPhotos = [];
     let activeGalleryIdx = 0;
     let selectedGuest = null;
     let groupPhotoMode = false;
@@ -1997,12 +2168,13 @@
 
       ctx.drawImage(sprite, dx, dy, gw, gh);
 
-      // Crisp 24x24 SD selfie head overlay (photo → hair/skin/glasses features → pixel art)
+      // 64비트 SD 셀카 머리: 몸통 스프라이트(84x150)의 머리와 같은 크기·위치에 겹쳐
+      // 그려서 얼굴만 자연스럽게 바뀌도록 한다 (18x19 units ≈ 스프라이트 머리 56x58px).
       if (cfg && cfg.sdFace) {
-        const fSize = 24;
-        const fx = Math.round(x - fSize / 2);
-        const fy = dy + 0.5;
-        drawSdHead(ctx, fx, fy, fSize, fSize, Object.assign({ gender: cfg.gender === "male" ? "male" : "female" }, cfg.sdFace));
+        const fW = 18, fH = 19;
+        const fx = x - fW / 2;
+        const fy = dy + 3;
+        drawSdHead(ctx, fx, fy, fW, fH, Object.assign({ gender: cfg.gender === "male" ? "male" : "female" }, cfg.sdFace));
       } else if (cfg && Array.isArray(cfg.pixelGrid) && cfg.pixelGrid.length) {
         // 옛 방명록 호환: 예전 픽셀 그리드도 그대로 그려 준다
         const fSize = 24;
@@ -2207,6 +2379,12 @@
     cakeSpriteImg.onload = () => { cakeSpriteLoaded = true; };
     cakeSpriteImg.src = "wedding-cake-sprite.png";
 
+    // 오른쪽 창가 포토테이블 (사진틀·생화·아이보리 테이블보) — 누르면 웨딩 갤러리
+    const photoTableImg = new Image();
+    let photoTableLoaded = false;
+    photoTableImg.onload = () => { photoTableLoaded = true; };
+    photoTableImg.src = "phototable-sprite.png";
+
     /* ================= 결혼식장 이스터에그 (케이크 · 사진틀 · 비행기) ================= */
     // 배경은 cover-fit 으로 그려지므로, 이미지 좌표를 캔버스 좌표로 옮기는
     // 변환을 배경 그리기와 클릭 판정이 똑같이 나눠 쓴다.
@@ -2232,6 +2410,7 @@
 
     // 배경 사진(eaton-house-bg.png) 실측 좌표
     const EGG_CAKE = { ix: 234, iy: 513 };             // 왼쪽 창가 빈 바닥의 웨딩케이크 단상
+    const EGG_PHOTOTABLE = { ix: 838, iy: 556 };       // 오른쪽 창가 빈 바닥의 포토테이블
     const EGG_FRAMES = [{ ix: 237, iy: 145 }, { ix: 698, iy: 145 }]; // 벽의 금빛 타원 사진틀
 
     const eggPlane = { active: false, x: -80, y: 0, dir: 1, t: 0, nextAt: 0 };
@@ -2240,8 +2419,9 @@
 
     function launchPlane() {
       eggPlane.active = true;
-      eggPlane.dir = Math.random() < 0.5 ? 1 : -1;
-      eggPlane.x = eggPlane.dir > 0 ? -70 : LW + 70;
+      // 배너 글씨가 절대 뒤집히지 않도록 항상 왼쪽 → 오른쪽으로만 난다
+      eggPlane.dir = 1;
+      eggPlane.x = -70;
       eggPlane.y = Math.round(LH * (0.085 + Math.random() * 0.032));
       eggPlane.t = 0;
     }
@@ -2249,7 +2429,7 @@
     // 창밖 하늘을 가로지르는 비행기: 8~12초에 한 번씩 지나간다.
     function updatePlane() {
       if (eggPlane.active) {
-        eggPlane.x += 1.7 * eggPlane.dir;
+        eggPlane.x += PLANE_SPEED * eggPlane.dir;
         eggPlane.t++;
         if ((eggPlane.dir > 0 && eggPlane.x > LW + 80) || (eggPlane.dir < 0 && eggPlane.x < -80)) {
           eggPlane.active = false;
@@ -2260,37 +2440,151 @@
       if (mapEntered && tick >= eggPlane.nextAt) launchPlane();
     }
 
+    // 창밖 하늘을 가로지르는 비행기: 천천히(약 60px/s, 화면 횡단 11~13초) 지나간다.
+    // 꼬리에는 "We are getting married!" 필기체 플랜카드가 바람에 살랑이며 따라온다.
+    const PLANE_SPEED = 1.02;          // px / frame (60fps ≈ 61px/s)
+    const PLANE_BANNER_TEXT = "We are getting married!";
+    const PLANE_BANNER_W = 196;
+    const PLANE_BANNER_H = 34;
+
     function drawAirplane() {
       if (!eggPlane.active) return;
-      const bob = Math.sin(eggPlane.t * 0.09) * 3;
+      const bob = Math.sin(eggPlane.t * 0.05) * 2.6;
       const x = Math.round(eggPlane.x);
       const y = Math.round(eggPlane.y + bob);
+      const t = eggPlane.t;
       mctx.save();
-      // 구름 잔상 (contrail)
-      for (let k = 1; k <= 8; k++) {
-        mctx.globalAlpha = Math.max(0.06, 0.45 - k * 0.05);
+      // 구름 잔상 (contrail) — 꼬리 뒤로 부드럽게 사라진다
+      for (let k = 1; k <= 10; k++) {
+        mctx.globalAlpha = Math.max(0.04, 0.34 - k * 0.03);
         mctx.fillStyle = "#ffffff";
-        mctx.fillRect(Math.round(x - eggPlane.dir * (22 + k * 8)), y + 1, 7, 3);
+        const trailX = x - 30 - k * 11;
+        const w = 12 - k * 0.6;
+        mctx.fillRect(Math.round(trailX), Math.round(y - 1 + Math.sin(t * 0.05 - k * 0.4) * 2), Math.max(3, Math.round(w)), 4);
       }
       mctx.globalAlpha = 1;
       mctx.translate(x, y);
-      if (eggPlane.dir < 0) mctx.scale(-1, 1);
+      // 항상 왼쪽에서 오른쪽으로만 난다 → 배너 글씨가 절대 좌우 반전되지 않는다.
+      drawPlaneOutput();
+      drawPlaneBanner(t, bob);
+      mctx.restore();
+    }
+
+    // 64비트 SD 픽셀 비행기 (아이보리 동체 + 스카이블루 배 + 골드 포인트 + 도는 프로펠러)
+    function drawPlaneOutput() {
       const P = (px, py, w, h, col) => { mctx.fillStyle = col; mctx.fillRect(px, py, w, h); };
-      // 실루엣 테두리 (체색 배경에서도 또렷하게)
-      P(-4, -14, 19, 13, "#4a5850");
-      P(-20, -7, 40, 14, "#4a5850");
-      P(-20, -12, 9, 9, "#4a5850");
-      // 위 날개
-      P(-2, -12, 15, 9, "#e3eef4");
-      P(-2, -12, 15, 2, "#ffffff");
-      // 동체
-      P(-18, -5, 36, 10, "#fdfbf6");
-      P(-18, 1, 36, 3, "#cfe0e8");
-      // 꼬리날개 (산호색 포인트)
-      P(-18, -10, 6, 6, "#e69487");
-      // 기수 + 창문
-      P(18, -3, 3, 6, "#fdfbf6");
-      for (let w = 0; w < 4; w++) P(-9 + w * 6, -2, 2, 2, "#7aa6c4");
+      const OL = "#3b2820";
+      const frame = Math.floor(eggPlane.t / 4) % 4;
+      // ---- 프로펠러 (동체 앞) ----
+      const propCols = ["#dfeaf1", "#f2f8fb", "#dfeaf1", "#c9dae4"];
+      const propH = 16;
+      const propAngle = Math.sin(frame * Math.PI / 2);
+      if (Math.abs(propAngle) > 0.35) {
+        P(23, -Math.round(propH / 2), 2, propH, propCols[frame]);
+      } else {
+        P(22, -2, 4, 4, "#f2f8fb");
+        P(21, -3, 6, 1, "#dfeaf1");
+      }
+      P(21, -1, 2, 3, "#d8b46a");   // 프로펠러 허브(골드)
+      // ---- 꼬리 날개 ----
+      P(-30, -16, 9, 12, OL);
+      P(-28, -14, 7, 10, "#f7f3ea");
+      P(-28, -14, 7, 2, "#ffffff");
+      P(-30, -6, 10, 9, OL);
+      P(-28, -5, 8, 7, "#e4edf4");
+      // ---- 동체 실루엣(외곽선) ----
+      P(-26, -7, 44, 15, OL);
+      P(-29, -4, 3, 9, OL);
+      P(17, -8, 6, 6, OL);
+      P(17, 4, 6, 4, OL);
+      // ---- 동체 ----
+      P(-25, -6, 42, 13, "#fdfbf6");
+      P(-25, -6, 42, 2, "#ffffff");
+      P(17, -5, 5, 5, "#fdfbf6");
+      P(17, 2, 5, 5, "#cfe3ee");
+      // 배 (스카이 블루)
+      P(-24, 3, 40, 4, "#cfe3ee");
+      P(-24, 6, 38, 1, "#b6d3e2");
+      // 골드 라인
+      P(-24, 1, 39, 1, "#d8b46a");
+      // 창문
+      P(-16, -3, 4, 4, "#7aa6c4");
+      P(-9, -3, 4, 4, "#7aa6c4");
+      P(-2, -3, 4, 4, "#7aa6c4");
+      P(-16, -3, 2, 2, "#e8f4fb");
+      P(-9, -3, 2, 2, "#e8f4fb");
+      P(-2, -3, 2, 2, "#e8f4fb");
+      // 조종석
+      P(6, -5, 9, 5, OL);
+      P(7, -4, 7, 3, "#8fb8d4");
+      P(8, -4, 3, 1, "#e8f4fb");
+      // ---- 위 날개 (스카이 블루 + 골드 팁) ----
+      P(-10, -17, 22, 11, OL);
+      P(-9, -16, 20, 9, "#e8f1f6");
+      P(-9, -16, 20, 2, "#ffffff");
+      P(5, -16, 6, 9, "#cfe3ee");
+      P(9, -16, 2, 9, "#d8b46a");
+      // ---- 아래 날개 ----
+      P(-10, 6, 20, 8, OL);
+      P(-9, 7, 18, 6, "#e8f1f6");
+      P(-9, 11, 18, 2, "#cfe3ee");
+      P(5, 7, 4, 6, "#d8b46a");
+      // ---- 꼬리 (산코랄 포인트) ----
+      P(-25, -10, 8, 4, OL);
+      P(-24, -9, 6, 3, "#e69487");
+    }
+
+    // 꼬리에 매단 아이보리 플랜카드: 두 가닥 줄 + 바람에 물결치는 천 + 필기체 문구
+    function drawPlaneBanner(t, bob) {
+      const bx = -34;                       // 비행기 꼬리 바로 뒤
+      const by = 10;
+      const wave = Math.sin(t * 0.08) * 3.2;
+      const tilt = Math.sin(t * 0.06) * 0.05;
+      // 줄 (꼬리 → 배너)
+      mctx.strokeStyle = "#6f5a45";
+      mctx.lineWidth = 1.4;
+      mctx.beginPath();
+      mctx.moveTo(bx + 8, -5);
+      mctx.quadraticCurveTo(bx + 2, by - 6, bx - 2, by - 4 + wave * 0.5);
+      mctx.moveTo(bx + 8, 2);
+      mctx.quadraticCurveTo(bx + 2, by + 4, bx - 2, by + 4 + wave * 0.5);
+      mctx.stroke();
+      mctx.save();
+      mctx.translate(bx - PLANE_BANNER_W + 6, by);
+      mctx.rotate(tilt);
+      // 천 (살짝 흔들리는 사각형)
+      const bgr = mctx.createLinearGradient(0, -PLANE_BANNER_H / 2, 0, PLANE_BANNER_H / 2);
+      bgr.addColorStop(0, "#fffdf7");
+      bgr.addColorStop(1, "#f1e7d4");
+      const top = -PLANE_BANNER_H / 2 + wave;
+      const bot = PLANE_BANNER_H / 2 + wave;
+      const n = 12, step = PLANE_BANNER_W / n;
+      mctx.beginPath();
+      for (let i = 0; i <= n; i++) {
+        const px = i * step;
+        mctx.lineTo(px, top + Math.sin(i * 0.9 + t * 0.06) * 2.0);
+      }
+      for (let i = n; i >= 0; i--) {
+        const px = i * step;
+        mctx.lineTo(px, bot + Math.sin(i * 0.9 + t * 0.06 + 1.2) * 2.0);
+      }
+      mctx.closePath();
+      mctx.fillStyle = bgr;
+      mctx.fill();
+      mctx.lineWidth = 1.8;
+      mctx.strokeStyle = "#3b2820";
+      mctx.stroke();
+      // 접힘 그림자
+      mctx.globalAlpha = 0.10;
+      mctx.fillStyle = "#8a7455";
+      for (let i = 1; i < n; i += 2) mctx.fillRect(i * step, top + 2, step * 0.5, PLANE_BANNER_H - 4);
+      mctx.globalAlpha = 1;
+      // 필기체 문구
+      mctx.fillStyle = "#3b2a22";
+      mctx.textAlign = "center";
+      mctx.textBaseline = "middle";
+      mctx.font = 'italic 600 21px "Dancing Script", "Great Vibes", "Brush Script MT", Georgia, cursive';
+      mctx.fillText(PLANE_BANNER_TEXT, PLANE_BANNER_W / 2, wave + 1.5);
       mctx.restore();
     }
 
@@ -2341,6 +2635,41 @@
       const w = h * (194 / 300);
       return Math.abs(lx - p.x) < w * 0.62 && ly > p.y - h * 1.06 && ly < p.y + h * 0.10;
     }
+    function drawPhotoTableProp() {
+      const p = bgPoint(EGG_PHOTOTABLE.ix, EGG_PHOTOTABLE.iy);
+      const h = Math.round(LH * 0.118);
+      const w = Math.round(h * (280 / 265));
+      const cx = Math.round(p.x);
+      const baseY = Math.round(p.y);
+      if (cx < -w || cx > LW + w) return;
+      mctx.save();
+      mctx.fillStyle = "rgba(53,71,54,0.16)";
+      mctx.beginPath();
+      mctx.ellipse(cx, baseY - 2, w * 0.42, Math.max(3, h * 0.030), 0, 0, Math.PI * 2);
+      mctx.fill();
+      if (photoTableLoaded) {
+        const prevSmooth = mctx.imageSmoothingEnabled;
+        mctx.imageSmoothingEnabled = false;
+        mctx.drawImage(photoTableImg, cx - w / 2, baseY - h, w, h);
+        mctx.imageSmoothingEnabled = prevSmooth;
+        // 반짝임 (사진틀 유리)
+        const tw = (Math.sin(tick * 0.10 + 1.4) + 1) / 2;
+        mctx.globalAlpha = 0.25 + tw * 0.5;
+        mctx.fillStyle = "#ffffff";
+        mctx.fillRect(cx - Math.round(w * 0.10), baseY - h + Math.round(h * 0.16), 3, 3);
+        mctx.fillRect(cx + Math.round(w * 0.16), baseY - h + Math.round(h * 0.26), 2, 2);
+      }
+      mctx.restore();
+    }
+
+    function photoTableHit(lx, ly) {
+      if (!bgLoaded) return false;
+      const p = bgPoint(EGG_PHOTOTABLE.ix, EGG_PHOTOTABLE.iy);
+      const h = Math.round(LH * 0.118);
+      const w = Math.round(h * (280 / 265));
+      return Math.abs(lx - p.x) < w * 0.55 && ly > p.y - h * 1.02 && ly < p.y + h * 0.08;
+    }
+
     function frameHit(lx, ly) {
       if (!bgLoaded) return false;
       return EGG_FRAMES.some(f => {
@@ -2350,7 +2679,11 @@
     }
     function planeHit(lx, ly) {
       if (!eggPlane.active) return false;
-      return Math.abs(lx - eggPlane.x) < 48 && Math.abs(ly - eggPlane.y) < 34;
+      // 비행기 + 꼬리 플랜카드까지 함께 누를 수 있게 넉넉하게
+      const bx0 = eggPlane.x - 34 - PLANE_BANNER_W;
+      const bx1 = eggPlane.x + 34;
+      if (lx < bx0 || lx > bx1) return false;
+      return ly > eggPlane.y - 26 && ly < eggPlane.y + 34;
     }
 
     /* ================= 축하 꽃잎·하트 폭죽 ================= */
@@ -2451,6 +2784,7 @@
 
       // 이스터에그 소품: 테이블 위 케이크 · 창밖 비행기
       if (bgLoaded) drawCakeProp();
+      if (bgLoaded) drawPhotoTableProp();
       drawAirplane();
 
       // Bride & Groom standing on the marble dais centered on the wooden door opening
@@ -2793,7 +3127,14 @@
         return;
       }
 
-      // 0-2. 벽의 금빛 사진틀 📸 → 추억 앨범
+      // 0-2. 오른쪽 창가 포토테이블 📸 → 웨딩 갤러리
+      if (photoTableHit(lx, ly)) {
+        openModal("modal-gallery");
+        renderGallery();
+        return;
+      }
+
+      // 0-3. 벽의 금빛 사진틀 📸 → 추억 앨범
       if (frameHit(lx, ly)) {
         openModal("modal-album");
         return;
@@ -2895,7 +3236,7 @@
         const dy = Math.round((p.height - dh) / 2);
         pc.drawImage(sp, 0, 0, sp.width, sh, dx, dy, dw, dh);
         if (guest.avatar && guest.avatar.sdFace) {
-          drawSdHead(pc, 4, 2, 60, 60, Object.assign({ gender: guest.avatar.gender === "male" ? "male" : "female" }, guest.avatar.sdFace));
+          drawSdHead(pc, 6, 3, 56, 59, Object.assign({ gender: guest.avatar.gender === "male" ? "male" : "female" }, guest.avatar.sdFace));
         } else {
           const pg = guest.avatar && guest.avatar.pixelGrid;
           if (Array.isArray(pg) && pg.length) {
@@ -2986,6 +3327,83 @@
     });
 
     /* ================= GROUP PHOTO MODE ================= */
+    // 기념 단체사진: 웨딩홀 화면을 아이보리 레이스 프레임 + 필기체 푸터와 함께 합성한다.
+    function buildGroupPhotoWithLace() {
+      const src = mapCanvas;
+      const padX = Math.round(LW * 0.055);
+      const padTop = Math.round(LW * 0.055);
+      const padBot = Math.round(LW * 0.105);
+      const out = document.createElement("canvas");
+      out.width = (LW + padX * 2) * 2;
+      out.height = (LH + padTop + padBot) * 2;
+      const ox = out.getContext("2d");
+      ox.imageSmoothingEnabled = false;
+      // 아이보리 종이 바탕
+      const paper = ox.createLinearGradient(0, 0, 0, out.height);
+      paper.addColorStop(0, "#fffdf8");
+      paper.addColorStop(1, "#f6efe1");
+      ox.fillStyle = paper;
+      ox.fillRect(0, 0, out.width, out.height);
+      // 사진
+      ox.drawImage(src, padX * 2, padTop * 2, LW * 2, LH * 2);
+
+      const S = out.width / (LW + padX * 2);      // 1 unit = 2px scale in output
+      const x0 = padX * 2, y0 = padTop * 2, w0 = LW * 2, h0 = LH * 2;
+      // 사진 테두리 (얇은 골드 + 다크 라인)
+      ox.strokeStyle = "#3b2820"; ox.lineWidth = 2 * S;
+      ox.strokeRect(x0 - 1.5 * S, y0 - 1.5 * S, w0 + 3 * S, h0 + 3 * S);
+      ox.strokeStyle = "#cdb489"; ox.lineWidth = 0.8 * S;
+      ox.strokeRect(x0 - 3.2 * S, y0 - 3.2 * S, w0 + 6.4 * S, h0 + 6.4 * S);
+
+      // 레이스 테두리: 바깥 스캘럽 + 안쪽 점 장식
+      const drawScallops = (margin, r, col, filled) => {
+        ox.strokeStyle = col;
+        ox.fillStyle = col;
+        ox.lineWidth = 1.6 * S;
+        const left = margin, right = out.width - margin, top = margin, bottom = out.height - margin;
+        const step = r * 2;
+        for (let x = left; x <= right - r; x += step) {
+          ox.beginPath(); ox.arc(x + r, top, r, Math.PI, 0); filled ? ox.fill() : ox.stroke();
+          ox.beginPath(); ox.arc(x + r, bottom, r, 0, Math.PI); filled ? ox.fill() : ox.stroke();
+        }
+        for (let y = top; y <= bottom - r; y += step) {
+          ox.beginPath(); ox.arc(left, y + r, r, Math.PI / 2, -Math.PI / 2); filled ? ox.fill() : ox.stroke();
+          ox.beginPath(); ox.arc(right, y + r, r, -Math.PI / 2, Math.PI / 2); filled ? ox.fill() : ox.stroke();
+        }
+      };
+      drawScallops(Math.round(5 * S), Math.round(6 * S), "#ffffff", true);
+      drawScallops(Math.round(9 * S), Math.round(5 * S), "#e6d8c1", false);
+      // 점 레이스
+      ox.fillStyle = "rgba(205,180,137,0.55)";
+      const dotR = 1.1 * S;
+      const pad = 6 * S;
+      for (let x = pad; x < out.width - pad; x += 11 * S) {
+        ox.beginPath(); ox.arc(x, pad - 6 * S, dotR, 0, Math.PI * 2); ox.fill();
+        ox.beginPath(); ox.arc(x, out.height - pad + 6 * S, dotR, 0, Math.PI * 2); ox.fill();
+      }
+      for (let y = pad; y < out.height - pad; y += 11 * S) {
+        ox.beginPath(); ox.arc(pad - 6 * S, y, dotR, 0, Math.PI * 2); ox.fill();
+        ox.beginPath(); ox.arc(out.width - pad + 6 * S, y, dotR, 0, Math.PI * 2); ox.fill();
+      }
+
+      // 푸터: 필기체 + 픽셀 폰트
+      const cy = out.height - padBot * 0.55 * 2;
+      ox.textAlign = "center";
+      ox.fillStyle = "#4a3a2c";
+      ox.font = 'italic 600 ' + Math.round(15 * S) + 'px "Dancing Script", "Great Vibes", Georgia, cursive';
+      ox.fillText("We are getting married!", out.width / 2, cy - Math.round(9 * S));
+      ox.fillStyle = "#3b4a3c";
+      ox.font = "bold " + Math.round(9.5 * S) + "px Galmuri11, Pretendard, sans-serif";
+      ox.fillText("2027.10.30 · 동진 ♥ 선경 · 이튼하우스", out.width / 2, cy + Math.round(10 * S));
+      // 작은 하트
+      ox.fillStyle = "#c9a24b";
+      ox.fillRect(out.width / 2 - 1.5 * S, cy + Math.round(17 * S), 3 * S, 3 * S);
+      return out.toDataURL("image/png");
+    }
+
+    const btnAddCal = document.getElementById("btn-add-calendar");
+    if (btnAddCal) btnAddCal.addEventListener("click", downloadWeddingIcs);
+
     document.getElementById("btn-group-photo").addEventListener("click", () => {
       groupPhotoMode = true;
       document.getElementById("rpg-dialog").classList.remove("show");
@@ -2995,23 +3413,7 @@
         flash.classList.add("flash");
         setTimeout(() => flash.classList.remove("flash"), 220);
 
-        // Render high-res crisp PNG export
-        const out = document.createElement("canvas");
-        out.width = LW * 2;
-        out.height = LH * 2;
-        const ox = out.getContext("2d");
-        ox.imageSmoothingEnabled = false;
-        ox.drawImage(mapCanvas, 0, 0, out.width, out.height);
-
-        // Stamp 8-bit wedding frame text at bottom
-        ox.fillStyle = "#1b2e1e";
-        ox.fillRect(0, out.height - 56, out.width, 56);
-        ox.fillStyle = "#a3e675";
-        ox.font = "bold 20px Galmuri11, monospace";
-        ox.textAlign = "center";
-        ox.fillText("동진 ♥ 선경 · 2027.10.30 EATON HOUSE", out.width / 2, out.height - 22);
-
-        const url = out.toDataURL("image/png");
+        const url = buildGroupPhotoWithLace();
         document.getElementById("group-photo-img").src = url;
         document.getElementById("group-photo-dl").href = url;
         openModal("modal-photo");
@@ -3483,62 +3885,192 @@
       return g.getImageData(0, 0, S, S).data;
     }
 
-    function sdAnalyzeSelfie(img) {
-      const S = 64;
-      const d = sdSquareData(img, S);
-      const at = (x, y) => { const i = (y * S + x) * 4; return [d[i], d[i + 1], d[i + 2]]; };
-      const lums = [];
-      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const p = at(x, y); lums.push(sdLuma(p[0], p[1], p[2])); }
-      const med = lums.slice().sort((a, b) => a - b)[Math.floor(lums.length / 2)];
-      // 얼굴 피부 픽셀 (사진 위쪽 78% 안에서만)
-      const sk = [];
-      for (let y = 0; y < Math.round(S * 0.78); y++) {
-        for (let x = 0; x < S; x++) {
-          const p = at(x, y);
-          if (sdIsSkin(p[0], p[1], p[2])) sk.push([x, y, p[0], p[1], p[2]]);
+    /* ---------- 정밀 얼굴 특징 (MediaPipe Face Landmarker + 픽셀 표본) ----------
+       셀카를 올리면 468개 얼굴 랜드마크로 얼굴형·눈(크기/모양/간격/높이)·
+       코(크기/위치)·입술(너비/도톰함/미소/색)·볼터치를 실제 비율로 재고,
+       피부·머리·입술 색은 사진 픽셀에서 뽑아 64비트 SD 캐릭터 머리로 그린다.
+       CDN/WASM·모델을 못 받으면 예전 픽셀 휴리스틱으로 조용히 물러난다. */
+    const SD_LM_PKG = "0.10.14";
+    const SD_LM_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + SD_LM_PKG + "/wasm";
+    const SD_LM_MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+    let sdLmPromise = null;
+    let sdLmState = "idle";
+    let sdLmError = "";
+
+    function sdLoadLandmarker() {
+      if (sdLmPromise) return sdLmPromise;
+      sdLmState = "loading";
+      sdLmPromise = (async () => {
+        const mod = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + SD_LM_PKG + "/vision_bundle.mjs");
+        const fileset = await mod.FilesetResolver.forVisionTasks(SD_LM_WASM);
+        const build = (delegate) => mod.FaceLandmarker.createFromOptions(fileset, {
+          baseOptions: { modelAssetPath: SD_LM_MODEL, delegate: delegate },
+          runningMode: "IMAGE",
+          numFaces: 1,
+          outputFaceBlendshapes: true
+        });
+        try {
+          return await build("GPU");
+        } catch (_gpu) {
+          return await build("CPU");
         }
+      })().then(lm => {
+        sdLmState = "ready";
+        return lm;
+      }).catch(err => {
+        sdLmState = "failed";
+        sdLmError = String((err && err.message) || err);
+        sdLmPromise = null;
+        try { console.warn("[selfie] MediaPipe 얼굴 분석기를 불러오지 못해 픽셀 분석으로 대체합니다:", sdLmError); } catch (_) {}
+        return null;
+      });
+      return sdLmPromise;
+    }
+
+    function sdTimeout(promise, ms) {
+      return new Promise(resolve => {
+        let settled = false;
+        const finish = v => { if (!settled) { settled = true; resolve(v); } };
+        const timer = setTimeout(() => finish(null), ms);
+        promise.then(v => { clearTimeout(timer); finish(v); }).catch(() => { clearTimeout(timer); finish(null); });
+      });
+    }
+
+    function sdBlendScores(blend) {
+      const out = {};
+      const cats = blend && blend[0] && blend[0].categories;
+      if (Array.isArray(cats)) cats.forEach(c => { out[c.categoryName] = c.score; });
+      return out;
+    }
+
+    async function sdDetectFace(img) {
+      const lm = await sdTimeout(sdLoadLandmarker(), 20000);
+      if (!lm) return null;
+      try {
+        const res = lm.detect(img);
+        if (!res || !res.faceLandmarks || !res.faceLandmarks.length) return null;
+        return { pts: res.faceLandmarks[0], blend: sdBlendScores(res.faceBlendshapes) };
+      } catch (err) {
+        try { console.warn("[selfie] 랜드마크 검출 실패:", err); } catch (_) {}
+        return null;
       }
-      if (sk.length < S * S * 0.02) {
-        return { skin: "#f6cfb2", skinShade: "#e2ab8d", blush: "#f3b6b0", hair: "#3a261c", hairDark: "#22160f", hairHi: "#6b4a34", style: "bob", bangs: true, glasses: false, detected: false };
-      }
-      const pct = (arr, q) => arr[Math.min(arr.length - 1, Math.floor(arr.length * q))];
-      const xsA = sk.map(p => p[0]).sort((a, b) => a - b);
-      const ysA = sk.map(p => p[1]).sort((a, b) => a - b);
-      const fl = pct(xsA, 0.08), fr = pct(xsA, 0.92), ft = pct(ysA, 0.05), fb = pct(ysA, 0.95);
-      const fw = Math.max(10, Math.min(S * 0.80, fr - fl));
-      const fh = Math.max(12, Math.min(S * 0.82, fb - ft));
+    }
+
+    function sdMixHex(a, b, t) {
+      const pa = sdHexRgb(a), pb = sdHexRgb(b);
+      const k = Math.max(0, Math.min(1, t));
+      return sdToHex(pa[0] + (pb[0] - pa[0]) * k, pa[1] + (pb[1] - pa[1]) * k, pa[2] + (pb[2] - pa[2]) * k);
+    }
+    function sdHexRgb(hex) {
+      let c = String(hex || "#000000").replace("#", "");
+      if (c.length === 3) c = c.split("").map(x => x + x).join("");
+      const n = parseInt(c, 16) || 0;
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    function sdAlpha(hex, a) {
+      const p = sdHexRgb(hex);
+      return "rgba(" + p[0] + "," + p[1] + "," + p[2] + "," + a + ")";
+    }
+
+    // 얼굴 사각형(이마~턱, 이미지 px) → 정사각 크롭에서 피부·머리·입술·볼 색 표본
+    function sdSampleFace(img, rect) {
+      const iw = img.naturalWidth || img.width;
+      const ih = img.naturalHeight || img.height;
+      const S = 96;
+      const side = Math.max(rect.w, rect.h) * 1.75;
+      const sx = pxClamp(rect.cx - side / 2, 0, Math.max(0, iw - side));
+      const sy = pxClamp(rect.cy - side * 0.58, 0, Math.max(0, ih - side));
+      const cv = document.createElement("canvas");
+      cv.width = S; cv.height = S;
+      const g = cv.getContext("2d", { willReadFrequently: true });
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = "high";
+      g.drawImage(img, sx, sy, side, side, 0, 0, S, S);
+      const d = g.getImageData(0, 0, S, S).data;
+      const at = (x, y) => { const i = ((y | 0) * S + (x | 0)) * 4; return [d[i], d[i + 1], d[i + 2]]; };
+      const fl = pxClamp((rect.cx - rect.w / 2 - sx) / side * S, 0, S - 1);
+      const fr = pxClamp((rect.cx + rect.w / 2 - sx) / side * S, 1, S);
+      const ft = pxClamp((rect.cy - rect.h / 2 - sy) / side * S, 0, S - 1);
+      const fb = pxClamp((rect.cy + rect.h / 2 - sy) / side * S, 1, S);
+      const fw = Math.max(6, fr - fl), fh = Math.max(8, fb - ft);
+      const patch = (cxr, cyr, rad) => {
+        let r = 0, gg = 0, b = 0, n = 0;
+        for (let y = Math.round(cyr - rad); y <= cyr + rad; y++) {
+          for (let x = Math.round(cxr - rad); x <= cxr + rad; x++) {
+            if (x < 0 || y < 0 || x >= S || y >= S) continue;
+            const p = at(x, y);
+            r += p[0]; gg += p[1]; b += p[2]; n++;
+          }
+        }
+        return n ? [r / n, gg / n, b / n, n] : [0, 0, 0, 0];
+      };
       // 피부톤: 얼굴 가운데(볼·코)
       let sr = 0, sg = 0, sb = 0, sn = 0;
-      sk.forEach(p => {
-        if (p[0] > fl + fw * 0.28 && p[0] < fr - fw * 0.28 && p[1] > ft + fh * 0.42 && p[1] < ft + fh * 0.80) { sr += p[2]; sg += p[3]; sb += p[4]; sn++; }
-      });
+      for (let y = Math.round(ft + fh * 0.42); y < ft + fh * 0.76; y++) {
+        for (let x = Math.round(fl + fw * 0.26); x < fl + fw * 0.74; x++) {
+          const p = at(x, y);
+          if (!sdIsSkin(p[0], p[1], p[2])) continue;
+          sr += p[0]; sg += p[1]; sb += p[2]; sn++;
+        }
+      }
+      if (sn < 20) {
+        for (let y = Math.round(ft); y < fb; y++) {
+          for (let x = Math.round(fl); x < fr; x++) {
+            const p = at(x, y);
+            if (!sdIsSkin(p[0], p[1], p[2])) continue;
+            sr += p[0]; sg += p[1]; sb += p[2]; sn++;
+          }
+        }
+      }
       if (!sn) { sr = 224; sg = 178; sb = 152; sn = 1; }
-      const skinHex = sdToHex(sr / sn, sg / sn, sb / sn);
-      const blushHex = sdToHex(sr / sn + 12, sg / sn - 26, sb / sn - 20);
-      // 헤어색: 얼굴 바로 위 띠(머리숱)를 우선, 없으면 옆 띠에서
+      let skinHex = sdToHex(sr / sn, sg / sn, sb / sn);
+      skinHex = sdMixHex(skinHex, "#f6cfb2", 0.18);   // 사진 조명 색이 너무 강하지 않게
+      // 볼터치: 볼 vs 이마의 붉은기
+      const cheekL = patch(fl + fw * 0.20, ft + fh * 0.60, fw * 0.11);
+      const cheekR = patch(fl + fw * 0.80, ft + fh * 0.60, fw * 0.11);
+      const fore = patch(fl + fw * 0.50, ft + fh * 0.16, fw * 0.16);
+      const redness = a => a[3] ? (a[0] - a[1]) : 0;
+      const cheekRed = (redness(cheekL) + redness(cheekR)) / 2;
+      const foreRed = redness(fore);
+      const blushStrength = pxClamp((cheekRed - foreRed - 1.0) / 20, 0, 1);
+      const blushHex = sdMixHex(skinHex, "#ef8f93", 0.34 + 0.45 * blushStrength);
+      // 입술색: 입 주변에서 붉은 픽셀
+      let mr = 0, mg = 0, mb = 0, mn = 0;
+      for (let y = Math.round(ft + fh * 0.68); y < ft + fh * 0.88; y++) {
+        for (let x = Math.round(fl + fw * 0.38); x < fl + fw * 0.62; x++) {
+          const p = at(x, y);
+          if (p[0] < 55 || p[0] < p[1] + 10 || p[0] < p[2] + 6) continue;
+          if (sdLuma(p[0], p[1], p[2]) > 205) continue;
+          mr += p[0]; mg += p[1]; mb += p[2]; mn++;
+        }
+      }
+      const lipHex = mn >= 6
+        ? sdMixHex(sdToHex(mr / mn, mg / mn, mb / mn), "#cf7f86", 0.42)
+        : sdMixHex(skinHex, "#c4707a", 0.55);
+      // 헤어색: 이마 위 띠 → 옆 띠
       const topB = new Map(), sideB = new Map();
       const addTo = (map, x, y) => {
         if (x < 0 || y < 0 || x >= S || y >= S) return;
         const p = at(x, y);
         if (sdIsSkin(p[0], p[1], p[2])) return;
-        if (sdLuma(p[0], p[1], p[2]) > 215) return;
+        if (sdLuma(p[0], p[1], p[2]) > 210) return;
         const key = ((p[0] >> 4) << 8) | ((p[1] >> 4) << 4) | (p[2] >> 4);
         const cur = map.get(key) || { n: 0, r: 0, g: 0, b: 0 };
         cur.n++; cur.r += p[0]; cur.g += p[1]; cur.b += p[2];
         map.set(key, cur);
       };
-      for (let y = Math.max(0, Math.round(ft - fh * 0.26)); y <= Math.min(S - 1, Math.round(ft + fh * 0.12)); y++) {
+      for (let y = Math.max(0, Math.round(ft - fh * 0.30)); y <= Math.min(S - 1, Math.round(ft + fh * 0.10)); y++) {
         for (let x = Math.round(fl - fw * 0.02); x <= Math.round(fr + fw * 0.02); x++) addTo(topB, x, y);
       }
       for (let y = Math.round(ft + fh * 0.05); y <= Math.round(ft + fh * 0.85); y++) {
-        for (let k = 1; k <= Math.round(fw * 0.28); k++) { addTo(sideB, Math.round(fl - k), y); addTo(sideB, Math.round(fr + k), y); }
+        for (let k = 1; k <= Math.round(fw * 0.26); k++) { addTo(sideB, Math.round(fl - k), y); addTo(sideB, Math.round(fr + k), y); }
       }
       const pickHair = (map, darkest) => {
         if (!map.size) return null;
         const list = [...map.values()].filter(v => v.n >= 8).map(v => {
-          const r = v.r / v.n, g = v.g / v.n, b = v.b / v.n;
-          return { r, g, b, n: v.n, l: sdLuma(r, g, b) };
-        }).filter(c => c.l < 205);
+          const r = v.r / v.n, g2 = v.g / v.n, b = v.b / v.n;
+          return { r: r, g: g2, b: b, n: v.n, l: sdLuma(r, g2, b) };
+        }).filter(c => c.l < 200);
         if (!list.length) return null;
         if (!darkest) {
           list.sort((a, b) => b.n - a.n);
@@ -3550,10 +4082,9 @@
         return cand.length ? sdToHex(cand[0].r, cand[0].g, cand[0].b) : null;
       };
       const hairHex = pickHair(topB, false) || pickHair(sideB, true) || "#3a261c";
-      const hcNum = parseInt(hairHex.slice(1), 16);
-      const hr = (hcNum >> 16) & 255, hg = (hcNum >> 8) & 255, hb = hcNum & 255;
-      const hairish = (r, g, b) => Math.abs(r - hr) + Math.abs(g - hg) + Math.abs(b - hb) < 96;
-      // 헤어 길이: 얼굴 옆 아래쪽 머리카락 밀도
+      const hc = sdHexRgb(hairHex);
+      const hairish = (r, g2, b) => Math.abs(r - hc[0]) + Math.abs(g2 - hc[1]) + Math.abs(b - hc[2]) < 96;
+      // 머리 길이: 얼굴 옆 아래쪽 머리카락 밀도
       let sh = 0, st = 0;
       for (let y = Math.round(ft + fh * 0.30); y < Math.min(S, Math.round(ft + fh * 1.10)); y++) {
         for (let k = 1; k <= Math.round(fw * 0.22); k++) {
@@ -3579,6 +4110,9 @@
       }
       const bangs = (bTot ? bHit / bTot : 0) > 0.30;
       // 안경(보수적): 눈 높이의 넓은 어두운 가로줄 + 관자쪽 어두운 픽셀
+      const lums = [];
+      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const p = at(x, y); lums.push(sdLuma(p[0], p[1], p[2])); }
+      const med = lums.sort((a, b) => a - b)[Math.floor(lums.length / 2)];
       const thr = Math.min(med - 40, 105);
       const dark = (x, y) => {
         if (x < 0 || y < 0 || x >= S || y >= S) return false;
@@ -3600,7 +4134,7 @@
         const rw = maxRun(y, Math.round(fr - fw * 0.44), Math.round(fr - fw * 0.04));
         const bw = maxRun(y, Math.round(fl + fw * 0.44), Math.round(fr - fw * 0.44));
         if (lw >= need && rw >= need) wideRows++;
-        if (bw >= Math.max(2, Math.round(fw * 0.06))) bridgeRows++;
+        if (bw >= Math.max(2, Math.round(fw * 0.05))) bridgeRows++;
         if (dark(Math.round(fl + fw * 0.06), y) || dark(Math.round(fl + fw * 0.10), y) ||
             dark(Math.round(fr - fw * 0.06), y) || dark(Math.round(fr - fw * 0.10), y)) templeRows++;
       }
@@ -3609,14 +4143,166 @@
         skin: skinHex,
         skinShade: sdShade(skinHex, -26),
         blush: blushHex,
+        blushStrength: blushStrength,
+        lipColor: lipHex,
         hair: hairHex,
-        hairDark: sdShade(hairHex, -40),
-        hairHi: sdShade(hairHex, 46),
+        hairDark: sdShade(hairHex, -34),
+        hairHi: sdShade(hairHex, 42),
         style: style,
         bangs: bangs,
         glasses: glasses,
-        detected: true
+        faceAspect: fh / Math.max(1, fw)
       };
+    }
+
+    function sdFallbackRect(img) {
+      const box = pxFaceBox(img);
+      const iw = img.naturalWidth || img.width;
+      const ih = img.naturalHeight || img.height;
+      const w = Math.max(40, box.side * 0.62);
+      const h = Math.max(52, box.side * 0.80);
+      return {
+        cx: pxClamp(box.fx == null ? iw / 2 : box.fx, 0, iw),
+        cy: pxClamp(box.fy == null ? ih * 0.45 : box.fy, 0, ih),
+        w: w, h: h
+      };
+    }
+
+    function sdGeometry(face, ar) {
+      const pts = face.pts, blend = face.blend || {};
+      const P = i => pts[i] || { x: 0, y: 0 };
+      const dx = (a, b) => P(a).x - P(b).x;
+      const dy = (a, b) => (P(a).y - P(b).y) * ar;
+      const dist = (a, b) => Math.hypot(dx(a, b), dy(a, b));
+      const meanY = ids => ids.reduce((s, i) => s + P(i).y, 0) / ids.length;
+      const faceW = Math.max(1e-4, dist(234, 454));
+      const faceH = Math.max(1e-4, dist(10, 152));
+      const jawW = dist(172, 397);
+      const chinW = dist(132, 361);
+      const eyeMidY = meanY([33, 133, 362, 263]);
+      const browY = meanY([105, 334, 66, 296]);
+      const eyeWL = Math.max(1e-4, dist(33, 133));
+      const eyeWR = Math.max(1e-4, dist(362, 263));
+      let eyeOpen = ((dist(159, 145) / eyeWL) + (dist(386, 374) / eyeWR)) / 2;
+      const blink = ((blend.eyeBlinkLeft || 0) + (blend.eyeBlinkRight || 0)) / 2;
+      if (blink > 0.25) eyeOpen *= Math.max(0.4, 1 - blink * 0.85);
+      const eyeWr = ((eyeWL + eyeWR) / 2) / faceW;
+      const eyeGap = dist(133, 362) / faceW;
+      const eyeYr = (eyeMidY - P(10).y) / faceH;
+      const alarW = dist(48, 278) / faceW;
+      const noseYr = (P(4).y - P(10).y) / faceH;
+      const mouthW = dist(61, 291) / faceW;
+      const lipFull = (dist(0, 13) + dist(14, 17)) / faceH;
+      const smileBs = ((blend.mouthSmileLeft || 0) + (blend.mouthSmileRight || 0)) / 2;
+      const cornerUp = ((meanY([61, 291]) - P(13).y) * ar) / faceW;
+      const mouthYr = (P(13).y - P(10).y) / faceH;
+      const jawTaper = pxClamp(1 - chinW / Math.max(1e-4, jawW), 0.05, 0.95);
+      const jawRatio = jawW / faceW;
+      const faceLen = pxClamp(faceH / faceW, 1.0, 1.65);
+      const browGap = (eyeMidY - browY) / faceH;
+
+      let faceShape = "oval";
+      if (faceLen >= 1.42) faceShape = "slender";
+      else if (jawRatio >= 0.86 && faceLen < 1.38) faceShape = "square";
+      else if (faceLen <= 1.22) faceShape = "round";
+
+      let eyeShape = "almond";
+      if (eyeOpen >= 0.34) eyeShape = "big";
+      else if (eyeOpen < 0.2) eyeShape = "narrow";
+
+      let lipShape = "neutral";
+      if (smileBs >= 0.18 || cornerUp > 0.012) lipShape = "smile";
+      else if (smileBs >= 0.07 || cornerUp > 0.003) lipShape = "soft";
+
+      let maleScore = 0;
+      if (jawRatio >= 0.855) maleScore += 0.9;
+      if (faceLen >= 1.38) maleScore += 0.5;
+      if (lipFull <= 0.085) maleScore += 0.5;
+      if (eyeOpen >= 0.34) maleScore -= 0.7;
+      if (browGap <= 0.055) maleScore += 0.4;
+      const gender = maleScore >= 0.9 ? "male" : "female";
+      const genderConf = pxClamp(Math.abs(maleScore) / 1.2, 0, 1);
+
+      const topY = Math.min(P(10).y, P(151).y, P(8).y);
+      const botY = Math.max(P(152).y, P(175).y);
+      const leftX = Math.min(P(234).x, P(132).x, P(58).x);
+      const rightX = Math.max(P(454).x, P(361).x, P(288).x);
+
+      return {
+        rectN: { l: leftX, r: rightX, t: topY, b: botY },
+        features: {
+          faceShape: faceShape,
+          faceLen: faceLen,
+          jawTaper: jawTaper,
+          jawRatio: jawRatio,
+          eyeOpen: eyeOpen,
+          eyeWr: eyeWr,
+          eyeGap: eyeGap,
+          eyeYr: eyeYr,
+          eyeShape: eyeShape,
+          browGap: browGap,
+          noseW: alarW,
+          noseYr: noseYr,
+          mouthW: mouthW,
+          lipFull: lipFull,
+          lipShape: lipShape,
+          mouthYr: mouthYr,
+          gender: gender,
+          genderConf: genderConf,
+          engine: "landmark"
+        }
+      };
+    }
+
+    function sdFallbackFeatures(appr) {
+      const len = pxClamp(0.9 + (appr.faceAspect || 1.2) * 0.32, 1.05, 1.55);
+      return {
+        faceShape: len >= 1.42 ? "slender" : len <= 1.2 ? "round" : "oval",
+        faceLen: len,
+        jawTaper: 0.5,
+        jawRatio: 0.8,
+        eyeOpen: 0.32,
+        eyeWr: 0.21,
+        eyeGap: 0.24,
+        eyeYr: 0.40,
+        eyeShape: "almond",
+        browGap: 0.08,
+        noseW: 0.17,
+        noseYr: 0.62,
+        mouthW: 0.26,
+        lipFull: 0.095,
+        lipShape: "soft",
+        mouthYr: 0.78,
+        gender: null,
+        genderConf: 0,
+        engine: "pixels"
+      };
+    }
+
+    async function sdAnalyzeSelfie(img) {
+      const iw = img.naturalWidth || img.width;
+      const ih = img.naturalHeight || img.height;
+      const ar = ih / Math.max(1, iw);
+      let geo = null;
+      const face = await sdDetectFace(img);
+      if (face) {
+        try { geo = sdGeometry(face, ar); } catch (err) { geo = null; }
+      }
+      let rect = sdFallbackRect(img);
+      if (geo && geo.rectN) {
+        const n = geo.rectN;
+        rect = {
+          cx: (n.l + n.r) / 2 * iw,
+          cy: (n.t + n.b) / 2 * ih,
+          w: Math.max(40, (n.r - n.l) * iw),
+          h: Math.max(52, (n.b - n.t) * ih)
+        };
+      }
+      const appr = sdSampleFace(img, rect);
+      const feat = geo ? geo.features : sdFallbackFeatures(appr);
+      const out = Object.assign({}, appr, feat);
+      out.detected = true;
+      return out;
     }
 
     function sdAnalyzePet(img) {
@@ -3679,88 +4365,403 @@
       };
     }
 
-    /* ---------- 24x24 SD 얼굴 픽셀 아트 ---------- */
+    /* ---------- 64x68 64비트 SD 얼굴 (사진 특징 → 부드러운 SD 캐릭터 머리) ----------
+       몸통 스프라이트(guest-female/male.png)와 같은 필체로 그린다: 부드러운 명암,
+       광택 있는 홍채와 눈동자 하이라이트, 볼터치 그라데이션, 멀티톤 머리카락과
+       하이라이트 아치, 1.8px 다크브라운(#3b2820) 외곽선. */
+    const SD_HEAD_W = 64, SD_HEAD_H = 68;
+    const SD_OL = "#3b2820";
     const SD_HEAD_CACHE = new Map();
+
     function sdHeadCanvas(f) {
       const ff = f || {};
-      const gender = ff.gender === "male" ? "male" : "female";
-      const key = [ff.hair, ff.skin, ff.style, ff.bangs, ff.glasses, gender].join("|");
+      const key = [
+        ff.hair, ff.skin, ff.style, ff.bangs, ff.glasses, ff.faceShape, ff.faceLen, ff.jawTaper,
+        ff.eyeOpen, ff.eyeWr, ff.eyeGap, ff.eyeYr, ff.eyeShape,
+        ff.noseW, ff.noseYr, ff.mouthW, ff.lipFull, ff.lipShape, ff.mouthYr,
+        ff.lipColor, ff.blush, ff.blushStrength, ff.gender
+      ].join("|");
       if (SD_HEAD_CACHE.has(key)) return SD_HEAD_CACHE.get(key);
+
       const c = document.createElement("canvas");
-      c.width = 24; c.height = 24;
+      c.width = SD_HEAD_W; c.height = SD_HEAD_H;
       const g = c.getContext("2d");
-      const OL = "#3b2820";
-      const hair = ff.hair || "#4a3325";
-      const hairD = ff.hairDark || sdShade(hair, -38);
-      const hairH = ff.hairHi || sdShade(hair, 45);
-      const hairS = sdShade(hair, -14);
-      const skin = ff.skin || "#f6cfb2";
-      const skinS = ff.skinShade || sdShade(skin, -24);
-      const blush = ff.blush || "#f3b6b0";
-      const eye = "#2b2320";
-      const isMale = gender === "male";
+      g.imageSmoothingEnabled = true;
+      g.lineJoin = "round";
+      g.lineCap = "round";
+
+      const isMale = ff.gender === "male";
+      const hair = ff.hair || "#3f2a20";
+      const hairD = ff.hairDark || sdShade(hair, -34);
+      const hairHi = ff.hairHi || sdShade(hair, 42);
+      const skin = ff.skin || "#f7d6bd";
+      const skinD = ff.skinShade || sdShade(skin, -26);
+      const skinL = sdShade(skin, 14);
+      const blush = ff.blush || sdMixHex(skin, "#ef8f93", 0.55);
+      const blushS = ff.blushStrength == null ? 0.5 : pxClamp(ff.blushStrength, 0, 1);
+      const lip = ff.lipColor || sdMixHex(skin, "#c4707a", 0.6);
+      const lipD = sdShade(lip, -38);
+      const lipL = sdShade(lip, 26);
       const style = ff.style || (isMale ? "short" : "long");
-      const P = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-      const row = (y, x0, x1, col) => P(x0, y, x1 - x0 + 1, 1, col);
 
-      const capRows = [[1, 8, 15], [2, 6, 17], [3, 4, 19], [4, 3, 20]];
-      const faceRows = [[4, 9, 14], [5, 8, 15], [6, 7, 16], [7, 6, 17], [8, 6, 17], [9, 6, 17], [10, 6, 17], [11, 6, 17], [12, 6, 17], [13, 7, 16], [14, 8, 15], [15, 9, 14], [16, 10, 13]];
-      const lockEnd = style === "long" ? 21 : style === "bob" ? 15 : 11;
+      const faceLen = pxClamp(ff.faceLen || 1.28, 1.05, 1.6);
+      const jawT = ff.jawTaper == null ? 0.5 : pxClamp(ff.jawTaper, 0.05, 0.95);
+      const faceTop = 20;
+      const faceH = pxClamp(28 + (faceLen - 1.1) * 38, 27, 42);
+      const chinY = faceTop + faceH;
+      const hw = pxClamp(15.5 + (1.35 - faceLen) * 5.5, 14, 17.5);
 
-      capRows.forEach(r => row(r[0] - 1, r[1] - 1, r[2] + 1, OL));
-      for (let y = 4; y <= lockEnd + 1; y++) { P(1, y, 2, 1, OL); P(21, y, 2, 1, OL); }
+      const eyeYr = pxClamp(ff.eyeYr || 0.40, 0.28, 0.52);
+      const eyeY = faceTop + faceH * eyeYr;
+      const eyeW = pxClamp((ff.eyeWr || 0.21) * hw * 2 * 1.5, 7, 13.5);
+      const eyeOpen = pxClamp(ff.eyeOpen || 0.33, 0.12, 0.6);
+      const eyeH = pxClamp(6 + (eyeOpen - 0.12) * 24, 6, 14);
+      const eyeGapPx = pxClamp((ff.eyeGap || 0.24) * hw * 2 * 0.85, 3, 11);
+      const eyeLX = 32 - eyeGapPx / 2 - eyeW / 2;
+      const eyeRX = 32 + eyeGapPx / 2 + eyeW / 2;
 
-      capRows.forEach(r => row(r[0], r[1], r[2], hairD));
-      for (let y = 4; y <= lockEnd; y++) {
-        const fl2 = (style === "long" && y > 12) ? 1 : 0;
-        P(2 - fl2, y, 3 + fl2, 1, hairD); P(19, y, 3 + fl2, 1, hairD);
+      const noseY = pxClamp(faceTop + faceH * (ff.noseYr || 0.62), eyeY + eyeH * 0.75, chinY - 9);
+      const noseW = pxClamp((ff.noseW || 0.17) * hw * 2 * 0.62, 3, 8);
+      const mouthY = pxClamp(faceTop + faceH * (ff.mouthYr || 0.78), noseY + 4, chinY - 3.5);
+      const mouthW = pxClamp((ff.mouthW || 0.26) * hw * 2 * 0.88, 6.5, 17);
+      const lipFull = ff.lipFull == null ? 0.45 : pxClamp((ff.lipFull - 0.055) / 0.08, 0, 1);
+      const lipShape = ff.lipShape || "soft";
+      const smile = lipShape === "smile" ? 1 : lipShape === "soft" ? 0.35 : 0;
+
+      const lockEnd = style === "long" ? 68 : style === "bob" ? 56 : 36;
+      const hairBackW = hw + 5;
+      const outline = (path, w) => {
+        g.lineWidth = w || 1.9;
+        g.strokeStyle = SD_OL;
+        g.stroke(path);
+      };
+
+      // ---------- 뒤머리 (긴머리 · 단발) ----------
+      if (style !== "short") {
+        const back = new Path2D();
+        back.moveTo(32 - hairBackW, 28);
+        back.bezierCurveTo(32 - hairBackW - 3.5, 40, 32 - hairBackW - 2.5, lockEnd - 12, 32 - hairBackW + 2, lockEnd - 1);
+        back.quadraticCurveTo(32, lockEnd + 2, 32 + hairBackW - 2, lockEnd - 1);
+        back.bezierCurveTo(32 + hairBackW + 2.5, lockEnd - 12, 32 + hairBackW + 3.5, 40, 32 + hairBackW, 28);
+        back.bezierCurveTo(32 + hairBackW - 2, 6, 32 - hairBackW + 2, 6, 32 - hairBackW, 28);
+        back.closePath();
+        const bg = g.createLinearGradient(0, 6, 0, lockEnd);
+        bg.addColorStop(0, sdMixHex(hair, "#ffffff", 0.08));
+        bg.addColorStop(0.42, hair);
+        bg.addColorStop(1, hairD);
+        g.fillStyle = bg;
+        g.fill(back);
+        outline(back, 1.9);
       }
 
-      faceRows.forEach(r => row(r[0], r[1], r[2], skin));
-      row(15, 9, 14, skinS);
+      // ---------- 목 ----------
+      g.beginPath();
+      g.ellipse(32, chinY + 3, 8, 9, 0, 0, Math.PI * 2);
+      g.fillStyle = skinD;
+      g.fill();
 
-      capRows.forEach(r => row(r[0], r[1], r[2], hair));
-      for (let y = 4; y <= lockEnd; y++) {
-        const fl2 = (style === "long" && y > 12) ? 1 : 0;
-        P(2 - fl2, y, 3 + fl2, 1, hair); P(19, y, 3 + fl2, 1, hair);
-      }
+      // ---------- 얼굴형 ----------
+      const jawF = 0.46 + 0.42 * jawT;
+      const face = new Path2D();
+      face.moveTo(32 - hw, faceTop + faceH * 0.30);
+      face.bezierCurveTo(32 - hw * 1.02, faceTop + faceH * 0.62, 32 - hw * 0.99, chinY - 10, 32 - hw * jawF, chinY - 3.2);
+      face.quadraticCurveTo(32 - hw * jawF * 0.42, chinY + 0.4, 32, chinY + 0.4);
+      face.quadraticCurveTo(32 + hw * jawF * 0.42, chinY + 0.4, 32 + hw * jawF, chinY - 3.2);
+      face.bezierCurveTo(32 + hw * 0.99, chinY - 10, 32 + hw * 1.02, faceTop + faceH * 0.62, 32 + hw, faceTop + faceH * 0.30);
+      face.bezierCurveTo(32 + hw * 0.96, faceTop - 5, 32 - hw * 0.96, faceTop - 5, 32 - hw, faceTop + faceH * 0.30);
+      face.closePath();
+      const fg = g.createLinearGradient(0, faceTop - 5, 0, chinY);
+      fg.addColorStop(0, sdMixHex(skin, "#fff8f2", 0.30));
+      fg.addColorStop(0.55, skin);
+      fg.addColorStop(1, sdMixHex(skin, skinD, 0.55));
+      g.fillStyle = fg;
+      g.fill(face);
+      g.lineWidth = 1.5;
+      g.strokeStyle = sdAlpha(SD_OL, 0.85);
+      g.stroke(face);
 
-      if (ff.bangs === false) {
-        row(4, 4, 8, hair); row(4, 15, 19, hair);
-        row(5, 4, 7, hair); row(5, 16, 18, hair);
-      } else if (isMale) {
-        row(4, 4, 19, hair);
-        row(5, 4, 8, hair); row(5, 15, 19, hair);
-        row(6, 4, 6, hair); row(6, 17, 19, hair);
+      // ---------- 귀 ----------
+      [-1, 1].forEach(dir => {
+        const ex = 32 + dir * (hw - 0.5);
+        g.beginPath();
+        g.ellipse(ex, eyeY + 3.5, 3.6, 5.0, dir * 0.12, 0, Math.PI * 2);
+        g.fillStyle = skinD;
+        g.fill();
+        g.lineWidth = 1.3;
+        g.strokeStyle = sdAlpha(SD_OL, 0.8);
+        g.stroke();
+        g.beginPath();
+        g.ellipse(ex - dir * 0.6, eyeY + 3.8, 1.6, 2.8, 0, 0, Math.PI * 2);
+        g.fillStyle = sdAlpha(sdShade(skinD, -16), 0.8);
+        g.fill();
+      });
+
+      // ---------- 얼굴 명암 · 볼터치 ----------
+      const cheekY = mouthY - 4;
+      g.save();
+      g.beginPath();
+      g.rect(0, 0, SD_HEAD_W, SD_HEAD_H);
+      g.clip();
+      // 이마 하이라이트
+      const hl = g.createRadialGradient(32, faceTop + 4, 1, 32, faceTop + 4, hw * 0.95);
+      hl.addColorStop(0, sdAlpha(skinL, 0.55));
+      hl.addColorStop(1, sdAlpha(skinL, 0));
+      g.fillStyle = hl;
+      g.fillRect(0, 0, SD_HEAD_W, SD_HEAD_H);
+      // 볼터치
+      const blushA = 0.16 + 0.42 * blushS;
+      [-1, 1].forEach(dir => {
+        const bx = 32 + dir * (hw * 0.60);
+        const rg = g.createRadialGradient(bx, cheekY, 0.5, bx, cheekY, hw * 0.46);
+        rg.addColorStop(0, sdAlpha(blush, blushA));
+        rg.addColorStop(0.65, sdAlpha(blush, blushA * 0.55));
+        rg.addColorStop(1, sdAlpha(blush, 0));
+        g.fillStyle = rg;
+        g.fillRect(bx - hw * 0.5, cheekY - hw * 0.5, hw, hw);
+      });
+      // 턱 그늘
+      const jg = g.createLinearGradient(0, chinY - 6, 0, chinY);
+      jg.addColorStop(0, sdAlpha(skinD, 0));
+      jg.addColorStop(1, sdAlpha(skinD, 0.30));
+      g.fillStyle = jg;
+      g.fillRect(0, chinY - 6, SD_HEAD_W, 8);
+      g.restore();
+
+      // ---------- 눈 ----------
+      const eyeShape = ff.eyeShape || "almond";
+      const drawEye = (cxE, dir) => {
+        const w = eyeW, h = eyeH;
+        const inner = cxE - dir * w / 2;
+        const outer = cxE + dir * w / 2;
+        const path = new Path2D();
+        if (eyeShape === "narrow") {
+          path.moveTo(inner, eyeY + h * 0.10);
+          path.quadraticCurveTo(cxE, eyeY - h * 0.40, outer, eyeY + 0.5);
+          path.quadraticCurveTo(cxE, eyeY + h * 0.44, inner, eyeY + h * 0.10);
+        } else if (eyeShape === "big") {
+          path.ellipse(cxE, eyeY, w * 0.52, h * 0.55, 0, 0, Math.PI * 2);
+        } else {
+          path.moveTo(inner, eyeY + h * 0.06);
+          path.bezierCurveTo(inner + dir * w * 0.22, eyeY - h * 0.60, outer - dir * w * 0.20, eyeY - h * 0.56, outer, eyeY - h * 0.04);
+          path.bezierCurveTo(outer - dir * w * 0.22, eyeY + h * 0.46, inner + dir * w * 0.22, eyeY + h * 0.46, inner, eyeY + h * 0.06);
+        }
+        path.closePath();
+        g.save();
+        g.clip(path);
+        g.fillStyle = "#fff7f2";
+        g.fillRect(cxE - w, eyeY - h, w * 2, h * 2);
+        const ir = Math.min(w * 0.40, h * 0.54);
+        const ix = cxE + dir * w * 0.02;
+        const iy = eyeY + h * 0.03;
+        const ig = g.createLinearGradient(ix, iy - ir, ix, iy + ir);
+        ig.addColorStop(0, "#7a4f31");
+        ig.addColorStop(0.5, "#4a2a1a");
+        ig.addColorStop(1, "#2a150d");
+        g.beginPath();
+        g.ellipse(ix, iy, ir, ir * 1.04, 0, 0, Math.PI * 2);
+        g.fillStyle = ig;
+        g.fill();
+        g.beginPath();
+        g.ellipse(ix, iy + ir * 0.06, ir * 0.52, ir * 0.56, 0, 0, Math.PI * 2);
+        g.fillStyle = "#170c07";
+        g.fill();
+        g.beginPath();
+        g.ellipse(ix - dir * ir * 0.34, iy - ir * 0.40, ir * 0.30, ir * 0.34, -0.3 * dir, 0, Math.PI * 2);
+        g.fillStyle = "rgba(255,255,255,0.97)";
+        g.fill();
+        g.beginPath();
+        g.arc(ix + dir * ir * 0.40, iy + ir * 0.44, Math.max(0.8, ir * 0.17), 0, Math.PI * 2);
+        g.fillStyle = "rgba(255,255,255,0.8)";
+        g.fill();
+        g.restore();
+        // 눈꼬리 라인
+        g.beginPath();
+        g.moveTo(inner, eyeY + h * 0.06);
+        g.bezierCurveTo(inner + dir * w * 0.22, eyeY - h * 0.60, outer - dir * w * 0.20, eyeY - h * 0.56, outer + dir * 1.2, eyeY - h * 0.14);
+        g.lineWidth = Math.max(1.7, h * 0.17);
+        g.strokeStyle = "#241612";
+        g.stroke();
+        // 속눈썹 (여성)
+        if (!isMale) {
+          g.beginPath();
+          g.moveTo(outer + dir * 0.8, eyeY - h * 0.18);
+          g.quadraticCurveTo(outer + dir * 2.6, eyeY - h * 0.30, outer + dir * 3.4, eyeY - h * 0.46);
+          g.lineWidth = 1.4;
+          g.strokeStyle = "#241612";
+          g.stroke();
+        }
+      };
+      drawEye(eyeLX, -1);
+      drawEye(eyeRX, 1);
+
+      // ---------- 눈썹 ----------
+      const browY = eyeY - eyeH * 0.62 - (isMale ? 3.4 : 3.0);
+      const browW = eyeW * 0.98;
+      [-1, 1].forEach(dir => {
+        const bx = 32 + dir * (eyeGapPx / 2 + eyeW / 2);
+        g.beginPath();
+        g.moveTo(bx - dir * browW * 0.50, browY + 1.0);
+        g.quadraticCurveTo(bx, browY - (isMale ? 2.6 : 2.2), bx + dir * browW * 0.50, browY - 0.6);
+        g.lineWidth = isMale ? 3.0 : 2.2;
+        g.strokeStyle = sdAlpha(hairD, 0.95);
+        g.stroke();
+      });
+
+      // ---------- 코 ----------
+      g.beginPath();
+      g.ellipse(32, noseY, noseW * 0.62, noseW * 0.36, 0, 0, Math.PI * 2);
+      g.fillStyle = sdAlpha(sdShade(skin, -52), 0.30);
+      g.fill();
+      g.beginPath();
+      g.ellipse(32 - noseW * 0.22, noseY - 1.8, noseW * 0.30, noseW * 0.20, 0, 0, Math.PI * 2);
+      g.fillStyle = sdAlpha(skinL, 0.75);
+      g.fill();
+
+      // ---------- 입 ----------
+      const lw = mouthW / 2;
+      if (smile > 0.75 && lipFull > 0.28) {
+        const mouth = new Path2D();
+        mouth.moveTo(32 - lw, mouthY - 1.4);
+        mouth.quadraticCurveTo(32, mouthY + 4.4, 32 + lw, mouthY - 1.4);
+        mouth.quadraticCurveTo(32, mouthY + 0.6, 32 - lw, mouthY - 1.4);
+        g.fillStyle = "#8d4148";
+        g.fill(mouth);
+        const teeth = new Path2D();
+        teeth.moveTo(32 - lw * 0.86, mouthY - 1.1);
+        teeth.quadraticCurveTo(32, mouthY + 1.6, 32 + lw * 0.86, mouthY - 1.1);
+        teeth.quadraticCurveTo(32, mouthY - 0.1, 32 - lw * 0.86, mouthY - 1.1);
+        g.fillStyle = "#fff8f5";
+        g.fill(teeth);
+        g.lineWidth = 1.3;
+        g.strokeStyle = sdAlpha(lipD, 0.9);
+        g.stroke(mouth);
       } else {
-        row(4, 4, 19, hair);
-        row(5, 4, 8, hair); row(5, 11, 13, hair); row(5, 16, 19, hair);
-        row(6, 4, 7, hair); row(6, 17, 19, hair);
+        const up = 1.5 + lipFull * 2.0;
+        const lo = 1.9 + lipFull * 2.4;
+        const lips = new Path2D();
+        lips.moveTo(32 - lw, mouthY - smile * 1.5);
+        lips.quadraticCurveTo(32 - lw * 0.38, mouthY - up * 0.95, 32, mouthY - up * 0.22);
+        lips.quadraticCurveTo(32 + lw * 0.38, mouthY - up * 0.95, 32 + lw, mouthY - smile * 1.5);
+        lips.quadraticCurveTo(32 + lw * 0.45, mouthY + lo * 1.15, 32, mouthY + lo * 1.3);
+        lips.quadraticCurveTo(32 - lw * 0.45, mouthY + lo * 1.15, 32 - lw, mouthY - smile * 1.5);
+        lips.closePath();
+        g.fillStyle = sdAlpha(lip, 0.95);
+        g.fill(lips);
+        g.lineWidth = 1.1;
+        g.strokeStyle = sdAlpha(lipD, 0.75);
+        g.stroke(lips);
+        g.beginPath();
+        g.ellipse(32, mouthY + lo * 0.62, lw * 0.40, lo * 0.26, 0, 0, Math.PI * 2);
+        g.fillStyle = sdAlpha(lipL, 0.5);
+        g.fill();
+        const seam = new Path2D();
+        seam.moveTo(32 - lw * 0.88, mouthY - smile * 1.35);
+        seam.quadraticCurveTo(32, mouthY + 0.5, 32 + lw * 0.88, mouthY - smile * 1.35);
+        g.lineWidth = 1.1;
+        g.strokeStyle = sdAlpha(lipD, 0.85);
+        g.stroke(seam);
       }
-      row(2, 8, 11, hairH); row(3, 5, 6, hairH); row(3, 12, 14, hairH);
-      for (let y = 7; y <= lockEnd; y++) { P(3, y, 1, 1, hairS); P(20, y, 1, 1, hairS); }
 
-      row(8, 6, 8, hairD); row(8, 15, 17, hairD);
-      P(5, 9, 4, 3, eye); P(15, 9, 4, 3, eye);
-      P(6, 9, 1, 1, "#ffffff"); P(16, 9, 1, 1, "#ffffff");
-      P(8, 10, 1, 2, "#6a4c3d"); P(17, 10, 1, 2, "#6a4c3d");
-      if (!isMale) { row(12, 5, 8, eye); row(12, 15, 18, eye); }
+      // ---------- 앞머리 (정수리) ----------
+      const crown = new Path2D();
+      crown.moveTo(32 - hw - 2.6, faceTop + faceH * 0.32);
+      crown.bezierCurveTo(32 - hw - 3.2, 10, 32 + hw + 3.2, 10, 32 + hw + 2.6, faceTop + faceH * 0.32);
+      if (ff.bangs === false) {
+        crown.bezierCurveTo(32 + hw * 0.85, faceTop + faceH * 0.16, 32 + hw * 0.42, faceTop - 2.5, 32 + 1.2, faceTop - 1.6);
+        crown.bezierCurveTo(32 - hw * 0.42, faceTop - 2.5, 32 - hw * 0.85, faceTop + faceH * 0.16, 32 - hw - 2.6, faceTop + faceH * 0.32);
+      } else {
+        crown.bezierCurveTo(32 + hw * 0.92, faceTop + faceH * 0.28, 32 + hw * 0.45, faceTop + faceH * 0.13, 32 + hw * 0.10, faceTop + faceH * 0.20);
+        crown.bezierCurveTo(32 - hw * 0.30, faceTop + faceH * 0.26, 32 - hw * 0.55, faceTop + faceH * 0.05, 32 - hw - 1.6, faceTop + faceH * 0.24);
+      }
+      crown.closePath();
+      const cg = g.createLinearGradient(32 - hw, 8, 32 + hw, faceTop + faceH * 0.35);
+      cg.addColorStop(0, sdMixHex(hair, "#ffffff", 0.16));
+      cg.addColorStop(0.55, hair);
+      cg.addColorStop(1, hairD);
+      g.fillStyle = cg;
+      g.fill(crown);
+      outline(crown, 1.9);
 
-      P(4, 12, 2, 1, blush); P(18, 12, 2, 1, blush);
-      P(11, 12, 1, 1, skinS);
-      P(11, 14, 2, 1, "#c06f79"); P(10, 13, 1, 1, "#c06f79"); P(13, 13, 1, 1, "#c06f79");
+      // ---------- 옆머리 (얼굴을 감싸는 머리카락) ----------
+      [-1, 1].forEach(dir => {
+        const xo = 32 + dir * (hw + 2.2);
+        const lock = new Path2D();
+        lock.moveTo(32 + dir * hw * 0.92, faceTop - 1.5);
+        lock.bezierCurveTo(xo + dir * 2.4, faceTop + 10, xo + dir * 2.6, lockEnd - 14, xo - dir * 1.6, lockEnd - 0.5);
+        lock.quadraticCurveTo(xo - dir * 8, lockEnd - 3, xo - dir * 6.8, lockEnd - 18);
+        lock.bezierCurveTo(xo - dir * 5.4, faceTop + 14, xo - dir * 4.4, faceTop + 4, 32 + dir * hw * 0.42, faceTop + 1.5);
+        lock.closePath();
+        const lg = g.createLinearGradient(32 + dir * (hw - 4), 0, 32 + dir * (hw + 3), 0);
+        lg.addColorStop(0, hair);
+        lg.addColorStop(1, sdMixHex(hairD, hair, 0.35));
+        g.fillStyle = lg;
+        g.fill(lock);
+        outline(lock, 1.8);
+      });
 
+      // ---------- 머리카락 광택 ----------
+      g.save();
+      g.globalAlpha = 0.55;
+      g.strokeStyle = sdAlpha(hairHi, 0.85);
+      g.lineWidth = 2.4;
+      g.beginPath();
+      g.moveTo(32 - hw * 0.72, faceTop - 0.5);
+      g.quadraticCurveTo(32 - hw * 0.30, 8.5, 32 + hw * 0.26, 11.5);
+      g.stroke();
+      g.globalAlpha = 0.32;
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.moveTo(32 - hw * 0.95, faceTop + 1.5);
+      g.quadraticCurveTo(32 - hw * 0.68, 13, 32 - hw * 0.42, 14.5);
+      g.stroke();
+      g.restore();
+
+      // ---------- 안경 ----------
       if (ff.glasses) {
-        const F = "#5b4436";
-        row(8, 5, 8, F); row(8, 15, 18, F);
-        P(4, 8, 1, 4, F); P(19, 8, 1, 4, F);
-        P(8, 11, 1, 1, F); P(15, 11, 1, 1, F);
-        row(9, 9, 14, F);
-        g.globalAlpha = 0.5; P(6, 9, 1, 1, "#ffffff"); P(16, 9, 1, 1, "#ffffff"); g.globalAlpha = 1;
+        const frameCol = "#4a382c";
+        const rw = eyeW * 0.60 + 1.8;
+        const rh = Math.max(eyeH * 0.60, 5) + 1.8;
+        g.lineWidth = 1.7;
+        g.strokeStyle = frameCol;
+        [eyeLX, eyeRX].forEach(x => {
+          g.beginPath();
+          g.roundRect(x - rw, eyeY - rh, rw * 2, rh * 2, 3.5);
+          g.stroke();
+        });
+        g.beginPath();
+        g.moveTo(eyeLX + rw, eyeY - 0.6);
+        g.quadraticCurveTo(32, eyeY - 2.4, eyeRX - rw, eyeY - 0.6);
+        g.stroke();
+        g.beginPath();
+        g.moveTo(eyeLX - rw, eyeY - 0.8);
+        g.lineTo(32 - hw + 1, eyeY - 1.8);
+        g.moveTo(eyeRX + rw, eyeY - 0.8);
+        g.lineTo(32 + hw - 1, eyeY - 1.8);
+        g.lineWidth = 1.4;
+        g.stroke();
+        g.strokeStyle = "rgba(255,255,255,0.55)";
+        g.lineWidth = 1.3;
+        [eyeLX, eyeRX].forEach(x => {
+          g.beginPath();
+          g.moveTo(x - rw * 0.55, eyeY + rh * 0.35);
+          g.lineTo(x - rw * 0.12, eyeY - rh * 0.45);
+          g.stroke();
+        });
       }
+
       SD_HEAD_CACHE.set(key, c);
       return c;
     }
+
+    function drawSdHead(ctx, x, y, w, h, f) {
+      const c = sdHeadCanvas(f);
+      const prev = ctx.imageSmoothingEnabled;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(c, Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+      ctx.imageSmoothingEnabled = prev;
+    }
+
     // 사진에서 읽은 머리색에 맞춰 스프라이트의 머리칼(어깨로 흐르는 부분)만 같은 계열로 물들인다.
     // (얼굴은 SD 헤드가 덮으므로, 남는 머리칼이 다른 색이면 이질감이 생기기 때문)
     const SD_SPRITE_CACHE = new Map();
@@ -3806,66 +4807,188 @@
       return out;
     }
 
-    function drawSdHead(ctx, x, y, w, h, f) {
-      const c = sdHeadCanvas(f);
-      const prev = ctx.imageSmoothingEnabled;
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(c, Math.round(x), Math.round(y), Math.round(w), Math.round(h));
-      ctx.imageSmoothingEnabled = prev;
-    }
-
-    /* ---------- 18x18 SD 꾹꾹이 픽셀 아트 ---------- */
+    /* ---------- 64x78 64비트 SD 강아지 (사진 털색 → 부드러운 SD 반려동물) ---------- */
+    const SD_PET_W = 64, SD_PET_H = 78;
     const SD_PET_CACHE = new Map();
     function sdPuppyCanvas(f) {
       const ff = f || {};
-      const key = [ff.coat, ff.ear, ff.pattern].join("|");
+      const key = [ff.coat, ff.ear, ff.pattern, ff.nose].join("|");
       if (SD_PET_CACHE.has(key)) return SD_PET_CACHE.get(key);
       const c = document.createElement("canvas");
-      c.width = 18; c.height = 18;
+      c.width = SD_PET_W; c.height = SD_PET_H;
       const g = c.getContext("2d");
-      const OL = "#3b2820";
-      const coat = ff.coat || "#f0dcc0";
-      const coatD = ff.coatDark || sdShade(coat, -28);
-      const coatH = ff.coatHi || sdShade(coat, 22);
-      const ear = ff.ear || sdShade(coat, -16);
-      const nose = ff.nose || "#3b2820";
+      g.imageSmoothingEnabled = true;
+      g.lineJoin = "round";
+      g.lineCap = "round";
+      const OL = SD_OL;
+      const coat = ff.coat || "#f2ddbd";
+      const coatD = ff.coatDark || sdShade(coat, -30);
+      const coatH = ff.coatHi || sdShade(coat, 26);
+      const ear = ff.ear || sdShade(coat, -14);
+      const nose = ff.nose || "#2b1d16";
       const bicolor = ff.pattern === "bicolor";
-      const P = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-      const row = (y, x0, x1, col) => P(x0, y, x1 - x0 + 1, 1, col);
-      const headRows = [[2, 7, 10], [3, 5, 12], [4, 4, 13], [5, 3, 14], [6, 3, 14], [7, 3, 14], [8, 4, 13], [9, 5, 12], [10, 6, 11]];
-      const bodyRows = [[11, 5, 12], [12, 4, 13], [13, 4, 13], [14, 5, 12]];
-      headRows.forEach(r => row(r[0] - 1, r[1] - 1, r[2] + 1, OL));
-      bodyRows.forEach(r => row(r[0], r[1] - 1, r[2] + 1, OL));
-      P(0, 4, 4, 5, OL); P(14, 4, 4, 5, OL);
-      P(4, 14, 3, 4, OL); P(11, 14, 3, 4, OL);
-      // 귀 (동글탱글하게 늘어진 귀)
-      P(1, 4, 3, 5, ear); P(1, 9, 2, 1, ear);
-      P(14, 4, 3, 5, ear); P(15, 9, 2, 1, ear);
-      // 머리 + 몸통
-      headRows.forEach(r => row(r[0], r[1], r[2], coat));
-      row(3, 7, 10, coatH);
-      bodyRows.forEach(r => row(r[0], r[1], r[2], coat));
-      row(11, 6, 11, coatH);
-      P(5, 14, 2, 3, coatD); P(11, 14, 2, 3, coatD);
-      // 주둥이 + 코 + 미소
-      P(6, 7, 6, 3, coatH);
-      P(8, 7, 2, 2, nose);
-      P(7, 9, 1, 1, OL); P(10, 9, 1, 1, OL);
-      P(8, 9, 2, 1, OL);
-      // 눈 (반짝이)
-      P(5, 5, 2, 2, OL); P(11, 5, 2, 2, OL);
-      P(5, 5, 1, 1, "#ffffff"); P(11, 5, 1, 1, "#ffffff");
-      // 꼬리
-      P(13, 8, 3, 2, ear); P(14, 6, 2, 3, ear); P(15, 5, 1, 2, ear);
-      if (bicolor) { P(1, 4, 3, 4, ear); P(14, 4, 3, 4, ear); P(10, 3, 4, 3, ear); }
+      const stroke = (path, w) => { g.lineWidth = w || 1.7; g.strokeStyle = OL; g.stroke(path); };
+
+      // ---------- 꼬리 ----------
+      const tail = new Path2D();
+      tail.ellipse(53, 58, 5.5, 9.5, -0.5, 0, Math.PI * 2);
+      g.fillStyle = ear;
+      g.fill(tail);
+      stroke(tail, 1.6);
+
+      // ---------- 몸통 ----------
+      const body = new Path2D();
+      body.moveTo(32, 44);
+      body.bezierCurveTo(48, 44, 52, 56, 50, 66);
+      body.bezierCurveTo(48, 74, 42, 76, 32, 76);
+      body.bezierCurveTo(22, 76, 16, 74, 14, 66);
+      body.bezierCurveTo(12, 56, 16, 44, 32, 44);
+      body.closePath();
+      const bg = g.createLinearGradient(0, 44, 0, 77);
+      bg.addColorStop(0, coatH);
+      bg.addColorStop(0.55, coat);
+      bg.addColorStop(1, coatD);
+      g.fillStyle = bg;
+      g.fill(body);
+      stroke(body, 1.8);
+
+      // 앞발
+      [-1, 1].forEach(dir => {
+        const paw = new Path2D();
+        paw.ellipse(32 + dir * 8.5, 71, 6.2, 5.0, 0, 0, Math.PI * 2);
+        g.fillStyle = coatH;
+        g.fill(paw);
+        stroke(paw, 1.4);
+        g.beginPath();
+        g.ellipse(32 + dir * 8.5, 69.5, 2.6, 1.4, 0, 0, Math.PI * 2);
+        g.fillStyle = sdAlpha(coatD, 0.35);
+        g.fill();
+      });
+
+      // ---------- 귀 ----------
+      [-1, 1].forEach(dir => {
+        const earP = new Path2D();
+        earP.ellipse(32 + dir * 19, 36, 8.2, 13.2, dir * 0.22, 0, Math.PI * 2);
+        const eg = g.createLinearGradient(32 + dir * 12, 22, 32 + dir * 24, 50);
+        eg.addColorStop(0, sdMixHex(ear, "#ffffff", 0.12));
+        eg.addColorStop(1, sdShade(ear, -18));
+        g.fillStyle = eg;
+        g.fill(earP);
+        stroke(earP, 1.6);
+      });
+
+      // ---------- 얼굴 ----------
+      const head = new Path2D();
+      head.ellipse(32, 32, 18.5, 17.5, 0, 0, Math.PI * 2);
+      const hg = g.createRadialGradient(26, 24, 3, 32, 32, 22);
+      hg.addColorStop(0, sdMixHex(coatH, "#ffffff", 0.18));
+      hg.addColorStop(0.6, coat);
+      hg.addColorStop(1, coatD);
+      g.fillStyle = hg;
+      g.fill(head);
+      stroke(head, 1.9);
+
+      // 이마 털 하이라이트
+      g.save();
+      g.globalAlpha = 0.5;
+      g.strokeStyle = sdAlpha(coatH, 0.9);
+      g.lineWidth = 2.2;
+      g.beginPath();
+      g.moveTo(25, 20);
+      g.quadraticCurveTo(32, 15, 40, 20);
+      g.stroke();
+      g.restore();
+
+      // 주둥이
+      const muzzle = new Path2D();
+      muzzle.ellipse(32, 40.5, 11.5, 9.0, 0, 0, Math.PI * 2);
+      g.fillStyle = sdMixHex(coatH, "#ffffff", 0.35);
+      g.fill(muzzle);
+
+      // 볼 (bicolor면 한쪽만)
+      if (bicolor) {
+        const patch = new Path2D();
+        patch.ellipse(24, 34, 7.5, 8.5, 0.2, 0, Math.PI * 2);
+        g.fillStyle = sdAlpha(ear, 0.85);
+        g.fill(patch);
+      }
+
+      // 코
+      const noseP = new Path2D();
+      noseP.moveTo(32 - 4.2, 37.5);
+      noseP.quadraticCurveTo(32 - 4.6, 34.6, 32, 34.4);
+      noseP.quadraticCurveTo(32 + 4.6, 34.6, 32 + 4.2, 37.5);
+      noseP.quadraticCurveTo(32, 40.2, 32 - 4.2, 37.5);
+      noseP.closePath();
+      g.fillStyle = nose;
+      g.fill(noseP);
+      g.beginPath();
+      g.ellipse(30.6, 36.0, 1.5, 0.8, -0.3, 0, Math.PI * 2);
+      g.fillStyle = "rgba(255,255,255,0.55)";
+      g.fill();
+
+      // 입 (웃는 입)
+      g.strokeStyle = sdAlpha(nose, 0.9);
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.moveTo(32, 39.6);
+      g.quadraticCurveTo(32, 42.2, 28.6, 42.4);
+      g.moveTo(32, 39.6);
+      g.quadraticCurveTo(32, 42.2, 35.4, 42.4);
+      g.stroke();
+      // 혀
+      const tongue = new Path2D();
+      tongue.ellipse(32, 44.4, 3.2, 2.6, 0, 0, Math.PI * 2);
+      g.fillStyle = "#e88f96";
+      g.fill(tongue);
+      g.strokeStyle = sdAlpha(nose, 0.55);
+      g.lineWidth = 1;
+      g.stroke(tongue);
+
+      // ---------- 눈 ----------
+      [-1, 1].forEach(dir => {
+        const ex = 32 + dir * 8.6;
+        const ey = 30.5;
+        const eyeP = new Path2D();
+        eyeP.ellipse(ex, ey, 4.4, 4.9, 0, 0, Math.PI * 2);
+        const eg = g.createLinearGradient(ex, ey - 5, ex, ey + 5);
+        eg.addColorStop(0, "#5c3a25");
+        eg.addColorStop(1, "#1c100a");
+        g.fillStyle = eg;
+        g.fill(eyeP);
+        g.beginPath();
+        g.ellipse(ex - dir * 1.4, ey - 1.7, 1.7, 1.9, -0.3 * dir, 0, Math.PI * 2);
+        g.fillStyle = "rgba(255,255,255,0.96)";
+        g.fill();
+        g.beginPath();
+        g.arc(ex + dir * 1.6, ey + 1.8, 0.8, 0, Math.PI * 2);
+        g.fillStyle = "rgba(255,255,255,0.7)";
+        g.fill();
+      });
+
+      // 볼터치
+      g.save();
+      g.globalAlpha = 0.30;
+      [-1, 1].forEach(dir => {
+        const rg = g.createRadialGradient(32 + dir * 13, 39, 0.5, 32 + dir * 13, 39, 5);
+        rg.addColorStop(0, "rgba(240,150,150,0.9)");
+        rg.addColorStop(1, "rgba(240,150,150,0)");
+        g.fillStyle = rg;
+        g.fillRect(32 + dir * 13 - 5, 34, 10, 10);
+      });
+      g.restore();
+
       SD_PET_CACHE.set(key, c);
       return c;
     }
+
     function drawSdPuppy(ctx, px, py, size, f) {
       const c = sdPuppyCanvas(f);
       const prev = ctx.imageSmoothingEnabled;
-      ctx.imageSmoothingEnabled = false;
-      const w = size, h = size;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      const h = size;
+      const w = h * (SD_PET_W / SD_PET_H);
       ctx.drawImage(c, Math.round(px - w / 2), Math.round(py - h), Math.round(w), Math.round(h));
       ctx.imageSmoothingEnabled = prev;
     }
@@ -4047,21 +5170,63 @@
       renderAvatarPreview();
     });
 
+    function renderSelfieTags(f) {
+      const el = document.getElementById("selfie-face-tags");
+      if (!el) return;
+      const shape = { round: "둥근 얼굴", oval: "계란형", slender: "긴 얼굴", square: "각진 턱" }[f.faceShape] || "계란형";
+      const eye = { big: "큰 눈", almond: "아몬드 눈", narrow: "가느다란 눈" }[f.eyeShape] || "아몬드 눈";
+      const lip = { smile: "웃는 입", soft: "부드러운 입", neutral: "차분한 입" }[f.lipShape] || "부드러운 입";
+      const items = [shape, eye, lip];
+      if ((f.blushStrength || 0) > 0.45) items.push("발그레 볼");
+      items.push(f.style === "long" ? "긴 머리" : f.style === "bob" ? "단발" : "짧은 머리");
+      if (f.glasses) items.push("안경");
+      el.innerHTML = items.map(t => '<span class="face-tag">' + escapeHtml(t) + '</span>').join("");
+      el.style.display = "flex";
+    }
+
     document.getElementById("selfie-input").addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
+      const statusEl = document.getElementById("selfie-status");
+      const tagsEl = document.getElementById("selfie-face-tags");
+      if (tagsEl) { tagsEl.style.display = "none"; tagsEl.innerHTML = ""; }
+      if (statusEl) {
+        statusEl.style.display = "block";
+        statusEl.textContent = "🔍 얼굴 특징 분석 중… (처음 한 번은 3~5초 걸려요)";
+      }
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
-        img.onload = () => {
+        img.onload = async () => {
+          let f = null;
           try {
-            const f = sdAnalyzeSelfie(img);
+            f = await sdAnalyzeSelfie(img);
+          } catch (err) {
+            try { console.warn("[selfie] 분석 실패", err); } catch (_) {}
+            f = null;
+          }
+          if (f && f.detected) {
             draftAvatar.sdFace = f;
             draftAvatar.pixelGrid = null;
-            if (f.detected) draftAvatar.glasses = !!f.glasses;
+            draftAvatar.glasses = !!f.glasses;
+            if (f.hair) draftAvatar.hairColor = f.hair;
+            if (f.gender && f.gender !== draftAvatar.gender && (f.genderConf || 0) >= 0.6) {
+              draftAvatar.gender = f.gender;
+              const outfits = f.gender === "male" ? MALE_OUTFITS : FEMALE_OUTFITS;
+              if (!outfits.some(o => o.id === draftAvatar.outfit)) draftAvatar.outfit = outfits[0].id;
+              const hairs = f.gender === "male" ? MALE_HAIRS : FEMALE_HAIRS;
+              if (!hairs.some(h => h.id === draftAvatar.hair)) draftAvatar.hair = hairs[0].id;
+            }
             buildCustomizerChips();
-          } catch (err) {
+            renderSelfieTags(f);
+            if (statusEl) {
+              statusEl.textContent = f.engine === "landmark"
+                ? "✅ 얼굴 랜드마크 468개로 정밀 분석했어요!"
+                : "✅ 사진에서 특징을 읽어 그렸어요 (정밀 분석기는 오프라인)";
+            }
+          } else {
             draftAvatar.sdFace = null;
+            if (statusEl) statusEl.textContent = "😢 얼굴을 찾지 못했어요. 얼굴이 크게 나온 정면 사진으로 다시 시도해 주세요.";
           }
           document.getElementById("btn-clear-selfie").style.display = "inline-block";
           renderAvatarPreview();
@@ -4076,6 +5241,10 @@
       draftAvatar.sdFace = null;
       document.getElementById("selfie-input").value = "";
       document.getElementById("btn-clear-selfie").style.display = "none";
+      const statusEl = document.getElementById("selfie-status");
+      if (statusEl) { statusEl.style.display = "none"; statusEl.textContent = ""; }
+      const tagsEl = document.getElementById("selfie-face-tags");
+      if (tagsEl) { tagsEl.style.display = "none"; tagsEl.innerHTML = ""; }
       renderAvatarPreview();
     });
 
@@ -4171,20 +5340,19 @@
       document.getElementById("couple-upload-panel").style.display = "none";
 
       const photoBox = document.getElementById("ig-post-photo");
-      let imgSrc = st.image_data || st.photo || "";
-      if (!imgSrc && st.id && st.has_image) {
+      let photos = storyPhotoList(st);
+      if (!photos.length && st.id && st.has_image) {
         photoBox.innerHTML = '<div style="padding:22px; text-align:center; color:#5a6b59; font-size:12px;">사진 불러오는 중...</div>';
         try {
           const img = await apiStoryImage(st.id);
           if (img) {
             st.image_data = img;
-            imgSrc = img;
+            photos = storyPhotoList(st);
           }
         } catch (_) {}
       }
-      photoBox.innerHTML = imgSrc
-        ? `<img src="${imgSrc}" alt="${escapeHtml(st.title || "")}" />`
-        : `<div style="padding:22px; text-align:center; color:#5a6b59; font-size:13px; line-height:1.5;">💍 ${escapeHtml(st.title || "동진 ♥ 선경")}</div>`;
+      photoBox.classList.toggle("multi", photos.length > 1);
+      buildPostCarousel(photoBox, photos, st.title);
 
       document.getElementById("ig-post-title").textContent = st.title || "우리의 기록";
       document.getElementById("ig-post-body").textContent = st.body || "";
@@ -4192,6 +5360,75 @@
 
       const delBtn = document.getElementById("btn-ig-delete");
       delBtn.style.display = "inline-block";
+    }
+
+    /* ---------- 인스타그램형 멀티 포토 ----------
+       한 게시글에 사진을 최대 5장까지 올린다. 여러 장이면 image_data 에 JSON 배열
+       ([ "data:image/jpeg;...", ... ]) 로 저장하고, 예전 한 장짜리 글은 문자열
+       그대로 읽어 그대로 보여준다 (완전 하위 호환). */
+    const STORY_MAX_PHOTOS = 5;
+    function storyPhotoList(st) {
+      const raw = st && (st.image_data || st.photo);
+      if (!raw) return [];
+      const s = String(raw).trim();
+      if (s.charAt(0) === "[") {
+        try {
+          const arr = JSON.parse(s);
+          if (Array.isArray(arr)) return arr.filter(x => typeof x === "string" && x.length > 20);
+        } catch (_) {}
+      }
+      return s ? [s] : [];
+    }
+
+    function buildPostCarousel(box, photos, title) {
+      if (!photos.length) {
+        box.innerHTML = `<div style="padding:22px; text-align:center; color:#5a6b59; font-size:13px; line-height:1.5;">💍 ${escapeHtml(title || "동진 ♥ 선경")}</div>`;
+        return;
+      }
+      if (photos.length === 1) {
+        box.innerHTML = `<img src="${photos[0]}" alt="${escapeHtml(title || "")}" />`;
+        return;
+      }
+      const alt = escapeHtml(title || "웨딩 사진");
+      box.innerHTML = `
+        <div class="ig-carousel">
+          <div class="ig-car-track" id="ig-car-track">
+            ${photos.map((src, i) => `<div class="ig-car-slide"><img src="${src}" alt="${alt} ${i + 1}" /></div>`).join("")}
+          </div>
+          <button class="ig-car-btn prev" id="ig-car-prev" type="button" aria-label="이전 사진">‹</button>
+          <button class="ig-car-btn next" id="ig-car-next" type="button" aria-label="다음 사진">›</button>
+          <span class="ig-car-count" id="ig-car-count">1/${photos.length}</span>
+          <div class="ig-car-dots" id="ig-car-dots">
+            ${photos.map((_, i) => `<span class="ig-car-dot${i === 0 ? " on" : ""}"></span>`).join("")}
+          </div>
+        </div>`;
+      const track = box.querySelector("#ig-car-track");
+      const countEl = box.querySelector("#ig-car-count");
+      const dots = Array.from(box.querySelectorAll(".ig-car-dot"));
+      const currentIdx = () => {
+        const w = Math.max(1, track.clientWidth);
+        return Math.min(photos.length - 1, Math.max(0, Math.round(track.scrollLeft / w)));
+      };
+      const update = (idx) => {
+        if (countEl) countEl.textContent = (idx + 1) + "/" + photos.length;
+        dots.forEach((d, i) => d.classList.toggle("on", i === idx));
+      };
+      const go = (i, smooth) => {
+        const n = photos.length;
+        const idx = ((i % n) + n) % n;
+        track.scrollTo({ left: track.clientWidth * idx, behavior: smooth === false ? "auto" : "smooth" });
+        update(idx);
+      };
+      const prevBtn = box.querySelector("#ig-car-prev");
+      const nextBtn = box.querySelector("#ig-car-next");
+      if (prevBtn) prevBtn.onclick = () => go(currentIdx() - 1);
+      if (nextBtn) nextBtn.onclick = () => go(currentIdx() + 1);
+      dots.forEach((d, i) => { d.onclick = () => go(i); });
+      let raf = 0;
+      track.addEventListener("scroll", () => {
+        if (raf) return;
+        raf = requestAnimationFrame(() => { raf = 0; update(currentIdx()); });
+      }, { passive: true });
     }
 
     function renderGallery() {
@@ -4212,21 +5449,25 @@
       stories.forEach(st => {
         const tile = document.createElement("div");
         tile.className = "ig-tile";
-        const imgSrc = st.image_data || st.photo || "";
-        tile.innerHTML = imgSrc
-          ? `<img src="${imgSrc}" alt="${escapeHtml(st.title || "")}" />`
-          : `<div class="ig-tile-text">${escapeHtml(st.title || "웨딩 스토리")}</div>`;
+        tile.innerHTML = galleryTileHtml(st);
         tile.onclick = () => openStoryDetail(st);
         grid.appendChild(tile);
-        if (!imgSrc && st.id && st.has_image) {
+        if (!storyPhotoList(st).length && st.id && st.has_image) {
           apiStoryImage(st.id).then(img => {
             if (img) {
               st.image_data = img;
-              tile.innerHTML = `<img src="${st.image_data}" alt="${escapeHtml(st.title || "")}" />`;
+              tile.innerHTML = galleryTileHtml(st);
             }
           }).catch(() => {});
         }
       });
+    }
+
+    function galleryTileHtml(st) {
+      const photos = storyPhotoList(st);
+      if (!photos.length) return `<div class="ig-tile-text">${escapeHtml(st.title || "웨딩 스토리")}</div>`;
+      const badge = photos.length > 1 ? `<span class="ig-tile-badge">❐ ${photos.length}</span>` : "";
+      return `<img src="${photos[0]}" alt="${escapeHtml(st.title || "")}" />${badge}`;
     }
     renderGallery();
 
@@ -4292,31 +5533,54 @@
       }
     });
 
-    document.getElementById("story-photo").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      document.getElementById("story-file-name").textContent = file.name + " 준비 중...";
-      const r = new FileReader();
-      r.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const maxDim = 480;
-          let w = img.width;
-          let h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
-            else { w = Math.round(w * (maxDim / h)); h = maxDim; }
-          }
-          const c = document.createElement("canvas");
-          c.width = w;
-          c.height = h;
-          c.getContext("2d").drawImage(img, 0, 0, w, h);
-          storyPhotoData = c.toDataURL("image/jpeg", 0.58);
-          document.getElementById("story-file-name").textContent = file.name + " ✓";
+    // 사진 한 장을 갤러리용으로 가볍게 압축 (여러 장이어도 Supabase 행이 가볍도록)
+    function compressStoryPhoto(file) {
+      return new Promise(resolve => {
+        const r = new FileReader();
+        r.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 460;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+              else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+            }
+            const c = document.createElement("canvas");
+            c.width = w;
+            c.height = h;
+            const g2 = c.getContext("2d");
+            g2.imageSmoothingEnabled = true;
+            g2.imageSmoothingQuality = "high";
+            g2.drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL("image/jpeg", 0.55));
+          };
+          img.onerror = () => resolve("");
+          img.src = r.result;
         };
-        img.src = r.result;
-      };
-      r.readAsDataURL(file);
+        r.onerror = () => resolve("");
+        r.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("story-photo").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []).slice(0, STORY_MAX_PHOTOS);
+      const nameEl = document.getElementById("story-file-name");
+      const stripEl = document.getElementById("story-photo-strip");
+      if (!files.length) return;
+      nameEl.textContent = "사진 " + files.length + "장 준비 중...";
+      storyPhotos = [];
+      if (stripEl) stripEl.innerHTML = "";
+      for (let i = 0; i < files.length; i++) {
+        const data = await compressStoryPhoto(files[i]);
+        if (!data) continue;
+        storyPhotos.push(data);
+        if (stripEl) stripEl.insertAdjacentHTML("beforeend", '<img class="story-thumb" src="' + data + '" alt="사진 ' + (i + 1) + '" />');
+      }
+      nameEl.textContent = storyPhotos.length
+        ? "사진 " + storyPhotos.length + "장 선택됨 ✓" + (storyPhotos.length > 1 ? " (게시글에서 옆으로 넘겨볼 수 있어요)" : "")
+        : "사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.";
     });
 
     document.getElementById("btn-submit-story").addEventListener("click", async () => {
@@ -4328,7 +5592,7 @@
       }
       const title = document.getElementById("story-title").value.trim() || "우리의 기록";
       const body = document.getElementById("story-body").value.trim();
-      const photo = storyPhotoData;
+      const photo = storyPhotos.length > 1 ? JSON.stringify(storyPhotos) : (storyPhotos[0] || "");
       let json = null;
       try {
         json = await apiCreateStory({
@@ -4345,7 +5609,9 @@
       const item = (json && json.item) ? json.item : { id: Date.now(), title, body };
       item.image_data = photo;
       stories.unshift(item);
-      storyPhotoData = "";
+      storyPhotos = [];
+      const stripEl2 = document.getElementById("story-photo-strip");
+      if (stripEl2) stripEl2.innerHTML = "";
       document.getElementById("story-title").value = "";
       document.getElementById("story-body").value = "";
       document.getElementById("story-file-name").textContent = "";
@@ -4749,6 +6015,57 @@
       document.head.appendChild(apiScript);
     })();
     document.getElementById("btn-write-open").addEventListener("click", () => openModal("modal-write"));
+    /* ================= 일정(.ics) 내려받기 ================= */
+    function buildWeddingIcs() {
+      const lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Dongjin x Seongyeong Wedding//KO",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "BEGIN:VTIMEZONE",
+        "TZID:Asia/Seoul",
+        "BEGIN:STANDARD",
+        "DTSTART:19700101T000000",
+        "TZOFFSETFROM:+0900",
+        "TZOFFSETTO:+0900",
+        "TZNAME:KST",
+        "END:STANDARD",
+        "END:VTIMEZONE",
+        "BEGIN:VEVENT",
+        "UID:dongjin-seongyeong-wedding-20271030@eatonhouse",
+        "DTSTAMP:20261209T000000Z",
+        "DTSTART;TZID=Asia/Seoul:20271030T120000",
+        "DTEND;TZID=Asia/Seoul:20271030T140000",
+        "SUMMARY:동진 ♥ 선경 결혼식",
+        "LOCATION:대전 유성구 현충원로 378 101호 이튼하우스",
+        "DESCRIPTION:김동진 ♥ 함선경 결혼식에 초대합니다. 이튼하우스 (EATON HOUSE)",
+        "STATUS:CONFIRMED",
+        "TRANSP:OPAQUE",
+        "BEGIN:VALARM",
+        "TRIGGER:-P1D",
+        "ACTION:DISPLAY",
+        "DESCRIPTION:내일은 동진 ♥ 선경 결혼식이에요!",
+        "END:VALARM",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ];
+      return lines.join("\r\n") + "\r\n";
+    }
+
+    function downloadWeddingIcs() {
+      const blob = new Blob([buildWeddingIcs()], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "동진_선경_결혼식.ics";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast("📅 캘린더 파일을 내려받았어요!");
+    }
+
     document.getElementById("btn-info").addEventListener("click", () => openModal("modal-info"));
     document.getElementById("btn-gallery").addEventListener("click", () => {
       openedStoryId = null;
