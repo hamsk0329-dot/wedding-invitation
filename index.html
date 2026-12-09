@@ -2470,68 +2470,77 @@
       mctx.restore();
     }
 
-    // 64비트 SD 픽셀 비행기 (아이보리 동체 + 스카이블루 배 + 골드 포인트 + 도는 프로펠러)
+    // 64비트 SD 픽셀 비행기 (아이보리 동체 + 스카이블루 날개 + 골드 포인트 + 도는 프로펠러)
     function drawPlaneOutput() {
-      const P = (px, py, w, h, col) => { mctx.fillStyle = col; mctx.fillRect(px, py, w, h); };
       const OL = "#3b2820";
-      const frame = Math.floor(eggPlane.t / 4) % 4;
-      // ---- 프로펠러 (동체 앞) ----
-      const propCols = ["#dfeaf1", "#f2f8fb", "#dfeaf1", "#c9dae4"];
-      const propH = 16;
-      const propAngle = Math.sin(frame * Math.PI / 2);
-      if (Math.abs(propAngle) > 0.35) {
-        P(23, -Math.round(propH / 2), 2, propH, propCols[frame]);
-      } else {
-        P(22, -2, 4, 4, "#f2f8fb");
-        P(21, -3, 6, 1, "#dfeaf1");
-      }
-      P(21, -1, 2, 3, "#d8b46a");   // 프로펠러 허브(골드)
-      // ---- 꼬리 날개 ----
-      P(-30, -16, 9, 12, OL);
-      P(-28, -14, 7, 10, "#f7f3ea");
-      P(-28, -14, 7, 2, "#ffffff");
-      P(-30, -6, 10, 9, OL);
-      P(-28, -5, 8, 7, "#e4edf4");
-      // ---- 동체 실루엣(외곽선) ----
-      P(-26, -7, 44, 15, OL);
-      P(-29, -4, 3, 9, OL);
-      P(17, -8, 6, 6, OL);
-      P(17, 4, 6, 4, OL);
-      // ---- 동체 ----
-      P(-25, -6, 42, 13, "#fdfbf6");
-      P(-25, -6, 42, 2, "#ffffff");
-      P(17, -5, 5, 5, "#fdfbf6");
-      P(17, 2, 5, 5, "#cfe3ee");
-      // 배 (스카이 블루)
-      P(-24, 3, 40, 4, "#cfe3ee");
-      P(-24, 6, 38, 1, "#b6d3e2");
-      // 골드 라인
-      P(-24, 1, 39, 1, "#d8b46a");
-      // 창문
-      P(-16, -3, 4, 4, "#7aa6c4");
-      P(-9, -3, 4, 4, "#7aa6c4");
-      P(-2, -3, 4, 4, "#7aa6c4");
-      P(-16, -3, 2, 2, "#e8f4fb");
-      P(-9, -3, 2, 2, "#e8f4fb");
-      P(-2, -3, 2, 2, "#e8f4fb");
-      // 조종석
-      P(6, -5, 9, 5, OL);
-      P(7, -4, 7, 3, "#8fb8d4");
-      P(8, -4, 3, 1, "#e8f4fb");
-      // ---- 위 날개 (스카이 블루 + 골드 팁) ----
-      P(-10, -17, 22, 11, OL);
-      P(-9, -16, 20, 9, "#e8f1f6");
-      P(-9, -16, 20, 2, "#ffffff");
-      P(5, -16, 6, 9, "#cfe3ee");
-      P(9, -16, 2, 9, "#d8b46a");
+      const frame = Math.floor(eggPlane.t / 3) % 4;
+      const poly = (pts, fill, stroke, lw) => {
+        mctx.beginPath();
+        mctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) mctx.lineTo(pts[i][0], pts[i][1]);
+        mctx.closePath();
+        if (fill) { mctx.fillStyle = fill; mctx.fill(); }
+        if (stroke !== false) { mctx.lineWidth = lw || 1.8; mctx.strokeStyle = stroke || OL; mctx.stroke(); }
+      };
+      // ---- 꼬리날개 (산코랄) ----
+      poly([[-26, -5], [-33, -20], [-22, -17], [-17, -5]], "#e69487");
+      poly([[-30, -14], [-24, -16], [-21, -10]], "#f3b3a7", false);
+      // ---- 수평 꼬리날개 ----
+      poly([[-27, 2], [-37, 4], [-37, 8], [-25, 6]], "#e8f1f6");
+      // ---- 위 날개 (뒤로 살짝 젖혀진 모양) ----
+      poly([[-13, -6], [-5, -19], [11, -19], [7, -6]], "#dfeaf2");
+      poly([[-5, -19], [11, -19], [10, -16], [-4, -16]], "#ffffff", false);
+      poly([[-1, -19], [3, -19], [2, -6], [-2, -6]], "#c7dde9", false);
+      poly([[8, -19], [11, -19], [8, -9], [6, -9]], "#d8b46a", false);
       // ---- 아래 날개 ----
-      P(-10, 6, 20, 8, OL);
-      P(-9, 7, 18, 6, "#e8f1f6");
-      P(-9, 11, 18, 2, "#cfe3ee");
-      P(5, 7, 4, 6, "#d8b46a");
-      // ---- 꼬리 (산코랄 포인트) ----
-      P(-25, -10, 8, 4, OL);
-      P(-24, -9, 6, 3, "#e69487");
+      poly([[-13, 6], [-5, 18], [11, 18], [7, 6]], "#dfeaf2");
+      poly([[-5, 15], [11, 15], [11, 18], [-5, 18]], "#c7dde9", false);
+      poly([[8, 10], [11, 17], [8, 17], [6, 9]], "#d8b46a", false);
+      // ---- 동체 ----
+      poly([[-27, -6], [16, -7], [25, -3], [25, 3], [16, 7], [-27, 6]], "#fdfbf6");
+      // 배 그늘
+      poly([[-25, 3], [16, 4], [24, 2], [24, 3], [16, 7], [-25, 6]], "#cfe3ee", false);
+      // 골드 라인
+      poly([[-25, 1], [22, 1], [22, 2.4], [-25, 2.4]], "#d8b46a", false);
+      // ---- 조종석 ----
+      poly([[7, -6], [16, -7], [16, -1], [7, 0]], "#8fb8d4");
+      poly([[8, -6], [12, -6], [12, -4], [8, -4]], "#e8f4fb", false);
+      // ---- 창문 ----
+      [-20, -13, -6, 1].forEach(wx => {
+        mctx.beginPath();
+        mctx.arc(wx, -1.5, 1.7, 0, Math.PI * 2);
+        mctx.fillStyle = "#7aa6c4";
+        mctx.fill();
+        mctx.lineWidth = 1;
+        mctx.strokeStyle = "#4e7a95";
+        mctx.stroke();
+        mctx.beginPath();
+        mctx.arc(wx - 0.5, -2.2, 0.6, 0, Math.PI * 2);
+        mctx.fillStyle = "rgba(255,255,255,0.85)";
+        mctx.fill();
+      });
+      // ---- 프로펠러 (도는 모습) ----
+      const spin = [0.98, 0.35, -0.98, -0.35][frame];
+      const propTop = -11 * spin, propBot = 11 * spin;
+      mctx.beginPath();
+      mctx.moveTo(28, propTop);
+      mctx.lineTo(30, propTop * 0.7);
+      mctx.lineTo(30, propBot * 0.7);
+      mctx.lineTo(28, propBot);
+      mctx.closePath();
+      mctx.fillStyle = "rgba(223,234,241,0.92)";
+      mctx.fill();
+      mctx.lineWidth = 1.2;
+      mctx.strokeStyle = "#9fb6c4";
+      mctx.stroke();
+      // 허브
+      mctx.beginPath();
+      mctx.arc(26, 0, 2.6, 0, Math.PI * 2);
+      mctx.fillStyle = "#d8b46a";
+      mctx.fill();
+      mctx.lineWidth = 1.4;
+      mctx.strokeStyle = OL;
+      mctx.stroke();
     }
 
     // 꼬리에 매단 아이보리 플랜카드: 두 가닥 줄 + 바람에 물결치는 천 + 필기체 문구
