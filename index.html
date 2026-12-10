@@ -8879,6 +8879,32 @@
       });
     }
 
+    // 선택한 표정을 견종 미리보기 이미지에도 그대로 얹는다
+    // (모달 안내문대로 '표정을 고르면 미리보기'가 실제로 표정을 보여주도록. 기본 표정은 원본 그대로)
+    function paintPetPreviewExpression(imgEl, src, breedId, expr) {
+      const ex = petExprId(expr);
+      if (ex === "basic") { imgEl.src = src; return; }
+      const paint = (image) => {
+        try {
+          const c = document.createElement("canvas");
+          c.width = image.naturalWidth || image.width;
+          c.height = image.naturalHeight || image.height;
+          const g = c.getContext("2d");
+          g.drawImage(image, 0, 0);
+          drawPetExpression(g, 0, 0, c.width, c.height, ex, petFaceAnchors(breedId || src, image));
+          imgEl.src = c.toDataURL("image/png");
+        } catch (_) {
+          imgEl.src = src;
+        }
+      };
+      const cached = breedId ? PET_BREED_IMGS[breedId] : null;
+      if (cached && cached._loaded && cached.naturalWidth) { paint(cached); return; }
+      const im = new Image();
+      im.onload = () => paint(im);
+      im.onerror = () => { imgEl.src = src; };
+      im.src = src;
+    }
+
     // 털색 · 무늬 · 종류(강아지/고양이)로 가장 닮은 스프라이트를 고른다.
     function petVariantFor(f) {
       const ff = f || {};
@@ -9596,12 +9622,12 @@
       const pickedBreed = PET_BREEDS.find(b => b.id === curBreed);
       if (pvWrap && pvImg && pvDesc) {
         if (pickedBreed) {
-          pvImg.src = pickedBreed.src;
+          paintPetPreviewExpression(pvImg, pickedBreed.src, pickedBreed.id, draftAvatar.petExpr);
           pvImg.style.display = "block";
           pvDesc.innerHTML = "<b>" + escapeHtml(pickedBreed.label) + "</b> <span style='color:#6b7f6d;'>· " + escapeHtml(petSizeLabelOf(pickedBreed)) + "</span><br />" + escapeHtml(pickedBreed.note);
           pvWrap.style.display = "flex";
         } else if (curBreed === "default") {
-          pvImg.src = "pet-default-sprite.png";
+          paintPetPreviewExpression(pvImg, "pet-default-sprite.png", "default", draftAvatar.petExpr);
           pvImg.style.display = "block";
           pvDesc.innerHTML = "<b>기본 강아지</b><br />크림빛 SD 강아지가 함께 입장해요";
           pvWrap.style.display = "flex";
