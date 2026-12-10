@@ -1,0 +1,483 @@
+{
+  "name": "wedding-invitation dot parts (phase 1)",
+  "version": 1,
+  "updated": "2026-12-10",
+  "canvas": {
+    "width": 84,
+    "height": 150,
+    "offset": [
+      0,
+      0
+    ],
+    "background": "transparent",
+    "format": "RGBA PNG"
+  },
+  "layerOrder": [
+    "hair-back",
+    "base",
+    "mouth",
+    "eye",
+    "brow",
+    "blush",
+    "hair-front"
+  ],
+  "baseBodies": {
+    "female": "guest-base-f-*.png",
+    "male": "guest-base-m-*.png"
+  },
+  "notes": [
+    "모든 파츠는 84×150 투명 PNG이며 (0,0)에 그대로 겹쳐 그리면 베이스 바디와 1px 오차 없이 맞습니다.",
+    "fit=f 파츠는 guest-base-f-*.png(여) 기준, fit=m 파츠(-m 접미사)는 guest-base-m-*.png(남) 기준 좌표입니다.",
+    "눈/눈썹/입/볼터치 파츠는 해당 부위의 민머리 바디 피부를 정리한 배경을 포함하므로, 기본 얼굴형·기본 피부톤에서 그대로 얹으면 됩니다.",
+    "머리 파츠는 외곽선·명암 7단 팔레트로 그렸습니다. palette 값을 휘도/색상 치환하면 헤어 컬러를 바꿀 수 있습니다.",
+    "등록된 파일만 로드하세요(404 방지). 미등록 파츠는 기존 방식으로 폴백."
+  ],
+  "parts": [
+    {
+      "id": "eye-big",
+      "kind": "eye",
+      "slot": "eye",
+      "file": "parts/eye-big.png",
+      "label": "큰 눈",
+      "fit": "f",
+      "pair": "eye-big",
+      "anchor": [
+        31.5,
+        49.5
+      ]
+    },
+    {
+      "id": "eye-big-m",
+      "kind": "eye",
+      "slot": "eye",
+      "file": "parts/eye-big-m.png",
+      "label": "큰 눈",
+      "fit": "m",
+      "pair": "eye-big",
+      "anchor": [
+        31.0,
+        51.5
+      ]
+    },
+    {
+      "id": "eye-almond",
+      "kind": "eye",
+      "slot": "eye",
+      "file": "parts/eye-almond.png",
+      "label": "아몬드 눈",
+      "fit": "f",
+      "pair": "eye-almond",
+      "anchor": [
+        31.5,
+        49.5
+      ]
+    },
+    {
+      "id": "eye-almond-m",
+      "kind": "eye",
+      "slot": "eye",
+      "file": "parts/eye-almond-m.png",
+      "label": "아몬드 눈",
+      "fit": "m",
+      "pair": "eye-almond",
+      "anchor": [
+        31.0,
+        51.5
+      ]
+    },
+    {
+      "id": "eye-cat",
+      "kind": "eye",
+      "slot": "eye",
+      "file": "parts/eye-cat.png",
+      "label": "고양이 눈",
+      "fit": "f",
+      "pair": "eye-cat",
+      "anchor": [
+        31.5,
+        49.5
+      ]
+    },
+    {
+      "id": "eye-cat-m",
+      "kind": "eye",
+      "slot": "eye",
+      "file": "parts/eye-cat-m.png",
+      "label": "고양이 눈",
+      "fit": "m",
+      "pair": "eye-cat",
+      "anchor": [
+        31.0,
+        51.5
+      ]
+    },
+    {
+      "id": "eye-smile",
+      "kind": "eye",
+      "slot": "eye",
+      "file": "parts/eye-smile.png",
+      "label": "눈웃음",
+      "fit": "f",
+      "pair": "eye-smile",
+      "anchor": [
+        31.5,
+        49.5
+      ]
+    },
+    {
+      "id": "eye-smile-m",
+      "kind": "eye",
+      "slot": "eye",
+      "file": "parts/eye-smile-m.png",
+      "label": "눈웃음",
+      "fit": "m",
+      "pair": "eye-smile",
+      "anchor": [
+        31.0,
+        51.5
+      ]
+    },
+    {
+      "id": "brow-natural",
+      "kind": "brow",
+      "slot": "brow",
+      "file": "parts/brow-natural.png",
+      "label": "자연 눈썹",
+      "fit": "f",
+      "pair": "brow-natural",
+      "anchor": [
+        31.5,
+        43.0
+      ]
+    },
+    {
+      "id": "brow-natural-m",
+      "kind": "brow",
+      "slot": "brow",
+      "file": "parts/brow-natural-m.png",
+      "label": "자연 눈썹",
+      "fit": "m",
+      "pair": "brow-natural",
+      "anchor": [
+        31.0,
+        45.0
+      ]
+    },
+    {
+      "id": "brow-straight",
+      "kind": "brow",
+      "slot": "brow",
+      "file": "parts/brow-straight.png",
+      "label": "일자 눈썹",
+      "fit": "f",
+      "pair": "brow-straight",
+      "anchor": [
+        31.5,
+        43.0
+      ]
+    },
+    {
+      "id": "brow-straight-m",
+      "kind": "brow",
+      "slot": "brow",
+      "file": "parts/brow-straight-m.png",
+      "label": "일자 눈썹",
+      "fit": "m",
+      "pair": "brow-straight",
+      "anchor": [
+        31.0,
+        45.0
+      ]
+    },
+    {
+      "id": "mouth-smile",
+      "kind": "mouth",
+      "slot": "mouth",
+      "file": "parts/mouth-smile.png",
+      "label": "환한 미소",
+      "fit": "f",
+      "pair": "mouth-smile",
+      "anchor": [
+        41.0,
+        57.0
+      ]
+    },
+    {
+      "id": "mouth-smile-m",
+      "kind": "mouth",
+      "slot": "mouth",
+      "file": "parts/mouth-smile-m.png",
+      "label": "환한 미소",
+      "fit": "m",
+      "pair": "mouth-smile",
+      "anchor": [
+        42.0,
+        61.0
+      ]
+    },
+    {
+      "id": "mouth-soft",
+      "kind": "mouth",
+      "slot": "mouth",
+      "file": "parts/mouth-soft.png",
+      "label": "살짝 미소",
+      "fit": "f",
+      "pair": "mouth-soft",
+      "anchor": [
+        41.0,
+        57.0
+      ]
+    },
+    {
+      "id": "mouth-soft-m",
+      "kind": "mouth",
+      "slot": "mouth",
+      "file": "parts/mouth-soft-m.png",
+      "label": "살짝 미소",
+      "fit": "m",
+      "pair": "mouth-soft",
+      "anchor": [
+        42.0,
+        61.0
+      ]
+    },
+    {
+      "id": "mouth-laugh",
+      "kind": "mouth",
+      "slot": "mouth",
+      "file": "parts/mouth-laugh.png",
+      "label": "활짝 웃는 입",
+      "fit": "f",
+      "pair": "mouth-laugh",
+      "anchor": [
+        41.0,
+        57.0
+      ]
+    },
+    {
+      "id": "mouth-laugh-m",
+      "kind": "mouth",
+      "slot": "mouth",
+      "file": "parts/mouth-laugh-m.png",
+      "label": "활짝 웃는 입",
+      "fit": "m",
+      "pair": "mouth-laugh",
+      "anchor": [
+        42.0,
+        61.0
+      ]
+    },
+    {
+      "id": "blush-soft",
+      "kind": "blush",
+      "slot": "blush",
+      "file": "parts/blush-soft.png",
+      "label": "수줍은 핑크 볼터치",
+      "fit": "f",
+      "pair": "blush-soft",
+      "anchor": [
+        28.0,
+        53.5
+      ]
+    },
+    {
+      "id": "blush-soft-m",
+      "kind": "blush",
+      "slot": "blush",
+      "file": "parts/blush-soft-m.png",
+      "label": "수줍은 핑크 볼터치",
+      "fit": "m",
+      "pair": "blush-soft",
+      "anchor": [
+        28.0,
+        56.0
+      ]
+    },
+    {
+      "id": "blush-doll",
+      "kind": "blush",
+      "slot": "blush",
+      "file": "parts/blush-doll.png",
+      "label": "인형 볼터치",
+      "fit": "f",
+      "pair": "blush-doll",
+      "anchor": [
+        28.0,
+        53.5
+      ]
+    },
+    {
+      "id": "blush-doll-m",
+      "kind": "blush",
+      "slot": "blush",
+      "file": "parts/blush-doll-m.png",
+      "label": "인형 볼터치",
+      "fit": "m",
+      "pair": "blush-doll",
+      "anchor": [
+        28.0,
+        56.0
+      ]
+    },
+    {
+      "id": "hair-f-long-front",
+      "kind": "hair",
+      "slot": "hair-front",
+      "file": "parts/hair-f-long-front.png",
+      "label": "여 긴 생머리 앞머리",
+      "fit": "f",
+      "pair": "hair-f-long",
+      "style": "f_long",
+      "recolor": true,
+      "palette": {
+        "outline": "#2A1A11",
+        "deep": "#3B2516",
+        "base": "#5D3A22",
+        "mid": "#7C4F2C",
+        "light": "#9C6739",
+        "hi": "#BF8A52",
+        "glint": "#DEB07A"
+      }
+    },
+    {
+      "id": "hair-f-long-back",
+      "kind": "hair",
+      "slot": "hair-back",
+      "file": "parts/hair-f-long-back.png",
+      "label": "여 긴 생머리 뒷머리",
+      "fit": "f",
+      "pair": "hair-f-long",
+      "style": "f_long",
+      "recolor": true,
+      "palette": {
+        "outline": "#2A1A11",
+        "deep": "#3B2516",
+        "base": "#5D3A22",
+        "mid": "#7C4F2C",
+        "light": "#9C6739",
+        "hi": "#BF8A52",
+        "glint": "#DEB07A"
+      }
+    },
+    {
+      "id": "hair-f-bob-front",
+      "kind": "hair",
+      "slot": "hair-front",
+      "file": "parts/hair-f-bob-front.png",
+      "label": "여 단발 C컬 앞머리",
+      "fit": "f",
+      "pair": "hair-f-bob",
+      "style": "f_bob",
+      "recolor": true,
+      "palette": {
+        "outline": "#2A1A11",
+        "deep": "#3B2516",
+        "base": "#5D3A22",
+        "mid": "#7C4F2C",
+        "light": "#9C6739",
+        "hi": "#BF8A52",
+        "glint": "#DEB07A"
+      }
+    },
+    {
+      "id": "hair-f-bob-back",
+      "kind": "hair",
+      "slot": "hair-back",
+      "file": "parts/hair-f-bob-back.png",
+      "label": "여 단발 C컬 뒷머리",
+      "fit": "f",
+      "pair": "hair-f-bob",
+      "style": "f_bob",
+      "recolor": true,
+      "palette": {
+        "outline": "#2A1A11",
+        "deep": "#3B2516",
+        "base": "#5D3A22",
+        "mid": "#7C4F2C",
+        "light": "#9C6739",
+        "hi": "#BF8A52",
+        "glint": "#DEB07A"
+      }
+    },
+    {
+      "id": "hair-m-dandy-front",
+      "kind": "hair",
+      "slot": "hair-front",
+      "file": "parts/hair-m-dandy-front.png",
+      "label": "남 댄디 가르마 앞머리",
+      "fit": "m",
+      "pair": "hair-m-dandy",
+      "style": "m_dandy",
+      "recolor": true,
+      "palette": {
+        "outline": "#0F0C0A",
+        "deep": "#1D1713",
+        "base": "#332920",
+        "mid": "#48392B",
+        "light": "#5F4C38",
+        "hi": "#7E674B",
+        "glint": "#A08561"
+      }
+    },
+    {
+      "id": "hair-m-dandy-back",
+      "kind": "hair",
+      "slot": "hair-back",
+      "file": "parts/hair-m-dandy-back.png",
+      "label": "남 댄디 가르마 뒷머리",
+      "fit": "m",
+      "pair": "hair-m-dandy",
+      "style": "m_dandy",
+      "recolor": true,
+      "palette": {
+        "outline": "#0F0C0A",
+        "deep": "#1D1713",
+        "base": "#332920",
+        "mid": "#48392B",
+        "light": "#5F4C38",
+        "hi": "#7E674B",
+        "glint": "#A08561"
+      }
+    },
+    {
+      "id": "hair-m-wave-front",
+      "kind": "hair",
+      "slot": "hair-front",
+      "file": "parts/hair-m-wave-front.png",
+      "label": "남 웨이브 펌 앞머리",
+      "fit": "m",
+      "pair": "hair-m-wave",
+      "style": "m_wave",
+      "recolor": true,
+      "palette": {
+        "outline": "#0F0C0A",
+        "deep": "#1D1713",
+        "base": "#332920",
+        "mid": "#48392B",
+        "light": "#5F4C38",
+        "hi": "#7E674B",
+        "glint": "#A08561"
+      }
+    },
+    {
+      "id": "hair-m-wave-back",
+      "kind": "hair",
+      "slot": "hair-back",
+      "file": "parts/hair-m-wave-back.png",
+      "label": "남 웨이브 펌 뒷머리",
+      "fit": "m",
+      "pair": "hair-m-wave",
+      "style": "m_wave",
+      "recolor": true,
+      "palette": {
+        "outline": "#0F0C0A",
+        "deep": "#1D1713",
+        "base": "#332920",
+        "mid": "#48392B",
+        "light": "#5F4C38",
+        "hi": "#7E674B",
+        "glint": "#A08561"
+      }
+    }
+  ]
+}
