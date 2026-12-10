@@ -1,6 +1,6 @@
 {
-  "name": "wedding-invitation dot parts (phase 7 · 336x600 4x)",
-  "version": 3,
+  "name": "wedding-invitation dot parts (phase 8 · 336x600 4x)",
+  "version": 4,
   "updated": "2026-12-10",
   "canvas": {
     "width": 336,
@@ -127,6 +127,38 @@
       ]
     },
     {
+      "id": "brow-arch",
+      "kind": "brow",
+      "slot": "brow",
+      "file": "parts/brow-arch.png",
+      "label": "아치 눈썹",
+      "fit": "f",
+      "size": [
+        336,
+        600
+      ],
+      "drawAt": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "brow-arch-m",
+      "kind": "brow",
+      "slot": "brow",
+      "file": "parts/brow-arch-m.png",
+      "label": "아치 눈썹",
+      "fit": "m",
+      "size": [
+        336,
+        600
+      ],
+      "drawAt": [
+        0,
+        0
+      ]
+    },
+    {
       "id": "brow-natural",
       "kind": "brow",
       "slot": "brow",
@@ -180,6 +212,38 @@
       "slot": "brow",
       "file": "parts/brow-straight-m.png",
       "label": "일자 눈썹",
+      "fit": "m",
+      "size": [
+        336,
+        600
+      ],
+      "drawAt": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "brow-thin",
+      "kind": "brow",
+      "slot": "brow",
+      "file": "parts/brow-thin.png",
+      "label": "가는 눈썹",
+      "fit": "f",
+      "size": [
+        336,
+        600
+      ],
+      "drawAt": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "brow-thin-m",
+      "kind": "brow",
+      "slot": "brow",
+      "file": "parts/brow-thin-m.png",
+      "label": "가는 눈썹",
       "fit": "m",
       "size": [
         336,
@@ -259,6 +323,40 @@
       "faceLayer": true
     },
     {
+      "id": "eye-calm",
+      "kind": "eye",
+      "slot": "eye",
+      "file": "parts/eye-calm.png",
+      "label": "차분한 눈",
+      "fit": "f",
+      "size": [
+        336,
+        600
+      ],
+      "drawAt": [
+        0,
+        0
+      ],
+      "faceLayer": true
+    },
+    {
+      "id": "eye-calm-m",
+      "kind": "eye",
+      "slot": "eye",
+      "file": "parts/eye-calm-m.png",
+      "label": "차분한 눈",
+      "fit": "m",
+      "size": [
+        336,
+        600
+      ],
+      "drawAt": [
+        0,
+        0
+      ],
+      "faceLayer": true
+    },
+    {
       "id": "eye-cat",
       "kind": "eye",
       "slot": "eye",
@@ -281,6 +379,108 @@
       "slot": "eye",
       "file": "parts/eye-cat-m.png",
       "label": "고양이 눈",
+      "fit": "m",
+      "size": [
+        336,
+        600
+      ],
+      "drawAt": [
+        0,
+        0
+      ],
+      "faceLayer": true
+    },
+    {
+      "id": "eye-chic",
+      "kind": "eye",
+      "slot": "eye",
+      "file": "parts/eye-chic.png",
+      "label": "시크 무쌍",
+      "fit": "f",
+      "size": [
+        336,
+        600
+      ],
+      "drawAt": [
+        0,
+        0
+      ],
+      "faceLayer": true
+    },
+    {
+      "id": "eye-chic-m",
+      "kind": "eye",
+      "slot": "eye",
+      "file": "parts/eye-chic-m.png",
+      "label": "시크 무쌍",
+      "fit": "m",
+      "size": [
+        336,
+        600
+      ],
+      "drawAt": [
+        0,
+        0
+      ],
+      "faceLayer": true
+    },
+    {
+      "id": "eye-droopy",
+      "kind": "eye",
+      "slot": "eye",
+      "file": "parts/eye-droopy.png",
+      "label": "순한 처진 눈",
+      "fit": "f",
+      "size": [
+        336,
+        600
+      ],
+      "drawAt": [
+        0,
+        0
+      ],
+      "faceLayer": true
+    },
+    {
+      "id": "eye-droopy-m",
+      "kind": "eye",
+      "slot": "eye",
+      "file": "parts/eye-droopy-m.png",
+      "label": "순한 처진 눈",
+      "fit": "m",
+      "size": [
+        336,
+        600
+      ],
+      "drawAt": [
+        0,
+        0
+      ],
+      "faceLayer": true
+    },
+    {
+      "id": "eye-lash",
+      "kind": "eye",
+      "slot": "eye",
+      "file": "parts/eye-lash.png",
+      "label": "속눈썹 눈",
+      "fit": "f",
+      "size": [
+        336,
+        600
+      ],
+      "drawAt": [
+        0,
+        0
+      ],
+      "faceLayer": true
+    },
+    {
+      "id": "eye-lash-m",
+      "kind": "eye",
+      "slot": "eye",
+      "file": "parts/eye-lash-m.png",
+      "label": "속눈썹 눈",
       "fit": "m",
       "size": [
         336,
@@ -395,7 +595,7 @@
       "kind": "hair-back",
       "slot": "hair-back",
       "file": "parts/hair-f-long-back.png",
-      "label": "긴 웨이브 뒤",
+      "label": "긴 생머리 뒤",
       "fit": "f",
       "size": [
         336,
@@ -411,7 +611,7 @@
       "kind": "hair-front",
       "slot": "hair-front",
       "file": "parts/hair-f-long-front.png",
-      "label": "긴 웨이브 앞",
+      "label": "긴 생머리 앞",
       "fit": "f",
       "size": [
         336,
@@ -540,6 +740,38 @@
       "slot": "hair-front",
       "file": "parts/hair-f-updo-front.png",
       "label": "묶은머리(로우번) 앞",
+      "fit": "f",
+      "size": [
+        336,
+        600
+      ],
+      "drawAt": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "hair-f-wave-back",
+      "kind": "hair-back",
+      "slot": "hair-back",
+      "file": "parts/hair-f-wave-back.png",
+      "label": "긴 웨이브 뒤",
+      "fit": "f",
+      "size": [
+        336,
+        600
+      ],
+      "drawAt": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "hair-f-wave-front",
+      "kind": "hair-front",
+      "slot": "hair-front",
+      "file": "parts/hair-f-wave-front.png",
+      "label": "긴 웨이브 앞",
       "fit": "f",
       "size": [
         336,
@@ -743,6 +975,38 @@
       ]
     },
     {
+      "id": "mouth-chic",
+      "kind": "mouth",
+      "slot": "mouth",
+      "file": "parts/mouth-chic.png",
+      "label": "시크한 입",
+      "fit": "f",
+      "size": [
+        336,
+        600
+      ],
+      "drawAt": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "mouth-chic-m",
+      "kind": "mouth",
+      "slot": "mouth",
+      "file": "parts/mouth-chic-m.png",
+      "label": "시크한 입",
+      "fit": "m",
+      "size": [
+        336,
+        600
+      ],
+      "drawAt": [
+        0,
+        0
+      ]
+    },
+    {
       "id": "mouth-laugh",
       "kind": "mouth",
       "slot": "mouth",
@@ -764,6 +1028,38 @@
       "slot": "mouth",
       "file": "parts/mouth-laugh-m.png",
       "label": "함박웃음",
+      "fit": "m",
+      "size": [
+        336,
+        600
+      ],
+      "drawAt": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "mouth-moue",
+      "kind": "mouth",
+      "slot": "mouth",
+      "file": "parts/mouth-moue.png",
+      "label": "오므린 입",
+      "fit": "f",
+      "size": [
+        336,
+        600
+      ],
+      "drawAt": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "mouth-moue-m",
+      "kind": "mouth",
+      "slot": "mouth",
+      "file": "parts/mouth-moue-m.png",
+      "label": "오므린 입",
       "fit": "m",
       "size": [
         336,
