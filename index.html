@@ -3618,11 +3618,12 @@
       const doorCenterX = Math.round(LW * 0.5064);
       const altarY = Math.round(LH * 0.25);
       let coupleTopY = altarY - 115;
+      // 서 있는 키(높이)를 170px로 키워 모바일에서도 얼굴이 또렷하게 보이게 한다.
+      // (width 기준으로 잡으면 그림의 가로세로 비율에 따라 작아 보임)
+      // 말풍선 위치도 이 값을 쓰므로 if 블록 밖(함수 스코프)에 둔다.
+      const ch = 170;
       if (coupleLoaded) {
         const activeCouple = (coupleTalkTimer > 0 && coupleHappyLoaded) ? coupleHappyImg : coupleImg;
-        // 서 있는 키(높이)를 170px로 키워 모바일에서도 얼굴이 또렷하게 보이게 한다.
-        // (width 기준으로 잡으면 그림의 가로세로 비율에 따라 작아 보임)
-        const ch = 170;
         const cw = Math.round(ch * (activeCouple.width / activeCouple.height));
         const bob = 0;
         coupleTopY = altarY - ch + bob;
