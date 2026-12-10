@@ -2361,6 +2361,9 @@
             GUEST_BASE_SPRITES[GUEST_BASE_SENTINEL] = im;
             GUEST_BASE_STATE[GUEST_BASE_SENTINEL] = "ok";
             GUEST_BASE_READY = true;
+            // 세트가 있다는 걸 확인했으면 나머지 19장도 미리 받아 둔다
+            // (지도·미리보기에서 옷을 바꿀 때 첫 프레임이 비지 않도록)
+            [...FEMALE_OUTFITS, ...MALE_OUTFITS].forEach(o => loadGuestBaseImage(o.id));
             renderBaseLoaded();
           };
           im.onerror = () => {
@@ -2376,6 +2379,9 @@
     }
 
     function getGuestSpriteImg(cfg) {
+      // 🖼️ 6차: PNG 도트 파츠가 하나라도 걸리면 합성 캔버스를 그대로 쓴다
+      const composed = sdPngComposite(cfg);
+      if (composed) return composed;
       const isFemale = !cfg || cfg.gender !== "male";
       const outId = cfg && cfg.outfit;
       const shortList = (typeof SD_SHORT_HAIRS !== "undefined") ? SD_SHORT_HAIRS : ["bob", "hime", "updo", "pony"];
@@ -2815,7 +2821,9 @@
 
       ctx.drawImage(sprite, dx, dy, gw, gh);
 
-      if (cfg && cfg.sdParts) {
+      if (sprite && sprite._pngComposed) {
+        // 🖼️ 6차: 머리까지 PNG 레이어로 합성된 스프라이트 — 캔버스 머리를 덧그리지 않는다
+      } else if (cfg && cfg.sdParts) {
         // 🧩 부위별 SD 파츠 머리 (헤어·눈·코·입·피부톤·안경)
         sdDrawAvatarHead(ctx, dx, dy, gw, gh, cfg);
       } else if (cfg && cfg.sdFace) {
@@ -4177,8 +4185,17 @@
       pc.clearRect(0, 0, p.width, p.height);
       let sp = getGuestSpriteImg(guest.avatar);
       if (guest.avatar && guest.avatar.sdParts && !(sp && sp._baseBody)) sp = sdHairColoredSprite(sp, guest.avatar.sdParts.hairColor);
-      const loaded = sp && sp.complete && sp.naturalWidth > 0;
-      if (guest.avatar && guest.avatar.sdParts) {
+      const loaded = sp && (sp._pngComposed ? true : (sp.complete && sp.naturalWidth > 0));
+      if (sp && sp._pngComposed) {
+        // 🖼️ 6차: PNG 레이어로 합성된 머리 부분(위쪽 80/150)만 크게
+        const sw = sp.width || sp.naturalWidth, sh = sp.height || sp.naturalHeight;
+        const srcH = sh * (80 / 150);
+        const sc = Math.min((p.width - 2) / sw, (p.height - 2) / srcH);
+        const dw = sw * sc, dh = srcH * sc;
+        pc.imageSmoothingEnabled = true;
+        pc.imageSmoothingQuality = "high";
+        pc.drawImage(sp, 0, 0, sw, srcH, (p.width - dw) / 2, p.height - dh - 1, dw, dh);
+      } else if (guest.avatar && guest.avatar.sdParts) {
         // 🧩 파츠 얼굴은 얼굴+헤어가 잘 보이게 머리만 크게 그린다
         const hc = sdAvatarHeadCanvas(Object.assign({}, guest.avatar.sdParts, { gender: guest.avatar.gender === "male" ? "male" : "female" }));
         const srcH = 80;
@@ -6276,6 +6293,18 @@
         { id: "buzz", label: "버즈컷" }
       ]
     };
+    // 6차 PNG 헤어 파일 이름이 내부 파츠 ID와 다를 때의 별칭 (앞의 것부터 찾는다)
+    const SD_PNG_HAIR_ALIAS = {
+      female: {
+        part: ["long-parted"], bob: ["bob-c"], cbob: ["bob-c"], midlayer: ["mid-layer"],
+        wavypony: ["wave-pony"], highpony: ["high-pony"], lowpony: ["low-pony"],
+        sidepart: ["side-part"], buildperm: ["build-perm"]
+      },
+      male: {
+        waveperm: ["wave"], asperm: ["as-perm"], twoblock: ["two-block"],
+        sidepart: ["side-part"], ivy: ["ivy-cut"], gail: ["gail-cut"], crop: ["crop-cut"]
+      }
+    };
     // 짧은 머리 계열은 몸통도 '단발 스프라이트'(guest-bob-*.png)를 써서
     // 어깨로 흐르는 긴 머리칼이 남지 않게 한다.
     const SD_SHORT_HAIRS = ["bob", "hime", "updo", "pony", "twin", "pixie", "wavypony", "cbob", "tassel", "midlayer", "highpony", "lowpony"];
@@ -6532,10 +6561,15 @@
     }
 
     // 부위별 파츠를 한 장의 머리(72x100)로 그린다.
-    function sdAvatarHeadCanvas(p) {
+    // 그릴 수 있는 부위 이름 — 6차 PNG 레이어가 대신 그리는 부위는 캔버스에서 건너뛴다.
+    const SD_HEAD_PARTS = ["hairBack", "face", "blush", "eye", "brow", "mouth", "hairFront", "glasses", "acc"];
+    function sdAvatarHeadCanvas(p, drawOnly) {
       const o = p || {};
+      // drawOnly 를 주면 그 부위들만 그린다 (PNG 미제작 파츠의 Canvas 폴백 레이어).
+      const on = (k) => !drawOnly || drawOnly.indexOf(k) >= 0;
       const key = [o.gender, o.hair, o.hairColor, o.eye, o.eyeColor, o.nose, o.mouth, o.skin, o.glasses, o.blush,
-        o.brow, o.blushStyle, o.accessory, o.faceShape].join("|");
+        o.brow, o.blushStyle, o.accessory, o.faceShape].join("|")
+        + "#" + (drawOnly ? drawOnly.join("+") : "all");
       if (SD_PARTS_CACHE.has(key)) return SD_PARTS_CACHE.get(key);
 
       const SS = 3;
@@ -6633,6 +6667,7 @@
 
       const stroke = (path, w, col) => { g.lineWidth = w; g.strokeStyle = col || OL; g.stroke(path); };
 
+      if (on("hairBack")) {
       /* ---------- 뒤머리 (긴 머리 계열) ----------
          정수리는 둥근 돔으로, 옆은 광대 높이에서 살짝 불룩했다가 끝으로 갈수록 가늘어지게
          (예전의 평평한 사각 "헬멧" 실루엣을 없앤다) */
@@ -6854,6 +6889,8 @@
         g.fill();
       }
 
+      }
+      if (on("face")) {
       /* ---------- 귀 (얼굴 뒤) ---------- */
       [-1, 1].forEach(dir => {
         g.beginPath();
@@ -6865,6 +6902,7 @@
         g.stroke();
       });
 
+      }
       /* ---------- 얼굴 ----------
          기본(계란형)은 4차와 동일한 베지에 윤곽 그대로.
          나머지 4종은 가장 넓은 볼 점에서 턱끝까지를 슈퍼타원(n)으로 그려
@@ -6901,27 +6939,32 @@
       }
       face.bezierCurveTo(cx + hw * 0.9, faceTop - 7.5, cx - hw * 0.9, faceTop - 7.5, cx - hw, faceTop + 7);
       face.closePath();
-      const fg = g.createLinearGradient(0, faceTop - 5, 0, chinYv + 2);
-      fg.addColorStop(0, sdMixHex(skin, "#fff7ef", 0.34));
-      fg.addColorStop(0.62, skin);
-      fg.addColorStop(1, skinD);
-      g.fillStyle = fg;
-      g.fill(face);
-      g.lineWidth = 1.35;
-      g.strokeStyle = sdAlpha(OL, 0.82);
-      g.stroke(face);
+      if (on("face")) {
+        const fg = g.createLinearGradient(0, faceTop - 5, 0, chinYv + 2);
+        fg.addColorStop(0, sdMixHex(skin, "#fff7ef", 0.34));
+        fg.addColorStop(0.62, skin);
+        fg.addColorStop(1, skinD);
+        g.fillStyle = fg;
+        g.fill(face);
+        g.lineWidth = 1.35;
+        g.strokeStyle = sdAlpha(OL, 0.82);
+        g.stroke(face);
+      }
 
       /* ---------- 얼굴 명암 · 볼터치 ---------- */
       g.save();
       g.clip(face);
-      const hl = g.createRadialGradient(cx, faceTop + 3, 1, cx, faceTop + 3, hw);
-      hl.addColorStop(0, sdAlpha(skinL, 0.45));
-      hl.addColorStop(1, sdAlpha(skinL, 0));
-      g.fillStyle = hl;
-      g.fillRect(0, 0, SD_PARTS_HEAD_W, SD_PARTS_HEAD_H);
       const cheekY = mouthY - 3.6;
       const blushStyle = sdPartId("blushStyle", o.blushStyle) || "soft";
       const blushA = (0.09 + 0.30 * blushS) * (isMale ? 0.55 : 1);
+      if (on("face")) {
+        const hl = g.createRadialGradient(cx, faceTop + 3, 1, cx, faceTop + 3, hw);
+        hl.addColorStop(0, sdAlpha(skinL, 0.45));
+        hl.addColorStop(1, sdAlpha(skinL, 0));
+        g.fillStyle = hl;
+        g.fillRect(0, 0, SD_PARTS_HEAD_W, SD_PARTS_HEAD_H);
+      }
+      if (on("blush")) {
       if (blushStyle !== "none") {
         const dollA = Math.min(0.78, 0.28 + 0.42 * blushS);
         const cheekA = blushStyle === "doll" ? dollA : blushA;
@@ -6959,6 +7002,8 @@
           });
         }
       }
+      }
+      if (on("face")) {
       const jg = g.createLinearGradient(0, chinYv - 5, 0, chinYv + 1);
       jg.addColorStop(0, sdAlpha(skinD, 0));
       jg.addColorStop(1, sdAlpha(skinD, 0.24));
@@ -7017,8 +7062,10 @@
           g.fillRect(bx - hw * 0.34, by - hw * 0.34, hw * 0.68, hw * 0.68);
         });
       }
+      }
       g.restore();
 
+      if (on("eye")) {
       /* ---------- 눈 ---------- */
       const drawEye = (ecx, dir, kind) => {
         const w = eyeW, h = eyeH;
@@ -7198,7 +7245,7 @@
         drawEye(eyeRX, 1, eyeShape);
       }
 
-      /* ---------- 눈썹 ---------- */
+      }
       const browStyle = sdPartId("brow", o.brow) || "natural";
       const browY = eyeY - eyeH * 0.55 - 2.2;
       const browW2 = eyeW * 0.94;
@@ -7206,6 +7253,8 @@
         : browStyle === "thin" ? 0.95
         : browStyle === "upbrow" ? (isMale ? 2.0 : 1.6)
         : (isMale ? 1.85 : 1.35);
+      if (on("brow")) {
+      /* ---------- 눈썹 ---------- */
       [-1, 1].forEach(dir => {
         const bx = cx + dir * (gap / 2 + eyeW / 2);
         const innerX = bx - dir * browW2 * 0.50;
@@ -7253,6 +7302,8 @@
         }
       });
 
+      }
+      if (on("face")) {
       /* ---------- 코 ---------- */
       const noseStyle = sdPartId("nose", o.nose) || "natural";
       if (noseStyle === "high") {
@@ -7329,6 +7380,8 @@
         g.fill();
       }
 
+      }
+      if (on("mouth")) {
       /* ---------- 입 ---------- */
       const mouth = sdPartId("mouth", o.mouth) || "smile";
       const lw = 4.4;
@@ -7489,6 +7542,8 @@
         g.stroke(m);
       }
 
+      }
+      if (on("hairFront")) {
       /* ---------- 앞머리 : 정수리 캡 + 갈래별 앞머리 ---------- */
       // 새 스타일은 가까운 실루엣(앞머리·정수리 모양)을 빌려 그리고, 끝단은 아래 특수 블록에서 다듬는다.
       const dStyle = style === "cbob" ? "see" : style === "tassel" ? "bob" : style === "midlayer" ? "layer"
@@ -8094,6 +8149,8 @@
         });
       }
 
+      }
+      if (on("acc")) {
       /* ---------- 액세서리: 헤어핀 · 리본 · 꽃핀 (머리 위) ---------- */
       if (acc === "hairpin") {
         g.save();
@@ -8197,6 +8254,8 @@
         });
       }
 
+      }
+      if (on("glasses")) {
       /* ---------- 안경 ---------- */
       const gl = sdPartId("glasses", o.glasses) || "none";
       if (gl !== "none") {
@@ -8293,6 +8352,8 @@
         g.stroke();
       }
 
+      }
+      if (on("acc")) {
       /* ---------- 액세서리: 매력점 (얼굴 위) ---------- */
       if (acc === "mole") {
         g.beginPath();
@@ -8301,6 +8362,7 @@
         g.fill();
       }
 
+      }
       g0.imageSmoothingEnabled = true;
       g0.imageSmoothingQuality = "high";
       g0.clearRect(0, 0, SD_PARTS_HEAD_W, SD_PARTS_HEAD_H);
@@ -8329,6 +8391,459 @@
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(hc, dx + fit.x * kx, dy + fit.y * ky, SD_PARTS_HEAD_W * fit.s * kx, SD_PARTS_HEAD_H * fit.s * ky);
       ctx.imageSmoothingEnabled = prev;
+    }
+
+    /* ============================================================
+       🖼️ 6차: 도트 PNG 파츠 레이어 엔진  (parts/*.png · 84x150 · (0,0))
+       ------------------------------------------------------------
+       · parts/manifest.json 의 parts[] 를 읽어, 등록된 PNG만 로드한다.
+         (등록되지 않은 파츠는 요청조차 하지 않으므로 404가 생기지 않는다)
+       · 레이어 순서: 뒤머리 → 민머리 바디 → 입 → 눈 → 눈썹 → 볼터치
+                      → 안경 → 앞머리 → 액세서리  (모두 (0,0) drawImage)
+       · 남자 하객은 manifest 의 fit:"m" 파츠(-m 접미사)를 쓴다.
+       · 아직 PNG가 없는 부위는 5차 Canvas 폴백:
+           헤어·안경·액세서리 → 캔버스 레이어를 같은 배율로 얹는다
+           눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
+       · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
+       ============================================================ */
+    const SD_PNG_VER = "?v=20261210b";
+    const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc"];
+    const SD_PNG_SLOT_KIND = {
+      "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
+      "eye": "eye", "brow": "brow", "mouth": "mouth", "blush": "blush", "nose": "nose",
+      "glasses": "glasses", "acc": "acc", "accessory": "acc"
+    };
+    // manifest.json 이 없을 때 쓰는 인라인 기본값 (구조화 항목 또는 경로 문자열)
+    const SD_PNG_BUILTIN = [];
+    const SD_PNG_ENTRY = {};        // kind → 파츠ID(+성별접미사) → { path, fit, palette }
+    const SD_PNG_HAIR = {};         // "f-long" → { front:{...}, back:{...} }
+    const SD_PNG_SEEN = {};         // 경로 → true
+    const SD_PNG_LOADED = {};       // 경로 → HTMLImageElement
+    const SD_PNG_FAILED = {};       // 경로 → true
+    const SD_PNG_LOADING = {};      // 경로 → true (같은 파일 중복 요청 방지)
+    let SD_PNG_MANIFEST_SRC = "inline";
+    let SD_PNG_REV = 0;             // 파츠가 새로 도착하면 올라간다 (합성 캐시 무효화)
+
+    function sdPngResetIndex() {
+      SD_PNG_KINDS.forEach(k => { SD_PNG_ENTRY[k] = {}; });
+      Object.keys(SD_PNG_HAIR).forEach(k => { delete SD_PNG_HAIR[k]; });
+      Object.keys(SD_PNG_SEEN).forEach(k => { delete SD_PNG_SEEN[k]; });
+    }
+    function sdPngBase(p) {
+      const f = String(p || "").split("?")[0].split("#")[0];
+      const i = f.lastIndexOf("/");
+      return (i >= 0 ? f.slice(i + 1) : f).replace(/\.png$/i, "").toLowerCase();
+    }
+    function sdPngKindFromName(name) {
+      if (/^hair-([fm])-.+-(front|back)$/.test(name)) return /-front$/.test(name) ? "hairFront" : "hairBack";
+      if (/^hair-(front|back)-/.test(name)) return /^hair-front-/.test(name) ? "hairFront" : "hairBack";
+      let m = /^(eye|brow|mouth|blush|nose|glasses|acc|accessory)-/.exec(name);
+      if (m) return SD_PNG_SLOT_KIND[m[1]] || null;
+      return null;
+    }
+    // manifest 에 "eye-big.png" 처럼 폴더 없이 적혀 있어도 parts/ 에서 찾는다
+    function sdPngFixPath(raw) {
+      let v = String(raw || "").trim();
+      if (!v) return "";
+      if (/^https?:/i.test(v) || v.charAt(0) === "/") return v;
+      if (v.indexOf("./") === 0) v = v.slice(2);
+      if (v.indexOf("/") < 0) v = "parts/" + v;
+      return v;
+    }
+    function sdPngAddEntry(e) {
+      if (!e || typeof e !== "object") return;
+      const file0 = e.file || e.path || e.src || e.url;
+      if (!file0 || !/\.png$/i.test(String(file0))) return;
+      const path = sdPngFixPath(file0);
+      const name = sdPngBase(path);
+      const kind = SD_PNG_SLOT_KIND[e.slot] || SD_PNG_SLOT_KIND[e.kind] || sdPngKindFromName(name);
+      if (!kind) return;
+      const fit = (e.fit === "m" || /-m$/.test(name) || /^hair-m-/.test(name)) ? "m" : "f";
+      const palette = e.palette && typeof e.palette === "object" ? e.palette : null;
+      if (kind === "hairFront" || kind === "hairBack") {
+        let pair = e.pair ? String(e.pair).replace(/^hair-/, "") : "";
+        if (!pair) {
+          let m = /^hair-([fm])-(.+)-(front|back)$/.exec(name);
+          if (m) pair = m[1] + "-" + m[2];
+          else {
+            m = /^hair-(front|back)-(.+)$/.exec(name);
+            if (m) pair = (/^([fm])-/.test(m[2]) ? m[2] : "f-" + m[2]);
+          }
+        }
+        if (!pair) return;
+        if (!SD_PNG_HAIR[pair]) SD_PNG_HAIR[pair] = {};
+        const slotKey = kind === "hairFront" ? "front" : "back";
+        if (!SD_PNG_HAIR[pair][slotKey]) {
+          SD_PNG_HAIR[pair][slotKey] = { path: path, fit: fit, palette: palette, id: e.id || "" };
+          SD_PNG_SEEN[path] = true;
+        }
+        return;
+      }
+      // 얼굴 파츠: 파일 이름에서 부위 접두사와 성별 접미사를 떼어 키로 쓴다
+      let key = name.replace(/^(eye|brow|mouth|blush|nose|glasses|acc|accessory)-/, "");
+      key = key.replace(/-m$/, "");
+      if (fit === "m") key += "-m";
+      if (!SD_PNG_ENTRY[kind][key]) {
+        SD_PNG_ENTRY[kind][key] = { path: path, fit: fit, palette: palette, id: e.id || "" };
+        SD_PNG_SEEN[path] = true;
+      }
+    }
+    function sdPngAddLoosePath(raw) {
+      const path = sdPngFixPath(raw);
+      if (!/\.png$/i.test(path) || SD_PNG_SEEN[path]) return;
+      const name = sdPngBase(path);
+      const kind = sdPngKindFromName(name);
+      if (!kind) return;
+      // 성별 접미사·이름만으로 fit 을 추정한다
+      let fit = /-m$/.test(name) || /^hair-m-/.test(name) ? "m" : "f";
+      if (kind === "hairFront" || kind === "hairBack") {
+        const m = /^hair-([fm])-(.+)-(front|back)$/.exec(name);
+        const pair = m ? m[1] + "-" + m[2] : (name.replace(/^hair-(front|back)-/, "").replace(/^([fm])-/, ""));
+        const p2 = pair.replace(/^hair-/, "");
+        if (!SD_PNG_HAIR[p2]) SD_PNG_HAIR[p2] = {};
+        const slotKey = kind === "hairFront" ? "front" : "back";
+        if (!SD_PNG_HAIR[p2][slotKey]) {
+          SD_PNG_HAIR[p2][slotKey] = { path: path, fit: fit, palette: null, id: "" };
+          SD_PNG_SEEN[path] = true;
+        }
+        return;
+      }
+      let key = name.replace(/^(eye|brow|mouth|blush|nose|glasses|acc|accessory)-/, "").replace(/-m$/, "");
+      if (fit === "m") key += "-m";
+      if (!SD_PNG_ENTRY[kind][key]) {
+        SD_PNG_ENTRY[kind][key] = { path: path, fit: fit, palette: null, id: "" };
+        SD_PNG_SEEN[path] = true;
+      }
+    }
+    function sdPngCollectStrings(node, out, depth) {
+      if (!node || depth > 8) return out;
+      if (typeof node === "string") { out.push(node); return out; }
+      if (Array.isArray(node)) { node.forEach(v => sdPngCollectStrings(v, out, depth + 1)); return out; }
+      if (typeof node === "object") {
+        Object.keys(node).forEach(k => sdPngCollectStrings(node[k], out, depth + 1));
+      }
+      return out;
+    }
+    // 배열 / {parts:[...]} / {eye:[...], hair:{...}} 어떤 모양이든 받아들인다
+    function sdPngIngest(json) {
+      if (!json) return 0;
+      const structured = Array.isArray(json) ? json : (Array.isArray(json.parts) ? json.parts : null);
+      if (structured) structured.forEach(sdPngAddEntry);
+      if (!Array.isArray(json)) {
+        Object.keys(json).forEach(k => {
+          if (Array.isArray(json[k])) json[k].forEach(v => { if (v && typeof v === "object") sdPngAddEntry(v); });
+          else if (json[k] && typeof json[k] === "object" && !Array.isArray(json[k]) && (json[k].file || json[k].path)) sdPngAddEntry(json[k]);
+        });
+      }
+      sdPngCollectStrings(json, [], 0).forEach(sdPngAddLoosePath);
+      return Object.keys(SD_PNG_SEEN).length;
+    }
+    function sdPngBust() {
+      SD_PNG_REV++;
+      SD_PNG_COMPOSITE_CACHE.clear();
+      const mw = document.getElementById("modal-write");
+      if (mw && mw.classList.contains("open")) { try { renderAvatarPreview(); } catch (_) {} }
+    }
+
+    /* ---------- 파츠 조회 ---------- */
+    function sdPngHairPairs(gender, hairId) {
+      const g = gender === "male" ? "m" : "f";
+      const alias = (SD_PNG_HAIR_ALIAS[gender === "male" ? "male" : "female"] || {})[hairId] || [];
+      return [hairId].concat(alias).map(n => g + "-" + n);
+    }
+    // 이 부위·이 파츠에 해당하는 등록 항목 (없으면 null)
+    function sdPngEntryOf(kind, id, out) {
+      const g = out === "m" ? "m" : "f";
+      const table = SD_PNG_ENTRY[kind] || {};
+      const name = sdPartId(kind === "acc" ? "accessory" : kind, id) || id;
+      if (g === "m" && table[name + "-m"]) return table[name + "-m"];
+      return table[name] || null;
+    }
+    function sdPngHairOf(kind, gender, hairId) {
+      const pairs = sdPngHairPairs(gender, hairId);
+      const slot = kind === "hairFront" ? "front" : "back";
+      for (let i = 0; i < pairs.length; i++) {
+        const rec = SD_PNG_HAIR[pairs[i]];
+        if (rec && rec[slot]) return rec[slot];
+      }
+      return null;
+    }
+    function sdPngEntryFor(kind, id, gender, hairId) {
+      if (kind === "hairFront" || kind === "hairBack") return sdPngHairOf(kind, gender, hairId);
+      return sdPngEntryOf(kind, id, gender === "male" ? "m" : "f");
+    }
+    function sdPngLoad(path) {
+      if (!path) return null;
+      if (SD_PNG_LOADED[path]) return SD_PNG_LOADED[path];
+      if (SD_PNG_FAILED[path] || SD_PNG_LOADING[path]) return null;
+      SD_PNG_LOADING[path] = true;
+      const im = new Image();
+      im.onload = () => {
+        delete SD_PNG_LOADING[path];
+        SD_PNG_LOADED[path] = im;
+        im._pngLoaded = true;
+        sdPngBust();
+      };
+      im.onerror = () => { delete SD_PNG_LOADING[path]; SD_PNG_FAILED[path] = true; };
+      im.src = path + SD_PNG_VER;
+      return null;
+    }
+    function sdPngImg(kind, id, gender, hairId) {
+      const rec = sdPngEntryFor(kind, id, gender, hairId);
+      if (!rec) return null;
+      const im = SD_PNG_LOADED[rec.path];
+      if (im && im.complete && im.naturalWidth) return im;
+      sdPngLoad(rec.path);
+      return null;
+    }
+
+    /* ---------- manifest.json 부팅 로드 (없으면 조용히 인라인 기본값) ---------- */
+    function sdPngBootstrap() {
+      sdPngResetIndex();
+      sdPngIngest(SD_PNG_BUILTIN);
+      try {
+        if (typeof fetch !== "function") return;
+        fetch("parts/manifest.json?ts=" + Date.now(), { cache: "no-cache" })
+          .then(r => (r && r.ok) ? r.json() : null)
+          .then(j => {
+            if (!j) return;
+            const n = sdPngIngest(j);
+            if (!n) return;
+            SD_PNG_MANIFEST_SRC = "manifest.json";
+            sdPngBust();
+          })
+          .catch(() => { /* 파일이 없으면 조용히 인라인 기본값만 */ });
+      } catch (_) {}
+    }
+    sdPngBootstrap();
+
+    /* ---------- 헤어 PNG 재착색 ----------
+       manifest 의 7단 팔레트(outline→glint)를 그대로 이용한다:
+       픽셀을 가장 가까운 팔레트 단계에 물린 뒤, 선택한 헤어컬러 기준으로
+       같은 명암 비율의 7단 램프로 바꿔 준다. → 외곽선·광택이 그대로 살아난다. */
+    const SD_PNG_TINT_CACHE = new Map();
+    const SD_PNG_RAMP_ORDER = ["outline", "deep", "base", "mid", "light", "hi", "glint"];
+    function sdPngHexRgb(hex) {
+      const h = String(hex || "").replace("#", "").trim();
+      const v = h.length === 3 ? h.split("").map(c => c + c).join("") : h;
+      const n = parseInt(/^[0-9a-fA-F]{6}$/.test(v) ? v : "3b2a20", 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    function sdPngRgbHsv(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+      let h = 0;
+      if (d > 1e-6) {
+        if (mx === r) h = ((g - b) / d) % 6;
+        else if (mx === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h *= 60; if (h < 0) h += 360;
+      }
+      return [h, mx === 0 ? 0 : d / mx, mx];
+    }
+    function sdPngHsvRgb(h, s, v) {
+      const c = v * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = v - c;
+      let r = 0, g = 0, b = 0;
+      if (h < 60) { r = c; g = x; }
+      else if (h < 120) { r = x; g = c; }
+      else if (h < 180) { g = c; b = x; }
+      else if (h < 240) { g = x; b = c; }
+      else if (h < 300) { r = x; b = c; }
+      else { r = c; b = x; }
+      return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+    }
+    // 팔레트 램프를 목표 헤어컬러 기준으로 다시 계산
+    function sdPngTargetRamp(palette, hex) {
+      const src = SD_PNG_RAMP_ORDER.map(k => palette && palette[k]).filter(v => !!v).map(sdPngHexRgb);
+      if (src.length < 3) return null;
+      const baseIdx = Math.min(src.length - 1, Math.floor(src.length / 2));
+      const baseLum = Math.max(0.05, (src[baseIdx][0] * 0.299 + src[baseIdx][1] * 0.587 + src[baseIdx][2] * 0.114) / 255);
+      const tgt = sdPngRgbHsv.apply(null, sdPngHexRgb(hex));
+      const out = src.map(c => {
+        const lum = (c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114) / 255;
+        const ratio = lum / baseLum;
+        const v = Math.max(0, Math.min(1, tgt[2] * ratio));
+        // 어두운 단계(외곽선)는 살짝 채도를 낮춰 자연스럽게
+        const s = Math.max(0, Math.min(1, tgt[1] * (ratio < 0.8 ? 0.82 : 1.0)));
+        return sdPngHsvRgb(tgt[0], s, v);
+      });
+      return { src: src, dst: out };
+    }
+    function sdPngHairTinted(img, hex, palette) {
+      if (!img || !img.complete || !img.naturalWidth) return img;
+      const key = (img.src || "png") + "|" + hex + "|" + (palette ? "p" : "h");
+      if (SD_PNG_TINT_CACHE.has(key)) return SD_PNG_TINT_CACHE.get(key);
+      const ramp = palette ? sdPngTargetRamp(palette, hex) : null;
+      let out = img;
+      try {
+        const W = img.naturalWidth, H = img.naturalHeight;
+        const c = document.createElement("canvas");
+        c.width = W; c.height = H;
+        const g = c.getContext("2d", { willReadFrequently: true });
+        g.drawImage(img, 0, 0);
+        const id = g.getImageData(0, 0, W, H);
+        const d = id.data;
+        if (ramp) {
+          // ① 팔레트 단계로 매핑 (가장 가까운 단계)
+          const srcR = ramp.src, dstR = ramp.dst;
+          for (let i = 0; i < d.length; i += 4) {
+            if (d[i + 3] < 6) continue;
+            let best = 0, bd = Infinity;
+            for (let k = 0; k < srcR.length; k++) {
+              const dr = d[i] - srcR[k][0], dg = d[i + 1] - srcR[k][1], db = d[i + 2] - srcR[k][2];
+              const dist = dr * dr + dg * dg + db * db;
+              if (dist < bd) { bd = dist; best = k; }
+            }
+            const t = dstR[best];
+            d[i] = t[0]; d[i + 1] = t[1]; d[i + 2] = t[2];
+          }
+        } else {
+          // ② 팔레트가 없을 때: HSV 로 명암 비율만 옮긴다
+          let rs = 0, gs = 0, bs = 0, n = 0;
+          for (let i = 0; i < d.length; i += 4) {
+            if (d[i + 3] > 200) { rs += d[i]; gs += d[i + 1]; bs += d[i + 2]; n++; }
+          }
+          if (n) {
+            const src = sdPngRgbHsv(rs / n, gs / n, bs / n);
+            const dst = sdPngRgbHsv.apply(null, sdPngHexRgb(hex));
+            const srcV = Math.max(0.08, src[2]);
+            const dark = dst[2] < 0.45;
+            for (let i = 0; i < d.length; i += 4) {
+              const a = d[i + 3];
+              if (a < 6) continue;
+              const hsv = sdPngRgbHsv(d[i], d[i + 1], d[i + 2]);
+              let v;
+              if (a < 230) v = dst[2] * (0.62 + 0.22 * Math.min(1, hsv[2] / Math.max(0.2, srcV)));
+              else if (dark) v = dst[2] + (hsv[2] - srcV) * 0.85;
+              else v = dst[2] * Math.min(1.55, Math.max(0.38, hsv[2] / srcV));
+              const s2 = Math.max(0, Math.min(1, dst[1] * (0.66 + 0.34 * Math.min(1.6, hsv[1] / Math.max(0.06, src[1])))));
+              const rgb = sdPngHsvRgb(dst[0], s2, Math.max(0, Math.min(1, v)));
+              d[i] = rgb[0]; d[i + 1] = rgb[1]; d[i + 2] = rgb[2];
+            }
+          }
+        }
+        g.putImageData(id, 0, 0);
+        out = c;
+        out._pngTinted = true;
+      } catch (_) { return img; }
+      SD_PNG_TINT_CACHE.set(key, out);
+      return out;
+    }
+
+    /* ---------- 민머리 베이스 얼굴 조건 ---------- */
+    const SD_BASE_SKIN_CACHE = new WeakMap();
+    function sdBaseSkinHex(img) {
+      if (!img) return "";
+      if (SD_BASE_SKIN_CACHE.has(img)) return SD_BASE_SKIN_CACHE.get(img);
+      let hex = "";
+      try {
+        const W = img.naturalWidth, H = img.naturalHeight;
+        const c = document.createElement("canvas");
+        c.width = W; c.height = H;
+        const g = c.getContext("2d", { willReadFrequently: true });
+        g.drawImage(img, 0, 0);
+        const d = g.getImageData(0, 0, W, H).data;
+        const y0 = Math.round(H * 0.26), y1 = Math.round(H * 0.40);
+        const x0 = Math.round(W * 0.30), x1 = Math.round(W * 0.70);
+        let rs = 0, gs = 0, bs = 0, n = 0;
+        for (let y = y0; y < y1; y++) {
+          for (let x = x0; x < x1; x++) {
+            const i = (y * W + x) * 4;
+            if (d[i + 3] < 250) continue;
+            if (d[i] < 200 || d[i] - d[i + 2] < 20) continue;
+            rs += d[i]; gs += d[i + 1]; bs += d[i + 2]; n++;
+          }
+        }
+        if (n) hex = "#" + [rs / n, gs / n, bs / n].map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
+      } catch (_) { hex = ""; }
+      SD_BASE_SKIN_CACHE.set(img, hex);
+      return hex;
+    }
+    function sdSkinNear(a, b, tol) {
+      const p = sdPngHexRgb(a), q = sdPngHexRgb(b);
+      return Math.sqrt(Math.pow(p[0] - q[0], 2) + Math.pow(p[1] - q[1], 2) + Math.pow(p[2] - q[2], 2)) <= (tol || 34);
+    }
+    function sdPngBaseBody(cfg) {
+      const parts = cfg && cfg.sdParts;
+      if (!parts || !cfg.outfit) return null;
+      const base = ensureGuestBaseSprite(cfg.outfit);
+      if (!base || !base._loaded) return null;
+      // 얼굴 파츠가 민머리 베이스 원화 위에 맞춰져 있으므로 기본 얼굴형에서만 PNG 레이어를 쓴다
+      if (sdPartId("faceShape", parts.faceShape || "oval") !== "oval") return null;
+      // 기본 피부톤(베이스 원화와 같은 톤)일 때만 — 다른 톤은 5차 Canvas 폴백
+      const baseSkin = sdBaseSkinHex(base);
+      if (baseSkin && !sdSkinNear(parts.skin || "", baseSkin, 34)) return null;
+      return base;
+    }
+
+    /* ---------- 레이어 합성 ---------- */
+    const SD_PNG_COMPOSITE_CACHE = new Map();
+    function sdPngComposite(cfg) {
+      const base = sdPngBaseBody(cfg);
+      if (!base) return null;
+      const parts = cfg.sdParts;
+      const gender = cfg.gender === "male" ? "male" : "female";
+      const hairId = sdPartId("hair", parts.hair) || (gender === "male" ? "dandy" : "long");
+      const pick = (kind, id) => sdPngImg(kind, id, gender, hairId);
+      const hairBackP = pick("hairBack"), hairFrontP = pick("hairFront");
+      const mouthP = pick("mouth", parts.mouth), eyeP = pick("eye", parts.eye);
+      const browP = pick("brow", parts.brow), blushP = pick("blush", parts.blushStyle);
+      const glassesP = pick("glasses", parts.glasses), accP = pick("acc", parts.accessory);
+      const noseP = pick("nose", parts.nose);
+      // manifest 에 '있다'고 되어 있으면(아직 로딩 중이어도) PNG 모드 — 모드가 깜빡이지 않게
+      const has = (kind, id) => !!sdPngEntryFor(kind, id, gender, hairId);
+      const anyPng = has("hairBack") || has("hairFront") || has("mouth", parts.mouth) || has("eye", parts.eye)
+        || has("brow", parts.brow) || has("blush", parts.blushStyle) || has("glasses", parts.glasses)
+        || has("acc", parts.accessory) || has("nose", parts.nose);
+      if (!anyPng) return null;
+
+      const sig = [cfg.outfit, gender, hairId, parts.hairColor, parts.eye, parts.eyeColor, parts.mouth, parts.brow,
+        parts.blushStyle, parts.glasses, parts.accessory, parts.nose, parts.skin, SD_PNG_REV].join("|");
+      if (SD_PNG_COMPOSITE_CACHE.has(sig)) return SD_PNG_COMPOSITE_CACHE.get(sig);
+
+      // 파츠 PNG 해상도(84x150 · 336x600 · …)에 상관없이 같은 비율로 합성한다.
+      // 합성 캔버스는 베이스 바디의 실제 픽셀 크기를 그대로 쓴다 (고해상도일수록 선명).
+      const W = base.naturalWidth || 84, H = base.naturalHeight || 150;
+      const k = W / 84;                    // 84x150 → 1 · 336x600 → 4
+      const cv = document.createElement("canvas");
+      cv.width = W; cv.height = H;
+      const g = cv.getContext("2d");
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = "high";
+      const fit = SD_PARTS_FIT[gender];
+      const headCfg = Object.assign({}, parts, { gender: gender });
+      const put = (img) => { g.drawImage(img, 0, 0, W, H); };   // (0,0) 비율 맞춰 겹치기
+      const canvasLayer = (mask) => {
+        const hc = sdAvatarHeadCanvas(headCfg, mask);
+        g.drawImage(hc, fit.x * k, fit.y * k, SD_PARTS_HEAD_W * fit.s * k, SD_PARTS_HEAD_H * fit.s * k);
+      };
+      const rec = (kind, id) => sdPngEntryFor(kind, id, gender, hairId);
+      const tinted = (img, r2) => sdPngHairTinted(img, parts.hairColor, r2 && r2.palette);
+
+      // ① 뒤머리
+      if (hairBackP) put(tinted(hairBackP, rec("hairBack")));
+      else canvasLayer(["hairBack"]);
+      // ② 민머리 베이스 바디 (원화 얼굴·코·피부톤)
+      put(base);
+      // ③ 입 ④ 눈 ⑤ 눈썹 ⑥ 볼터치 — 없으면 베이스 원화 얼굴 그대로
+      if (mouthP) put(mouthP);
+      if (noseP) put(noseP);
+      if (eyeP) put(eyeP);
+      if (browP) put(browP);
+      if (blushP) put(blushP);
+      // ⑦ 안경 ⑧ 앞머리 ⑨ 액세서리 — PNG 없으면 Canvas 레이어
+      if (glassesP) put(glassesP);
+      else if (sdPartId("glasses", parts.glasses || "none") !== "none") canvasLayer(["glasses"]);
+      if (hairFrontP) put(tinted(hairFrontP, rec("hairFront")));
+      else canvasLayer(["hairFront"]);
+      if (accP) put(accP);
+      else if (sdPartId("accessory", parts.accessory || "none") !== "none") canvasLayer(["acc"]);
+
+      cv._pngComposed = true;
+      cv._baseBody = true;   // 머리색 틴트를 다시 하지 않게 (이미 위에서 처리)
+      if (SD_PNG_COMPOSITE_CACHE.size > 80) SD_PNG_COMPOSITE_CACHE.clear();
+      SD_PNG_COMPOSITE_CACHE.set(sig, cv);
+      return cv;
     }
 
     /* 몸통 스프라이트의 머리칼만 고른 컬러로 물들인다 (흑발 → 금발도 가능하게).
