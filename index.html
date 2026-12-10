@@ -1659,11 +1659,9 @@
           <div class="parts-box">
             <div class="parts-box-head">
               <span class="parts-box-title">🧩 내 캐릭터 얼굴 만들기</span>
-              <div class="chip-row" id="face-mode-chips" style="gap:4px;"></div>
+              <div class="chip-row" id="face-mode-chips" style="display:none;gap:4px;"></div>
             </div>
             <div id="parts-controls">
-              <label class="field-label">얼굴형 <span style="font-weight:400;color:#7b8a7c;">(셀카를 올리면 자동 선택)</span></label>
-              <div class="chip-row" id="face-chips"></div>
               <label class="field-label">표정 프리셋 <span style="font-weight:400;color:#7b8a7c;">(한 번에 고르기)</span></label>
               <div class="chip-row" id="expr-chips"></div>
               <label class="field-label">헤어 스타일</label>
@@ -1672,21 +1670,10 @@
               <div class="swatch-row" id="hair-color-chips"></div>
               <label class="field-label">눈 모양</label>
               <div class="chip-row" id="eye-chips"></div>
-              <label class="field-label">눈 색 <span id="eye-color-name" class="part-picked"></span></label>
-              <div class="swatch-row" id="eye-color-chips"></div>
-              <label class="field-label">코 · 입</label>
-              <div class="chip-row" id="nose-chips" style="margin-bottom:6px;"></div>
+              <label class="field-label">입</label>
               <div class="chip-row" id="mouth-chips"></div>
               <label class="field-label">피부톤 <span id="skin-name" class="part-picked"></span></label>
               <div class="swatch-row" id="skin-chips"></div>
-              <label class="field-label">안경</label>
-              <div class="chip-row" id="glasses-chips"></div>
-              <label class="field-label">눈썹</label>
-              <div class="chip-row" id="brow-chips"></div>
-              <label class="field-label">볼터치 · 주근깨</label>
-              <div class="chip-row" id="blush-chips"></div>
-              <label class="field-label">포인트 액세서리</label>
-              <div class="chip-row" id="accessory-chips"></div>
             </div>
           </div>
 
@@ -2387,15 +2374,16 @@
 
     function getGuestSpriteImg(cfg) {
       // 🖼️ 6차: PNG 도트 파츠가 하나라도 걸리면 합성 캔버스를 그대로 쓴다
-      const composed = sdPngComposite(cfg);
+      // 10차: faceMode:"orig" 로 저장된 옛 방명록은 원화 스프라이트 그대로 보여 준다
+      const composed = (cfg && cfg.faceMode === "orig") ? null : sdPngComposite(cfg);
       if (composed) return composed;
       const isFemale = !cfg || cfg.gender !== "male";
       const outId = cfg && cfg.outfit;
       const shortList = (typeof SD_SHORT_HAIRS !== "undefined") ? SD_SHORT_HAIRS : ["bob", "hime", "updo", "pony"];
-      const hairId = cfg && cfg.sdParts ? (typeof sdPartId === "function" ? sdPartId("hair", cfg.sdParts.hair) : cfg.sdParts.hair) : "";
-      const wantShort = isFemale && cfg && cfg.sdParts && shortList.indexOf(hairId) >= 0;
+      const hairId = cfg && avatarPartsOn(cfg) ? (typeof sdPartId === "function" ? sdPartId("hair", cfg.sdParts.hair) : cfg.sdParts.hair) : "";
+      const wantShort = isFemale && avatarPartsOn(cfg) && shortList.indexOf(hairId) >= 0;
       // 🧩 파츠 모드: 민머리 베이스 바디 우선
-      if (cfg && cfg.sdParts && outId) {
+      if (avatarPartsOn(cfg) && outId) {
         const base = ensureGuestBaseSprite(outId);
         if (base && base._loaded) return base;
       }
@@ -2800,7 +2788,7 @@
     function draw64BitGuestSprite(ctx, x, y, cfg, frame = 0) {
       const isFemale = !cfg || cfg.gender !== "male";
       let sprite = getGuestSpriteImg(cfg);
-      if (cfg && cfg.sdParts) {
+      if (avatarPartsOn(cfg)) {
         const shortHair = cfg.gender !== "male" && SD_SHORT_HAIRS.indexOf(sdPartId("hair", cfg.sdParts.hair)) >= 0;
         // 민머리 베이스 바디는 머리카락이 없으므로 색 틴트를 하지 않는다 (피부·옷이 물들지 않게)
         if (!sprite._baseBody) sprite = sdHairColoredSprite(sprite, cfg.sdParts.hairColor, shortHair ? { headCutY: 57 } : null);
@@ -2831,9 +2819,6 @@
 
       if (sprite && sprite._pngComposed) {
         // 🖼️ 6차: 머리까지 PNG 레이어로 합성된 스프라이트 — 캔버스 머리를 덧그리지 않는다
-      } else if (cfg && cfg.sdParts) {
-        // 🧩 부위별 SD 파츠 머리 (헤어·눈·코·입·피부톤·안경)
-        sdDrawAvatarHead(ctx, dx, dy, gw, gh, cfg);
       } else if (cfg && cfg.sdFace) {
         // 얼굴은 스프라이트 원화 그대로! 사진 특징은 머리카락 색(위에서 틴트)과
         // 안경·볼터치 정도만 살짝 얹는다 (캔버스로 눈·코·입을 다시 그리지 않는다).
@@ -4202,7 +4187,7 @@
       pc.imageSmoothingEnabled = false;
       pc.clearRect(0, 0, p.width, p.height);
       let sp = getGuestSpriteImg(guest.avatar);
-      if (guest.avatar && guest.avatar.sdParts && !(sp && sp._baseBody)) sp = sdHairColoredSprite(sp, guest.avatar.sdParts.hairColor);
+      if (avatarPartsOn(guest.avatar) && !(sp && sp._baseBody)) sp = sdHairColoredSprite(sp, guest.avatar.sdParts.hairColor);
       const loaded = sp && (sp._pngComposed ? true : (sp.complete && sp.naturalWidth > 0));
       if (sp && sp._pngComposed) {
         // 🖼️ 6차: PNG 레이어로 합성된 머리 부분(위쪽 80/150)만 크게
@@ -4213,15 +4198,6 @@
         pc.imageSmoothingEnabled = true;
         pc.imageSmoothingQuality = "high";
         pc.drawImage(sp, 0, 0, sw, srcH, (p.width - dw) / 2, p.height - dh - 1, dw, dh);
-      } else if (guest.avatar && guest.avatar.sdParts) {
-        // 🧩 파츠 얼굴은 얼굴+헤어가 잘 보이게 머리만 크게 그린다
-        const hc = sdAvatarHeadCanvas(Object.assign({}, guest.avatar.sdParts, { gender: guest.avatar.gender === "male" ? "male" : "female" }));
-        const srcH = 80;
-        const sc = Math.min((p.width - 2) / SD_PARTS_HEAD_W, (p.height - 2) / srcH);
-        const hw2 = SD_PARTS_HEAD_W * sc, hh2 = srcH * sc;
-        pc.imageSmoothingEnabled = true;
-        pc.imageSmoothingQuality = "high";
-        pc.drawImage(hc, 0, 0, SD_PARTS_HEAD_W, srcH, (p.width - hw2) / 2, p.height - hh2 - 1, hw2, hh2);
       } else if (loaded) {
         const sh = Math.round(sp.height * 0.45);
         const scale = Math.min((p.width - 8) / sp.width, (p.height - 8) / sh);
@@ -6230,6 +6206,14 @@
        선택한 파츠는 draftAvatar.sdParts 에 저장되어 미리보기 · 방명록 · 맵이
        모두 같은 함수(sdDrawAvatarHead)로 그린다.
        ============================================================ */
+    /* ---------- 🧩 10차: 원화 화풍 AI 파츠 (2026-12-10) ----------
+       · 눈·입·헤어를 코드로 그리던 9차 방식을 버리고, 원화(guest-*.png) 화풍 그대로
+         AI 로 다시 그린 PNG 파츠(parts/*.png · 336x600)를 쓴다.
+       · '원화' 모드로 저장된 옛 방명록(faceMode:"orig" 또는 sdParts 없음)은
+         파츠로 덮지 않고 원래 원화 스프라이트 그대로 그린다. */
+    function avatarPartsOn(av) {
+      return !!(av && av.sdParts && av.faceMode !== "orig");
+    }
     const SD_PARTS_HEAD_W = 72, SD_PARTS_HEAD_H = 100;
     const SD_PARTS_CACHE = new Map();
 
@@ -6257,8 +6241,8 @@
       { id: "peach", label: "살구", hex: "#f6d3b9" },
       { id: "natural", label: "내추럴 베이지", hex: "#eec6ae" },
       { id: "beige", label: "베이지", hex: "#e0b291" },
-      { id: "tan", label: "태닝", hex: "#c9976f" },
-      { id: "deep", label: "구릿빛", hex: "#ab7750" }
+      { id: "tan", label: "태닝", hex: "#d9a271" },
+      { id: "deep", label: "구릿빛", hex: "#b88252" }
     ];
     const SD_PART_EYE_COLORS = [
       { id: "brown", label: "브라운", hex: "#5b3a22" },
@@ -6271,46 +6255,36 @@
       { id: "gray", label: "그레이", hex: "#6f7278" }
     ];
     const SD_PART_HAIRS = {
+      /* 10차: 원화 화풍 AI 일러스트 헤어 8종 / 6종 (parts/hair-*.png) */
       female: [
         { id: "long", label: "긴 생머리" },
-        { id: "wave", label: "긴 웨이브" },
-        { id: "bob", label: "단발" },
-        { id: "see", label: "시스루 뱅" },
-        { id: "updo", label: "묶은머리" },
-        { id: "hime", label: "히메컷" },
-        { id: "pony", label: "옆 포니테일" },
         { id: "part", label: "가르마 긴머리" },
-        { id: "layer", label: "레이어드컷" },
-        { id: "halftie", label: "반묶음" },
+        { id: "wave", label: "긴 웨이브" },
         { id: "twin", label: "트윈테일" },
-        { id: "wavypony", label: "웨이브 포니테일" },
-        { id: "pixie", label: "픽시컷" },
-        { id: "hippie", label: "히피펌" },
-        { id: "cbob", label: "C컬 단발" },
-        { id: "tassel", label: "태슬컷" },
-        { id: "midlayer", label: "중단발 레이어드" },
-        { id: "scurl", label: "S컬 웨이브" },
-        { id: "buildperm", label: "빌드펌" },
-        { id: "highpony", label: "하이 포니테일" },
-        { id: "lowpony", label: "로우 포니테일" }
+        { id: "layer", label: "레이어드컷" },
+        { id: "bob", label: "단발 보브" },
+        { id: "pony", label: "옆 포니테일" },
+        { id: "updo", label: "묶은머리" }
       ],
       male: [
         { id: "dandy", label: "댄디컷" },
-        { id: "asperm", label: "애즈펌" },
-        { id: "leaf", label: "리프컷" },
-        { id: "ivy", label: "아이비컷" },
-        { id: "pomade", label: "포마드" },
-        { id: "spike", label: "스파이크" },
-        { id: "gail", label: "가일컷" },
-        { id: "shadow", label: "쉐도우펌" },
-        { id: "twoblock", label: "투블럭" },
-        { id: "wolf", label: "울프컷" },
-        { id: "crop", label: "크롭컷" },
         { id: "comma", label: "쉼표머리" },
-        { id: "sidepart", label: "사이드 가르마" },
         { id: "waveperm", label: "웨이브 펌" },
-        { id: "buzz", label: "버즈컷" }
+        { id: "sidepart", label: "가르마 펌" },
+        { id: "twoblock", label: "투블럭" },
+        { id: "pomade", label: "포마드" }
       ]
+    };
+    // 9차 이전 저장값(헤어 id)을 10차 AI 헤어로 이어 준다
+    const SD_HAIR_ALIAS = {
+      halfup: "updo", highup: "updo", updo2: "updo",
+      short: "bob", hime: "bob", pixie: "bob", cbob: "bob",
+      see: "layer", tassel: "layer", midlayer: "layer",
+      wavypony: "pony", highpony: "pony", lowpony: "pony", scurl: "wave", buildperm: "wave",
+      hippie: "wave", curly: "wave",
+      asperm: "waveperm", shadow: "waveperm", leaf: "dandy", ivy: "dandy",
+      crop: "dandy", buzz: "dandy", spike: "pomade", gail: "twoblock", wolf: "twoblock",
+      side: "sidepart", partperm: "sidepart", long2: "long", straight: "long"
     };
     // 6차 PNG 헤어 파일 이름이 내부 파츠 ID와 다를 때의 별칭 (앞의 것부터 찾는다)
     const SD_PNG_HAIR_ALIAS = {
@@ -6328,19 +6302,11 @@
     // 어깨로 흐르는 긴 머리칼이 남지 않게 한다.
     const SD_SHORT_HAIRS = ["bob", "hime", "updo", "pony", "twin", "pixie", "wavypony", "cbob", "tassel", "midlayer", "highpony", "lowpony"];
     const SD_PART_EYES = [
+      /* 10차: AI 원화 눈 4종 (parts/eye-*.png) */
       { id: "big", label: "큰 눈" },
       { id: "almond", label: "아몬드 눈" },
-      { id: "smile", label: "반달 웃는 눈" },
-      { id: "calm", label: "차분한 눈" },
-      { id: "round", label: "동그란 눈" },
-      { id: "wink", label: "윙크" },
       { id: "cat", label: "고양이 눈매" },
-      { id: "droopy", label: "순한 처진 눈" },
-      { id: "star", label: "별빛 반짝 눈" },
-      { id: "nap", label: "나른한 눈" },
-      { id: "doe", label: "사슴 눈" },
-      { id: "chic", label: "시크 무쌍" },
-      { id: "lash", label: "속눈썹 눈" }
+      { id: "smile", label: "반달 웃는 눈" }
     ];
     const SD_PART_NOSES = [
       { id: "high", label: "오똑한 코" },
@@ -6350,16 +6316,12 @@
       { id: "wide", label: "넓은 콧방울" }
     ];
     const SD_PART_MOUTHS = [
+      /* 10차: AI 원화 입 5종 (parts/mouth-*.png) */
       { id: "smile", label: "환한 미소" },
       { id: "soft", label: "살짝 미소" },
-      { id: "plump", label: "도톰한 입술" },
-      { id: "chic", label: "시크한 입" },
-      { id: "grin", label: "씨익" },
-      { id: "open", label: "동그란 입" },
-      { id: "smirk", label: "한쪽 미소" },
-      { id: "moue", label: "삐죽 입" },
       { id: "laugh", label: "함박웃음" },
-      { id: "o", label: "오므린 입" }
+      { id: "chic", label: "시크한 입" },
+      { id: "plump", label: "도톰한 입술" }
     ];
     const SD_PART_GLASSES = [
       { id: "none", label: "없음" },
@@ -6409,7 +6371,7 @@
       { id: "chubby", label: "통통한 볼", note: "볼살 가득한 윤곽" }
     ];
     const SD_FACE_SHAPES = {
-      oval:    { cheek: 0.80, cheekY: 16.0, c2: 0.96, jawY0: 10.0, jaw: 0.62, jawY: 2.6, chin: 0.30, chinDrop: 1.80, shift: 0.0, earOut: 0.0, sideOut: 0.0, blushOut: 0.0, blushR: 1.00, chinR: 1.00 },
+      oval:    { cheek: 0.00, cheekY: 13.5, c2: 0.99, jawY0: 12.0, jaw: 0.47, jawY: 2.4, chin: 0.22, chinDrop: 1.40, shift: 0.0, earOut: 0.0, sideOut: 0.0, blushOut: 0.0, blushR: 1.00, chinR: 1.00 },
       round:   { cheek: 2.20, cheekY: 15.0, n: 1.85, chinDrop: 0.80, shift: -2.0, earOut: 1.20, sideOut: 1.30, blushOut: 1.00, blushR: 1.05, chinR: 1.06 },
       slender: { cheek: 0.10, cheekY: 16.0, n: 1.45, chinDrop: 1.40, shift: 0.9, earOut: -0.40, sideOut: 0.00, blushOut: -0.60, blushR: 0.94, chinR: 0.90 },
       angular: { cheek: 1.70, cheekY: 13.5, n: 2.70, chinDrop: 0.85, shift: 0.0, earOut: 1.00, sideOut: 1.20, blushOut: 0.80, blushR: 1.00, chinR: 1.00 },
@@ -6419,20 +6381,18 @@
     /* ---------- 🎭 한 번에 고르는 표정 프리셋 ----------
        눈 · 입 · 눈썹 · 볼터치를 서로 어울리는 조합으로 묶었다. (헤어/피부/안경은 그대로) */
     const SD_EXPRESSIONS = [
-      { id: "basic", label: "😊 기본", eye: "big", mouth: "smile", brow: "natural", blushStyle: "soft", blush: 0.5 },
-      { id: "laugh", label: "😆 활짝 웃음", eye: "smile", mouth: "laugh", brow: "arch", blushStyle: "sunkissed", blush: 0.8 },
-      { id: "wink", label: "😉 윙크", eye: "wink", mouth: "grin", brow: "upbrow", blushStyle: "soft", blush: 0.7 },
-      { id: "shy", label: "☺️ 수줍음", eye: "droopy", mouth: "soft", brow: "worried", blushStyle: "doll", blush: 1.0 },
-      { id: "playful", label: "😜 장난꾸러기", eye: "star", mouth: "moue", brow: "arch", blushStyle: "freckle", blush: 0.65 },
-      { id: "chic", label: "😎 시크", eye: "chic", mouth: "chic", brow: "straight", blushStyle: "none", blush: 0.2 },
-      { id: "dreamy", label: "😌 나른함", eye: "nap", mouth: "o", brow: "thin", blushStyle: "soft", blush: 0.45 },
-      { id: "lovely", label: "🥰 눈웃음", eye: "lash", mouth: "soft", brow: "arch", blushStyle: "soft", blush: 0.75 }
+      { id: "basic", label: "😊 기본", eye: "big", mouth: "smile" },
+      { id: "laugh", label: "😆 활짝 웃음", eye: "smile", mouth: "laugh" },
+      { id: "lovely", label: "🥰 눈웃음", eye: "smile", mouth: "soft" },
+      { id: "shy", label: "☺️ 수줍음", eye: "almond", mouth: "soft" },
+      { id: "chic", label: "😎 시크", eye: "cat", mouth: "chic" },
+      { id: "playful", label: "😛 장난꾸러기", eye: "cat", mouth: "plump" }
     ];
     // 예전 저장값(방명록·미리보기)도 그대로 그려지도록 별칭을 맞춰 준다.
-    const SD_EYE_ALIAS = { sleepy: "calm", narrow: "calm", big: "big", tired: "nap", upturn: "cat" };
+    const SD_EYE_ALIAS = { sleepy: "almond", narrow: "almond", big: "big", tired: "almond", upturn: "cat",
+      calm: "almond", round: "big", wink: "smile", droopy: "almond", star: "big", nap: "almond", doe: "big", chic: "almond", lash: "big" };
     const SD_NOSE_ALIAS = { button: "natural", dot: "high", sharp: "slim" };
-    const SD_MOUTH_ALIAS = { neutral: "chic", pout: "plump", onecorner: "smirk" };
-    const SD_HAIR_ALIAS = { halfup: "updo", short: "bob", cut: "pixie", curly: "hippie" };
+    const SD_MOUTH_ALIAS = { neutral: "chic", pout: "plump", onecorner: "smile", grin: "smile", open: "laugh", smirk: "smile", moue: "plump", o: "plump" };
     const SD_BROW_ALIAS = { auto: "natural" };
     const SD_BLUSHSTYLE_ALIAS = { auto: "soft", blush: "soft" };
     const SD_ACCESSORY_ALIAS = { wearing: "hairpin" };
@@ -6563,8 +6523,8 @@
     function sdDefaultParts(gender) {
       const male = gender === "male";
       return {
-        hair: male ? "dandy" : "part",
-        hairColor: "#3b2a20",
+        hair: male ? "dandy" : "long",
+        hairColor: male ? "#1e1a19" : "#3b2a20",
         eye: "big",
         eyeColor: "#5b3a22",
         nose: "natural",
@@ -6624,27 +6584,27 @@
       const lip = sdMixHex(skin, "#c9686f", isMale ? 0.50 : 0.78);
       const lipD = sdShade(lip, -38), lipL = sdShade(lip, 22);
 
-      const cx = 36, faceTop = 25.6, chinY = 58.4, hw = 21.2;
+      const cx = 36, faceTop = 20.5, chinY = 62.2, hw = 21.0;
       // 🙂 얼굴형 윤곽: 기본(계란형)은 4차까지의 좌표와 완전히 동일하다.
       const faceShape = sdPartId("faceShape", o.faceShape || "oval");
       const FS = SD_FACE_SHAPES[faceShape] || SD_FACE_SHAPES.oval;
       const chinYv = chinY + (FS.shift || 0);
-      const eyeY = 42.6, eyeShape = sdPartId("eye", o.eye) || "big";
+      const eyeY = 50.0, eyeShape = sdPartId("eye", o.eye) || "big";
       // 눈 모양별 크기·인상 (형태가 또렷이 구분되도록 폭·높이를 확실히 다르게 잡는다)
-      let eyeW = 15.0, eyeH = 12.4;
-      if (eyeShape === "round") { eyeW = 13.8; eyeH = 13.0; }
-      else if (eyeShape === "almond") { eyeW = 15.8; eyeH = 10.2; }
-      else if (eyeShape === "calm") { eyeW = 14.6; eyeH = 9.4; }
-      else if (eyeShape === "chic") { eyeW = 15.4; eyeH = 8.2; }
-      else if (eyeShape === "lash") { eyeW = 15.2; eyeH = 12.0; }
-      else if (eyeShape === "smile" || eyeShape === "wink") { eyeW = 14.2; eyeH = 8.6; }
-      else if (eyeShape === "cat") { eyeW = 15.6; eyeH = 9.8; }
-      else if (eyeShape === "droopy") { eyeW = 14.8; eyeH = 10.8; }
-      else if (eyeShape === "nap") { eyeW = 15.0; eyeH = 8.2; }
-      else if (eyeShape === "star") { eyeW = 14.4; eyeH = 12.6; }
-      else if (eyeShape === "doe") { eyeW = 15.2; eyeH = 13.0; }
-      if (isMale) { eyeW *= 0.94; eyeH *= 0.92; }
-      const gap = 4.6;
+      let eyeW = 13.0, eyeH = 9.6;
+      if (eyeShape === "round") { eyeW = 12.2; eyeH = 10.2; }
+      else if (eyeShape === "almond") { eyeW = 13.6; eyeH = 8.0; }
+      else if (eyeShape === "calm") { eyeW = 12.8; eyeH = 7.4; }
+      else if (eyeShape === "chic") { eyeW = 13.4; eyeH = 6.4; }
+      else if (eyeShape === "lash") { eyeW = 13.2; eyeH = 9.4; }
+      else if (eyeShape === "smile" || eyeShape === "wink") { eyeW = 12.2; eyeH = 7.6; }
+      else if (eyeShape === "cat") { eyeW = 13.4; eyeH = 7.8; }
+      else if (eyeShape === "droopy") { eyeW = 12.8; eyeH = 8.2; }
+      else if (eyeShape === "nap") { eyeW = 13.0; eyeH = 6.2; }
+      else if (eyeShape === "star") { eyeW = 12.6; eyeH = 9.6; }
+      else if (eyeShape === "doe") { eyeW = 13.2; eyeH = 10.0; }
+      if (isMale) { eyeW *= 0.97; eyeH *= 0.95; }
+      const gap = 5.0;
       const eyeLX = cx - gap / 2 - eyeW / 2, eyeRX = cx + gap / 2 + eyeW / 2;
       // 눈 종류별 개성: 홍채 크기 · 아이라인 두께 · 속눈썹 수 · 반짝임 수
       const EYE_CFG = {
@@ -6663,7 +6623,7 @@
         wink: { iris: 1.00, liner: 1.05, lash: 1, glint: 0 }
       };
       const eCfg = EYE_CFG[eyeShape] || EYE_CFG.big;
-      const noseY = 48.4, mouthY = 54.0;
+      const noseY = 54.0, mouthY = 57.0;
       // 뒤머리 길이: 긴머리 계열만 길게, 단발·묶은머리는 짧게 (몸통 스프라이트가 머리칼을 제공)
       const backBottom = style === "long" || style === "wave" || style === "see" || style === "hippie" || style === "scurl" || style === "buildperm" ? 89
         : style === "layer" ? 84
@@ -6698,11 +6658,11 @@
          ============================================================ */
       const HAIR_SPECS = {
         f: {
-          long:      { bw: 30.5, bottom: 88.0, fall: "straight", bang: "full",     crown: 12.2 },
-          wave:      { bw: 31.4, bottom: 87.0, fall: "wave",     bang: "curtain",  crown: 11.8 },
-          scurl:     { bw: 30.6, bottom: 84.0, fall: "scurl",    bang: "curtain",  crown: 12.2 },
-          part:      { bw: 29.2, bottom: 86.0, fall: "cfall",    bang: "part",     crown: 12.4 },
-          layer:     { bw: 30.6, bottom: 83.0, fall: "layer",    bang: "sweep",    crown: 12.2 },
+          long:      { bw: 29.6, bottom: 82.0, fall: "straight", bang: "full",     crown: 12.2 },
+          wave:      { bw: 30.4, bottom: 80.0, fall: "wave",     bang: "curtain",  crown: 11.8 },
+          scurl:     { bw: 29.8, bottom: 79.0, fall: "scurl",    bang: "curtain",  crown: 12.2 },
+          part:      { bw: 28.6, bottom: 82.0, fall: "cfall",    bang: "part",     crown: 12.4 },
+          layer:     { bw: 29.8, bottom: 78.0, fall: "layer",    bang: "sweep",    crown: 12.2 },
           bob:       { bw: 29.6, bottom: 66.0, fall: "bob",      bang: "blunt",    crown: 12.6 },
           see:       { bw: 29.8, bottom: 86.0, fall: "straight", bang: "wispy",    crown: 12.4 },
           hime:      { bw: 29.4, bottom: 72.0, fall: "bob",      bang: "blunt",    crown: 12.6 },
@@ -6740,14 +6700,14 @@
       };
       // 옆선 프로파일: t(0=관자, 1=끝)별 바깥쪽 오프셋 — 실루엣을 스타일별로 바꾼다
       const HAIR_PROF = {
-        straight: [[0, 0], [0.12, 0.8], [0.32, 1.1], [0.58, 0.5], [0.82, -0.6], [0.94, 0.5], [1, 1.5]],
-        cfall:    [[0, 0], [0.16, 0.6], [0.42, 0.9], [0.7, 0.4], [0.9, 0.1], [1, 1.0]],
-        wave:     [[0, 0], [0.10, 1.6], [0.22, -0.8], [0.34, 2.0], [0.48, -1.6], [0.62, 2.4], [0.76, -1.2], [0.9, 2.0], [1, 2.6]],
-        scurl:    [[0, 0], [0.10, 1.8], [0.24, -1.3], [0.38, 2.3], [0.52, -1.8], [0.66, 2.5], [0.82, -1.0], [1, 2.1]],
+        straight: [[0, 0], [0.12, 0.9], [0.30, 1.7], [0.46, 0.6], [0.60, -2.4], [0.72, -2.9], [0.86, 0.6], [1, 2.2]],
+        cfall:    [[0, 0], [0.16, 0.7], [0.40, 1.5], [0.58, 0.2], [0.72, -2.6], [0.86, -0.4], [1, 1.8]],
+        wave:     [[0, 0], [0.10, 1.6], [0.22, -0.6], [0.34, 2.2], [0.46, -1.4], [0.58, 1.8], [0.70, -2.4], [0.84, 1.4], [1, 2.6]],
+        scurl:    [[0, 0], [0.10, 1.8], [0.24, -1.2], [0.38, 2.4], [0.50, -1.6], [0.62, 2.0], [0.74, -2.6], [0.88, 0.8], [1, 2.1]],
         curly:    [[0, 0], [0.08, 2.1], [0.18, -1.1], [0.28, 2.5], [0.40, -1.7], [0.52, 2.7], [0.64, -1.5], [0.76, 2.5], [0.88, -0.7], [1, 2.3]],
         bob:      [[0, 0], [0.18, 1.3], [0.42, 1.7], [0.66, 0.9], [0.86, -1.2], [1, -2.2]],
         cbob:     [[0, 0], [0.18, 1.4], [0.45, 1.8], [0.72, 0.6], [0.9, -1.6], [1, -3.2]],
-        layer:    [[0, 0], [0.14, 1.0], [0.36, 1.3], [0.60, 0.6], [0.80, -0.8], [0.92, 0.3], [1, 1.3]],
+        layer:    [[0, 0], [0.14, 1.1], [0.34, 1.5], [0.52, 0.4], [0.68, -2.2], [0.84, -1.0], [1, 1.6]],
         crop:     [[0, 0], [0.2, 0.9], [0.5, 1.0], [0.8, 0.4], [1, -0.2]],
         fade:     [[0, 0], [0.15, 0.5], [0.35, 0.1], [0.60, -1.0], [0.85, -2.4], [1, -3.0]]
       };
@@ -6780,7 +6740,7 @@
       const hp = (HAIR_SPECS[isMale ? "m" : "f"][style]) || (isMale ? HAIR_SPECS.m.dandy : HAIR_SPECS.f.long);
       const hProfF = hProf(hp.fall);
       const hbw = hp.bw, hBottom = hp.bottom, hCrown = hp.crown;
-      const hTopY = faceTop + 2.4;
+      const hTopY = faceTop + 6.2;
       const hMaleK = isMale ? 0.5 : 1;
       const hOlA = hairLuma0 > 150 ? 0.34 : 0.62;   // 밝은 염색머리는 테를 옅게
       /* 어깨 아래로는 머리칼이 조금씩 좁아진다 (긴 머리 '판' 실루엣 방지) */
@@ -6910,6 +6870,49 @@
           g.stroke(hCurve(pts));
         });
         g.restore();
+
+        /* ---------- 끝단: 뾰족한 갈래로 떨어지는 머리칼 ---------- */
+        if (hBottom > chinY + 4.0) {
+          [-1, 1].forEach(dir => {
+            const strands = isMale
+              ? [[hbw - 2.6, hbw - 4.4, chinY - 2.0, hBottom - 0.5, 3.4]]
+              : [[hbw - 2.6, hbw - 3.8, chinY + 1.0, hBottom + 1.6, 7.2],
+                 [hbw - 8.2, hbw - 10.2, chinY + 3.4, hBottom - 1.0, 5.6]];
+            strands.forEach((L, si) => {
+              const pts = [];
+              for (let j = 0; j <= 7; j++) {
+                const t = j / 7;
+                const y = L[2] + (L[3] - L[2]) * t;
+                const x = L[0] + (L[1] - L[0]) * Math.pow(t, 0.85) + Math.sin(t * 3.1 + si) * 0.7;
+                pts.push([cx + dir * x, y]);
+              }
+              const l = [], r = [];
+              pts.forEach((p, j) => {
+                const t = j / 7;
+                const w = L[4] * (1 - Math.pow(t, 2.6)) * (0.62 + 0.38 * Math.sin(Math.PI * Math.min(1, 0.2 + t * 0.9)));
+                l.push([p[0] - w * 0.55, p[1]]);
+                r.push([p[0] + w * 0.55, p[1]]);
+              });
+              const pa = new Path2D();
+              pa.addPath(hCurve(l));
+              pa.addPath(hCurve(r.slice().reverse()));
+              pa.closePath();
+              const lg3 = g.createLinearGradient(0, L[2], 0, L[3]);
+              lg3.addColorStop(0, sdAlpha(sdMixHex(hair, hairD, 0.20), 0.99));
+              lg3.addColorStop(0.55, sdAlpha(sdMixHex(hair, hairD, 0.44), 0.96));
+              lg3.addColorStop(1, sdAlpha(sdMixHex(hairD, hairDD, 0.50), 0.14));
+              g.fillStyle = lg3;
+              g.fill(pa);
+              // 갈래 사이 결 하이라이트
+              g.beginPath();
+              g.moveTo(pts[1][0] - dir * 1.2, pts[1][1]);
+              g.quadraticCurveTo(pts[4][0] - dir * 1.6, pts[4][1], pts[6][0] - dir * 0.8, pts[6][1] - 1.0);
+              g.lineWidth = 0.9;
+              g.strokeStyle = sdAlpha(hairHi2, 0.16);
+              g.stroke();
+            });
+          });
+        }
       }
 
       /* ---------- 묶은머리(로우번) ---------- */
@@ -7041,7 +7044,7 @@
       /* ---------- 귀 (얼굴 뒤) ---------- */
       [-1, 1].forEach(dir => {
         g.beginPath();
-        g.ellipse(cx + dir * (hw - 0.4 + (FS.earOut || 0)), eyeY + 3.4, 2.6, 3.6, dir * 0.12, 0, Math.PI * 2);
+        g.ellipse(cx + dir * (hw - 1.9 + (FS.earOut || 0)), eyeY + 3.0, 2.0, 2.8, dir * 0.14, 0, Math.PI * 2);
         g.fillStyle = skinD;
         g.fill();
         g.lineWidth = 1.1;
@@ -7151,42 +7154,73 @@
       }
       }
       if (on("face")) {
-      const jg = g.createLinearGradient(0, chinYv - 5, 0, chinYv + 1);
+      // 턱선 그늘: 턱으로 갈수록 살짝 가라앉아 갸름해 보인다
+      const jg = g.createLinearGradient(0, chinYv - 7.0, 0, chinYv + 1);
       jg.addColorStop(0, sdAlpha(skinD, 0));
-      jg.addColorStop(1, sdAlpha(skinD, 0.24));
+      jg.addColorStop(1, sdAlpha(skinD, 0.28));
       g.fillStyle = jg;
-      g.fillRect(0, chinYv - 5, SD_PARTS_HEAD_W, 7);
+      g.fillRect(0, chinYv - 7.0, SD_PARTS_HEAD_W, 8.0);
 
-      // 볼·관자·눈밑의 부드러운 피부 음영 — 원화처럼 얼굴에 입체감을 준다
+      // 볼의 둥근 볼륨: 광대 위는 빛, 볼 아래는 그늘 (입체 볼)
       [-1, 1].forEach(dir => {
-        const sx = cx + dir * hw * 0.78;
-        const sy = eyeY + 2.6;
-        const sg2 = g.createRadialGradient(sx, sy, 0.6, sx, sy, hw * 0.78);
-        sg2.addColorStop(0, sdAlpha(skinD, 0.10));
-        sg2.addColorStop(0.55, sdAlpha(skinD, 0.045));
+        const bx = cx + dir * hw * 0.56;
+        const by = eyeY + 4.6;
+        const vg = g.createRadialGradient(bx, by, 0.5, bx, by, hw * 0.54);
+        vg.addColorStop(0, sdAlpha(skinL, 0.32));
+        vg.addColorStop(0.50, sdAlpha(skinL, 0.13));
+        vg.addColorStop(1, sdAlpha(skinL, 0));
+        g.fillStyle = vg;
+        g.fillRect(bx - hw * 0.54, by - hw * 0.54, hw * 1.08, hw * 1.08);
+        const sx = cx + dir * hw * 0.72;
+        const sy = mouthY - 2.6;
+        const sg2 = g.createRadialGradient(sx, sy, 0.6, sx, sy, hw * 0.60);
+        sg2.addColorStop(0, sdAlpha(skinD, 0.15));
+        sg2.addColorStop(0.55, sdAlpha(skinD, 0.06));
         sg2.addColorStop(1, sdAlpha(skinD, 0));
         g.fillStyle = sg2;
-        g.fillRect(sx - hw * 0.78, sy - hw * 0.78, hw * 1.56, hw * 1.56);
+        g.fillRect(sx - hw * 0.60, sy - hw * 0.60, hw * 1.20, hw * 1.20);
+        // 눈 밑 그늘 (눈이 파인 느낌을 살짝만)
         const ex = cx + dir * (gap / 2 + eyeW / 2);
-        const eg = g.createRadialGradient(ex, eyeY + eyeH * 0.66, 0.4, ex, eyeY + eyeH * 0.66, eyeW * 0.5);
-        eg.addColorStop(0, sdAlpha(skinD, 0.05));
+        const eg = g.createRadialGradient(ex, eyeY + eyeH * 0.72, 0.4, ex, eyeY + eyeH * 0.72, eyeW * 0.46);
+        eg.addColorStop(0, sdAlpha(skinD, 0.06));
         eg.addColorStop(1, sdAlpha(skinD, 0));
         g.fillStyle = eg;
-        g.fillRect(ex - eyeW * 0.55, eyeY + eyeH * 0.08, eyeW * 1.1, eyeW * 1.05);
+        g.fillRect(ex - eyeW * 0.52, eyeY + eyeH * 0.16, eyeW * 1.04, eyeW * 1.0);
       });
-      // 콧대· 이마· 턱 하이라이트 (빛이 닿는 곳만 살짝)
-      const nh = g.createLinearGradient(0, eyeY + 1.5, 0, mouthY - 1.5);
-      nh.addColorStop(0, sdAlpha(skinL, 0.16));
-      nh.addColorStop(0.7, sdAlpha(skinL, 0.06));
+      // 관자·귀 앞 그늘: 얼굴 테두리를 안쪽으로 조인다
+      [-1, 1].forEach(dir => {
+        const tx = cx + dir * (hw - 0.9);
+        const tg = g.createLinearGradient(tx, 0, cx + dir * hw * 0.52, 0);
+        tg.addColorStop(0, sdAlpha(skinD, 0.26));
+        tg.addColorStop(0.55, sdAlpha(skinD, 0.07));
+        tg.addColorStop(1, sdAlpha(skinD, 0));
+        g.fillStyle = tg;
+        g.fillRect(dir > 0 ? tx - hw * 0.48 : tx, faceTop - 4, hw * 0.48, chinYv - faceTop + 6);
+      });
+      // 이마 한가운데 · 콧대 · 턱 하이라이트 (빛이 닿는 곳만)
+      const fh = g.createRadialGradient(cx, faceTop + 3.4, 0.6, cx, faceTop + 3.4, hw * 0.62);
+      fh.addColorStop(0, sdAlpha(skinL, 0.26));
+      fh.addColorStop(1, sdAlpha(skinL, 0));
+      g.fillStyle = fh;
+      g.fillRect(cx - hw * 0.62, faceTop - 2, hw * 1.24, hw * 1.1);
+      const nh = g.createLinearGradient(0, eyeY + 2.0, 0, mouthY - 2.6);
+      nh.addColorStop(0, sdAlpha(skinL, 0.20));
+      nh.addColorStop(0.65, sdAlpha(skinL, 0.09));
       nh.addColorStop(1, sdAlpha(skinL, 0));
       g.fillStyle = nh;
-      g.fillRect(cx - 1.5, eyeY + 1.5, 3.0, mouthY - eyeY - 3);
-      const cg = g.createRadialGradient(cx, chinYv - 3.4, 0.4, cx, chinYv - 3.4, hw * 0.5 * (FS.chinR || 1));
-      cg.addColorStop(0, sdAlpha(skinL, 0.20));
+      g.fillRect(cx - 1.15, eyeY + 2.0, 2.3, mouthY - eyeY - 4.6);
+      const cg = g.createRadialGradient(cx, chinYv - 3.0, 0.4, cx, chinYv - 3.0, hw * 0.40 * (FS.chinR || 1));
+      cg.addColorStop(0, sdAlpha(skinL, 0.26));
       cg.addColorStop(1, sdAlpha(skinL, 0));
       g.fillStyle = cg;
-      g.fillRect(cx - hw * 0.5, chinYv - 3.4 - hw * 0.5, hw, hw);
-      // 얼굴형별 입체감: 통통한 볼은 낮은 볼에 둥근 빛, 각진형은 턱 모서리에 얇은 그늘
+      g.fillRect(cx - hw * 0.4, chinYv - 3.0 - hw * 0.4, hw * 0.8, hw * 0.8);
+      // 입술 위 인중 그늘
+      const ph = g.createLinearGradient(0, mouthY - 3.4, 0, mouthY - 1.6);
+      ph.addColorStop(0, sdAlpha(skinD, 0));
+      ph.addColorStop(1, sdAlpha(skinD, 0.10));
+      g.fillStyle = ph;
+      g.fillRect(cx - 1.6, mouthY - 3.4, 3.2, 1.9);
+      // 얼굴형별 입체감
       if (faceShape === "chubby") {
         [-1, 1].forEach(dir => {
           const bx = cx + dir * hw * 0.60;
@@ -7214,22 +7248,30 @@
 
       if (on("eye")) {
       /* ============================================================
-         👁️ 눈 (8차) — 눈매 각도·동공 크기·속눈썹·하이라이트를 확실히 다르게
+         👁️ 눈 (9차) — 원화(guest-female.png · guest-male.png)의 촉촉한
+         메이플 SD 눈빛으로 다시 그린다.
+         ------------------------------------------------------------
+         · 눈매는 위/아래 눈꺼풀 곡선을 촘촘히 샘플링해 둥글고 자연스럽게
+         · 홍채: 위는 진한 밤색 → 아래는 밝은 호박빛 반사광 (세로 그라데이션)
+         · 큰 흰 하이라이트(좌상) + 작은 보조 하이라이트(우하) + 아래 테두리 반사
+         · 위 눈꺼풀 라인은 가운데가 두껍고 양 끝이 가늘게, 그 위에 쌍꺼풀 음영
+         · 눈꼬리·눈밑 라인은 얇게, 애교살 하이라이트로 입체감
+         · 8차의 스타일별 개성(각도·홍채 크기·속눈썹·윙)은 표로 그대로 유지
          ============================================================ */
       const EYE_STYLE = {
-        big:    { top: 1.02, bot: 0.92, inY: 0.02, outY: -0.10, iris: 1.00, liner: 0.16, wing: 1.0, lash: 1, glint: 2, lower: 0 },
-        almond: { top: 0.78, bot: 0.70, inY: 0.04, outY: -0.18, iris: 0.82, liner: 0.15, wing: 2.2, lash: 2, glint: 2, lower: 0 },
-        cat:    { top: 0.70, bot: 0.62, inY: 0.16, outY: -0.36, iris: 0.72, liner: 0.20, wing: 3.0, lash: 2, glint: 1, lower: 1 },
-        droopy: { top: 0.84, bot: 0.80, inY: -0.12, outY: 0.22, iris: 0.90, liner: 0.15, wing: 0.2, lash: 1, glint: 2, lower: 0 },
-        chic:   { top: 0.46, bot: 0.78, inY: 0.08, outY: -0.22, iris: 0.78, liner: 0.20, wing: 1.8, lash: 0, glint: 1, lower: 0 },
-        calm:   { top: 0.66, bot: 0.62, inY: 0.04, outY: -0.06, iris: 0.78, liner: 0.13, wing: 0.8, lash: 0, glint: 2, lower: 0 },
-        lash:   { top: 1.00, bot: 0.90, inY: 0.02, outY: -0.12, iris: 0.98, liner: 0.19, wing: 2.4, lash: 3, glint: 2, lower: 3 },
-        round:  { top: 0.92, bot: 0.92, inY: 0.00, outY: -0.02, iris: 0.86, liner: 0.15, wing: 0.6, lash: 1, glint: 2, lower: 0 },
-        doe:    { top: 1.10, bot: 1.06, inY: 0.04, outY: -0.02, iris: 1.16, liner: 0.115, wing: 0.9, lash: 2, glint: 3, lower: 0 },
-        nap:    { top: 0.40, bot: 0.84, inY: 0.02, outY: -0.02, iris: 0.84, liner: 0.18, wing: 1.0, lash: 1, glint: 1, lower: 0 },
-        star:   { top: 1.00, bot: 0.92, inY: 0.02, outY: -0.10, iris: 0.96, liner: 0.16, wing: 1.2, lash: 1, glint: 3, lower: 0, star: 1 },
-        smile:  { closed: 1, arc: 0.66, lash: 1 },
-        wink:   { closed: 1, arc: 0.66, lash: 1 }
+        big:    { top: 0.98, bot: 0.98, inY: 0.06, outY: -0.06, iris: 0.96, lid: 1.00, wing: 1.0, lash: 1, glint: 3, lower: 2, crease: 1 },
+        almond: { top: 0.74, bot: 0.72, inY: 0.08, outY: -0.20, iris: 0.84, lid: 0.90, wing: 2.4, lash: 2, glint: 2, lower: 1, crease: 1 },
+        cat:    { top: 0.64, bot: 0.64, inY: 0.18, outY: -0.30, iris: 0.76, lid: 1.12, wing: 3.0, lash: 2, glint: 2, lower: 1, crease: 1 },
+        droopy: { top: 0.82, bot: 0.86, inY: -0.12, outY: 0.22, iris: 0.90, lid: 0.94, wing: 0.2, lash: 1, glint: 3, lower: 2, crease: 1 },
+        chic:   { top: 0.42, bot: 0.80, inY: 0.10, outY: -0.20, iris: 0.74, lid: 1.20, wing: 2.0, lash: 0, glint: 2, lower: 0, crease: 0 },
+        calm:   { top: 0.60, bot: 0.58, inY: 0.08, outY: -0.04, iris: 0.72, lid: 0.84, wing: 0.8, lash: 0, glint: 2, lower: 1, crease: 1 },
+        lash:   { top: 0.96, bot: 0.94, inY: 0.06, outY: -0.12, iris: 0.92, lid: 1.16, wing: 2.6, lash: 3, glint: 3, lower: 3, crease: 1 },
+        round:  { top: 0.94, bot: 0.92, inY: 0.02, outY: -0.02, iris: 0.86, lid: 0.96, wing: 0.6, lash: 1, glint: 3, lower: 1, crease: 1 },
+        doe:    { top: 1.06, bot: 1.02, inY: 0.06, outY: -0.02, iris: 1.02, lid: 0.88, wing: 0.9, lash: 2, glint: 3, lower: 2, crease: 1 },
+        nap:    { top: 0.36, bot: 0.84, inY: 0.04, outY: -0.02, iris: 0.84, lid: 1.08, wing: 1.0, lash: 1, glint: 1, lower: 0, crease: 0 },
+        star:   { top: 0.98, bot: 0.92, inY: 0.04, outY: -0.08, iris: 0.94, lid: 1.00, wing: 1.2, lash: 1, glint: 3, lower: 1, crease: 1, star: 1 },
+        smile:  { closed: 1, arc: 0.70, lash: 1 },
+        wink:   { closed: 1, arc: 0.70, lash: 1 }
       };
       const drawEye = (ecx, dir, kind) => {
         const w = eyeW, h = eyeH;
@@ -7238,157 +7280,253 @@
         g.save();
         g.translate(ecx, eyeY);
         g.scale(dir, 1);                 // +x = 바깥쪽
-        const INK = "#3a2620";
+        const INK = "#33211b";           // 눈동자 테
+        const LID = "#43281f";           // 눈꺼풀 라인
         if (cfg.closed) {
-          // 감은 눈: 위로 볼록한 반달 호
+          // 감은 눈: 위로 볼록한 반달 호 + 눈꼬리 속눈썹 + 눈밑 잔주름
           const arc = new Path2D();
-          arc.moveTo(-hw2 * 0.94, hh2 * 0.16);
-          arc.quadraticCurveTo(0, -hh2 * cfg.arc * 1.25, hw2 * 0.94, hh2 * 0.10);
-          g.lineWidth = Math.max(1.9, h * 0.26);
-          g.strokeStyle = sdAlpha(INK, 0.96);
+          arc.moveTo(-hw2 * 0.96, hh2 * 0.20);
+          arc.quadraticCurveTo(0, -hh2 * cfg.arc * 1.42, hw2 * 0.96, hh2 * 0.12);
+          g.lineWidth = Math.max(1.7, h * 0.22);
+          g.strokeStyle = sdAlpha(LID, 0.95);
           g.lineCap = "round";
           g.stroke(arc);
+          // 위쪽 눈꺼풀 그늘
+          const csh = new Path2D();
+          csh.moveTo(-hw2 * 0.9, hh2 * 0.16);
+          csh.quadraticCurveTo(0, -hh2 * cfg.arc * 1.30, hw2 * 0.9, hh2 * 0.10);
+          csh.quadraticCurveTo(0, -hh2 * cfg.arc * 1.02, -hw2 * 0.9, hh2 * 0.16);
+          csh.closePath();
+          g.fillStyle = sdAlpha(sdShade(eyeCol, -20), 0.16);
+          g.fill(csh);
           // 속눈썹 꼬리
-          g.beginPath();
-          g.moveTo(hw2 * 0.86, hh2 * 0.06);
-          g.quadraticCurveTo(hw2 * 1.06, -hh2 * 0.12, hw2 * 1.22, -hh2 * 0.42);
-          g.lineWidth = 1.3;
-          g.strokeStyle = sdAlpha(INK, 0.9);
-          g.stroke();
+          [0, 1].forEach(k => {
+            g.beginPath();
+            const bx = hw2 * (0.84 - k * 0.12), by = -hh2 * (0.04 + k * 0.14);
+            g.moveTo(bx, by);
+            g.quadraticCurveTo(bx + hw2 * 0.14, by - hh2 * 0.12, bx + hw2 * (0.24 - k * 0.04), by - hh2 * (0.30 - k * 0.08));
+            g.lineWidth = 1.0;
+            g.strokeStyle = sdAlpha(LID, 0.88);
+            g.stroke();
+          });
           // 눈 밑 잔주름 (웃는 볼)
           g.beginPath();
-          g.moveTo(-hw2 * 0.5, hh2 * 0.62);
-          g.quadraticCurveTo(0, hh2 * 0.86, hw2 * 0.5, hh2 * 0.60);
+          g.moveTo(-hw2 * 0.50, hh2 * 0.64);
+          g.quadraticCurveTo(0, hh2 * 0.90, hw2 * 0.50, hh2 * 0.60);
           g.lineWidth = 0.8;
-          g.strokeStyle = sdAlpha(INK, 0.28);
+          g.strokeStyle = sdAlpha(INK, 0.24);
           g.stroke();
           g.restore();
           return;
         }
         const inY = cfg.inY * h, outY = cfg.outY * h;
-        const topY = -hh2 * cfg.top, botY = hh2 * cfg.bot;
-        // 흰자(눈매) 패스
-        const p = new Path2D();
-        p.moveTo(-hw2, inY);
-        p.bezierCurveTo(-hw2 * 0.58, topY, hw2 * 0.52, topY, hw2, outY);
-        p.bezierCurveTo(hw2 * 0.58, botY, -hw2 * 0.56, botY, -hw2, inY);
-        p.closePath();
+        const peakTop = -hh2 * cfg.top, peakBot = hh2 * cfg.bot;
+        /* ---------- 눈매 곡선 (내코너 → 외코너) ---------- */
+        const NS = 24;
+        const lidPt = (t) => {
+          const x = -hw2 + 2 * hw2 * t;
+          const base = inY + (outY - inY) * Math.pow(t, 0.94);
+          const arc = Math.sin(Math.PI * Math.pow(t, 0.94));
+          return { x: x, top: base + (peakTop - base) * arc, bot: base + (peakBot - base) * arc, base: base, arc: arc };
+        };
+        const eyeP = new Path2D();
+        let first = lidPt(0);
+        eyeP.moveTo(first.x, first.top);
+        for (let i = 1; i <= NS; i++) { const q = lidPt(i / NS); eyeP.lineTo(q.x, q.top); }
+        for (let i = NS - 1; i >= 0; i--) { const q = lidPt(i / NS); eyeP.lineTo(q.x, q.bot); }
+        eyeP.closePath();
+
         g.save();
-        g.clip(p);
-        g.fillStyle = "#fdf6f0";
+        g.clip(eyeP);
+        g.fillStyle = "#fdf8f3";
         g.fillRect(-w, -h, w * 2, h * 2);
-        // 위꺼풀 그늘
-        const lidSh = g.createLinearGradient(0, topY, 0, topY + h * 0.62);
-        lidSh.addColorStop(0, "rgba(96,62,48,0.34)");
-        lidSh.addColorStop(1, "rgba(96,62,48,0)");
+        // 위꺼풀 그늘 (흰자 위쪽이 살짝 가라앉는다)
+        const lidSh = g.createLinearGradient(0, peakTop - 1, 0, peakTop + h * 0.85);
+        lidSh.addColorStop(0, "rgba(132,84,64,0.24)");
+        lidSh.addColorStop(0.45, "rgba(132,84,64,0.07)");
+        lidSh.addColorStop(1, "rgba(132,84,64,0)");
         g.fillStyle = lidSh;
-        g.fillRect(-w, topY - 1, w * 2, h);
-        // 홍채
-        const ir = Math.min(hh2 * 1.02, hw2 * 0.98) * cfg.iris;
-        const ix = cfg.irisX == null ? w * 0.035 : cfg.irisX * w;
+        g.fillRect(-w, peakTop - 1, w * 2, h * 1.4);
+        // 안쪽 눈꼬리 분홍기
+        const cg = g.createRadialGradient(-hw2 * 0.92, inY + h * 0.06, 0.2, -hw2 * 0.92, inY + h * 0.06, w * 0.36);
+        cg.addColorStop(0, "rgba(224,146,140,0.38)");
+        cg.addColorStop(1, "rgba(224,146,140,0)");
+        g.fillStyle = cg;
+        g.fillRect(-w, -h, w * 2, h * 2);
+
+        /* ---------- 홍채 ---------- */
+        const ir = Math.min(hh2 * 0.88, hw2 * 0.78) * cfg.iris;
+        const ix = cfg.irisX == null ? 0 : cfg.irisX * w;
         const iy = hh2 * 0.06;
-        const ig = g.createLinearGradient(ix, iy - ir, ix, iy + ir);
-        ig.addColorStop(0, sdShade(eyeCol, -30));
-        ig.addColorStop(0.40, eyeCol);
-        ig.addColorStop(0.78, sdShade(eyeCol, 26));
-        ig.addColorStop(1, sdShade(eyeCol, 44));
+        // 홍채 본체: 위 진한 밤색 → 아래 호박빛
+        const ig = g.createLinearGradient(0, iy - ir, 0, iy + ir);
+        ig.addColorStop(0, sdShade(eyeCol, -46));
+        ig.addColorStop(0.22, sdShade(eyeCol, -16));
+        ig.addColorStop(0.52, eyeCol);
+        ig.addColorStop(0.76, sdShade(eyeCol, 44));
+        ig.addColorStop(1, sdShade(eyeCol, 74));
         g.beginPath();
-        g.ellipse(ix, iy, ir, ir * 1.02, 0, 0, Math.PI * 2);
+        g.ellipse(ix, iy, ir, ir * 1.01, 0, 0, Math.PI * 2);
         g.fillStyle = ig;
         g.fill();
+        // 아래쪽 반사광 — 홍채 하단이 호박색으로 빛난다
+        const rg = g.createRadialGradient(ix, iy + ir * 0.66, ir * 0.04, ix, iy + ir * 0.66, ir * 0.80);
+        rg.addColorStop(0, sdAlpha(sdShade(eyeCol, 108), 0.82));
+        rg.addColorStop(0.55, sdAlpha(sdShade(eyeCol, 76), 0.42));
+        rg.addColorStop(1, sdAlpha(sdShade(eyeCol, 54), 0));
+        g.beginPath();
+        g.ellipse(ix, iy + ir * 0.30, ir * 0.96, ir * 0.74, 0, 0, Math.PI * 2);
+        g.fillStyle = rg;
+        g.fill();
+        // 홍채 결 (가는 방사선)
+        for (let s = 0; s < 7; s++) {
+          const a = -Math.PI * 0.90 + s * (Math.PI * 1.80 / 6);
+          const r0 = ir * 0.48, r1 = ir * 0.95;
+          g.beginPath();
+          g.moveTo(ix + Math.cos(a) * r0, iy + Math.sin(a) * r0);
+          g.lineTo(ix + Math.cos(a) * r1, iy + Math.sin(a) * r1);
+          g.lineWidth = 0.4;
+          g.strokeStyle = s % 2 ? sdAlpha(sdShade(eyeCol, 84), 0.24) : sdAlpha(sdShade(eyeCol, -48), 0.20);
+          g.stroke();
+        }
         // 동공
         g.beginPath();
-        g.ellipse(ix, iy - ir * 0.04, ir * 0.52, ir * 0.56, 0, 0, Math.PI * 2);
-        g.fillStyle = sdAlpha(sdShade(eyeCol, -68), 0.95);
+        g.ellipse(ix, iy - ir * 0.03, ir * 0.42, ir * 0.48, 0, 0, Math.PI * 2);
+        g.fillStyle = sdAlpha(sdShade(eyeCol, -80), 0.97);
         g.fill();
-        // 아래 반사광
+        // 림벌 링 (홍채 테)
         g.beginPath();
-        g.ellipse(ix, iy + ir * 0.66, ir * 0.52, ir * 0.24, 0, 0, Math.PI * 2);
-        g.fillStyle = sdAlpha(sdShade(eyeCol, 78), 0.50);
-        g.fill();
-        // 홍채 테두리
-        g.beginPath();
-        g.ellipse(ix, iy, ir, ir * 1.02, 0, 0, Math.PI * 2);
-        g.lineWidth = 0.55;
-        g.strokeStyle = sdAlpha(sdShade(eyeCol, -50), 0.7);
+        g.ellipse(ix, iy, ir * 0.995, ir * 1.0, 0, 0, Math.PI * 2);
+        g.lineWidth = Math.max(0.5, ir * 0.13);
+        g.strokeStyle = sdAlpha(sdShade(eyeCol, -60), 0.70);
         g.stroke();
-        // 하이라이트
-        const gl = cfg.glint || 2;
-        if (gl >= 1) {
+        // 아래 테두리 반사 (눈물 고인 듯한 밝은 선)
+        g.beginPath();
+        g.ellipse(ix, iy + ir * 0.80, ir * 0.60, ir * 0.18, 0, 0, Math.PI * 2);
+        g.fillStyle = sdAlpha(sdShade(eyeCol, 100), 0.50);
+        g.fill();
+        // 큰 하이라이트 (좌상)
+        const hiR = ir * (cfg.glint >= 3 ? 0.38 : 0.33);
+        const hx = ix - ir * 0.33, hy = iy - ir * 0.40;
+        g.beginPath();
+        g.ellipse(hx, hy, hiR, hiR * 0.92, -0.32, 0, Math.PI * 2);
+        g.fillStyle = "rgba(255,255,255,0.98)";
+        g.fill();
+        g.beginPath();
+        g.ellipse(hx + hiR * 0.92, hy - hiR * 0.62, hiR * 0.22, hiR * 0.17, -0.5, 0, Math.PI * 2);
+        g.fillStyle = "rgba(255,255,255,0.95)";
+        g.fill();
+        // 작은 보조 하이라이트 (우하)
+        if ((cfg.glint || 2) >= 2) {
           g.beginPath();
-          g.ellipse(ix - ir * 0.34, iy - ir * 0.44, ir * 0.34, ir * 0.30, -0.4, 0, Math.PI * 2);
-          g.fillStyle = "rgba(255,255,255,0.98)";
+          g.arc(ix + ir * 0.46, iy + ir * 0.42, Math.max(0.42, ir * 0.115), 0, Math.PI * 2);
+          g.fillStyle = "rgba(255,255,255,0.92)";
           g.fill();
         }
-        if (gl >= 2) {
+        // 세 번째 반짝임
+        if ((cfg.glint || 2) >= 3) {
           g.beginPath();
-          g.arc(ix + ir * 0.44, iy + ir * 0.46, Math.max(0.55, ir * 0.14), 0, Math.PI * 2);
-          g.fillStyle = "rgba(255,255,255,0.86)";
+          g.ellipse(ix - ir * 0.04, iy + ir * 0.56, ir * 0.085, ir * 0.06, 0, 0, Math.PI * 2);
+          g.fillStyle = "rgba(255,255,255,0.78)";
           g.fill();
         }
-        if (gl >= 3 || cfg.star) {
-          const sx = ix + ir * 0.42, sy = iy - ir * 0.42;
+        if (cfg.star) {
+          const sx = ix + ir * 0.38, sy = iy - ir * 0.40;
           const st = new Path2D();
-          st.moveTo(sx, sy - ir * 0.34);
-          st.quadraticCurveTo(sx + ir * 0.06, sy - ir * 0.06, sx + ir * 0.32, sy);
-          st.quadraticCurveTo(sx + ir * 0.06, sy + ir * 0.06, sx, sy + ir * 0.34);
-          st.quadraticCurveTo(sx - ir * 0.06, sy + ir * 0.06, sx - ir * 0.32, sy);
-          st.quadraticCurveTo(sx - ir * 0.06, sy - ir * 0.06, sx, sy - ir * 0.34);
+          st.moveTo(sx, sy - ir * 0.32);
+          st.quadraticCurveTo(sx + ir * 0.06, sy - ir * 0.06, sx + ir * 0.30, sy);
+          st.quadraticCurveTo(sx + ir * 0.06, sy + ir * 0.06, sx, sy + ir * 0.32);
+          st.quadraticCurveTo(sx - ir * 0.06, sy + ir * 0.06, sx - ir * 0.30, sy);
+          st.quadraticCurveTo(sx - ir * 0.06, sy - ir * 0.06, sx, sy - ir * 0.32);
           g.fillStyle = "rgba(255,255,255,0.95)";
           g.fill(st);
         }
         g.restore();
-        // 위 눈꺼풀 라인(아이라인): 가운데가 두껍고 양 끝은 가늘게 (순한 눈매)
-        const lidT = Math.max(0.9, h * cfg.liner);
-        const lid = new Path2D();
-        lid.moveTo(-hw2, inY + 0.15);
-        lid.bezierCurveTo(-hw2 * 0.58, topY, hw2 * 0.52, topY, hw2, outY);
-        lid.bezierCurveTo(hw2 * 0.50, topY + lidT * 1.5, -hw2 * 0.56, topY + lidT * 1.35, -hw2, inY + 0.15);
-        lid.closePath();
-        g.fillStyle = sdAlpha(INK, 0.95);
-        g.fill(lid);
-        // 눈꼬리 윙
+
+        /* ---------- 위 눈꺼풀 라인 (가운데 두껍고 양 끝 가늘게) ---------- */
+        const lwT = h * 0.115 * cfg.lid;
+        const lidBand = new Path2D();
+        for (let i = 0; i <= NS; i++) { const q = lidPt(i / NS); if (i === 0) lidBand.moveTo(q.x, q.top); else lidBand.lineTo(q.x, q.top); }
+        for (let i = NS; i >= 0; i--) {
+          const q = lidPt(i / NS);
+          const t = i / NS;
+          const th = lwT * Math.pow(Math.sin(Math.PI * Math.min(1, 0.05 + t * 0.97)), 0.45);
+          lidBand.lineTo(q.x, q.top + th);
+        }
+        lidBand.closePath();
+        const lidG = g.createLinearGradient(0, peakTop - 1, 0, peakTop + lwT * 2.4);
+        lidG.addColorStop(0, sdAlpha(sdShade(LID, -12), 0.97));
+        lidG.addColorStop(0.6, sdAlpha(LID, 0.95));
+        lidG.addColorStop(1, sdAlpha(sdShade(LID, -26), 0.55));
+        g.fillStyle = lidG;
+        g.fill(lidBand);
+        // 쌍꺼풀 음영 + 크리즈 라인
+        if (cfg.crease) {
+          const cr = new Path2D();
+          for (let i = 4; i <= NS - 4; i++) {
+            const q = lidPt(i / NS);
+            const t = i / NS;
+            const y = q.top - h * (0.055 + 0.07 * Math.sin(Math.PI * t));
+            if (i === 4) cr.moveTo(q.x, y); else cr.lineTo(q.x, y);
+          }
+          g.lineWidth = 0.5;
+          g.strokeStyle = sdAlpha(sdShade(eyeCol, -4), 0.18);
+          g.stroke(cr);
+        }
+        // 눈꼬리 윙 (눈꺼풀 라인 끝에서 자연스럽게 이어짐)
         if (cfg.wing > 0.3) {
+          const e0 = lidPt(1);
           const wing = new Path2D();
-          wing.moveTo(hw2 * 0.86, outY * 0.86);
-          wing.quadraticCurveTo(hw2 * 1.0, outY - h * 0.06, hw2 + cfg.wing * 0.7, outY - h * (0.04 + cfg.wing * 0.03));
-          g.lineWidth = Math.max(0.9, h * cfg.liner * 0.55);
-          g.strokeStyle = sdAlpha(INK, 0.92);
+          wing.moveTo(e0.x - hw2 * 0.16, e0.top + lwT * 0.22);
+          wing.quadraticCurveTo(e0.x + hw2 * 0.04, e0.top - h * 0.025, e0.x + hw2 * (0.05 + cfg.wing * 0.035), e0.top - h * (0.015 + cfg.wing * 0.014));
+          g.lineWidth = Math.max(0.7, lwT * 0.55);
+          g.strokeStyle = sdAlpha(LID, 0.93);
           g.stroke(wing);
         }
-        // 속눈썹 갈래
+        // 속눈썹 갈래 (여성)
         if (!isMale && cfg.lash > 0) {
           for (let li = 0; li < cfg.lash; li++) {
-            const u = 0.42 + li * 0.20;
-            const bx = hw2 * (0.35 + u * 0.62);
-            const by = topY * (0.86 - u * 0.30);
+            const t = 0.56 + li * 0.14;
+            const q = lidPt(t);
             g.beginPath();
-            g.moveTo(bx, by);
-            g.quadraticCurveTo(bx + 1.2, by - h * 0.06, bx + 1.9 + li * 0.2, by - h * 0.17);
-            g.lineWidth = 0.95;
-            g.strokeStyle = sdAlpha(INK, 0.92);
+            g.moveTo(q.x, q.top + lwT * (0.15 + li * 0.10));
+            g.quadraticCurveTo(q.x + hw2 * 0.04, q.top - h * 0.06, q.x + hw2 * 0.05, q.top - h * (0.13 + li * 0.015));
+            g.lineWidth = 0.7;
+            g.strokeStyle = sdAlpha(LID, 0.90);
             g.stroke();
           }
         }
         // 아래 속눈썹
         if (!isMale && cfg.lower > 0) {
           for (let li = 0; li < cfg.lower; li++) {
-            const bx = -hw2 * 0.2 + hw2 * (0.34 + li * 0.24);
+            const q = lidPt(0.42 + li * 0.14);
             g.beginPath();
-            g.moveTo(bx, botY * 0.72);
-            g.lineTo(bx + 0.4, botY * 0.72 + h * 0.16);
-            g.lineWidth = 0.8;
-            g.strokeStyle = sdAlpha(INK, 0.62);
+            g.moveTo(q.x, q.bot - 0.1);
+            g.lineTo(q.x + 0.15, q.bot + h * 0.055);
+            g.lineWidth = 0.5;
+            g.strokeStyle = sdAlpha(LID, 0.30);
             g.stroke();
           }
         }
-        // 아래 눈꺼풀 라인
-        g.beginPath();
-        g.moveTo(-hw2 * 0.72, botY * 0.62);
-        g.quadraticCurveTo(0, botY * 0.96, hw2 * 0.66, botY * 0.58);
-        g.lineWidth = 0.75;
+        // 아래 눈꺼풀 라인 (바깥쪽이 살짝 두껍다)
+        const botLine = new Path2D();
+        for (let i = 2; i <= NS - 2; i++) { const q = lidPt(i / NS); if (i === 2) botLine.moveTo(q.x, q.bot); else botLine.lineTo(q.x, q.bot); }
+        g.lineWidth = 0.62;
         g.strokeStyle = sdAlpha("#4a2a20", 0.34);
-        g.stroke();
+        g.stroke(botLine);
+        // 애교살 하이라이트
+        if (cfg.crease) {
+          const ae = new Path2D();
+          for (let i = 6; i <= NS - 6; i++) {
+            const q = lidPt(i / NS);
+            const t = i / NS;
+            const y = q.bot + h * (0.07 + 0.035 * Math.sin(Math.PI * t));
+            if (i === 6) ae.moveTo(q.x + 0.4, y); else ae.lineTo(q.x - 0.4, y);
+          }
+          g.lineWidth = 0.7;
+          g.strokeStyle = "rgba(255,250,244,0.26)";
+          g.stroke(ae);
+        }
         g.restore();
       };
       if (eyeShape === "smile") {
@@ -7403,342 +7541,423 @@
       }
 
       }
-
       const browStyle = sdPartId("brow", o.brow) || "natural";
       // 눈썹 높이는 눈 종류와 무관하게 고정한다 (PNG 눈썹 파츠가 어떤 눈과도 같은 자리에 오도록)
-      const browY = eyeY - 8.3;
-      const browW2 = eyeW * 0.94;
-      const browLW = browStyle === "thick" ? (isMale ? 2.7 : 2.2)
-        : browStyle === "thin" ? 0.95
-        : browStyle === "upbrow" ? (isMale ? 2.0 : 1.6)
-        : (isMale ? 1.85 : 1.35);
+      const browY = eyeY - 4.9;
+      const browW2 = eyeW * 0.74;
+      const browLW = browStyle === "thick" ? (isMale ? 1.9 : 1.55)
+        : browStyle === "thin" ? (isMale ? 0.85 : 0.72)
+        : browStyle === "arch" ? (isMale ? 1.45 : 1.15)
+        : browStyle === "upbrow" ? (isMale ? 1.7 : 1.25)
+        : (isMale ? 1.5 : 1.2);
       if (on("brow")) {
-      /* ---------- 눈썹 (8차) : 굵기 · 아치 · 각도로 개성 ---------- */
+      /* ---------- 눈썹 (9차) : 가늘고 부드러운 끝단, 원화처럼 살짝 아치 ----------
+         균일한 굵은 선이 아니라 가운데가 도톰하고 양 끝이 자연스럽게 사라지는
+         테이퍼드 눈썹으로 그린다. */
       [-1, 1].forEach(dir => {
         const bx = cx + dir * (gap / 2 + eyeW / 2);
-        const innerX = bx - dir * browW2 * 0.50;
-        const outerX = bx + dir * browW2 * 0.50;
-        const peakX = bx + dir * browW2 * (browStyle === "arch" ? 0.10 : 0.26);
-        g.lineCap = "round";
-        g.beginPath();
-        if (browStyle === "straight") {
-          g.moveTo(innerX, browY + 0.5);
-          g.quadraticCurveTo(bx, browY - 0.2, outerX, browY + 0.4);
-        } else if (browStyle === "arch") {
-          g.moveTo(innerX, browY + 1.1);
-          g.quadraticCurveTo(peakX, browY - 3.2, outerX, browY + 0.6);
-        } else if (browStyle === "upbrow") {
-          g.moveTo(innerX, browY + 1.8);
-          g.quadraticCurveTo(bx + dir * 2.0, browY - 0.4, outerX, browY - 2.4);
-        } else if (browStyle === "worried") {
-          g.moveTo(innerX, browY - 1.8);
-          g.quadraticCurveTo(bx, browY + 0.4, outerX, browY + 2.0);
-        } else if (browStyle === "thick") {
-          g.moveTo(innerX, browY + 0.9);
-          g.quadraticCurveTo(peakX, browY - 2.0, outerX, browY + 0.2);
-        } else {
-          // natural · thin: 완만한 아치, 꼬리는 살짝 내려앉는다 (치켜뜬 인상 방지)
-          g.moveTo(innerX, browY + 0.3);
-          g.quadraticCurveTo(peakX, browY - 1.2, outerX, browY + 0.7);
+        const innerX = bx - dir * browW2 * 0.52;
+        const outerX = bx + dir * browW2 * 0.52;
+        const N = 14;
+        const pts = [];
+        for (let i = 0; i <= N; i++) {
+          const t = i / N;
+          const x = innerX + (outerX - innerX) * t;
+          let dy;
+          if (browStyle === "straight") dy = (t - 0.5) * 0.5;
+          else if (browStyle === "arch") dy = -2.9 * Math.sin(Math.PI * Math.min(1, t * 1.12)) + 1.9 * t;
+          else if (browStyle === "upbrow") dy = 3.4 * t - 1.7;
+          else if (browStyle === "worried") dy = -1.5 + 3.6 * t;
+          else if (browStyle === "thick") dy = -1.7 * Math.sin(Math.PI * Math.min(1, t * 1.1)) + 1.0 * t;
+          else dy = -1.7 * Math.sin(Math.PI * Math.min(1, t * 1.06)) * 0.9 + 1.3 * t;
+          pts.push([x, browY + dy]);
         }
-        g.lineWidth = browLW;
-        g.strokeStyle = sdAlpha(sdMixHex(hairD, skinD, 0.44), 0.92);
-        g.stroke();
-        // 눈썹 속 결 (굵은 눈썹만)
-        if (browStyle === "thick") {
+        const thickK = browStyle === "thick" ? 1.5 : browStyle === "thin" ? 0.62 : 1.0;
+        const thMax = browLW * 0.42 * thickK;
+        const thAt = (t) => thMax * Math.pow(Math.sin(Math.PI * Math.min(1, 0.10 + t * 0.96)), 0.62) * (1 - 0.40 * t);
+        const up = [], dn = [];
+        pts.forEach((pt, i) => {
+          const t = i / N;
+          const th = thAt(t);
+          up.push([pt[0], pt[1] - th]);
+          dn.push([pt[0], pt[1] + th * 1.06]);
+        });
+        const brow = new Path2D();
+        brow.moveTo(up[0][0], up[0][1]);
+        for (let i = 1; i < up.length; i++) brow.lineTo(up[i][0], up[i][1]);
+        for (let i = dn.length - 1; i >= 0; i--) brow.lineTo(dn[i][0], dn[i][1]);
+        brow.closePath();
+        const bg = g.createLinearGradient(innerX, 0, outerX, 0);
+        bg.addColorStop(0, sdAlpha(sdMixHex(hairD, skinD, 0.56), 0.48));
+        bg.addColorStop(0.45, sdAlpha(sdMixHex(hairD, skinD, 0.44), 0.66));
+        bg.addColorStop(1, sdAlpha(sdMixHex(hairD, skinD, 0.58), 0.40));
+        g.fillStyle = bg;
+        g.fill(brow);
+        // 결 (가느다란 털선 3~4가닥)
+        const hairN = browStyle === "thin" ? 3 : 4;
+        for (let k = 0; k < hairN; k++) {
+          const t0 = 0.26 + k * 0.16;
+          const i0 = Math.round(t0 * N);
+          const p0 = pts[Math.min(N - 1, i0)];
           g.beginPath();
-          g.moveTo(innerX + dir * 0.6, browY + 2.2);
-          g.quadraticCurveTo(peakX, browY - 0.4, outerX - dir * 0.8, browY + 1.2);
-          g.lineWidth = 1.1;
-          g.strokeStyle = sdAlpha(hairDD, 0.50);
+          g.moveTo(p0[0] - dir * 0.3, p0[1] + thAt(t0) * 0.45);
+          g.quadraticCurveTo(p0[0] + dir * 1.0, p0[1], p0[0] + dir * 1.1, p0[1] - thAt(t0) * 0.30);
+          g.lineWidth = 0.42;
+          g.strokeStyle = sdAlpha(sdMixHex(hairD, skinD, 0.28), 0.30);
           g.stroke();
         }
-        if (browStyle === "thin") {
-          g.beginPath();
-          g.moveTo(outerX - dir * 2.2, browY - 0.2);
-          g.lineTo(outerX + dir * 0.8, browY - 0.9);
-          g.lineWidth = 0.85;
-          g.strokeStyle = sdAlpha(hairD, 0.85);
-          g.stroke();
-        }
+        // 눈썹 아래 옅은 그늘 (눈꺼풀과 분리)
+        const sg = g.createLinearGradient(0, browY + 0.4, 0, browY + 3.0);
+        sg.addColorStop(0, sdAlpha(skinD, 0.10));
+        sg.addColorStop(1, sdAlpha(skinD, 0));
+        g.fillStyle = sg;
+        g.fillRect(innerX - 1, browY + 0.4, (outerX - innerX) + 2, 2.8);
       });
 
       }
       if (on("face")) {
-      /* ---------- 코 ---------- */
+      /* ---------- 코 (9차) : 원화처럼 작고 부드러운 코 ---------- */
       const noseStyle = sdPartId("nose", o.nose) || "natural";
       if (noseStyle === "high") {
-        // 오똑한 코: 콧대 그림자 + 작은 콧방울
-        const bridge = g.createLinearGradient(cx - 1.6, noseY - 3.4, cx + 1.2, noseY + 1.2);
-        bridge.addColorStop(0, sdAlpha(skinL, 0.55));
-        bridge.addColorStop(1, sdAlpha(skinDD, 0.30));
+        // 오똑한 코: 가는 콧대 하이라이트 + 작은 콧방울 그늘
+        const bridge = g.createLinearGradient(cx - 1.2, noseY - 2.6, cx + 1.0, noseY + 0.8);
+        bridge.addColorStop(0, sdAlpha(skinL, 0.60));
+        bridge.addColorStop(1, sdAlpha(skinDD, 0.24));
         g.beginPath();
-        g.moveTo(cx - 1.5, noseY - 3.2);
-        g.quadraticCurveTo(cx + 1.0, noseY - 2.2, cx + 1.1, noseY + 0.6);
-        g.lineWidth = 2.1;
+        g.moveTo(cx - 1.1, noseY - 2.6);
+        g.quadraticCurveTo(cx + 0.7, noseY - 1.6, cx + 0.8, noseY + 0.4);
+        g.lineWidth = 1.5;
         g.strokeStyle = bridge;
         g.stroke();
         g.beginPath();
-        g.ellipse(cx + 0.8, noseY + 0.9, 1.15, 0.7, 0.2, 0, Math.PI * 2);
-        g.fillStyle = sdAlpha(skinDD, 0.62);
+        g.ellipse(cx + 0.55, noseY + 0.75, 0.80, 0.50, 0.2, 0, Math.PI * 2);
+        g.fillStyle = sdAlpha(skinDD, 0.56);
         g.fill();
       } else if (noseStyle === "round") {
         const np = new Path2D();
-        np.ellipse(cx + 0.4, noseY, 2.1, 1.6, 0, 0, Math.PI * 2);
-        g.fillStyle = sdShade(skin, -12);
-        g.fill();
-        g.lineWidth = 0.8;
-        g.strokeStyle = sdAlpha(skinDD, 0.7);
+        np.ellipse(cx + 0.3, noseY, 1.55, 1.15, 0, 0, Math.PI * 2);
+        g.fillStyle = sdShade(skin, -10);
+        g.fill(np);
+        g.lineWidth = 0.7;
+        g.strokeStyle = sdAlpha(skinDD, 0.52);
         g.stroke(np);
         g.beginPath();
-        g.ellipse(cx - 0.5, noseY - 0.7, 0.8, 0.5, -0.3, 0, Math.PI * 2);
-        g.fillStyle = sdAlpha(skinL, 0.9);
+        g.ellipse(cx - 0.35, noseY - 0.55, 0.62, 0.40, -0.3, 0, Math.PI * 2);
+        g.fillStyle = sdAlpha(skinL, 0.95);
         g.fill();
       } else if (noseStyle === "slim") {
-        // 가느다란 코: 가는 콧대 + 작은 콧방울
-        const nb = g.createLinearGradient(cx - 1.0, noseY - 4.2, cx + 1.0, noseY + 1.0);
-        nb.addColorStop(0, sdAlpha(skinL, 0.50));
-        nb.addColorStop(1, sdAlpha(skinDD, 0.34));
+        const nb = g.createLinearGradient(cx - 0.8, noseY - 3.2, cx + 0.8, noseY + 0.8);
+        nb.addColorStop(0, sdAlpha(skinL, 0.55));
+        nb.addColorStop(1, sdAlpha(skinDD, 0.28));
         g.beginPath();
-        g.moveTo(cx - 0.9, noseY - 4.0);
-        g.quadraticCurveTo(cx + 0.7, noseY - 2.4, cx + 0.7, noseY + 1.0);
-        g.lineWidth = 1.5;
+        g.moveTo(cx - 0.7, noseY - 3.0);
+        g.quadraticCurveTo(cx + 0.5, noseY - 1.8, cx + 0.5, noseY + 0.7);
+        g.lineWidth = 1.15;
         g.strokeStyle = nb;
         g.stroke();
         [-1, 1].forEach(dir => {
           g.beginPath();
-          g.ellipse(cx + 0.5 + dir * 0.9, noseY + 1.4, 0.62, 0.45, 0, 0, Math.PI * 2);
-          g.fillStyle = sdAlpha(skinDD, 0.55);
+          g.ellipse(cx + 0.4 + dir * 0.72, noseY + 1.05, 0.48, 0.34, 0, 0, Math.PI * 2);
+          g.fillStyle = sdAlpha(skinDD, 0.48);
           g.fill();
         });
       } else if (noseStyle === "wide") {
-        // 넓은 콧방울: 납작하고 넓은 코
         const wp = new Path2D();
-        wp.ellipse(cx + 0.4, noseY + 0.2, 3.4, 1.7, 0, 0, Math.PI * 2);
-        g.fillStyle = sdAlpha(skinDD, 0.30);
-        g.fill();
-        g.lineWidth = 0.8;
-        g.strokeStyle = sdAlpha(skinDD, 0.62);
+        wp.ellipse(cx + 0.3, noseY + 0.15, 2.5, 1.25, 0, 0, Math.PI * 2);
+        g.fillStyle = sdAlpha(skinDD, 0.26);
+        g.fill(wp);
+        g.lineWidth = 0.7;
+        g.strokeStyle = sdAlpha(skinDD, 0.55);
         g.stroke(wp);
         [-1, 1].forEach(dir => {
           g.beginPath();
-          g.ellipse(cx + 0.4 + dir * 1.7, noseY + 0.9, 0.75, 0.55, dir * 0.2, 0, Math.PI * 2);
-          g.fillStyle = sdAlpha(skinDD, 0.66);
+          g.ellipse(cx + 0.3 + dir * 1.25, noseY + 0.70, 0.55, 0.40, dir * 0.2, 0, Math.PI * 2);
+          g.fillStyle = sdAlpha(skinDD, 0.58);
           g.fill();
         });
         g.beginPath();
-        g.ellipse(cx - 1.4, noseY - 1.2, 1.2, 0.6, -0.2, 0, Math.PI * 2);
-        g.fillStyle = sdAlpha(skinL, 0.85);
+        g.ellipse(cx - 1.0, noseY - 0.95, 0.90, 0.45, -0.2, 0, Math.PI * 2);
+        g.fillStyle = sdAlpha(skinL, 0.90);
         g.fill();
       } else {
+        // 자연스러운 코: 점 하나 수준 (원화 무드 유지)
         g.beginPath();
-        g.ellipse(cx + 0.4, noseY, 2.5, 1.35, 0, 0, Math.PI * 2);
-        g.fillStyle = sdAlpha(skinDD, 0.34);
+        g.ellipse(cx + 0.15, noseY, 1.05, 0.62, 0, 0, Math.PI * 2);
+        g.fillStyle = sdAlpha(skinDD, 0.22);
         g.fill();
         g.beginPath();
-        g.ellipse(cx - 0.6, noseY - 1.1, 1.1, 0.7, -0.2, 0, Math.PI * 2);
-        g.fillStyle = sdAlpha(skinL, 0.85);
+        g.ellipse(cx - 0.35, noseY - 0.55, 0.55, 0.34, -0.2, 0, Math.PI * 2);
+        g.fillStyle = sdAlpha(skinL, 0.80);
         g.fill();
       }
 
       }
       if (on("mouth")) {
-      /* ---------- 입 (8차) : 표정 차이가 한눈에 보이도록 ---------- */
+      /* ---------- 입 (9차) : 옆으로 넓지 않고 아기자기한 입매 --------------
+         입꼬리 음영 · 윗입술 컵스보우 · 아랫입술 광택 · 입 아래 그늘을 더해
+         원화처럼 작고 입체적인 입으로 그린다. */
       const mouth = sdPartId("mouth", o.mouth) || "smile";
-      const lw = 5.6;
-      const lineInk = sdAlpha(sdShade(lipD, -14), 0.92);
+      const lw = 3.55;
+      const lineInk = sdAlpha(sdShade(lipD, -16), 0.90);
+      const lipGloss = sdAlpha(sdMixHex(lipL, "#fff8f2", 0.45), 0.85);
+      // 입 아래 그늘 (턱으로 이어지는 살집)
+      const ush = g.createLinearGradient(0, mouthY + 1.4, 0, mouthY + 5.4);
+      ush.addColorStop(0, sdAlpha(skinD, 0.20));
+      ush.addColorStop(1, sdAlpha(skinD, 0));
+      g.fillStyle = ush;
+      g.fillRect(cx - lw * 1.7, mouthY + 1.4, lw * 3.4, 4.2);
       if (mouth === "smile") {
-        // 환한 미소: 넓게 올라간 입꼬리 + 윗니 라인
+        // 환한 미소: 부드럽게 올라간 입꼬리 + 윗니 한 줄
         const m = new Path2D();
-        m.moveTo(cx - lw, mouthY - 0.9);
-        m.quadraticCurveTo(cx, mouthY + 3.8, cx + lw, mouthY - 0.9);
-        m.quadraticCurveTo(cx, mouthY + 1.3, cx - lw, mouthY - 0.9);
-        g.fillStyle = sdShade(lipD, -6);
+        m.moveTo(cx - lw, mouthY - 1.05);
+        m.quadraticCurveTo(cx, mouthY + 2.55, cx + lw, mouthY - 1.05);
+        m.quadraticCurveTo(cx, mouthY + 0.72, cx - lw, mouthY - 1.05);
+        m.closePath();
+        const mg = g.createLinearGradient(0, mouthY - 1.4, 0, mouthY + 2.6);
+        mg.addColorStop(0, sdShade(lipD, 6));
+        mg.addColorStop(0.55, sdShade(lipD, -10));
+        mg.addColorStop(1, sdShade(lipD, -26));
+        g.fillStyle = mg;
         g.fill(m);
+        // 윗니
         const teeth = new Path2D();
-        teeth.moveTo(cx - lw * 0.84, mouthY - 0.7);
-        teeth.quadraticCurveTo(cx, mouthY + 1.7, cx + lw * 0.84, mouthY - 0.7);
-        teeth.quadraticCurveTo(cx, mouthY + 0.2, cx - lw * 0.84, mouthY - 0.7);
-        g.fillStyle = "#fff9f5";
+        teeth.moveTo(cx - lw * 0.86, mouthY - 0.92);
+        teeth.quadraticCurveTo(cx, mouthY + 1.05, cx + lw * 0.86, mouthY - 0.92);
+        teeth.quadraticCurveTo(cx, mouthY - 0.18, cx - lw * 0.86, mouthY - 0.92);
+        teeth.closePath();
+        g.fillStyle = "#fffaf6";
         g.fill(teeth);
-        g.lineWidth = 1.05;
+        g.lineWidth = 0.95;
         g.strokeStyle = lineInk;
         g.stroke(m);
-        // 입꼬리 그림자
-        [-1, 1].forEach(dir => {
+        // 입꼬리 그림자 (양쪽)
+        [-1, 1].forEach(d2 => {
           g.beginPath();
-          g.ellipse(cx + dir * (lw - 0.3), mouthY - 1.1, 0.9, 0.6, dir * 0.4, 0, Math.PI * 2);
-          g.fillStyle = sdAlpha(lipD, 0.55);
+          g.ellipse(cx + d2 * (lw - 0.24), mouthY - 1.16, 0.62, 0.44, d2 * 0.5, 0, Math.PI * 2);
+          g.fillStyle = sdAlpha(sdShade(lipD, -34), 0.50);
           g.fill();
+          // 볼 쪽으로 번지는 미소 주름
+          g.beginPath();
+          g.moveTo(cx + d2 * (lw - 0.1), mouthY - 1.35);
+          g.quadraticCurveTo(cx + d2 * (lw + 0.85), mouthY - 1.75, cx + d2 * (lw + 1.3), mouthY - 2.35);
+          g.lineWidth = 0.55;
+          g.strokeStyle = sdAlpha(sdShade(skinD, -12), 0.30);
+          g.stroke();
         });
-        // 아랫입술 하이라이트
+        // 아랫입술 광택
         g.beginPath();
-        g.moveTo(cx - lw * 0.45, mouthY + 3.2);
-        g.quadraticCurveTo(cx, mouthY + 4.3, cx + lw * 0.45, mouthY + 3.2);
-        g.lineWidth = 0.9;
-        g.strokeStyle = sdAlpha(lipL, 0.75);
+        g.moveTo(cx - lw * 0.42, mouthY + 2.05);
+        g.quadraticCurveTo(cx, mouthY + 2.95, cx + lw * 0.42, mouthY + 2.05);
+        g.lineWidth = 0.85;
+        g.strokeStyle = lipGloss;
         g.stroke();
       } else if (mouth === "soft") {
-        // 살짝 미소: 작고 차분한 입
+        // 살짝 미소: 작고 차분한 입, 입꼬리만 살짝 올라간다
         const m = new Path2D();
-        m.moveTo(cx - lw * 0.74, mouthY - 0.4);
-        m.quadraticCurveTo(cx, mouthY + 2.0, cx + lw * 0.74, mouthY - 0.4);
-        m.quadraticCurveTo(cx, mouthY + 0.5, cx - lw * 0.74, mouthY - 0.4);
-        g.fillStyle = sdAlpha(lip, 0.96);
+        m.moveTo(cx - lw * 0.80, mouthY - 0.35);
+        m.quadraticCurveTo(cx, mouthY + 1.65, cx + lw * 0.80, mouthY - 0.35);
+        m.quadraticCurveTo(cx, mouthY + 0.30, cx - lw * 0.80, mouthY - 0.35);
+        m.closePath();
+        g.fillStyle = sdAlpha(lip, 0.94);
         g.fill(m);
-        g.lineWidth = 0.9;
-        g.strokeStyle = sdAlpha(lipD, 0.8);
+        g.lineWidth = 0.85;
+        g.strokeStyle = sdAlpha(lipD, 0.82);
         g.stroke(m);
+        // 컵스보우 (윗입술 가운데 골)
         g.beginPath();
-        g.moveTo(cx - lw * 0.34, mouthY + 1.9);
-        g.quadraticCurveTo(cx, mouthY + 2.6, cx + lw * 0.34, mouthY + 1.9);
-        g.lineWidth = 0.75;
-        g.strokeStyle = sdAlpha(lipL, 0.6);
+        g.moveTo(cx - 0.7, mouthY - 0.60);
+        g.quadraticCurveTo(cx, mouthY - 0.20, cx + 0.7, mouthY - 0.60);
+        g.lineWidth = 0.55;
+        g.strokeStyle = sdAlpha(sdShade(lipD, -20), 0.45);
         g.stroke();
+        // 아랫입술 하이라이트
+        g.beginPath();
+        g.moveTo(cx - lw * 0.32, mouthY + 1.35);
+        g.quadraticCurveTo(cx, mouthY + 1.95, cx + lw * 0.32, mouthY + 1.35);
+        g.lineWidth = 0.7;
+        g.strokeStyle = lipGloss;
+        g.stroke();
+        [-1, 1].forEach(d2 => {
+          g.beginPath();
+          g.ellipse(cx + d2 * (lw * 0.80), mouthY - 0.42, 0.45, 0.32, d2 * 0.5, 0, Math.PI * 2);
+          g.fillStyle = sdAlpha(sdShade(lipD, -30), 0.42);
+          g.fill();
+        });
       } else if (mouth === "laugh") {
-        // 함박웃음: 크게 벌린 입 + 윗니 + 혀
+        // 함박웃음: 크게 벌린 입 + 윗니 + 혀 (폭은 얼굴에 맞게 줄였다)
         const m = new Path2D();
-        m.moveTo(cx - lw * 1.04, mouthY - 1.6);
-        m.quadraticCurveTo(cx, mouthY + 6.4, cx + lw * 1.04, mouthY - 1.6);
-        m.quadraticCurveTo(cx, mouthY - 0.4, cx - lw * 1.04, mouthY - 1.6);
-        g.fillStyle = "#8a3a42";
+        m.moveTo(cx - lw * 1.16, mouthY - 1.55);
+        m.quadraticCurveTo(cx, mouthY + 5.0, cx + lw * 1.16, mouthY - 1.55);
+        m.quadraticCurveTo(cx, mouthY - 0.55, cx - lw * 1.16, mouthY - 1.55);
+        m.closePath();
+        const mg = g.createLinearGradient(0, mouthY - 1.6, 0, mouthY + 4.6);
+        mg.addColorStop(0, "#8a3a42");
+        mg.addColorStop(1, "#63222c");
+        g.fillStyle = mg;
         g.fill(m);
         const teeth = new Path2D();
-        teeth.moveTo(cx - lw * 0.90, mouthY - 1.2);
-        teeth.quadraticCurveTo(cx, mouthY + 2.2, cx + lw * 0.90, mouthY - 1.2);
-        teeth.quadraticCurveTo(cx, mouthY - 0.4, cx - lw * 0.90, mouthY - 1.2);
+        teeth.moveTo(cx - lw * 1.00, mouthY - 1.22);
+        teeth.quadraticCurveTo(cx, mouthY + 1.75, cx + lw * 1.00, mouthY - 1.22);
+        teeth.quadraticCurveTo(cx, mouthY - 0.55, cx - lw * 1.00, mouthY - 1.22);
+        teeth.closePath();
         g.fillStyle = "#fffaf6";
         g.fill(teeth);
         const tongue = new Path2D();
-        tongue.ellipse(cx, mouthY + 3.4, lw * 0.44, 1.5, 0, 0, Math.PI * 2);
+        tongue.ellipse(cx, mouthY + 2.75, lw * 0.50, 1.25, 0, 0, Math.PI * 2);
         g.fillStyle = "#e08b93";
         g.fill(tongue);
-        g.lineWidth = 1.05;
+        g.lineWidth = 0.95;
         g.strokeStyle = lineInk;
         g.stroke(m);
+        // 입꼬리 그늘
+        [-1, 1].forEach(d2 => {
+          g.beginPath();
+          g.ellipse(cx + d2 * (lw * 1.06), mouthY - 1.62, 0.66, 0.48, d2 * 0.5, 0, Math.PI * 2);
+          g.fillStyle = sdAlpha(sdShade(lipD, -30), 0.46);
+          g.fill();
+        });
       } else if (mouth === "chic") {
-        // 시크한 입: 일자에 가까운 얇은 라인
+        // 시크한 입: 얇고 일자에 가까운 라인, 한쪽 입꼬리만 살짝
         const m = new Path2D();
-        m.moveTo(cx - lw * 0.86, mouthY + 0.6);
-        m.quadraticCurveTo(cx, mouthY - 0.4, cx + lw * 0.86, mouthY + 0.2);
-        g.lineWidth = 1.7;
+        m.moveTo(cx - lw * 0.92, mouthY + 0.42);
+        m.quadraticCurveTo(cx - lw * 0.10, mouthY - 0.62, cx + lw * 0.92, mouthY + 0.06);
+        g.lineWidth = 1.35;
         g.strokeStyle = lineInk;
         g.stroke(m);
+        // 아랫입술
         g.beginPath();
-        g.moveTo(cx - lw * 0.5, mouthY + 2.0);
-        g.quadraticCurveTo(cx, mouthY + 2.8, cx + lw * 0.5, mouthY + 2.0);
-        g.lineWidth = 0.8;
+        g.moveTo(cx - lw * 0.44, mouthY + 1.45);
+        g.quadraticCurveTo(cx, mouthY + 2.15, cx + lw * 0.44, mouthY + 1.40);
+        g.lineWidth = 0.7;
         g.strokeStyle = sdAlpha(lip, 0.55);
         g.stroke();
+        // 입꼬리 그늘
+        g.beginPath();
+        g.ellipse(cx + lw * 0.90, mouthY - 0.02, 0.44, 0.36, 0.4, 0, Math.PI * 2);
+        g.fillStyle = sdAlpha(sdShade(lipD, -34), 0.45);
+        g.fill();
       } else if (mouth === "moue") {
         // 오므린 입: 작게 내민 입술
         const m = new Path2D();
-        m.moveTo(cx - 2.0, mouthY - 0.8);
-        m.quadraticCurveTo(cx, mouthY - 2.0, cx + 2.0, mouthY - 0.8);
-        m.quadraticCurveTo(cx + 1.6, mouthY + 2.0, cx, mouthY + 2.4);
-        m.quadraticCurveTo(cx - 1.6, mouthY + 2.0, cx - 2.0, mouthY - 0.8);
-        g.fillStyle = sdShade(lip, 4);
+        m.moveTo(cx - 1.65, mouthY - 0.75);
+        m.quadraticCurveTo(cx, mouthY - 1.85, cx + 1.65, mouthY - 0.75);
+        m.quadraticCurveTo(cx + 1.35, mouthY + 1.55, cx, mouthY + 1.95);
+        m.quadraticCurveTo(cx - 1.35, mouthY + 1.55, cx - 1.65, mouthY - 0.75);
+        m.closePath();
+        const mg = g.createLinearGradient(0, mouthY - 1.9, 0, mouthY + 2.0);
+        mg.addColorStop(0, sdShade(lip, 10));
+        mg.addColorStop(1, sdShade(lipD, -6));
+        g.fillStyle = mg;
         g.fill(m);
-        g.lineWidth = 0.85;
-        g.strokeStyle = sdAlpha(lipD, 0.85);
+        g.lineWidth = 0.8;
+        g.strokeStyle = sdAlpha(lipD, 0.86);
         g.stroke(m);
         g.beginPath();
-        g.ellipse(cx - 0.3, mouthY + 1.0, 0.85, 0.45, 0, 0, Math.PI * 2);
-        g.fillStyle = sdAlpha(lipL, 0.7);
+        g.ellipse(cx - 0.28, mouthY + 0.72, 0.72, 0.40, 0, 0, Math.PI * 2);
+        g.fillStyle = lipGloss;
         g.fill();
       } else if (mouth === "grin") {
         // 씨익: 한쪽으로 넓게 올라간 웃음
         const m = new Path2D();
-        m.moveTo(cx - lw * 1.02, mouthY + 0.4);
-        m.quadraticCurveTo(cx, mouthY + 3.2, cx + lw * 1.02, mouthY - 1.4);
-        g.lineWidth = 1.7;
+        m.moveTo(cx - lw * 1.02, mouthY + 0.30);
+        m.quadraticCurveTo(cx, mouthY + 2.65, cx + lw * 1.02, mouthY - 1.35);
+        g.lineWidth = 1.45;
         g.strokeStyle = lineInk;
         g.stroke(m);
         const teeth = new Path2D();
-        teeth.moveTo(cx - lw * 0.92, mouthY + 0.2);
-        teeth.quadraticCurveTo(cx, mouthY + 2.4, cx + lw * 0.92, mouthY - 1.2);
-        teeth.quadraticCurveTo(cx, mouthY + 1.2, cx - lw * 0.92, mouthY + 0.2);
+        teeth.moveTo(cx - lw * 0.92, mouthY + 0.12);
+        teeth.quadraticCurveTo(cx, mouthY + 1.95, cx + lw * 0.92, mouthY - 1.18);
+        teeth.quadraticCurveTo(cx, mouthY + 0.95, cx - lw * 0.92, mouthY + 0.12);
+        teeth.closePath();
         g.fillStyle = "#fff9f5";
         g.fill(teeth);
-        g.lineWidth = 1.4;
+        g.lineWidth = 1.2;
         g.strokeStyle = lineInk;
         g.stroke(m);
       } else if (mouth === "smirk") {
         // 한쪽 입꼬리만 올라간 미소
         const m = new Path2D();
-        m.moveTo(cx - lw * 0.84, mouthY + 1.0);
-        m.quadraticCurveTo(cx + lw * 0.10, mouthY + 0.4, cx + lw * 0.90, mouthY - 1.9);
-        g.lineWidth = 1.6;
+        m.moveTo(cx - lw * 0.86, mouthY + 0.85);
+        m.quadraticCurveTo(cx + lw * 0.10, mouthY + 0.30, cx + lw * 0.92, mouthY - 1.75);
+        g.lineWidth = 1.3;
         g.strokeStyle = lineInk;
         g.stroke(m);
         g.beginPath();
-        g.ellipse(cx - lw * 0.5, mouthY + 1.7, 1.2, 0.7, 0, 0, Math.PI * 2);
-        g.fillStyle = sdAlpha(lip, 0.45);
+        g.ellipse(cx - lw * 0.48, mouthY + 1.45, 1.0, 0.58, 0, 0, Math.PI * 2);
+        g.fillStyle = sdAlpha(lip, 0.42);
         g.fill();
       } else if (mouth === "o") {
         // 오므린 입 (동그랗게)
         const m = new Path2D();
-        m.ellipse(cx, mouthY + 0.6, 2.0, 2.5, 0, 0, Math.PI * 2);
-        g.fillStyle = sdShade(lipD, -10);
+        m.ellipse(cx, mouthY + 0.45, 1.7, 2.1, 0, 0, Math.PI * 2);
+        const mg = g.createLinearGradient(0, mouthY - 1.6, 0, mouthY + 2.4);
+        mg.addColorStop(0, sdShade(lipD, -16));
+        mg.addColorStop(1, sdShade(lipD, -34));
+        g.fillStyle = mg;
         g.fill(m);
         g.save();
         g.clip(m);
         g.beginPath();
-        g.ellipse(cx, mouthY + 2.2, 1.3, 1.0, 0, 0, Math.PI * 2);
+        g.ellipse(cx, mouthY + 1.75, 1.05, 0.80, 0, 0, Math.PI * 2);
         g.fillStyle = "#d98b93";
         g.fill();
         g.restore();
-        g.lineWidth = 0.9;
+        g.lineWidth = 0.85;
         g.strokeStyle = lineInk;
         g.stroke(m);
       } else if (mouth === "open") {
         // 동그란 입
         const m = new Path2D();
-        m.ellipse(cx, mouthY + 0.8, lw * 0.56, lw * 0.62, 0, 0, Math.PI * 2);
+        m.ellipse(cx, mouthY + 0.60, lw * 0.60, lw * 0.66, 0, 0, Math.PI * 2);
         g.fillStyle = "#7d3038";
         g.fill(m);
         const teeth = new Path2D();
-        teeth.moveTo(cx - lw * 0.5, mouthY - 1.6);
-        teeth.quadraticCurveTo(cx, mouthY - 0.2, cx + lw * 0.5, mouthY - 1.6);
-        teeth.quadraticCurveTo(cx, mouthY - 1.0, cx - lw * 0.5, mouthY - 1.6);
+        teeth.moveTo(cx - lw * 0.52, mouthY - 1.30);
+        teeth.quadraticCurveTo(cx, mouthY - 0.10, cx + lw * 0.52, mouthY - 1.30);
+        teeth.quadraticCurveTo(cx, mouthY - 0.80, cx - lw * 0.52, mouthY - 1.30);
+        teeth.closePath();
         g.fillStyle = "#fffaf6";
         g.fill(teeth);
-        g.lineWidth = 1.0;
+        g.lineWidth = 0.9;
         g.strokeStyle = lineInk;
         g.stroke(m);
       } else { /* plump */
         // 도톰한 입술
         const up = new Path2D();
-        up.moveTo(cx - lw * 0.82, mouthY);
-        up.quadraticCurveTo(cx - lw * 0.34, mouthY - 2.2, cx, mouthY - 1.0);
-        up.quadraticCurveTo(cx + lw * 0.34, mouthY - 2.2, cx + lw * 0.82, mouthY);
-        up.quadraticCurveTo(cx, mouthY + 0.4, cx - lw * 0.82, mouthY);
+        up.moveTo(cx - lw * 0.86, mouthY);
+        up.quadraticCurveTo(cx - lw * 0.34, mouthY - 2.0, cx, mouthY - 0.95);
+        up.quadraticCurveTo(cx + lw * 0.34, mouthY - 2.0, cx + lw * 0.86, mouthY);
+        up.quadraticCurveTo(cx, mouthY + 0.35, cx - lw * 0.86, mouthY);
+        up.closePath();
         g.fillStyle = sdShade(lip, -8);
         g.fill(up);
         const low = new Path2D();
-        low.moveTo(cx - lw * 0.76, mouthY + 0.3);
-        low.quadraticCurveTo(cx, mouthY + 3.6, cx + lw * 0.76, mouthY + 0.3);
-        low.quadraticCurveTo(cx, mouthY + 0.9, cx - lw * 0.76, mouthY + 0.3);
-        g.fillStyle = sdShade(lip, 8);
+        low.moveTo(cx - lw * 0.78, mouthY + 0.25);
+        low.quadraticCurveTo(cx, mouthY + 3.0, cx + lw * 0.78, mouthY + 0.25);
+        low.quadraticCurveTo(cx, mouthY + 0.80, cx - lw * 0.78, mouthY + 0.25);
+        low.closePath();
+        const lg2 = g.createLinearGradient(0, mouthY + 0.3, 0, mouthY + 2.8);
+        lg2.addColorStop(0, sdShade(lip, 4));
+        lg2.addColorStop(1, sdShade(lip, 14));
+        g.fillStyle = lg2;
         g.fill(low);
-        g.lineWidth = 0.9;
-        g.strokeStyle = sdAlpha(lipD, 0.75);
+        g.lineWidth = 0.85;
+        g.strokeStyle = sdAlpha(lipD, 0.72);
         g.stroke(low);
         g.beginPath();
-        g.ellipse(cx - lw * 0.2, mouthY + 2.0, lw * 0.24, 0.5, 0, 0, Math.PI * 2);
-        g.fillStyle = sdAlpha(lipL, 0.8);
+        g.ellipse(cx - lw * 0.18, mouthY + 1.55, lw * 0.26, 0.44, 0, 0, Math.PI * 2);
+        g.fillStyle = lipGloss;
         g.fill();
       }
 
       }
-
       if (on("hairFront")) {
       /* ---------- 앞머리 (8차) : 자연 헤어라인 + 결 ---------- */
       const bt = hp.bang || "full";
       const capW = hbw;
-      const BF = browY - browLW * 0.5 - 2.0;
+      const BF = browY - browLW * 0.5 - 3.4;
       const exposed = ["part", "slick", "sidepart", "buzz"].indexOf(bt) >= 0;
-      const capSideY = faceTop + (exposed ? 12.4 : 9.6);
+      const capSideY = faceTop + (isMale ? (exposed ? 21.6 : 19.6) : (exposed ? 12.4 : 9.6));
       const mkEdge = (list) => list.map(pt => [cx + pt[0] * capW, pt[1]]);
       let edge;
       if (bt === "full" || bt === "curly") {
@@ -7798,52 +8017,89 @@
         : (bt === "short" ? chinY - 8 : (hp.bun || hp.tail || hp.tailHigh || hp.tailLow ? chinY + 5
           : (hp.fall === "bob" || hp.fall === "cbob" ? chinY + 1 : (hp.fall === "crop" ? chinY - 9 : 69))));
 
-      /* ---------- 옆머리(캡 아래에 깔림): 얼굴을 감싸는 머리칼 ---------- */
-      [-1, 1].forEach(dir => {
-        const shortLock = sideTo < chinY + 3;
-        const outer = [], inner = [];
-        const steps = 8;
-        const innerTop = hw - 2.2, innerMid = hw - 4.6;
-        for (let i = 0; i <= steps; i++) {
-          const t = i / steps;
-          const y = faceTop + 1.0 + (sideTo - faceTop - 1.0) * t;
-          const tf = Math.max(0, Math.min(1, (y - hTopY) / Math.max(1, hBottom - hTopY)));
-          const prof = hProfF(Math.pow(tf, 0.85)) * hMaleK;
-          const flare = Math.sin(Math.PI * Math.min(1, t * 1.1));
-          const ox = cx + dir * (capW - 1.0 + prof + flare * 0.8) * (y > chinY + 1.0 ? hTaper(y) : 1);
-          // 안쪽(얼굴) 경계: 관자 → 볼로 파고들고, 짧은 머리는 끝에서 오므라든다
-          let ix;
-          if (t < 0.35) ix = innerTop + (innerMid - innerTop) * (t / 0.35);
-          else if (!shortLock) ix = innerMid + Math.sin((t - 0.35) * 2.2) * 0.6;
-          else ix = innerMid + (capW - 1.0 - innerMid) * Math.pow((t - 0.35) / 0.65, 2.0);
-          outer.push([ox, y]);
-          inner.push([cx + dir * ix, y]);
+      /* ---------- 옆머리 (9차): 얼굴을 감싸며 가늘어지는 가닥 ----------
+         판처럼 곧게 자르지 않는다. 여자는 관자에서 볼·턱으로 감기는 가닥을 겹쳐 그리고
+         끝은 뾰족하게 사라진다. 남자는 캡이 귀 위까지 덮으므로 귀 앞만 살짝 눌러 준다. */
+      const faceEdgeX = (y) => {
+        const tb = [[18, 15.4], [26, 17.3], [34, 18.5], [42, 18.8], [50, 17.9], [55, 15.4], [58, 12.2], [62.2, 7.0]];
+        if (y <= tb[0][0]) return tb[0][1];
+        for (let i = 0; i < tb.length - 1; i++) {
+          if (y <= tb[i + 1][0]) {
+            const a = tb[i], b = tb[i + 1], u = (y - a[0]) / (b[0] - a[0]);
+            return a[1] + (b[1] - a[1]) * (u * u * (3 - 2 * u));
+          }
         }
-        const lock = hCurve(outer.concat(inner.slice().reverse()));
-        lock.closePath();
-        const lg = g.createLinearGradient(cx + dir * (hw - 4), 0, cx + dir * (capW + 1), 0);
-        lg.addColorStop(0, sdMixHex(hair, hairD, 0.26));
-        lg.addColorStop(0.5, isMale ? hairD : hair);
-        lg.addColorStop(1, sdMixHex(hair, hairDD, 0.28));
-        g.fillStyle = lg;
-        g.fill(lock);
+        return tb[tb.length - 1][1];
+      };
+      const lockPath = (dir, pts, halfW) => {
+        const l = [], r = [];
+        pts.forEach((p, i) => {
+          const t = pts.length === 1 ? 0 : i / (pts.length - 1);
+          const w = halfW(t);
+          l.push([cx + dir * (p[0] - w), p[1]]);
+          r.push([cx + dir * (p[0] + w), p[1]]);
+        });
+        const pa = new Path2D();
+        pa.addPath(hCurve(l));
+        pa.addPath(hCurve(r.slice().reverse()));
+        pa.closePath();
+        return pa;
+      };
+      const drawLock = (dir, pts, halfW, o) => {
+        const opt = o || {};
+        const pa = lockPath(dir, pts, halfW);
+        const xIn = pts[0][0] - halfW(0), xOut = pts[0][0] + halfW(0) + 1.5;
+        const gr = g.createLinearGradient(cx + dir * xIn, 0, cx + dir * xOut, 0);
+        gr.addColorStop(0, sdMixHex(hair, hairD, 0.34));
+        gr.addColorStop(0.42, sdMixHex(hair, hairD, 0.04));
+        gr.addColorStop(1, sdMixHex(hair, hairDD, 0.30));
         g.save();
-        g.clip(lock);
-        g.beginPath();
-        g.strokeStyle = sdAlpha(hairOL, hOlA);
-        g.lineWidth = 1.15;
-        g.stroke(hCurve(outer));
-        g.restore();
-        const gr3 = g.createLinearGradient(0, faceTop, 0, sideTo);
-        gr3.addColorStop(0, sdAlpha(hairHi2, 0));
-        gr3.addColorStop(0.25, sdAlpha(hairHi2, 0.26));
-        gr3.addColorStop(0.9, sdAlpha(hairHi2, 0));
-        g.beginPath();
-        g.strokeStyle = gr3;
+        if (opt.alpha != null) g.globalAlpha = opt.alpha;
+        g.fillStyle = gr;
+        g.fill(pa);
+        g.clip(pa);
+        const shine = hCurve(pts.map(p => [cx + dir * (p[0] + halfW(0) * 0.35), p[1]]));
         g.lineWidth = 1.0;
-        g.stroke(hCurve(outer.map(pt => [pt[0] - dir * 2.0, pt[1]])));
+        g.strokeStyle = sdAlpha(hairHi2, 0.15);
+        g.stroke(shine);
+        const tipY = pts[pts.length - 1][1], topY2 = pts[0][1];
+        const tg = g.createLinearGradient(0, topY2, 0, tipY);
+        tg.addColorStop(0, sdAlpha(hairDD, 0));
+        tg.addColorStop(0.70, sdAlpha(hairDD, 0.05));
+        tg.addColorStop(1, sdAlpha(hairDD, 0.28));
+        g.fillStyle = tg;
+        g.fillRect(cx - 40, topY2, 80, Math.max(1, tipY - topY2 + 1));
+        g.restore();
+      };
+      [-1, 1].forEach(dir => {
+        if (isMale) {
+          // 남자: 귀 앞 구레나룻만 (캡 아래로 짧게, 뾰족한 끝)
+          const sb = new Path2D();
+          sb.moveTo(cx + dir * (faceEdgeX(41) + 0.6), 40.8);
+          sb.quadraticCurveTo(cx + dir * (faceEdgeX(44) - 0.2), 44.0, cx + dir * (faceEdgeX(46.4) - 1.0), 46.8);
+          sb.quadraticCurveTo(cx + dir * (faceEdgeX(44) + 2.0), 44.4, cx + dir * (faceEdgeX(41) + 2.6), 40.8);
+          sb.closePath();
+          const sbg = g.createLinearGradient(cx + dir * faceEdgeX(41), 0, cx + dir * (faceEdgeX(41) + 2.6), 0);
+          sbg.addColorStop(0, sdMixHex(hair, hairD, 0.10));
+          sbg.addColorStop(1, sdMixHex(hair, hairDD, 0.25));
+          g.fillStyle = sbg;
+          g.fill(sb);
+        } else {
+          // 여자: 볼·턱으로 감기는 앞가닥 + 그 뒤로 흐르는 넓은 가닥
+          const endY = Math.min(70.0, sideTo);
+          const fPts = [[faceEdgeX(29) + 2.3, 28.0], [faceEdgeX(35) + 1.5, 35.0], [faceEdgeX(43) + 0.7, 43.0],
+            [faceEdgeX(50) - 0.4, 50.0], [faceEdgeX(56) - 1.4, 56.0], [faceEdgeX(60) - 2.0, 60.5], [10.8, 66.5]];
+          drawLock(dir, fPts, (t) => (3.6 * Math.pow(1 - t, 0.58) + 0.12) * (t < 0.12 ? 0.88 : 1), null);
+          const bPts = [[capW - 2.6, capSideY - 3.2], [capW - 0.6, 34.0], [capW + 0.2, 46.0], [capW - 0.8, 58.0], [capW - 2.4, Math.min(endY, 69.0)]];
+          drawLock(dir, bPts, (t) => 3.6 * Math.pow(1 - t * 0.62, 0.75), { alpha: 0.98 });
+          const pw = new Path2D();
+          pw.moveTo(cx + dir * (faceEdgeX(41) + 0.9), 40.0);
+          pw.quadraticCurveTo(cx + dir * (faceEdgeX(50) - 2.6), 50.0, cx + dir * (faceEdgeX(57) - 4.0), 57.5);
+          g.lineWidth = 1.0;
+          g.strokeStyle = sdAlpha(sdMixHex(hair, hairD, 0.18), 0.45);
+          g.stroke(pw);
+        }
       });
-
       // 이마에 드리우는 그림자
       {
         const shPts = edge.map(pt => [pt[0], pt[1] + 2.6]);
@@ -7943,6 +8199,44 @@
           g.stroke();
         }
       };
+      // 헤어라인·앞머리 끝단에 내려앉는 잔머리 (뾰족한 끝)
+      const edgeTips = (span0, span1, n, amp, seed) => {
+        for (let i = 0; i < n; i++) {
+          const u = (i + 0.5) / n;
+          const x = cx + span0 + (span1 - span0) * u;
+          const y = edgeYAt(x);
+          const ln = amp * (0.55 + 0.55 * Math.abs(Math.sin(i * 2.7 + (seed || 0))));
+          const lean = (u - 0.5) * 2.4 + Math.sin(i * 1.7) * 0.6;
+          const w0 = 1.05 + 0.30 * Math.sin(i * 2.1);
+          const p2 = new Path2D();
+          p2.moveTo(x - w0, y - 2.4);
+          p2.quadraticCurveTo(x - w0 * 0.4, y + ln * 0.5, x + lean, y + ln);
+          p2.quadraticCurveTo(x + w0 * 0.4, y + ln * 0.4, x + w0, y - 2.4);
+          p2.closePath();
+          const lg = g.createLinearGradient(0, y - 2.4, 0, y + ln);
+          lg.addColorStop(0, sdAlpha(sdMixHex(hair, hairD, 0.08), 0.95));
+          lg.addColorStop(0.55, sdAlpha(sdMixHex(hairD, hairDD, 0.18), 0.72));
+          lg.addColorStop(1, sdAlpha(sdMixHex(hairD, hairDD, 0.45), 0.06));
+          g.fillStyle = lg;
+          g.fill(p2);
+        }
+        // 끝단 그늘 (피부 위에 부드럽게)
+        const sh2 = new Path2D();
+        for (let i = 0; i <= 20; i++) {
+          const u = i / 20, x = cx + span0 + (span1 - span0) * u;
+          if (i === 0) sh2.moveTo(x, edgeYAt(x) + 0.2); else sh2.lineTo(x, edgeYAt(x) + 0.2);
+        }
+        for (let i = 20; i >= 0; i--) {
+          const u = i / 20, x = cx + span0 + (span1 - span0) * u;
+          sh2.lineTo(x, edgeYAt(x) + 1.4 + 0.5 * Math.sin(i * 1.9));
+        }
+        sh2.closePath();
+        g.save();
+        g.clip(face);
+        g.fillStyle = sdAlpha(skinDD, isMale ? 0.16 : 0.12);
+        g.fill(sh2);
+        g.restore();
+      };
       // 앞머리 끝단의 잔갈래 (부드러운 톱니: 1단위 이내)
       const bangEdgeSoft = (n, amp) => {
         const span = capW * 0.9;
@@ -8005,7 +8299,7 @@
         }
       } else if (bt === "short" || bt === "dandy" || bt === "comma" || bt === "gail") {
         bangFan(7, { x0: cx - capW * 0.9, x1: cx + capW * 0.9, topK: 0.14, y0: faceTop - 6.0, bend: bt === "dandy" || bt === "comma" ? -1.6 : 0.8 });
-        bangEdgeSoft(9, 0.8);
+        if (!isMale) bangEdgeSoft(9, 0.8);
         if (bt === "comma") {
           const cm = new Path2D();
           cm.moveTo(cx - 6.4, faceTop - 4.0);
@@ -8079,6 +8373,112 @@
         }
       };
       if (isMale && exposed) hairSweep(9, { bend: 1.2 });
+      // --- 남자 스타일별 결정적 특징 (한눈에 구별되도록) ---
+      if (isMale) {
+        g.save();
+        g.clip(cap);
+        if (bt === "comma") {
+          // 쉼표 앞머리: 이마 위로 크게 말린 컬 + 안쪽 그늘
+          const cm = new Path2D();
+          cm.moveTo(cx - capW * 0.34, faceTop - 2.2);
+          cm.bezierCurveTo(cx - capW * 0.02, faceTop - 6.4, cx + capW * 0.42, faceTop - 2.0, cx + capW * 0.30, faceTop + 4.4);
+          cm.bezierCurveTo(cx + capW * 0.24, faceTop - 0.6, cx - capW * 0.02, faceTop - 2.6, cx - capW * 0.30, faceTop + 0.6);
+          cm.closePath();
+          const cmg = g.createLinearGradient(cx - capW * 0.3, faceTop - 6, cx + capW * 0.3, faceTop + 4);
+          cmg.addColorStop(0, sdMixHex(hair, hairHi2, 0.18));
+          cmg.addColorStop(0.55, sdMixHex(hair, hairD, 0.10));
+          cmg.addColorStop(1, sdMixHex(hairD, hairDD, 0.45));
+          g.fillStyle = cmg;
+          g.fill(cm);
+          stroke(cm, 0.9, sdAlpha(hairOL, hOlA * 0.7));
+          g.beginPath();
+          g.moveTo(cx - capW * 0.18, faceTop - 1.2);
+          g.quadraticCurveTo(cx + capW * 0.16, faceTop - 2.0, cx + capW * 0.24, faceTop + 2.6);
+          g.lineWidth = 0.8;
+          g.strokeStyle = sdAlpha(hairHi2, 0.34);
+          g.stroke();
+        } else if (bt === "sidepart") {
+          // 가르마펌: 깊은 가르마 + 반대쪽으로 부풀어 넘긴 앞머리
+          const pX = cx - capW * 0.22;
+          const sp = new Path2D();
+          sp.moveTo(pX, hCrown + 2.0);
+          sp.quadraticCurveTo(pX + capW * 0.10, faceTop - 2.0, pX - capW * 0.02, faceTop + 4.6);
+          g.lineWidth = 1.5;
+          g.strokeStyle = sdAlpha(hairDD, 0.55);
+          g.stroke(sp);
+          const sw = new Path2D();
+          sw.moveTo(pX + capW * 0.06, hCrown + 3.0);
+          sw.bezierCurveTo(pX + capW * 0.30, faceTop - 4.0, cx + capW * 0.62, faceTop - 1.0, cx + capW * 0.70, faceTop + 3.2);
+          sw.bezierCurveTo(cx + capW * 0.52, faceTop - 0.2, pX + capW * 0.24, faceTop - 2.2, pX + capW * 0.06, hCrown + 3.0);
+          sw.closePath();
+          g.fillStyle = sdAlpha(sdMixHex(hair, hairHi2, 0.10), 0.85);
+          g.fill(sw);
+        } else if (bt === "slick") {
+          // 포마드: 뒤로 넘긴 빗질 결 + 광택
+          for (let i = 0; i < 7; i++) {
+            const u = i / 6;
+            const x0 = cx - capW * 0.72 + capW * 1.44 * u;
+            g.beginPath();
+            g.moveTo(x0, faceTop + 3.0);
+            g.quadraticCurveTo(x0 + (cx - x0) * 0.35, hCrown + 5.0, cx + (x0 - cx) * 0.55, hCrown + 1.2);
+            g.lineWidth = 1.3;
+            g.strokeStyle = sdAlpha(i % 2 ? hairHi2 : hairDD, i % 2 ? 0.20 : 0.16);
+            g.stroke();
+          }
+          const gl = g.createLinearGradient(cx - capW * 0.5, hCrown + 1, cx + capW * 0.3, faceTop);
+          gl.addColorStop(0, sdAlpha(hairHi2, 0.30));
+          gl.addColorStop(0.5, sdAlpha(hairHi2, 0.06));
+          gl.addColorStop(1, sdAlpha(hairHi2, 0));
+          g.save();
+          g.clip(cap);
+          g.fillStyle = gl;
+          g.fillRect(cx - capW, hCrown - 2, capW * 2, faceTop - hCrown + 8);
+          g.restore();
+        } else if (bt === "bluntfringe") {
+          // 투블럭: 옆머리를 짧게 눌러 위아래 두 덩어리로
+          [-1, 1].forEach(d2 => {
+            const sd2 = new Path2D();
+            sd2.moveTo(cx + d2 * capW * 0.80, 30.0);
+            sd2.quadraticCurveTo(cx + d2 * capW * 1.0, 36.0, cx + d2 * capW * 0.94, capSideY + 1.0);
+            sd2.lineTo(cx + d2 * capW * 0.62, capSideY + 1.0);
+            sd2.quadraticCurveTo(cx + d2 * capW * 0.70, 36.0, cx + d2 * capW * 0.58, 31.0);
+            sd2.closePath();
+            g.fillStyle = sdAlpha(hairDD, 0.42);
+            g.fill(sd2);
+          });
+          g.beginPath();
+          g.moveTo(cx - capW * 0.86, BF - 2.6);
+          g.lineTo(cx + capW * 0.86, BF - 2.2);
+          g.lineWidth = 1.4;
+          g.strokeStyle = sdAlpha(hairOL, 0.55);
+          g.stroke();
+        } else if (bt === "wavecurl" || bt === "wispycurl") {
+          // 웨이브 펌: 정수리에 잔 물결 컬
+          [0, 1, 2, 3].forEach(k => {
+            const cx0 = cx - capW * 0.52 + capW * 0.35 * k;
+            const cy0 = faceTop - 2.5 + (k % 2 ? 1.2 : -0.8);
+            g.beginPath();
+            g.arc(cx0, cy0, capW * 0.20, Math.PI * 1.05, Math.PI * 2.15);
+            g.lineWidth = 1.5;
+            g.strokeStyle = sdAlpha(sdMixHex(hair, hairHi2, 0.22), 0.55);
+            g.stroke();
+          });
+        } else if (bt === "dandy") {
+          // 댄디: 짧은 앞머리 결을 결마다 끊어 그린다
+          for (let k = 0; k < 8; k++) {
+            const u = (k + 0.5) / 8;
+            const x0 = cx - capW * 0.84 + capW * 1.68 * u;
+            const y0 = edgeYAt(x0) - 1.0;
+            g.beginPath();
+            g.moveTo(x0 - 0.6, y0 - 3.2);
+            g.quadraticCurveTo(x0 + 0.4, y0 - 1.0, x0 + 1.4, y0 + 0.4);
+            g.lineWidth = 0.9;
+            g.strokeStyle = sdAlpha(k % 2 ? hairHi2 : hairDD, k % 2 ? 0.18 : 0.30);
+            g.stroke();
+          }
+        }
+        g.restore();
+      }
       // 가르마선 · 결
       if (exposed) {
         const partX = bt === "sidepart" ? cx - 7.0 : (bt === "slick" ? cx - 3.4 : cx - 2.0);
@@ -8115,8 +8515,8 @@
         g.save();
         g.clip(cap);
         const gloss = g.createRadialGradient(cx - capW * 0.22, hCrown + 5.4, 0.6, cx - capW * 0.22, hCrown + 5.4, capW * 0.80);
-        gloss.addColorStop(0, sdAlpha(hairHi2, 0.30));
-        gloss.addColorStop(0.55, sdAlpha(hairHi2, 0.08));
+        gloss.addColorStop(0, sdAlpha(hairHi2, isMale ? 0.22 : 0.30));
+        gloss.addColorStop(0.55, sdAlpha(hairHi2, isMale ? 0.06 : 0.08));
         gloss.addColorStop(1, sdAlpha(hairHi2, 0));
         g.fillStyle = gloss;
         g.fillRect(cx - capW, hCrown - 2, capW * 2, faceTop - hCrown + 6);
@@ -8384,7 +8784,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261210d";
+    const SD_PNG_VER = "?v=20261210p10f";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -8535,16 +8935,29 @@
       const table = SD_PNG_ENTRY[kind] || {};
       const name = sdPartId(kind === "acc" ? "accessory" : kind, id) || id;
       if (g === "m" && table[name + "-m"]) return table[name + "-m"];
-      return table[name] || null;
-    }
-    function sdPngHairOf(kind, gender, hairId) {
-      const pairs = sdPngHairPairs(gender, hairId);
-      const slot = kind === "hairFront" ? "front" : "back";
-      for (let i = 0; i < pairs.length; i++) {
-        const rec = SD_PNG_HAIR[pairs[i]];
-        if (rec && rec[slot]) return rec[slot];
+      if (table[name]) return table[name];
+      // 10차 안전망: 모르는 id 여도 그 부위 기본 파츠로 그린다(눈·입이 사라지지 않게)
+      const def = kind === "eye" ? "big" : kind === "mouth" ? "smile" : null;
+      if (def) {
+        if (g === "m" && table[def + "-m"]) return table[def + "-m"];
+        if (table[def]) return table[def];
       }
       return null;
+    }
+    function sdPngHairOf(kind, gender, hairId) {
+      const slot = kind === "hairFront" ? "front" : "back";
+      const look = (id) => {
+        const pairs = sdPngHairPairs(gender, id);
+        for (let i = 0; i < pairs.length; i++) {
+          const rec = SD_PNG_HAIR[pairs[i]];
+          if (rec && rec[slot]) return rec[slot];
+        }
+        return null;
+      };
+      const hit = look(hairId);
+      if (hit) return hit;
+      // 10차 안전망: 어떤 이유로든 이 헤어가 없으면 기본 헤어로 (민머리로 보이지 않게)
+      return look(gender === "male" ? "dandy" : "long");
     }
     function sdPngEntryFor(kind, id, gender, hairId) {
       if (kind === "hairFront" || kind === "hairBack") return sdPngHairOf(kind, gender, hairId);
@@ -8589,9 +9002,21 @@
             if (!n) return;
             SD_PNG_MANIFEST_SRC = "manifest.json";
             sdPngBust();
+            try { sdPngWarmDefaults(); } catch (_) {}
           })
           .catch(() => { /* 파일이 없으면 조용히 인라인 기본값만 */ });
       } catch (_) {}
+    }
+    /* 기본 캐릭터의 파츠를 미리 받아 둡니다 — 첫 프레임에 민머리로 깜빡이지 않게 */
+    function sdPngWarmDefaults() {
+      const warm = (kind, id, gender, hairId) => {
+        const r = sdPngEntryFor(kind, id, gender, hairId);
+        if (r && r.path) sdPngLoad(r.path);
+      };
+      warm("hairBack", null, "female", "long"); warm("hairFront", null, "female", "long");
+      warm("eye", "big", "female");
+      warm("hairBack", null, "male", "dandy"); warm("hairFront", null, "male", "dandy");
+      warm("eye", "big", "male");
     }
     sdPngBootstrap();
 
@@ -8742,52 +9167,121 @@
       return Math.sqrt(Math.pow(p[0] - q[0], 2) + Math.pow(p[1] - q[1], 2) + Math.pow(p[2] - q[2], 2)) <= (tol || 34);
     }
 
-    /* ---------- 피부톤 리컬러링 (2026-12-10 7차) ----------
-       원화(민머리 베이스 바디)의 피부와 PNG 얼굴 파츠의 피부를 **같은 톤**으로 옮긴다.
-       · 예전에는 캔버스 얼굴만 선택한 피부톤으로 다시 그려서, 몸통(목·팔·다리)이
-         원화의 밝은 살구색으로 남아 "얼굴만 어둡게 붕 뜨는" 문제가 있었다.
-       · 이제는 몸통 스프라이트와 얼굴 파츠의 피부 픽셀까지 같은 명암 비율로 다시 칠해
-         목·팔·다리와 얼굴이 한 톤으로 이어진다. 옷·머리·신발 색은 건드리지 않는다. */
-    const SD_SKIN_TINT_CACHE = new WeakMap();
-    function sdSkinRampOf(hex) {
-      const c = sdPngHexRgb(hex), out = [];
-      for (let i = 0; i < 16; i++) {
-        const k = 0.34 + (1.06 - 0.34) * i / 15;
-        out.push([c[0] * k, c[1] * k, c[2] * k]);
-      }
-      return out;
+    /* ---------- 피부톤 리컬러링 (2026-12-11 · 10차 긴급 수정) ----------
+       ① 레이어마다 '피부 픽셀 평균 명도'를 기준으로 삼는다.
+          → 민머리 베이스(얼굴·목·팔·다리)와 AI 얼굴 파츠(눈·입)가 같은 톤으로 이어지고,
+            파츠 경계에서 얼굴만 붕 뜨거나 사각으로 도드라지지 않는다.
+       ② 명암 비율 k 는 0.70~1.12 로 묶는다.
+          → 구릿빛에서 그림자가 새까맣게 죽지 않고, 우윳빛에서 하이라이트가 흰 덩어리로
+            날아가지 않는다 (예전엔 k 를 0.34~1.45 로 크게 벌려 회갈색으로 뭉갰다).
+       ③ 피부 판정을 채도·색상 순서로 좁힌다 (R≥G≥B, 채도 0.13~0.60).
+          → 머리카락 하이라이트·외곽선·눈동자·흰자위·셔츠·양말·신발 가죽은 건드리지 않는다.
+       ④ 입술·볼터치처럼 붉고 진한 픽셀(색상 16° 미만)은 원래 색을 남긴다.
+       ⑤ 몸통의 팔·다리는 '실루엣 가장자리의 얇은 피부 줄'만 칠하고,
+          신발이 시작되는 높이(0.875H)에서 멈춰 양말·신발이 물들지 않는다. */
+    const SD_SKIN_STATS_CACHE = new WeakMap();
+    function sdSkinHue(r, g, b) {
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+      if (!d) return 0;
+      let h;
+      if (mx === r) h = ((g - b) / d) % 6;
+      else if (mx === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h *= 60; if (h < 0) h += 360;
+      return h;
     }
-    // 피부색 판정용 룩업(32³) — 색 하나로 피부/비피부를 빠르게 가른다
-    function sdSkinLutOf(ramp, tol) {
-      const lut = new Uint8Array(32 * 32 * 32);
-      for (let r = 0; r < 32; r++) {
-        for (let g = 0; g < 32; g++) {
-          for (let b = 0; b < 32; b++) {
-            const R = r * 8 + 4, G = g * 8 + 4, B = b * 8 + 4;
-            let best = 1e9;
-            for (let i = 0; i < ramp.length; i++) {
-              const d = Math.abs(R - ramp[i][0]) + Math.abs(G - ramp[i][1]) + Math.abs(B - ramp[i][2]);
-              if (d < best) best = d;
-              if (best <= tol) break;
+    function sdSkinSat(r, g, b) {
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      return mx ? (mx - mn) / mx : 0;
+    }
+    function sdSkinLum(r, g, b) { return 0.299 * r + 0.587 * g + 0.114 * b; }
+    // 피부 후보 픽셀인가 (색상 순서·채도·명도 범위)
+    function sdSkinish(r, g, b, refLum, minSat) {
+      const lum = sdSkinLum(r, g, b);
+      if (lum < 58) return 0;                       // 외곽선·눈동자·머리카락 그늘
+      if (lum < refLum * 0.60) return 0;            // 머리카락·눈썹 등 피부보다 확실이 어두운 픽셀
+      const sat = sdSkinSat(r, g, b);
+      if (sat < (minSat || 0.11) || sat > 0.62) return 0;   // 흰자위·흰 셔츠·양말은 채도가 낮아 제외
+      if (r < g || g < b - 6) return 0;             // R≥G≥B (초록·파랑 옷 배제)
+      const rb = r - b;
+      if (rb < 12 || rb > 118) return 0;
+      return 1;
+    }
+    function sdSkinStats(img) {
+      if (!img || !img.naturalWidth) return null;
+      if (SD_SKIN_STATS_CACHE.has(img)) return SD_SKIN_STATS_CACHE.get(img);
+      let st = null;
+      try {
+        const W = img.naturalWidth, H = img.naturalHeight;
+        const c = document.createElement("canvas");
+        c.width = W; c.height = H;
+        const g = c.getContext("2d", { willReadFrequently: true });
+        g.drawImage(img, 0, 0);
+        const d = g.getImageData(0, 0, W, H).data;
+        // 알파 경계 상자를 먼저 구해 '머리(상단 55%)'만 표본으로 쓴다 —
+        // 입 파츠처럼 작은 얼굴 조각도 빈 곳을 표본으로 삼지 않게
+        let bx0 = W, bx1 = -1, by0 = H, by1 = -1;
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            if (d[(y * W + x) * 4 + 3] > 40) {
+              if (x < bx0) bx0 = x; if (x > bx1) bx1 = x;
+              if (y < by0) by0 = y; if (y > by1) by1 = y;
             }
-            lut[(r << 10) | (g << 5) | b] = best <= tol ? 1 : 0;
           }
         }
+        if (bx1 < 0) { bx0 = 0; bx1 = W - 1; by0 = 0; by1 = H - 1; }
+        const bw = bx1 - bx0 + 1, bh = by1 - by0 + 1;
+        const x0 = Math.round(bx0 + bw * 0.10), x1 = Math.round(bx1 - bw * 0.10);
+        const y0 = Math.round(by0 + bh * 0.02), y1 = Math.round(by0 + bh * 0.55);
+        let lsum = 0, n = 0, rs = 0, gs = 0, bs = 0;
+        for (let y = Math.max(0, y0); y < Math.min(H, y1); y++) {
+          for (let x = Math.max(0, x0); x < Math.min(W, x1); x++) {
+            const i = (y * W + x) * 4;
+            if (d[i + 3] < 200) continue;
+            const r = d[i], gg = d[i + 1], b = d[i + 2];
+            if (!sdSkinish(r, gg, b, 185, 0.12)) continue;
+            const lum = sdSkinLum(r, gg, b);
+            lsum += lum; rs += r; gs += gg; bs += b; n++;
+          }
+        }
+        if (n > 30) {
+          st = {
+            lum: lsum / n,
+            hex: "#" + [rs / n, gs / n, bs / n].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join(""),
+            n: n
+          };
+        }
+      } catch (_) { st = null; }
+      if (!st) {
+        const hex = sdBaseSkinHex(img);   // 옛 방식 폴백
+        if (hex) {
+          const p = sdPngHexRgb(hex);
+          st = { lum: sdSkinLum(p[0], p[1], p[2]), hex: hex, n: 0 };
+        } else {
+          // 아주 작은 파츠(입 등)는 표본이 모자란다 — 원화 기본 피부를 기준으로 쓴다
+          st = { lum: 211, hex: "#f4cfa7", n: 0 };
+        }
       }
-      return lut;
+      SD_SKIN_STATS_CACHE.set(img, st);
+      return st;
     }
+    const SD_SKIN_TINT_CACHE = new WeakMap();
     function sdSkinTintCanvas(img, targetHex, opts) {
       if (!img || !img.naturalWidth || !targetHex) return img;
       const o = opts || {};
-      const srcSkin = sdBaseSkinHex(img);
-      if (!srcSkin) return img;
-      // 원화 톤과 거의 같으면(ΔRGB 합 12 이하) 그대로 둔다
-      const a0 = sdPngHexRgb(srcSkin), b0 = sdPngHexRgb(targetHex);
-      if (Math.abs(a0[0] - b0[0]) + Math.abs(a0[1] - b0[1]) + Math.abs(a0[2] - b0[2]) <= 12) return img;
+      const st = sdSkinStats(img);
+      if (!st || !st.lum) return img;
+      const t = sdPngHexRgb(targetHex);
+      const sp = sdPngHexRgb(st.hex || "#f5d8c0");
+      // 이미 같은 톤이면 그대로 (불필요한 캔버스 생성 방지)
+      if (!o.force && Math.abs(sp[0] - t[0]) + Math.abs(sp[1] - t[1]) + Math.abs(sp[2] - t[2]) <= 10) return img;
       let byImg = SD_SKIN_TINT_CACHE.get(img);
       if (!byImg) { byImg = {}; SD_SKIN_TINT_CACHE.set(img, byImg); }
-      const ck = targetHex + (o.zones ? "|z" : "|f");
+      const refKey = o.refLum ? Math.round(o.refLum) : 0;
+      const ck = targetHex + (o.zones ? "|z" : "|f") + (o.flat ? "|flat" : "") + (o.lipsOnly ? "|lip" : "") + "|" + refKey;
       if (byImg[ck]) return byImg[ck];
+      // 레이어 자기 기준 vs 얼굴(눈 파츠) 기준 — 얼굴에 얹히는 입·볼 파츠는 얼굴 기준을 쓴다
+      const refLum = Math.max(90, o.refLum || st.lum);
       const W = img.naturalWidth, H = img.naturalHeight;
       const cv = document.createElement("canvas");
       cv.width = W; cv.height = H;
@@ -8796,82 +9290,102 @@
         g.drawImage(img, 0, 0);
         const id = g.getImageData(0, 0, W, H);
         const d = id.data;
-        const ramp = sdSkinRampOf(srcSkin);
-        const tol = o.zones ? 22 : 22;
-        const lut = sdSkinLutOf(ramp, tol);
-        const isSkin = (x, y) => {
-          const i = (y * W + x) * 4;
-          if (d[i + 3] < 60) return false;
-          return !!lut[((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3)];
-        };
-        // 얼굴·목처럼 옷이 거의 없는 구역은 조금 넓게 잡는다 —
-        // 이마 하이라이트·볼터치·입술처럼 밝거나 붉은 피부도 같은 톤으로 이어지게.
-        const isSkinLoose = (x, y) => {
-          if (isSkin(x, y)) return true;
-          const i = (y * W + x) * 4;
-          if (d[i + 3] < 60) return false;
-          const r = d[i], g2 = d[i + 1], b = d[i + 2];
-          const mx = Math.max(r, g2, b), mn = Math.min(r, g2, b);
-          return r > 120 && r >= g2 && g2 >= b - 8 && (mx - mn) <= Math.max(72, mx * 0.45);
-        };
-        const mask = new Uint8Array(W * H);
-        if (o.zones) {
-          // ① 머리·얼굴·목·윗가슴
-          const zy0 = Math.round(H * 0.09), zy1 = Math.round(H * 0.52);
-          const zx0 = Math.round(W * 0.15), zx1 = Math.round(W * 0.85);
-          const looseEnd = Math.round(H * 0.47);   // 턱·목까지는 넓게
-          for (let y = zy0; y < zy1; y++) {
-            const fn = y < looseEnd ? isSkinLoose : isSkin;
-            for (let x = zx0; x < zx1; x++) if (fn(x, y)) mask[y * W + x] = 1;
+        const kMax = Math.min(1.12, 252 / Math.max(1, t[0], t[1], t[2]));
+        const tLum = sdSkinLum(t[0], t[1], t[2]);
+        const sAcc = Math.min(1.05, Math.max(0.55, tLum / refLum));   // 입술·볼터치 밝기 보정
+        // 입 파츠 전용: 파츠가 지닌 '피부 원반'은 버리고 '입술' 픽셀만 남긴다 →
+        // 얼굴 위에 얹어도 동그란 얼룩이 생기지 않고 입 모양만 바뀐다
+        if (o.lipsOnly) {
+          for (let idx = 0; idx < W * H; idx++) {
+            const i = idx * 4;
+            if (d[i + 3] < 24) continue;
+            const r0 = d[i], g0 = d[i + 1], b0 = d[i + 2];
+            const keep = sdSkinSat(r0, g0, b0) >= 0.40 && sdSkinHue(r0, g0, b0) < 26 &&
+                         sdSkinLum(r0, g0, b0) < refLum * 0.98;
+            if (!keep) { d[i + 3] = 0; continue; }
+            d[i] = Math.round(r0 * sAcc); d[i + 1] = Math.round(g0 * sAcc); d[i + 2] = Math.round(b0 * sAcc);
           }
-          // ② 팔·손: 실루엣 가장자리에서 시작하는 얇은 피부 run (폭 2~9)
-          for (let y = Math.round(H * 0.38); y < Math.round(H * 0.90); y++) {
+          g.putImageData(id, 0, 0);
+          cv._lipsOnly = true;
+          byImg[ck] = cv;
+          return cv;
+        }
+        const mask = new Uint8Array(W * H);
+        const put = (idx) => { mask[idx] = 1; };
+        if (o.zones) {
+          // ① 머리·얼굴·목·윗가슴 — 넓게
+          const zy0 = Math.round(H * 0.07), zy1 = Math.round(H * 0.54);
+          const zx0 = Math.round(W * 0.12), zx1 = Math.round(W * 0.88);
+          for (let y = zy0; y < zy1; y++) {
+            for (let x = zx0; x < zx1; x++) {
+              const idx = y * W + x, i = idx * 4;
+              if (d[i + 3] < 60) continue;
+              if (sdSkinish(d[i], d[i + 1], d[i + 2], refLum, 0.11)) put(idx);
+            }
+          }
+          // ② 팔·손 ③ 다리·발 — 실루엣 가장자리에서 시작하는 얇은 피부 줄만
+          const armY0 = Math.round(H * 0.34), armY1 = Math.round(H * 0.875);
+          for (let y = armY0; y < armY1; y++) {
             let first = -1, last = -1;
             for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 60) { if (first < 0) first = x; last = x; }
             if (first < 0) continue;
-            let run = 0, start = -1;
-            for (let x = first; x < W; x++) {
-              if (isSkin(x, y)) { if (start < 0) start = x; run++; }
-              else {
-                if (start >= 0 && run >= 2 && run <= 9 && (start - first <= 3 || last - (start + run - 1) <= 3)) {
-                  for (let k2 = 0; k2 < run; k2++) mask[y * W + start + k2] = 1;
-                }
-                start = -1; run = 0;
+            let start = -1, run = 0;
+            // 발목 아래(신발·양말이 시작되는 높이)는 채도 기준을 더 높여
+            // 크림색 가죽 끈·양말이 피부로 오인되지 않게 한다
+            const minSat = y > H * 0.845 ? 0.29 : 0.16;
+            const flush = (st2, len) => {
+              if (st2 < 0 || len < 2 || len > 12) return;
+              const edge = (st2 - first <= 3) || (last - (st2 + len - 1) <= 3);
+              if (!edge) return;
+              for (let k2 = 0; k2 < len; k2++) put(y * W + st2 + k2);
+            };
+            for (let x = first; x <= last + 1; x++) {
+              let ok = false;
+              if (x <= last) {
+                const i = (y * W + x) * 4;
+                ok = d[i + 3] > 60 && !!sdSkinish(d[i], d[i + 1], d[i + 2], refLum, minSat);
               }
+              if (ok) { if (start < 0) start = x; run++; }
+              else { flush(start, run); start = -1; run = 0; }
             }
-            if (start >= 0 && run >= 2 && run <= 9 && (last - (start + run - 1) <= 3)) {
-              for (let k2 = 0; k2 < run; k2++) mask[y * W + start + k2] = 1;
-            }
-          }
-          // ③ 다리·발: 아래쪽 1/4 의 얇은 피부 run
-          for (let y = Math.round(H * 0.78); y < H; y++) {
-            let run = 0, start = -1;
-            for (let x = 0; x < W; x++) {
-              if (isSkin(x, y)) { if (start < 0) start = x; run++; }
-              else {
-                if (start >= 0 && run <= 14) for (let k2 = 0; k2 < run; k2++) mask[y * W + start + k2] = 1;
-                start = -1; run = 0;
-              }
-            }
-            if (start >= 0 && run <= 14) for (let k2 = 0; k2 < run; k2++) mask[y * W + start + k2] = 1;
           }
         } else {
-          for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isSkin(x, y)) mask[y * W + x] = 1;
-        }
-        const srcLum = 0.299 * a0[0] + 0.587 * a0[1] + 0.114 * a0[2];
-        const bl = Math.max(26, srcLum);
-        for (let y = 0; y < H; y++) {
-          for (let x = 0; x < W; x++) {
-            const idx = y * W + x;
-            if (!mask[idx]) continue;
-            const i = idx * 4;
-            const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-            const s = Math.min(1.45, Math.max(0.42, lum / bl));
-            const al = d[i + 3] / 255;
-            d[i] = Math.round(d[i] * (1 - al) + Math.min(255, b0[0] * s) * al);
-            d[i + 1] = Math.round(d[i + 1] * (1 - al) + Math.min(255, b0[1] * s) * al);
-            d[i + 2] = Math.round(d[i + 2] * (1 - al) + Math.min(255, b0[2] * s) * al);
+          for (let y = 0; y < H; y++) {
+            for (let x = 0; x < W; x++) {
+              const idx = y * W + x, i = idx * 4;
+              const a = d[i + 3];
+              if (a < 40) continue;
+              if (sdSkinish(d[i], d[i + 1], d[i + 2], refLum, 0.10)) { put(idx); continue; }
+              // 입 파츠처럼 부드러운 가장자리를 가진 얼굴 조각은 가장자리에 흰빛 테두리가 남아
+              // 어두운 피부에서 '동그란 얼룩'으로 보인다 → 반투명(alpha<245) 테두리도 같은 톤으로
+              if (a < 245) {
+                const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]);
+                const sat = mx ? (mx - mn) / mx : 0;
+                const lum = sdSkinLum(d[i], d[i + 1], d[i + 2]);
+                if (sat < 0.16 && lum > refLum * 0.55) put(idx);
+              }
+            }
           }
+        }
+        for (let idx = 0; idx < mask.length; idx++) {
+          if (!mask[idx]) continue;
+          const i = idx * 4;
+          const r = d[i], gg = d[i + 1], b = d[i + 2];
+          const al = d[i + 3] / 255;
+          // 입술·볼터치(붉고 진한 픽셀)는 붉은 기를 살리되, 피부가 어두워진 만큼
+          // 함께 어두워져야 입이 묻히지 않는다 (원색 그대로 두면 구릿빛에서 입이 사라짐)
+          const sat = sdSkinSat(r, gg, b);
+          if (sat >= 0.40 && sdSkinHue(r, gg, b) < 22) {
+            d[i] = Math.round(r * sAcc); d[i + 1] = Math.round(gg * sAcc); d[i + 2] = Math.round(b * sAcc);
+            continue;
+          }
+          const lum = sdSkinLum(r, gg, b);
+          // 입 파츠(o.flat): 파츠가 지닌 '밝은 원형 번짐'까지 그대로 옮기면 어두운 피부에서
+          // 동그란 얼룩으로 보인다 → 명암비를 죽이고 목표 톤 한 색으로 평평하게 칠한다
+          const k = o.flat ? 1 : Math.min(kMax, Math.max(0.70, lum / refLum));
+          d[i] = Math.round(r * (1 - al) + Math.min(255, t[0] * k) * al);
+          d[i + 1] = Math.round(gg * (1 - al) + Math.min(255, t[1] * k) * al);
+          d[i + 2] = Math.round(b * (1 - al) + Math.min(255, t[2] * k) * al);
         }
         g.putImageData(id, 0, 0);
         cv._skinTinted = targetHex;
@@ -8882,11 +9396,10 @@
     function sdPngBaseBody(cfg) {
       const parts = cfg && cfg.sdParts;
       if (!parts || !cfg.outfit) return null;
+      if (cfg.faceMode === "orig") return null;   // 원화 모드 저장값 호환
       const base = ensureGuestBaseSprite(cfg.outfit);
       if (!base || !base._loaded) return null;
-      // 얼굴 파츠가 민머리 베이스 원화 위에 맞춰져 있으므로 기본 얼굴형에서만 PNG 레이어를 쓴다
-      if (sdPartId("faceShape", parts.faceShape || "oval") !== "oval") return null;
-      // 피부톤은 선택값과 무관하게 PNG 레이어를 쓴다 → 몸통·얼굴을 같은 톤으로 다시 칠한다
+      // 10차: AI 얼굴 파츠가 머리 전체를 덮으므로 얼굴형(faceShape)과 무관하게 항상 PNG 레이어를 쓴다
       return base;
     }
 
@@ -8938,26 +9451,26 @@
       };
       const rec = (kind, id) => sdPngEntryFor(kind, id, gender, hairId);
       const tinted = (img, r2) => sdPngHairTinted(img, parts.hairColor, r2 && r2.palette);
-      const facePart = (img) => skinHex ? sdSkinTintCanvas(img, skinHex) : img;
+      // 얼굴에 얹히는 파츠(눈·입·코·눈썹·볼)는 '눈 파츠의 피부 기준 명도'로 함께 칠해
+      // 파츠끼리 톤이 어긋나 사각으로 도드라지지 않게 한다
+      const eyeSkinRef = eyeP ? (sdSkinStats(eyeP) || {}).lum : 0;
+      const facePart = (img) => skinHex ? sdSkinTintCanvas(img, skinHex, { refLum: eyeSkinRef }) : img;
+      const mouthPart = (img) => skinHex ? sdSkinTintCanvas(img, skinHex, { refLum: eyeSkinRef, flat: true }) : img;
 
       // ① 뒤머리
       if (hairBackP) put(tinted(hairBackP, rec("hairBack")));
-      else canvasLayer(["hairBack"]);
       // ② 민머리 베이스 바디 (원화 얼굴·코·피부톤) — 피부톤 선택값에 맞춰 다시 칠한다
       put(skinHex ? sdSkinTintCanvas(base, skinHex, { zones: true }) : base);
-      // ③ 얼굴(피부+눈) ④ 입 ⑤ 눈썹 ⑥ 볼터치 — 없으면 베이스 원화 얼굴 그대로
+      // ③ 얼굴(피부+눈) ④ 입 — 10차는 AI 파츠만 쓴다(코드로 그리는 얼굴 없음)
       if (eyeP) put(facePart(eyeP));
-      if (mouthP) put(facePart(mouthP));
+      if (mouthP) put(mouthPart(mouthP));
       if (noseP) put(facePart(noseP));
       if (browP) put(facePart(browP));
       if (blushP) put(facePart(blushP));
-      // ⑦ 안경 ⑧ 앞머리 ⑨ 액세서리 — PNG 없으면 Canvas 레이어
+      // ⑦ 안경 ⑧ 앞머리 ⑨ 액세서리
       if (glassesP) put(glassesP);
-      else if (sdPartId("glasses", parts.glasses || "none") !== "none") canvasLayer(["glasses"]);
       if (hairFrontP) put(tinted(hairFrontP, rec("hairFront")));
-      else canvasLayer(["hairFront"]);
       if (accP) put(accP);
-      else if (sdPartId("accessory", parts.accessory || "none") !== "none") canvasLayer(["acc"]);
 
       cv._pngComposed = true;
       cv._baseBody = true;   // 머리색 틴트를 다시 하지 않게 (이미 위에서 처리)
@@ -10116,7 +10629,7 @@
             draftAvatar.gender = g.id;
             const outfits = g.id === "female" ? FEMALE_OUTFITS : MALE_OUTFITS;
             draftAvatar.hair = g.id === "female" ? "long" : "dandy";
-            draftAvatar.hairColor = "#3b2a20";
+            draftAvatar.hairColor = g.id === "female" ? "#3b2a20" : "#1e1a19";
             draftAvatar.outfit = outfits[0].id;
             if (draftAvatar.sdParts) {
               const list = SD_PART_HAIRS[g.id === "female" ? "female" : "male"];
@@ -10130,26 +10643,15 @@
         });
       }
 
-      /* ---------- 🧩 SD 파츠 얼굴 ---------- */
+      /* ---------- 🧩 SD 파츠 얼굴 (9차: 모드 전환 없이 단일 캐릭터) ----------
+         · '파츠 / 원화' 버튼은 없앴다. 항상 SD 파츠 캐릭터로 그린다.
+         · 예전에 저장된 '원화' 모드 방명록(sdParts 없음)은 그대로 렌더되도록
+           sdParts 가 없으면 기본 파츠로 채운다(내부 호환용 fallback). */
+      if (!draftAvatar.sdParts) draftAvatar.sdParts = sdDefaultParts(draftAvatar.gender || "female");
+      if (draftAvatar.sdParts && !draftAvatar.sdParts.gender) draftAvatar.sdParts.gender = draftAvatar.gender || "female";
       const parts = draftAvatar.sdParts || null;
-      const modeWrap = document.getElementById("face-mode-chips");
-      if (modeWrap) {
-        modeWrap.innerHTML = "";
-        [{ on: true, label: "🧩 파츠" }, { on: false, label: "🖼️ 원화" }].forEach(m => {
-          const b = document.createElement("button");
-          b.className = "px-chip" + (!!draftAvatar.sdParts === m.on ? " active" : "");
-          b.textContent = m.label;
-          b.onclick = () => {
-            draftAvatar.sdParts = m.on ? (draftAvatar.sdParts || sdDefaultParts(draftAvatar.gender)) : null;
-            if (draftAvatar.sdParts) draftAvatar.sdParts.gender = draftAvatar.gender;
-            buildCustomizerChips();
-            renderAvatarPreview();
-          };
-          modeWrap.appendChild(b);
-        });
-      }
       const partsBox = document.querySelector(".parts-box");
-      if (partsBox) partsBox.classList.toggle("off", !parts);
+      if (partsBox) partsBox.classList.remove("off");
 
       const mkChip = (wrap, label, active, onClick, title) => {
         if (!wrap) return;
@@ -10200,7 +10702,7 @@
         if (exprWrap) {
           exprWrap.innerHTML = "";
           SD_EXPRESSIONS.forEach(ex => {
-            const on = parts.eye === ex.eye && parts.mouth === ex.mouth && parts.brow === ex.brow && parts.blushStyle === ex.blushStyle;
+            const on = parts.eye === ex.eye && parts.mouth === ex.mouth;
             const b = document.createElement("button");
             b.type = "button";
             b.className = "px-chip" + (on ? " active" : "");
@@ -10208,9 +10710,6 @@
             b.onclick = () => {
               parts.eye = ex.eye;
               parts.mouth = ex.mouth;
-              parts.brow = ex.brow;
-              parts.blushStyle = ex.blushStyle;
-              parts.blush = ex.blush;
               buildCustomizerChips();
               renderAvatarPreview();
             };
@@ -10674,6 +11173,8 @@
       const out = strip(av);
       if (out.sdFace && typeof out.sdFace === "object") out.sdFace = strip(out.sdFace);
       if (!out.sdParts) out.sdParts = sdDefaultParts(out.gender === "male" ? "male" : "female");
+      // 10차: 새로 저장되는 방명록은 파츠 모드 (옛 '원화' 저장값은 건드리지 않는다)
+      if (!out.faceMode) out.faceMode = "parts";
       return out;
     }
 
@@ -12338,6 +12839,9 @@
     document.getElementById("btn-write-open").addEventListener("click", () => {
       ensureBreedImages();
       openModal("modal-write");
+      // 파츠 PNG 가 이미 다 도착한 뒤에 모달을 열면 첫 프레임이 민머리로 남으므로
+      // 열 때마다 칩·미리보기를 한 번 다시 그린다
+      try { buildCustomizerChips(); renderAvatarPreview(); } catch (_) {}
     });
     /* ================= 일정(.ics) 내려받기 ================= */
     function buildWeddingIcs() {
