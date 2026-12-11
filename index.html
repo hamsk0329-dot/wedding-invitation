@@ -10677,7 +10677,8 @@
       const model = await sdTimeout(sdLoadPetVision(), 22000);
       if (!model) return null;
       let preds = null;
-      try { preds = await model.classify(img, 5); } catch (_) { return null; }
+      // classify 도 시간을 끊는다 — 백엔드(WebGL)가 멈추면 'AI 확인 중'이 영원히 남는 일이 있었다
+      try { preds = await sdTimeout(model.classify(img, 5), 12000); } catch (_) { return null; }
       if (!Array.isArray(preds) || !preds.length) return null;
       for (let i = 0; i < preds.length; i++) {
         const raw = String(preds[i].className || "").toLowerCase();
