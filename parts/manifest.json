@@ -1,6 +1,6 @@
 {
- "name": "wedding-invitation AI illustrated parts (phase 19 · 336x600 4x)",
- "version": 19,
+ "name": "wedding-invitation AI illustrated parts (phase 20 · 336x600 4x)",
+ "version": 20,
  "updated": "2026-12-11",
  "canvas": {
   "width": 336,
@@ -37,6 +37,12 @@
   "scale": 4
  },
  "notes": [
+  "20차: eye-* 눈 파츠 26장의 얼굴 윤곽 흰 매트 테두리를 정리했습니다 — 게스트 베이스 실루엣에 알파를 맞추고 경계 색을 베이스 원화 색으로 바꿔 합성 결과에 흰 띠·톱니·이중 윤곽이 남지 않습니다(턱 띠·목걸이 가림도 제거).",
+  "20차: 헤어 정수리 노출 수정 — 여신 웨이브·핀컬 단발·세미 멀릿·레이어드 롱의 상단에 민머리 정수리가 살구색 반달로 보이던 부분을 두상 윤곽까지 채웠고, 20차 신규 헤어 6종도 정수리 완전 커버를 확인했습니다.",
+  "20차: 여자 헤어 3종(당고머리·땋은 앞머리 롱·비대칭 단발) + 남자 3종(퀴프·남자 보브·옆 흐름 리젠트) 추가. 헤어 여 46→49, 남 39→42.",
+  "20차: 안경 2종(모노클·브라우라인) 추가 → 안경 11→13.",
+  "20차: 볼터치 2종(별 스티커·하트 치크) 추가 → 볼터치 8→10.",
+  "20차: 일상 소품 3종(목도리·토끼 귀 머리띠·별 머리핀) 추가 → 액세서리 20→23.",
   "19차: 여자 헤어 3종(여신 웨이브·물고기 땋은머리·핀컬 단발) + 남자 3종(세미 멀릿·스파이크·헝클 곱슬)을 더했습니다. 헤어 여 43→46종, 남 36→39종.",
   "19차 신규 헤어도 images --edit(원화 참조) 336×600 RGBA 원본에서 머리카락 픽셀만 알파 매트로 뽑았고(코드 도형 0), 뒤통수 레이어는 정면 뷰라 완전 투명입니다.",
   "19차: 브리프의 spacebuns·himecut(히메컷)·buzz(버즈컷)·curtain(커튼뱅)은 11~14차에 이미 있어 ID·스타일이 겹치므로, 겹치지 않는 새 스타일(여신 웨이브·물고기 땋은머리·핀컬 단발·세미 멀릿·스파이크·헝클 곱슬)로 채웠습니다.",
@@ -5036,6 +5042,386 @@
    "slot": "acc",
    "file": "parts/acc-flowerwreath.png",
    "label": "들꽃 화관",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-highbun-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-highbun-front.png",
+   "label": "당고머리 앞머리",
+   "fit": "f",
+   "pair": "f-highbun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-highbun-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-highbun-back.png",
+   "label": "당고머리 뒤",
+   "fit": "f",
+   "pair": "f-highbun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-braidbang-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-braidbang-front.png",
+   "label": "땋은 앞머리 롱 앞머리",
+   "fit": "f",
+   "pair": "f-braidbang",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-braidbang-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-braidbang-back.png",
+   "label": "땋은 앞머리 롱 뒤",
+   "fit": "f",
+   "pair": "f-braidbang",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-asymmbob-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-asymmbob-front.png",
+   "label": "비대칭 단발 앞머리",
+   "fit": "f",
+   "pair": "f-asymmbob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-asymmbob-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-asymmbob-back.png",
+   "label": "비대칭 단발 뒤",
+   "fit": "f",
+   "pair": "f-asymmbob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-quiff-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-quiff-front.png",
+   "label": "퀴프 앞머리",
+   "fit": "m",
+   "pair": "m-quiff",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-quiff-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-quiff-back.png",
+   "label": "퀴프 뒤",
+   "fit": "m",
+   "pair": "m-quiff",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-bobm-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-bobm-front.png",
+   "label": "남자 보브 앞머리",
+   "fit": "m",
+   "pair": "m-bobm",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-bobm-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-bobm-back.png",
+   "label": "남자 보브 뒤",
+   "fit": "m",
+   "pair": "m-bobm",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-flowside-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-flowside-front.png",
+   "label": "옆 흐름 리젠트 앞머리",
+   "fit": "m",
+   "pair": "m-flowside",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-flowside-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-flowside-back.png",
+   "label": "옆 흐름 리젠트 뒤",
+   "fit": "m",
+   "pair": "m-flowside",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "glasses-monocle",
+   "kind": "glasses",
+   "slot": "glasses",
+   "file": "parts/glasses-monocle.png",
+   "label": "모노클",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "glasses-monocle-m",
+   "kind": "glasses",
+   "slot": "glasses",
+   "file": "parts/glasses-monocle-m.png",
+   "label": "모노클",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "glasses-browline",
+   "kind": "glasses",
+   "slot": "glasses",
+   "file": "parts/glasses-browline.png",
+   "label": "브라우라인",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "glasses-browline-m",
+   "kind": "glasses",
+   "slot": "glasses",
+   "file": "parts/glasses-browline-m.png",
+   "label": "브라우라인",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "blush-star",
+   "kind": "blush",
+   "slot": "blush",
+   "file": "parts/blush-star.png",
+   "label": "별 스티커",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "blush-star-m",
+   "kind": "blush",
+   "slot": "blush",
+   "file": "parts/blush-star-m.png",
+   "label": "별 스티커",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "blush-heartcheek",
+   "kind": "blush",
+   "slot": "blush",
+   "file": "parts/blush-heartcheek.png",
+   "label": "하트 치크",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "blush-heartcheek-m",
+   "kind": "blush",
+   "slot": "blush",
+   "file": "parts/blush-heartcheek-m.png",
+   "label": "하트 치크",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "acc-scarf",
+   "kind": "acc",
+   "slot": "acc",
+   "file": "parts/acc-scarf.png",
+   "label": "목도리",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "acc-bunnyears",
+   "kind": "acc",
+   "slot": "acc",
+   "file": "parts/acc-bunnyears.png",
+   "label": "토끼 귀 머리띠",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "acc-starclip",
+   "kind": "acc",
+   "slot": "acc",
+   "file": "parts/acc-starclip.png",
+   "label": "별 머리핀",
    "fit": "f",
    "size": [
     336,
