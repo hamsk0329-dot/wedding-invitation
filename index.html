@@ -1618,6 +1618,124 @@
       .sd-stage { height: 182px; }
       #avatar-preview { height: 170px; }
     }
+    /* ===== 🎲 16차: 메이플 생성창 창틀 · 카테고리 탭 · 주사위 ===== */
+    /* 샴페인 골드/아이보리 게임 창틀 — 스테이지 안쪽에 겹쳐 그린다 */
+    .sd-frame {
+      position: absolute; inset: 5px; z-index: 3; pointer-events: none;
+      border: 2px solid #cdb07a; border-radius: 9px;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.92),
+                  inset 0 0 0 3.5px rgba(205, 176, 122, 0.42),
+                  0 0 12px rgba(205, 176, 122, 0.25);
+    }
+    .sd-frame i {
+      position: absolute; width: 8px; height: 8px; border-radius: 50%;
+      background: radial-gradient(circle at 34% 28%, #fffdf5 0%, #eadfc2 45%, #c6a870 100%);
+      box-shadow: 0 0 0 1px rgba(150, 120, 70, 0.5), 0 1px 1px rgba(120, 95, 55, 0.35);
+    }
+    .sd-frame i:nth-child(1) { left: -4px; top: -4px; }
+    .sd-frame i:nth-child(2) { right: -4px; top: -4px; }
+    .sd-frame i:nth-child(3) { left: -4px; bottom: -4px; }
+    .sd-frame i:nth-child(4) { right: -4px; bottom: -4px; }
+    .sd-stage-plaque {
+      position: absolute; z-index: 5; left: 11px; top: 9px;
+      font-family: "Galmuri11", monospace; font-size: 9.5px; letter-spacing: 0.03em; color: #8a7143;
+      background: linear-gradient(180deg, #fffdf6, #f7eed9);
+      border: 1px solid #dcc79c; border-radius: 4px; padding: 2px 7px;
+      box-shadow: 0 1px 0 rgba(160, 130, 80, 0.35);
+    }
+    /* 주사위를 굴릴 때 톡톡 터지는 반짝이 */
+    .sd-stage-sparkles { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
+    .sd-stage-sparkles i {
+      position: absolute; width: 10px; height: 10px; border-radius: 50%;
+      background: radial-gradient(circle, #fffdf0 0%, #ffe9a8 38%, rgba(255, 233, 168, 0) 72%);
+      transform: scale(0.2);
+    }
+    .sd-stage-sparkles i:nth-child(1) { left: 16%; top: 26%; }
+    .sd-stage-sparkles i:nth-child(2) { left: 27%; top: 58%; }
+    .sd-stage-sparkles i:nth-child(3) { left: 41%; top: 18%; }
+    .sd-stage-sparkles i:nth-child(4) { left: 55%; top: 62%; }
+    .sd-stage-sparkles i:nth-child(5) { left: 68%; top: 24%; }
+    .sd-stage-sparkles i:nth-child(6) { left: 79%; top: 52%; }
+    .sd-stage-sparkles i:nth-child(7) { left: 34%; top: 78%; }
+    .sd-stage-sparkles i:nth-child(8) { left: 63%; top: 80%; }
+    .sd-stage.rolled .sd-stage-sparkles { opacity: 1; }
+    .sd-stage.rolled .sd-stage-sparkles i { animation: sd-twinkle 0.62s ease-out; }
+    .sd-stage.rolled .sd-stage-sparkles i:nth-child(2n) { animation-delay: 0.08s; }
+    .sd-stage.rolled .sd-stage-sparkles i:nth-child(3n) { animation-delay: 0.16s; }
+    @keyframes sd-twinkle {
+      0% { transform: scale(0.2); opacity: 0; }
+      35% { opacity: 1; }
+      100% { transform: scale(1.7); opacity: 0; }
+    }
+    /* 🎲 주사위 — 누르면 캐릭터가 살짝 점프한다 */
+    .sd-stage.rolled #avatar-preview { animation: sd-jump 0.58s cubic-bezier(0.32, 1.5, 0.45, 1); }
+    @keyframes sd-jump {
+      0% { transform: translateY(0) scale(1, 1); }
+      24% { transform: translateY(-13px) scale(1.04, 0.97); }
+      52% { transform: translateY(0) scale(0.97, 1.05); }
+      74% { transform: translateY(-4px) scale(1, 1); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+    .sd-dice-btn {
+      font-family: "Galmuri11", monospace; font-size: 10.5px; padding: 5px 9px;
+      background: linear-gradient(180deg, #fffaec, #f2e2bb);
+      border: 2px solid #b99c66; border-radius: 4px; color: #5c4a24;
+      cursor: pointer; box-shadow: 0 2px 0 rgba(140, 110, 60, 0.35); touch-action: manipulation;
+    }
+    .sd-dice-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(140, 110, 60, 0.35); }
+    .sd-stage-toast {
+      position: absolute; z-index: 6; left: 50%; top: 40%; transform: translate(-50%, -50%) scale(0.9);
+      opacity: 0; pointer-events: none; transition: opacity 0.16s, transform 0.16s;
+      font-family: "Galmuri11", monospace; font-size: 11px; color: #5c4a24;
+      background: rgba(255, 252, 242, 0.96); border: 1.5px solid #dcc79c; border-radius: 12px;
+      padding: 5px 12px; max-width: 82%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      box-shadow: 0 3px 8px rgba(120, 95, 55, 0.25);
+    }
+    .sd-stage-toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    /* 스테이지 안 성별 토글 — 슬롯과 같은 값을 쓰고, 손가락으로 바로 닿는다 */
+    .sd-gender-pill {
+      position: absolute; z-index: 5; left: 9px; bottom: 7px; display: flex; gap: 2px;
+      background: rgba(255, 253, 248, 0.92); border: 1.5px solid #dcc79c; border-radius: 14px; padding: 2px;
+      box-shadow: 0 1px 0 rgba(160, 130, 80, 0.3);
+    }
+    .sd-gender-opt {
+      font-family: "Galmuri11", monospace; font-size: 10px; padding: 3px 8px; border: 0;
+      background: transparent; color: #8b9a86; border-radius: 12px; cursor: pointer; touch-action: manipulation;
+    }
+    .sd-gender-opt.active {
+      background: linear-gradient(180deg, #eaf2e2, #d8e6cd); color: #33503a; font-weight: 700;
+      box-shadow: inset 0 0 0 1px rgba(120, 150, 110, 0.35);
+    }
+    /* 카테고리 탭 — 스테이지 바로 아래에 붙어 따라온다 */
+    .sd-tabs {
+      position: sticky; top: 200px; z-index: 6; display: flex; gap: 4px;
+      margin: 10px -2px 0; padding: 5px 2px 6px; overflow-x: auto; scrollbar-width: none;
+      background: linear-gradient(180deg, #fffdf9 72%, rgba(255, 253, 249, 0.86));
+    }
+    .sd-tabs::-webkit-scrollbar { display: none; }
+    .sd-tab {
+      flex: 0 0 auto; font-family: "Galmuri11", monospace; font-size: 10.5px; padding: 5px 9px;
+      border: 1.5px solid #cdd9c6; background: #ffffff; color: #5f6f5b; border-radius: 12px;
+      cursor: pointer; white-space: nowrap; touch-action: manipulation;
+    }
+    .sd-tab.active {
+      background: linear-gradient(180deg, #eaf2e2, #dae7d0); border-color: #9fb894;
+      color: #33503a; font-weight: 700; box-shadow: inset 0 0 0 1px rgba(120, 150, 110, 0.22);
+    }
+    .sd-pane[hidden] { display: none; }
+    /* 저장(입장) 버튼은 늘 손 닿는 곳에 */
+    .sd-submit-bar {
+      position: sticky; bottom: -14px; z-index: 7; display: flex; gap: 8px;
+      margin: 10px -14px -14px; padding: 9px 14px calc(9px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, rgba(255, 253, 249, 0), #fffdf9 42%);
+      border-top: 1px solid rgba(214, 203, 189, 0.75);
+    }
+    @media (max-height: 730px) {
+      .sd-tabs { top: 168px; }
+      .sd-stage-plaque { font-size: 9px; padding: 1px 6px; }
+      .sd-gender-pill { padding: 1px; }
+      .sd-gender-opt { font-size: 9.5px; padding: 2px 7px; }
+    }
     .sd-help { font-size: 10.5px; line-height: 1.45; color: #5f6f5b; margin: 8px 0 0; }
     .sd-status {
       font-size: 10.5px; line-height: 1.45; color: #3f5a41; margin-top: 6px;
@@ -1767,15 +1885,24 @@
           <div class="sd-stage" id="sd-stage">
             <div class="sd-stage-rays" aria-hidden="true"></div>
             <div class="sd-stage-spot" aria-hidden="true"></div>
+            <div class="sd-stage-sparkles" id="sd-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
             <canvas id="avatar-preview" width="336" height="600" aria-label="내 하객 캐릭터 미리보기"></canvas>
             <div class="sd-stage-floor" aria-hidden="true"></div>
+            <div class="sd-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div class="sd-stage-plaque" aria-hidden="true">✧ 하객 캐릭터 ✧</div>
             <div class="sd-stage-name" id="sd-stage-name">나의 하객 캐릭터</div>
+            <div class="sd-gender-pill" role="group" aria-label="성별 바꾸기">
+              <button type="button" class="sd-gender-opt active" data-sdgender="female">👗 여자</button>
+              <button type="button" class="sd-gender-opt" data-sdgender="male">👔 남자</button>
+            </div>
             <div class="sd-stage-actions">
+              <button type="button" class="sd-dice-btn" id="btn-dice" title="주사위를 굴려 랜덤 코디">🎲 주사위</button>
               <label class="sd-cam-btn">📷 내 셀카
                 <input type="file" id="selfie-input" accept="image/*" style="display:none;" />
               </label>
               <button class="sd-clear-btn" id="btn-clear-selfie" type="button" style="display:none;">초기화</button>
             </div>
+            <div class="sd-stage-toast" id="sd-dice-toast" aria-live="polite"></div>
           </div>
           <div class="sd-help">💡 정면 셀카를 올리면 눈·코·입·볼·머리 길이·머리색을 읽어 64비트 SD 캐릭터로 만들어 드려요.</div>
           <div id="selfie-status" class="sd-status" style="display:none;"></div>
@@ -1784,38 +1911,60 @@
           <label class="field-label">이름 / 닉네임 <span style="font-weight:400;color:#7b8a7c;">(최대 7자)</span></label>
           <input type="text" id="guest-name" maxlength="7" placeholder="예: 민지, 철수" />
 
-          <div class="slot-section">
-            <div class="slot-section-head">🙂 내 캐릭터 얼굴 <span class="slot-hint">◀ ▶ 로 휙휙 넘겨보세요</span></div>
-            <div class="slot-wrap" id="gender-chips"></div>
-            <div class="slot-wrap" id="expr-chips"></div>
-            <div class="slot-wrap" id="face-chips"></div>
-            <div class="slot-wrap" id="hair-chips"></div>
-            <div class="color-line">
-              <span class="color-k">헤어 컬러</span><span class="part-picked" id="hair-color-name"></span>
-              <div class="swatch-row" id="hair-color-chips"></div>
-            </div>
-            <div class="slot-wrap" id="eye-chips"></div>
-            <div class="color-line">
-              <span class="color-k">눈 색</span><span class="part-picked" id="eye-color-name"></span>
-              <div class="swatch-row" id="eye-color-chips"></div>
-            </div>
-            <div class="slot-wrap" id="brow-chips"></div>
-            <div class="slot-wrap" id="nose-chips"></div>
-            <div class="slot-wrap" id="mouth-chips"></div>
-            <div class="slot-wrap" id="blush-chips"></div>
-            <div class="slot-wrap" id="glasses-chips"></div>
-            <div class="slot-wrap" id="accessory-chips"></div>
-            <div class="color-line">
-              <span class="color-k">피부톤</span><span class="part-picked" id="skin-name"></span>
-              <div class="swatch-row" id="skin-chips"></div>
-            </div>
+          <div class="sd-tabs" id="sd-tabs" role="tablist" aria-label="꾸미기 카테고리">
+            <button type="button" class="sd-tab active" data-sdtab="all" role="tab" aria-selected="true">전체</button>
+            <button type="button" class="sd-tab" data-sdtab="face" role="tab" aria-selected="false">얼굴·피부</button>
+            <button type="button" class="sd-tab" data-sdtab="hair" role="tab" aria-selected="false">헤어</button>
+            <button type="button" class="sd-tab" data-sdtab="look" role="tab" aria-selected="false">코디·소품</button>
+            <button type="button" class="sd-tab" data-sdtab="pet" role="tab" aria-selected="false">반려동물</button>
           </div>
 
-          <div class="slot-section">
-            <div class="slot-section-head">👗 하객룩</div>
-            <div class="slot-wrap" id="outfit-chips"></div>
-          </div>
+          <section class="sd-pane" data-sdgroup="face">
+            <div class="slot-section">
+              <div class="slot-section-head">🙂 얼굴·피부 <span class="slot-hint">◀ ▶ 로 휙휙 넘겨보세요</span></div>
+              <div class="slot-wrap" id="gender-chips"></div>
+              <div class="slot-wrap" id="expr-chips"></div>
+              <div class="slot-wrap" id="face-chips"></div>
+              <div class="slot-wrap" id="eye-chips"></div>
+              <div class="color-line">
+                <span class="color-k">눈 색</span><span class="part-picked" id="eye-color-name"></span>
+                <div class="swatch-row" id="eye-color-chips"></div>
+              </div>
+              <div class="slot-wrap" id="brow-chips"></div>
+              <div class="slot-wrap" id="nose-chips"></div>
+              <div class="slot-wrap" id="mouth-chips"></div>
+              <div class="slot-wrap" id="blush-chips"></div>
+              <div class="color-line">
+                <span class="color-k">피부톤</span><span class="part-picked" id="skin-name"></span>
+                <div class="swatch-row" id="skin-chips"></div>
+              </div>
+            </div>
+          </section>
 
+          <section class="sd-pane" data-sdgroup="hair">
+            <div class="slot-section">
+              <div class="slot-section-head">💇 헤어 <span class="slot-hint">▾ 로 전체 헤어 보기</span></div>
+              <div class="slot-wrap" id="hair-chips"></div>
+              <div class="color-line">
+                <span class="color-k">헤어 컬러</span><span class="part-picked" id="hair-color-name"></span>
+                <div class="swatch-row" id="hair-color-chips"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="sd-pane" data-sdgroup="look">
+            <div class="slot-section">
+              <div class="slot-section-head">👗 하객룩 <span class="slot-hint">🎲 주사위로 랜덤 코디</span></div>
+              <div class="slot-wrap" id="outfit-chips"></div>
+            </div>
+            <div class="slot-section">
+              <div class="slot-section-head">👓 코디·소품</div>
+              <div class="slot-wrap" id="glasses-chips"></div>
+              <div class="slot-wrap" id="accessory-chips"></div>
+            </div>
+          </section>
+
+          <section class="sd-pane" data-sdgroup="pet">
           <div class="slot-section">
             <div class="slot-section-head">🐾 반려동물 동반</div>
             <div class="slot-wrap" id="pet-chips"></div>
@@ -1851,13 +2000,14 @@
             <div style="font-size:10.5px; line-height:1.45; color:#5f6f5b; margin-top:6px;">💡 반려동물의 <b>얼굴이 잘 보이는 사진</b>으로 올려주세요!<br />사진의 <b>털색·무늬·품종</b>을 읽어 가장 닮은 64비트 SD 반려동물로 그려드려요.<br />이름을 적으면 웨딩홀 맵에서 아이 발밑에 이름이 함께 보여요 🐾</div>
           </div>
           </div>
+          </section>
         </div>
 
         <label class="field-label">축하 말풍선 (웨딩맵에 말풍선이 떠요!)</label>
         <textarea id="guest-msg" maxlength="80" placeholder="동진 ♥ 선경 결혼 축하해! (최대 80자)"></textarea>
         <div class="error-msg" id="write-error"></div>
 
-        <div style="margin-top:12px; display:flex; gap:8px;">
+        <div class="sd-submit-bar">
           <button class="pixel-btn primary" id="btn-submit-guest" style="flex:1;">결혼식맵에 입장하기 ▶</button>
         </div>
       </div>
@@ -2408,7 +2558,12 @@
       { id: "f-cardigan", label: "🧶 가디건·스커트", src: "guest-f-cardigan.png" },
       { id: "f-shirt", label: "👔 셔츠·네이비 슬랙스", src: "guest-f-shirt.png" },
       { id: "f-knit", label: "🤍 니트·새틴스커트", src: "guest-f-knit.png" },
-      { id: "f-charcoal", label: "🩶 차콜 수트 셋업", src: "guest-f-charcoal.png" }
+      { id: "f-charcoal", label: "🩶 차콜 수트 셋업", src: "guest-f-charcoal.png" },
+      /* 16차 신규: 하객룩 4종 (아이보리·세이지·라벤더 — 결혼식 하객 톤) */
+      { id: "f-boucle", label: "🤍 아이보리 트위드", src: "guest-f-boucle.png" },
+      { id: "f-pleats", label: "🌿 셔링·플리츠", src: "guest-f-pleats.png" },
+      { id: "f-creamset", label: "🤍 테일러드 셋업", src: "guest-f-creamset.png" },
+      { id: "f-longdress", label: "💜 라벤더 롱원피스", src: "guest-f-longdress.png" }
     ];
     const MALE_OUTFITS = [
       { id: "m-navy", label: "👔 네이비 수트", src: "guest-male.png" },
@@ -2420,10 +2575,15 @@
       { id: "m-brown", label: "🤎 브라운 체크자켓", src: "guest-m-brown.png" },
       { id: "m-turtleneck", label: "🖤 목폴라·블랙수트", src: "guest-m-turtleneck.png" },
       { id: "m-shirt", label: "👔 스트라이프 셔츠", src: "guest-m-shirt.png" },
-      { id: "m-coat", label: "🧥 카멜 코트·수트", src: "guest-m-coat.png" }
+      { id: "m-coat", label: "🧥 카멜 코트·수트", src: "guest-m-coat.png" },
+      /* 16차 신규: 하객룩 4종 */
+      { id: "m-linen", label: "🤍 린넨 수트", src: "guest-m-linen.png" },
+      { id: "m-double", label: "🩶 그레이 더블 수트", src: "guest-m-double.png" },
+      { id: "m-navyknit", label: "🧶 네이비 니트·슬랙스", src: "guest-m-navyknit.png" },
+      { id: "m-moden", label: "🖤 모던 차콜 셋업", src: "guest-m-moden.png" }
     ];
     // Cache-buster for the guest sprite PNGs (GitHub Pages caches PNGs for 10 min)
-    const SPRITE_VER = "?v=20261211_base_hd";
+    const SPRITE_VER = "?v=20261211_outfits16";
     const GUEST_SPRITES = {};
     [...FEMALE_OUTFITS, ...MALE_OUTFITS].forEach(o => {
       const im = new Image();
@@ -11472,18 +11632,7 @@
           key: "gender", label: "성별",
           items: [{ id: "female", label: "👗 여자" }, { id: "male", label: "👔 남자" }],
           current: () => draftAvatar.gender || "female",
-          onPick: (id) => {
-            if (id === draftAvatar.gender) return;
-            draftAvatar.gender = id;
-            draftAvatar.genderTouched = true;
-            const outfits = id === "female" ? FEMALE_OUTFITS : MALE_OUTFITS;
-            draftAvatar.outfit = outfits[0].id;
-            draftAvatar.sdParts.gender = id;
-            const list = SD_PART_HAIRS[id === "female" ? "female" : "male"];
-            if (!list.some(h => h.id === draftAvatar.sdParts.hair)) draftAvatar.sdParts.hair = list[0].id;
-            if (!sdEyeList(id).some(e => e.id === draftAvatar.sdParts.eye)) draftAvatar.sdParts.eye = "almond";
-            buildCustomizerChips(); renderAvatarPreview();
-          }
+          onPick: (id) => sdSetGender(id)
         });
 
         // ---------- 표정 프리셋 ----------
@@ -11715,6 +11864,120 @@
     }
     buildCustomizerChips();
     renderAvatarPreview();
+
+    /* ================= 🗂️ 카테고리 탭 · 🎲 주사위 랜덤 코디 ================= */
+    let sdActiveTab = "all";
+    function sdRefreshGenderPill() {
+      const g = draftAvatar.gender || "female";
+      document.querySelectorAll("#sd-stage [data-sdgender]").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-sdgender") === g);
+      });
+    }
+    function sdApplyTab(tab) {
+      sdActiveTab = tab || "all";
+      document.querySelectorAll("#sd-tabs .sd-tab").forEach(b => {
+        const on = b.getAttribute("data-sdtab") === sdActiveTab;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      document.querySelectorAll(".sd-pane").forEach(p => {
+        p.hidden = !(sdActiveTab === "all" || p.getAttribute("data-sdgroup") === sdActiveTab);
+      });
+      // 탭을 누르면 스테이지 바로 아래로 스크롤해 준다
+      const tabs = document.getElementById("sd-tabs");
+      const body = tabs && tabs.closest(".modal-body");
+      if (tabs && body) {
+        const st = document.getElementById("sd-stage");
+        const stageH = st ? st.offsetHeight : 200;
+        // offsetTop 은 위치 기준 조상에 따라 어긋난다 → 화면 좌표로 계산
+        const tabsTop = tabs.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop;
+        body.scrollTo({ top: Math.max(0, tabsTop - stageH + 4), behavior: "smooth" });
+      }
+    }
+    function sdSetGender(id) {
+      if (!id) return;
+      if (id === draftAvatar.gender) { sdRefreshGenderPill(); return; }
+      draftAvatar.gender = id;
+      draftAvatar.genderTouched = true;
+      const outfits = id === "female" ? FEMALE_OUTFITS : MALE_OUTFITS;
+      draftAvatar.outfit = outfits[0].id;
+      draftAvatar.sdParts.gender = id;
+      const list = SD_PART_HAIRS[id === "female" ? "female" : "male"];
+      if (!list.some(h => h.id === draftAvatar.sdParts.hair)) draftAvatar.sdParts.hair = list[0].id;
+      if (!sdEyeList(id).some(e => e.id === draftAvatar.sdParts.eye)) draftAvatar.sdParts.eye = "almond";
+      buildCustomizerChips();
+      renderAvatarPreview();
+      sdRefreshGenderPill();
+    }
+    function sdPickOne(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function sdPickOther(arr, cur) {
+      if (!arr || !arr.length) return cur;
+      if (arr.length === 1) return arr[0];
+      let v = sdPickOne(arr);
+      for (let i = 0; i < 4 && v && cur && v.id !== undefined && v.id === cur; i++) v = sdPickOne(arr);
+      return v;
+    }
+    let sdRollTimer = null;
+    function sdRollFx(label) {
+      const st = document.getElementById("sd-stage");
+      if (!st) return;
+      st.classList.remove("rolled");
+      void st.offsetWidth;
+      st.classList.add("rolled");
+      const toast = document.getElementById("sd-dice-toast");
+      if (toast) { toast.textContent = "🎲 " + (label || "랜덤 코디!"); toast.classList.add("show"); }
+      if (sdRollTimer) clearTimeout(sdRollTimer);
+      sdRollTimer = setTimeout(() => {
+        st.classList.remove("rolled");
+        if (toast) toast.classList.remove("show");
+      }, 1500);
+    }
+    function sdRollLook() {
+      const isF = (draftAvatar.gender || "female") === "female";
+      const parts = draftAvatar.sdParts;
+      if (!parts) return;
+      const outfits = isF ? FEMALE_OUTFITS : MALE_OUTFITS;
+      const o = sdPickOther(outfits.map(x => ({ id: x.id, label: x.label })), draftAvatar.outfit);
+      draftAvatar.outfit = o.id;
+      const hairList = SD_PART_HAIRS[isF ? "female" : "male"];
+      parts.hair = sdPickOther(hairList, parts.hair).id;
+      parts.hairColor = sdPickOne(SD_PART_HAIR_COLORS).hex;
+      parts.eye = sdPickOther(sdEyeList(isF ? "female" : "male"), parts.eye).id;
+      parts.eyeColor = sdPickOne(SD_PART_EYE_COLORS).hex;
+      parts.mouth = sdPickOther(SD_PART_MOUTHS, parts.mouth).id;
+      parts.brow = sdPickOther(SD_PART_BROWS, parts.brow).id;
+      parts.blushStyle = sdPickOne(SD_PART_BLUSHES).id;
+      parts.accessory = sdPickOne(SD_PART_ACCESSORIES).id;
+      buildCustomizerChips();
+      renderAvatarPreview();
+      sdRollFx(o.label);
+    }
+    (function sdWireStageUI() {
+      const tabs = document.getElementById("sd-tabs");
+      if (tabs) {
+        tabs.addEventListener("click", (e) => {
+          const b = e.target.closest(".sd-tab");
+          if (!b) return;
+          sdApplyTab(b.getAttribute("data-sdtab") || "all");
+        });
+      }
+      const dice = document.getElementById("btn-dice");
+      if (dice) dice.addEventListener("click", (e) => { e.preventDefault(); sdRollLook(); });
+      const stage = document.getElementById("sd-stage");
+      if (stage) {
+        stage.addEventListener("click", (e) => {
+          const g = e.target.closest("[data-sdgender]");
+          if (!g) return;
+          e.preventDefault();
+          sdSetGender(g.getAttribute("data-sdgender"));
+        });
+      }
+      document.querySelectorAll("#sd-tabs .sd-tab").forEach(b => {
+        b.setAttribute("aria-selected", b.classList.contains("active") ? "true" : "false");
+      });
+      sdRefreshGenderPill();
+    })();
+
     // 닉네임을 적으면 스테이지 이름표에 바로 보인다
     (function () {
       const nmEl = document.getElementById("guest-name");
