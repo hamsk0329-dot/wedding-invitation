@@ -11889,7 +11889,9 @@
       if (tabs && body) {
         const st = document.getElementById("sd-stage");
         const stageH = st ? st.offsetHeight : 200;
-        body.scrollTo({ top: Math.max(0, tabs.offsetTop - stageH - 2), behavior: "smooth" });
+        // offsetTop 은 위치 기준 조상에 따라 어긋난다 → 화면 좌표로 계산
+        const tabsTop = tabs.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop;
+        body.scrollTo({ top: Math.max(0, tabsTop - stageH + 4), behavior: "smooth" });
       }
     }
     function sdSetGender(id) {
