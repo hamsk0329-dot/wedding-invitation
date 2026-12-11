@@ -6627,7 +6627,21 @@
         { id: "ccurl", label: "C컬 펌" },
         { id: "fullbang", label: "풀뱅" },
         { id: "leafbang", label: "깻잎 앞머리" },
-        { id: "lowbun", label: "로우번" }
+        { id: "lowbun", label: "로우번" },
+        /* 14차 신규 */
+        { id: "doublebun", label: "양갈래 똥머리" },
+        { id: "tassel", label: "태슬컷" },
+        { id: "bangpony", label: "앞머리 포니테일" },
+        { id: "hippie", label: "글램 히피펌" },
+        { id: "sidebraid", label: "사이드 브레이드" },
+        { id: "boypixie", label: "보이시 픽시" },
+        { id: "wavybob", label: "물결 단발" },
+        { id: "curtain", label: "커튼뱅 긴머리" },
+        { id: "wolfcut", label: "울프컷" },
+        /* 15차 신규 */
+        { id: "glamwave", label: "물결 롱펌" },
+        { id: "bobperm", label: "일자 단발 펌" },
+        { id: "lowtwin", label: "로우 양갈래" }
       ],
       male: [
         { id: "dandy", label: "댄디컷" },
@@ -6646,21 +6660,38 @@
         { id: "leaf", label: "리프컷" },
         { id: "crop", label: "크롭컷" },
         { id: "cover", label: "덮은 생머리" },
-        { id: "cleanpart", label: "가르마 깐머리" }
+        { id: "cleanpart", label: "가르마 깐머리" },
+        /* 14차 신규 */
+        { id: "guile", label: "가일컷" },
+        { id: "swallow", label: "스왈로 펌" },
+        { id: "ivyleague", label: "아이비리그컷" },
+        { id: "seepart", label: "시스루 가르마" },
+        { id: "manbun", label: "남자 반묶음" },
+        { id: "longm", label: "세미 장발" },
+        { id: "softcomma", label: "내린 쉼표머리" },
+        { id: "buzz", label: "버즈컷" },
+        { id: "bowlcut", label: "버섯머리" },
+        { id: "curtainm", label: "커튼 뱅" },
+        /* 15차 신규 */
+        { id: "volumedandy", label: "내린 댄디 볼륨" },
+        { id: "medwolf", label: "미디엄 울프" },
+        { id: "allback", label: "올백" },
+        { id: "roughcomma", label: "러프 쉼표" }
       ]
     };
     // 9차 이전 저장값(헤어 id)을 지금 AI 헤어로 이어 준다
     const SD_HAIR_ALIAS = {
       /* 12차: 예전 저장값 → 새 파츠. 실제 파츠가 있는 id(hime·see·halfup·pixie·lowpony·asperm·
          shadow·wolf·highpony·scurl·leaf·crop)는 그대로 쓰고, 없어진 옛 스타일만 가장 가까운
-         새 파츠로 잇는다. */
+         새 파츠로 잇는다. 14차: tassel·hippie·buzz 는 진짜 파츠가 생겨 별칭에서 빼고,
+         ivy → ivyleague · gail → guile 로 새 파츠에 이어 준다. */
       halftie: "halfup", halfuptie: "halfup", halfbun: "halfup",
       highup: "updo", updo2: "updo",
-      short: "pixie", cbob: "bob", tassel: "bob", midlayer: "layer",
+      short: "pixie", cbob: "bob", midlayer: "layer",
       wavypony: "pony", buildperm: "wave",
-      hippie: "wave", curly: "wave",
-      ivy: "dandy", buzz: "dandy",
-      spike: "pomade", gail: "twoblock", side: "sidepart", partperm: "sidepart",
+      curly: "wave",
+      ivy: "ivyleague",
+      spike: "pomade", gail: "guile", side: "sidepart", partperm: "sidepart",
       long2: "long", straight: "long"
     };
     // 6차 PNG 헤어 파일 이름이 내부 파츠 ID와 다를 때의 별칭 (앞의 것부터 찾는다)
@@ -6677,7 +6708,7 @@
     };
     // 짧은 머리 계열은 몸통도 '단발 스프라이트'(guest-bob-*.png)를 써서
     // 어깨로 흐르는 긴 머리칼이 남지 않게 한다.
-    const SD_SHORT_HAIRS = ["bob", "hime", "updo", "pony", "twin", "pixie", "wavypony", "cbob", "tassel", "midlayer", "highpony", "lowpony", "ccurl", "lowbun"];
+    const SD_SHORT_HAIRS = ["bob", "hime", "updo", "pony", "twin", "pixie", "wavypony", "cbob", "tassel", "midlayer", "highpony", "lowpony", "ccurl", "lowbun", "doublebun", "boypixie", "bangpony", "wavybob"];
     const SD_PART_EYES = [
       /* 11차: AI 원화 눈 6종 (여: 윙크·수줍은 눈 / 남: 윙크·시크 눈매)
          12차: +3종 (처진 강아지 눈 · 별빛 눈 · 나른한 눈) — 여·남 각각 */
@@ -6754,7 +6785,11 @@
       { id: "headband", label: "진주 머리띠" },
       { id: "band", label: "심플 머리띠" },
       { id: "beret", label: "베레모" },
-      { id: "earring", label: "진주 귀걸이" }
+      { id: "earring", label: "진주 귀걸이" },
+      /* 15차 신규: 하객용 일상 소품 */
+      { id: "beanie", label: "니트 비니" },
+      { id: "cap", label: "볼캡" },
+      { id: "pearlpin", label: "진주 머리핀" }
     ];
     /* ---------- 🙂 얼굴형 5종 (윤곽 파츠) ----------
        헤어·눈·피부 톤은 그대로 두고 얼굴 '테두리'만 바꾼다.
@@ -6812,6 +6847,7 @@
       add("eye", SD_PART_EYES); add("nose", SD_PART_NOSES); add("mouth", SD_PART_MOUTHS);
       add("glasses", SD_PART_GLASSES); add("brow", SD_PART_BROWS);
       add("blushStyle", SD_PART_BLUSHES); add("accessory", SD_PART_ACCESSORIES);
+      add("face", SD_PART_FACES);          /* 13차: 얼굴형 파츠 id 도 '실제 파츠'로 인정 */
       return s;
     })();
     function sdPartId(kind, id) {
@@ -9200,12 +9236,13 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261211p12a";
-    const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc"];
+    const SD_PNG_VER = "?v=20261211p15b";
+    const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
       "eye": "eye", "brow": "brow", "mouth": "mouth", "blush": "blush", "nose": "nose",
-      "glasses": "glasses", "acc": "acc", "accessory": "acc"
+      "glasses": "glasses", "acc": "acc", "accessory": "acc",
+      "face": "face", "faceshape": "face", "face-shape": "face"
     };
     // manifest.json 이 없을 때 쓰는 인라인 기본값 (구조화 항목 또는 경로 문자열)
     const SD_PNG_BUILTIN = [];
@@ -9231,7 +9268,7 @@
     function sdPngKindFromName(name) {
       if (/^hair-([fm])-.+-(front|back)$/.test(name)) return /-front$/.test(name) ? "hairFront" : "hairBack";
       if (/^hair-(front|back)-/.test(name)) return /^hair-front-/.test(name) ? "hairFront" : "hairBack";
-      let m = /^(eye|brow|mouth|blush|nose|glasses|acc|accessory)-/.exec(name);
+      let m = /^(eye|brow|mouth|blush|nose|glasses|acc|accessory|face)-/.exec(name);
       if (m) return SD_PNG_SLOT_KIND[m[1]] || null;
       return null;
     }
@@ -9274,7 +9311,7 @@
         return;
       }
       // 얼굴 파츠: 파일 이름에서 부위 접두사와 성별 접미사를 떼어 키로 쓴다
-      let key = name.replace(/^(eye|brow|mouth|blush|nose|glasses|acc|accessory)-/, "");
+      let key = name.replace(/^(eye|brow|mouth|blush|nose|glasses|acc|accessory|face)-/, "");
       key = key.replace(/-m$/, "");
       if (fit === "m") key += "-m";
       if (!SD_PNG_ENTRY[kind][key]) {
@@ -9868,8 +9905,9 @@
         || has("acc", parts.accessory) || has("nose", parts.nose);
       if (!anyPng) return null;
 
+      const faceShapeId = sdPartId("faceShape", parts.faceShape || "oval");
       const sig = [cfg.outfit, gender, hairId, parts.hairColor, parts.eye, parts.eyeColor, parts.mouth, parts.brow,
-        parts.blushStyle, parts.glasses, parts.accessory, parts.nose, parts.skin, SD_PNG_REV].join("|");
+        parts.blushStyle, parts.glasses, parts.accessory, parts.nose, parts.skin, faceShapeId, SD_PNG_REV].join("|");
       if (SD_PNG_COMPOSITE_CACHE.has(sig)) return SD_PNG_COMPOSITE_CACHE.get(sig);
 
       // 파츠 PNG 해상도(84x150 · 336x600 · …)에 상관없이 같은 비율로 합성한다.
@@ -9911,6 +9949,10 @@
         return parts.eyeColor ? sdIrisTinted(f2, parts.eyeColor, gender) : f2;
       };
       if (eyeP) put(eyePart(eyeP));
+      /* 13차: 얼굴형 파츠(아래얼굴 윤곽) — 눈 파츠의 턱·볼 위에 얹는다.
+         파츠는 눈 아래(이음선)부터만 칠해지고 목은 원화 픽셀 그대로라 이음선이 보이지 않는다. */
+      const faceShapeP = pick("face", faceShapeId);
+      if (faceShapeP) put(facePart(faceShapeP));
       if (mouthP) put(mouthPart(mouthP));
       if (noseP) put(facePart(noseP));
       // 12차: 눈썹은 '투명 알파 매트'(눈썹 픽셀만 담김) → 피부톤 착색 없이 헤어 컬러로만 착색한다

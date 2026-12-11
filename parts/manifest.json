@@ -1,6 +1,6 @@
 {
- "name": "wedding-invitation AI illustrated parts (phase 12 · 336x600 4x)",
- "version": 12,
+ "name": "wedding-invitation AI illustrated parts (phase 15 · 336x600 4x)",
+ "version": 15,
  "updated": "2026-12-11",
  "canvas": {
   "width": 336,
@@ -19,6 +19,7 @@
   "hair-back",
   "base",
   "eye",
+  "face",
   "mouth",
   "nose",
   "brow",
@@ -36,6 +37,16 @@
   "scale": 4
  },
  "notes": [
+  "15차 재보정: 1차 클린업이 남자 헤어의 붉은 테를 지우며 생긴 목·턱 옆 하얀 틈과 뜬 선을 없앴습니다 — 붉은 밴드 영역만 골라(따뜻한 색 영역 성장) 머리카락 2px 이내는 머리카락 톤으로, 나머지는 알파 0으로 정리하고, 테두리와 닿지 않는 구멍은 베이스 피부색/머리카락 톤으로 메웠습니다(27장 갱신, 장수·이름 변화 없음).",
+  "15차: 신규 헤어 여 3종(물결 롱펌·일자 단발 펌·로우 양갈래) + 남 4종(내린 댄디 볼륨·미디엄 울프·올백·러프 쉼표) = 7종(앞/뒤 14장)과 하객용 소품 3종(니트 비니·볼캡·진주 머리핀)을 더했습니다.  헤어 여 31→34종, 남 27→31종.",
+  "15차 클린업: 남자 헤어 27종 전부와 여자 14차 신규 9종의 귀·턱선 안쪽 붉은 림라이트·귀 껍질 잔상을 파츠 PNG 단계에서 정밀 제거(남자는 붉은 채도 픽셀 제거, 여자는 귀 위 껍질을 머리카락 톤으로 재칠)했습니다.",
+  "15차 신규 헤어도 images --edit(원화 참조) 336×600 RGBA 원본에서 머리카락 픽셀만 알파 매트로 뽑았고, 코드 도형으로 그린 파츠는 없습니다.",
+  "14차: 신규 헤어 여 9종(양갈래 똥머리·태슬컷·앞머리 포니테일·글램 히피펌·사이드 브레이드·보이시 픽시·물결 단발·커튼뱅 긴머리·울프컷) + 남 10종(가일컷·스왈로 펌·아이비리그컷·시스루 가르마·남자 반묶음·세미 장발·내린 쉼표머리·버즈컷·버섯머리·커튼 뱅) = 19종(앞/뒤 38장)을 더했습니다.",
+  "14차 신규 헤어도 10~13차와 같은 파이프라인(옷 덩어리 정렬 → 양안 좌표 정렬 → 머리카락 픽셀만 알파 매트)이라 얼굴·피부·옷 픽셀은 들어 있지 않고, 헤어 컬러 10색 착색이 그대로 먹습니다.",
+  "14차 원본은 모두 images --edit(원화 guest-female/guest-male 참조)로 336×600 RGBA 로 생성했고, 코드 도형으로 그린 헤어는 없습니다.",
+  "13차: 얼굴형 5종(계란형·둥근형·갸름한 V라인·각진형·통통한 볼) × 여·남 = 10장(parts/face-*.png)을 더했습니다.",
+  "얼굴형 파츠는 '눈 아래(여 y236 / 남 y244)부터'의 턱·볼 윤곽만 담은 레이어입니다. 눈 파츠 위에 얹혀 턱선만 바꾸고, 목은 원화 픽셀 그대로라 이음선이 보이지 않습니다.",
+  "얼굴형 윤곽(턱 길이·볼 폭·턱 모양)은 13차 images --edit 원본에서 잰 턱선·볼 폭을 기준으로 프로파일을 잡고, 피부 텍스처는 기존 원화 얼굴을 그 윤곽에 맞춰 워프했습니다(새로 그린 도형 없음).",
   "12차: 11차 파츠에 눈썹 5×2(여·남), 여자 헤어 3(하이 포니테일·S컬·C컬), 남자 헤어 3(리프·크롭·덮은머리), 눈 3×2(강아지·별빛·나른), 입 1×2(뽀뽀)를 더했습니다.",
   "모든 파츠는 원화(guest-*.png) 화풍 AI(images) 생성 → 옷 덩어리 정렬 + 눈 좌표 정렬(헤어·눈·입·눈썹) 또는 렌즈/볼 중심 정렬(안경·볼터치·액세서리)로 336×600 에 맞췄습니다.",
   "눈썹 파츠(brow-*)는 투명 알파 매트입니다 — 눈썹 픽셀만 담아 헤어 컬러에 맞춰 착색하고, 눈 파츠에 박혀 있던 원래 눈썹은 지워 두었습니다(겹침 없음).",
@@ -2649,6 +2660,1098 @@
    "slot": "acc",
    "file": "parts/acc-band.png",
    "label": "심플 머리띠",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "face-oval",
+   "kind": "face",
+   "slot": "face",
+   "file": "parts/face-oval.png",
+   "label": "기본(계란형)",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "face-round",
+   "kind": "face",
+   "slot": "face",
+   "file": "parts/face-round.png",
+   "label": "둥근형",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "face-slender",
+   "kind": "face",
+   "slot": "face",
+   "file": "parts/face-slender.png",
+   "label": "갸름한 V라인",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "face-angular",
+   "kind": "face",
+   "slot": "face",
+   "file": "parts/face-angular.png",
+   "label": "각진형",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "face-chubby",
+   "kind": "face",
+   "slot": "face",
+   "file": "parts/face-chubby.png",
+   "label": "통통한 볼",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "face-oval-m",
+   "kind": "face",
+   "slot": "face",
+   "file": "parts/face-oval-m.png",
+   "label": "기본(계란형)",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "face-round-m",
+   "kind": "face",
+   "slot": "face",
+   "file": "parts/face-round-m.png",
+   "label": "둥근형",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "face-slender-m",
+   "kind": "face",
+   "slot": "face",
+   "file": "parts/face-slender-m.png",
+   "label": "갸름한 V라인",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "face-angular-m",
+   "kind": "face",
+   "slot": "face",
+   "file": "parts/face-angular-m.png",
+   "label": "각진형",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "face-chubby-m",
+   "kind": "face",
+   "slot": "face",
+   "file": "parts/face-chubby-m.png",
+   "label": "통통한 볼",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-doublebun-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-doublebun-front.png",
+   "label": "양갈래 똥머리 앞머리",
+   "fit": "f",
+   "pair": "f-doublebun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-doublebun-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-doublebun-back.png",
+   "label": "양갈래 똥머리 뒤통수",
+   "fit": "f",
+   "pair": "f-doublebun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-tassel-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-tassel-front.png",
+   "label": "태슬컷 앞머리",
+   "fit": "f",
+   "pair": "f-tassel",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-tassel-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-tassel-back.png",
+   "label": "태슬컷 뒤통수",
+   "fit": "f",
+   "pair": "f-tassel",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-bangpony-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-bangpony-front.png",
+   "label": "앞머리 포니테일 앞머리",
+   "fit": "f",
+   "pair": "f-bangpony",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-bangpony-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-bangpony-back.png",
+   "label": "앞머리 포니테일 뒤통수",
+   "fit": "f",
+   "pair": "f-bangpony",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-hippie-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-hippie-front.png",
+   "label": "글램 히피펌 앞머리",
+   "fit": "f",
+   "pair": "f-hippie",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-hippie-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-hippie-back.png",
+   "label": "글램 히피펌 뒤통수",
+   "fit": "f",
+   "pair": "f-hippie",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-sidebraid-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-sidebraid-front.png",
+   "label": "사이드 브레이드 앞머리",
+   "fit": "f",
+   "pair": "f-sidebraid",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-sidebraid-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-sidebraid-back.png",
+   "label": "사이드 브레이드 뒤통수",
+   "fit": "f",
+   "pair": "f-sidebraid",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-boypixie-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-boypixie-front.png",
+   "label": "보이시 픽시 앞머리",
+   "fit": "f",
+   "pair": "f-boypixie",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-boypixie-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-boypixie-back.png",
+   "label": "보이시 픽시 뒤통수",
+   "fit": "f",
+   "pair": "f-boypixie",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-wavybob-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-wavybob-front.png",
+   "label": "물결 단발 앞머리",
+   "fit": "f",
+   "pair": "f-wavybob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-wavybob-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-wavybob-back.png",
+   "label": "물결 단발 뒤통수",
+   "fit": "f",
+   "pair": "f-wavybob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-curtain-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-curtain-front.png",
+   "label": "커튼뱅 긴머리 앞머리",
+   "fit": "f",
+   "pair": "f-curtain",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-curtain-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-curtain-back.png",
+   "label": "커튼뱅 긴머리 뒤통수",
+   "fit": "f",
+   "pair": "f-curtain",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-wolfcut-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-wolfcut-front.png",
+   "label": "울프컷 앞머리",
+   "fit": "f",
+   "pair": "f-wolfcut",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-wolfcut-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-wolfcut-back.png",
+   "label": "울프컷 뒤통수",
+   "fit": "f",
+   "pair": "f-wolfcut",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-guile-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-guile-front.png",
+   "label": "가일컷 앞머리",
+   "fit": "m",
+   "pair": "m-guile",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-guile-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-guile-back.png",
+   "label": "가일컷 뒤통수",
+   "fit": "m",
+   "pair": "m-guile",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-swallow-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-swallow-front.png",
+   "label": "스왈로 펌 앞머리",
+   "fit": "m",
+   "pair": "m-swallow",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-swallow-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-swallow-back.png",
+   "label": "스왈로 펌 뒤통수",
+   "fit": "m",
+   "pair": "m-swallow",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-ivyleague-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-ivyleague-front.png",
+   "label": "아이비리그컷 앞머리",
+   "fit": "m",
+   "pair": "m-ivyleague",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-ivyleague-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-ivyleague-back.png",
+   "label": "아이비리그컷 뒤통수",
+   "fit": "m",
+   "pair": "m-ivyleague",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-seepart-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-seepart-front.png",
+   "label": "시스루 가르마 앞머리",
+   "fit": "m",
+   "pair": "m-seepart",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-seepart-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-seepart-back.png",
+   "label": "시스루 가르마 뒤통수",
+   "fit": "m",
+   "pair": "m-seepart",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-manbun-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-manbun-front.png",
+   "label": "남자 반묶음 앞머리",
+   "fit": "m",
+   "pair": "m-manbun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-manbun-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-manbun-back.png",
+   "label": "남자 반묶음 뒤통수",
+   "fit": "m",
+   "pair": "m-manbun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-longm-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-longm-front.png",
+   "label": "세미 장발 앞머리",
+   "fit": "m",
+   "pair": "m-longm",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-longm-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-longm-back.png",
+   "label": "세미 장발 뒤통수",
+   "fit": "m",
+   "pair": "m-longm",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-softcomma-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-softcomma-front.png",
+   "label": "내린 쉼표머리 앞머리",
+   "fit": "m",
+   "pair": "m-softcomma",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-softcomma-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-softcomma-back.png",
+   "label": "내린 쉼표머리 뒤통수",
+   "fit": "m",
+   "pair": "m-softcomma",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-buzz-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-buzz-front.png",
+   "label": "버즈컷 앞머리",
+   "fit": "m",
+   "pair": "m-buzz",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-buzz-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-buzz-back.png",
+   "label": "버즈컷 뒤통수",
+   "fit": "m",
+   "pair": "m-buzz",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-bowlcut-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-bowlcut-front.png",
+   "label": "버섯머리 앞머리",
+   "fit": "m",
+   "pair": "m-bowlcut",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-bowlcut-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-bowlcut-back.png",
+   "label": "버섯머리 뒤통수",
+   "fit": "m",
+   "pair": "m-bowlcut",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-curtainm-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-curtainm-front.png",
+   "label": "커튼 뱅 앞머리",
+   "fit": "m",
+   "pair": "m-curtainm",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-curtainm-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-curtainm-back.png",
+   "label": "커튼 뱅 뒤통수",
+   "fit": "m",
+   "pair": "m-curtainm",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-glamwave-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-glamwave-front.png",
+   "label": "물결 롱펌 앞머리",
+   "fit": "f",
+   "pair": "f-glamwave",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-glamwave-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-glamwave-back.png",
+   "label": "물결 롱펌 뒤통수",
+   "fit": "f",
+   "pair": "f-glamwave",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-bobperm-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-bobperm-front.png",
+   "label": "일자 단발 펌 앞머리",
+   "fit": "f",
+   "pair": "f-bobperm",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-bobperm-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-bobperm-back.png",
+   "label": "일자 단발 펌 뒤통수",
+   "fit": "f",
+   "pair": "f-bobperm",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-lowtwin-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-lowtwin-front.png",
+   "label": "로우 양갈래 앞머리",
+   "fit": "f",
+   "pair": "f-lowtwin",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-lowtwin-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-lowtwin-back.png",
+   "label": "로우 양갈래 뒤통수",
+   "fit": "f",
+   "pair": "f-lowtwin",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-volumedandy-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-volumedandy-front.png",
+   "label": "내린 댄디 볼륨 앞머리",
+   "fit": "m",
+   "pair": "m-volumedandy",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-volumedandy-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-volumedandy-back.png",
+   "label": "내린 댄디 볼륨 뒤통수",
+   "fit": "m",
+   "pair": "m-volumedandy",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-medwolf-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-medwolf-front.png",
+   "label": "미디엄 울프 앞머리",
+   "fit": "m",
+   "pair": "m-medwolf",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-medwolf-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-medwolf-back.png",
+   "label": "미디엄 울프 뒤통수",
+   "fit": "m",
+   "pair": "m-medwolf",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-allback-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-allback-front.png",
+   "label": "올백 앞머리",
+   "fit": "m",
+   "pair": "m-allback",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-allback-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-allback-back.png",
+   "label": "올백 뒤통수",
+   "fit": "m",
+   "pair": "m-allback",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-roughcomma-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-roughcomma-front.png",
+   "label": "러프 쉼표 앞머리",
+   "fit": "m",
+   "pair": "m-roughcomma",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-roughcomma-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-roughcomma-back.png",
+   "label": "러프 쉼표 뒤통수",
+   "fit": "m",
+   "pair": "m-roughcomma",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "acc-beanie",
+   "kind": "acc",
+   "slot": "acc",
+   "file": "parts/acc-beanie.png",
+   "label": "니트 비니",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "acc-cap",
+   "kind": "acc",
+   "slot": "acc",
+   "file": "parts/acc-cap.png",
+   "label": "볼캡",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "acc-pearlpin",
+   "kind": "acc",
+   "slot": "acc",
+   "file": "parts/acc-pearlpin.png",
+   "label": "진주 머리핀",
    "fit": "f",
    "size": [
     336,
