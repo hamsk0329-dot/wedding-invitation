@@ -2582,7 +2582,7 @@
       { id: "m-moden", label: "🖤 모던 차콜 셋업", src: "guest-m-moden.png" }
     ];
     // Cache-buster for the guest sprite PNGs (GitHub Pages caches PNGs for 10 min)
-    const SPRITE_VER = "?v=20261212_outfits26";
+    const SPRITE_VER = "?v=20261211_outfits17";
     const GUEST_SPRITES = {};
     [...FEMALE_OUTFITS, ...MALE_OUTFITS].forEach(o => {
       const im = new Image();
@@ -5236,448 +5236,6 @@
       }
     }
 
-    /* ---------- 머리카락·피부 분할 (MediaPipe Selfie Multiclass) ----------
-       25차: 머리 길이·앞머리·머리색·피부톤을 '색 밴드'로 추정하던 방식을 분할 마스크로 바꾼다.
-       마스크 클래스 = 0 배경 / 1 머리카락 / 2 몸 피부 / 3 얼굴 피부 / 4 옷 / 5 액세서리.
-       검은 정장·어두운 배경이 '긴 머리'로, 짙은 피부가 기본 살구색으로 읽히던 오인식이
-       대부분 여기서 갈라진다. 모델을 못 받으면 예전 색 밴드 방식으로 조용히 물러난다. */
-    const SD_SEG_MODEL = "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite";
-    let sdSegPromise = null;
-    let sdSegState = "idle";
-    let sdSegError = "";
-
-    function sdLoadSegmenter() {
-      if (sdSegPromise) return sdSegPromise;
-      sdSegState = "loading";
-      sdSegPromise = (async () => {
-        const mod = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + SD_LM_PKG + "/vision_bundle.mjs");
-        const fileset = await mod.FilesetResolver.forVisionTasks(SD_LM_WASM);
-        const build = (delegate) => mod.ImageSegmenter.createFromOptions(fileset, {
-          baseOptions: { modelAssetPath: SD_SEG_MODEL, delegate: delegate },
-          runningMode: "IMAGE",
-          outputCategoryMask: true,
-          outputConfidenceMasks: false
-        });
-        try {
-          return await build("GPU");
-        } catch (_gpu) {
-          return await build("CPU");
-        }
-      })().then(seg => {
-        sdSegState = "ready";
-        return seg;
-      }).catch(err => {
-        sdSegState = "failed";
-        sdSegError = String((err && err.message) || err);
-        sdSegPromise = null;
-        try { console.warn("[selfie] 머리카락 분할기를 불러오지 못해 색 밴드 분석으로 대체합니다:", sdSegError); } catch (_) {}
-        return null;
-      });
-      return sdSegPromise;
-    }
-
-    // 분할 마스크(카테고리)를 돌려준다. 실패하면 null.
-    async function sdSegmentSelfie(img) {
-      let seg = null;
-      try { seg = await sdTimeout(sdLoadSegmenter(), 20000); } catch (_) { seg = null; }
-      if (!seg) return null;
-      try {
-        const res = await seg.segment(img);
-        const mask = res && res.categoryMask;
-        if (!mask) return null;
-        const raw = mask.getAsUint8Array();
-        const cat = new Uint8Array(raw);   // close() 전에 복사 (WASM 버퍼 재사용 대비)
-        const out = { cat: cat, w: mask.width, h: mask.height };
-        try { mask.close(); } catch (_) {}
-        return out;
-      } catch (err) {
-        try { console.warn("[selfie] 분할 실패:", err); } catch (_) {}
-        return null;
-      }
-    }
-
-    // 사진 전체 → 96×96 얼굴 크롭의 클래스 격자 (같은 좌표계로 비교하기 위해)
-    function sdSegClassCrop(seg, iw, ih, sx, sy, side, S) {
-      if (!seg || !seg.cat || !seg.w || !seg.h) return null;
-      const out = new Uint8Array(S * S);
-      const mx = seg.w / Math.max(1, iw), my = seg.h / Math.max(1, ih);
-      for (let y = 0; y < S; y++) {
-        const yy = Math.min(seg.h - 1, Math.max(0, Math.round((sy + (y + 0.5) / S * side) * my)));
-        for (let x = 0; x < S; x++) {
-          const xx = Math.min(seg.w - 1, Math.max(0, Math.round((sx + (x + 0.5) / S * side) * mx)));
-          out[y * S + x] = seg.cat[yy * seg.w + xx];
-        }
-      }
-      return out;
-    }
-
-    /* 안경 검출 (25차 v3): 얼굴이 208px가 되게 원본을 다시 그려서 잰다.
-       96×96 얼굴 크롭에서는 렌즈 폭이 12px라 얇은 금속 테·무테가 1px로 뭉개져
-       '없음'으로 나왔다. 해상도를 올리면 테 줄·콧대·렌즈 밝기가 분리된다. */
-    function sdGlassesDetect(img, feat, iw, ih, rect, skinRGB) {
-      const G = 240;
-      const side = Math.max(rect.w, rect.h) * 1.15;
-      const k = G / side;
-      const cv = document.createElement("canvas");
-      cv.width = G; cv.height = G;
-      const g = cv.getContext("2d", { willReadFrequently: true });
-      g.drawImage(img, G / 2 - rect.cx * k, G / 2 - rect.cy * k, iw * k, ih * k);
-      const d = g.getImageData(0, 0, G, G).data;
-      const lumAt = (x, y) => {
-        const xi = x | 0, yi = y | 0;
-        if (xi < 0 || yi < 0 || xi >= G || yi >= G) return 255;
-        const o = (yi * G + xi) * 4;
-        return sdLuma(d[o], d[o + 1], d[o + 2]);
-      };
-      const rows = (feat && feat.dbgRows) || {};
-      const yOf = (ny) => G / 2 + (ny * ih - rect.cy) * k;
-      const xOf = (nx) => G / 2 + (nx * iw - rect.cx) * k;
-      const eyeY = rows.eye != null ? yOf(rows.eye) : G / 2;
-      const browY = rows.brow != null ? yOf(rows.brow) : eyeY - rect.h * k * 0.12;
-      const eyeL = feat && feat.eyeL ? { x: xOf(feat.eyeL.x), y: yOf(feat.eyeL.y) } : { x: G / 2 - rect.w * k * 0.20, y: eyeY };
-      const eyeR = feat && feat.eyeR ? { x: xOf(feat.eyeR.x), y: yOf(feat.eyeR.y) } : { x: G / 2 + rect.w * k * 0.20, y: eyeY };
-      const eyeHW = Math.max(6, rect.w * k * 0.175);
-      const fhPx = Math.max(10, rect.h * k);
-      const cxFace = (eyeL.x + eyeR.x) / 2;
-      // 기준 밝기 = 얼굴 중앙 명도 (테는 그보다 확실히 어둡다)
-      const faceL = [];
-      for (let y = Math.round(eyeY - fhPx * 0.35); y <= eyeY + fhPx * 0.35; y += 2) {
-        for (let x = Math.round(cxFace - eyeHW * 2.4); x <= cxFace + eyeHW * 2.4; x += 2) faceL.push(lumAt(x, y));
-      }
-      faceL.sort((a, b2) => a - b2);
-      const med = faceL.length ? faceL[Math.floor(faceL.length / 2)] : 128;
-      const skinL = sdLuma(skinRGB[0], skinRGB[1], skinRGB[2]);
-      const thr = Math.min(med - 26, skinL * 0.76, 170);
-      const darkAt = (x, y) => lumAt(x, y) < thr;
-      const runFrac = (y, x0, x1) => {
-        let n = 0, hit = 0;
-        for (let x = Math.max(0, Math.round(x0)); x <= Math.min(G - 1, Math.round(x1)); x++) { n++; if (darkAt(x, y)) hit++; }
-        return n ? hit / n : 0;
-      };
-      const longestRun = (y, x0, x1) => {
-        let best = 0, cur = 0;
-        for (let x = Math.max(0, Math.round(x0)); x <= Math.min(G - 1, Math.round(x1)); x++) {
-          if (darkAt(x, y)) { cur++; if (cur > best) best = cur; } else cur = 0;
-        }
-        return best;
-      };
-      const rowScore = (y, cx) => (runFrac(y, cx - eyeHW, cx + eyeHW) >= 0.38 && longestRun(y, cx - eyeHW, cx + eyeHW) >= eyeHW * 0.55);
-      /* 렌즈 위테는 '눈썹과 눈 사이', 아래테는 '눈 아래 볼'에만 있을 수 있다.
-         눈 자체(아이라인·속눈썹·홍채)는 두 창에서 빠지므로 가짜 테 쌍이 생기지 않는다. */
-      const topWin = [browY + Math.max(3, fhPx * 0.045), eyeY - fhPx * 0.045];
-      const botWin = [eyeY + fhPx * 0.038, eyeY + fhPx * 0.125];
-      if (topWin[1] < topWin[0] + 2) topWin[1] = topWin[0] + 2;
-      const bestRow = (win, cx) => {
-        let best = null;
-        for (let y = Math.round(win[0]); y <= Math.round(win[1]); y++) {
-          if (y < 0 || y >= G) continue;
-          if (rowScore(y, cx)) { best = y; break; }
-        }
-        return best;
-      };
-      const topL = bestRow(topWin, eyeL.x), topR = bestRow(topWin, eyeR.x);
-      const botL = bestRow(botWin, eyeL.x), botR = bestRow(botWin, eyeR.x);
-      /* 콧대: 두 눈 '안쪽 모서리 사이'(콧대 폭)만 본다. 눈썹은 콧대 한가운데를 지나지 않으므로
-         여기에 가로선이 있으면 안경의 콧대 연결부다. */
-      const bx0 = cxFace - rect.w * k * 0.045, bx1 = cxFace + rect.w * k * 0.045;
-      let bridgeRow = null;
-      const bridgeLo = Math.max(0, Math.round(eyeY - fhPx * 0.075)), bridgeHi = Math.round(eyeY + fhPx * 0.055);
-      for (let y = bridgeLo; y <= bridgeHi; y++) {
-        if (y < 0 || y >= G) continue;
-        if (runFrac(y, bx0, bx1) >= 0.45) { bridgeRow = y; break; }
-      }
-      // 콧대 '경계'도 (무테는 선 없이 밝기 경계만)
-      let bridgeEdge = null;
-      if (bridgeRow == null) {
-        for (let y = bridgeLo; y <= bridgeHi; y++) {
-          let s2 = 0, n2 = 0;
-          for (let x = Math.round(bx0); x <= bx1; x++) { s2 += Math.abs(lumAt(x, y) - lumAt(x, y - 1)); n2++; }
-          if (n2 && s2 / n2 >= 9) { bridgeEdge = y; break; }
-        }
-      }
-      // 관자쪽 다리: 위테 높이에서 렌즈 바깥 → 옆선까지
-      const templeAt = (cx, dir, topRow) => {
-        const y0 = topRow != null ? topRow : Math.round(eyeY);
-        let hit = 0;
-        for (let y = y0 - 2; y <= y0 + 2; y++) {
-          for (let j = 1; j <= Math.round(eyeHW * 0.95); j++) {
-            const x = Math.round(cx + dir * (eyeHW + j));
-            if (x < 0 || x >= G) break;
-            if (darkAt(x, y)) { hit++; break; }
-          }
-        }
-        return hit;
-      };
-      const templeL = templeAt(eyeL.x, -1, topL), templeR = templeAt(eyeR.x, 1, topR);
-      // 렌즈가 어두운가 (선글라스·틴트): 위테~아래테 사이 렌즈 폭 전체가 어두운 비율
-      /* 렌즈 위쪽 띠(위테 바로 아래 ~ 홍채 위)만 본다. 홍채·속눈썹이 빠져 '틴트'가 과하게 잡히지 않는다. */
-      const lensBoxDark = (cx, top, bot) => {
-        if (top == null) return 0;
-        const y0 = top + 1, y1 = Math.max(y0 + 1, Math.round(eyeY - fhPx * 0.020));
-        let n = 0, hit = 0;
-        for (let y = y0; y <= y1; y++) {
-          for (let x = Math.round(cx - eyeHW * 0.85); x <= cx + eyeHW * 0.85; x++) { n++; if (darkAt(x, y)) hit++; }
-        }
-        return n ? hit / n : 0;
-      };
-      const lensDark = Math.max(lensBoxDark(eyeL.x, topL, botL), lensBoxDark(eyeR.x, topR, botR));
-      /* 아래테가 눈 밑 그림자와 붙어 '어두운 줄'로는 안 잡히는 안경(두꺼운 검은 테)은
-         렌즈 어두운 띠의 '아래 경계'(어둠→밝음 급변)로 찾는다. 두 눈에 같은 높이로 나타나야 한다. */
-      const bottomEdge = (cx, top) => {
-        let best = null, bv = 0;
-        const y0 = Math.max(top != null ? top + 3 : 0, Math.round(eyeY + fhPx * 0.012));
-        for (let y = y0; y <= Math.round(eyeY + fhPx * 0.12); y++) {
-          const gs = [];
-          for (let x = Math.round(cx - eyeHW * 0.8); x <= cx + eyeHW * 0.8; x++) gs.push(lumAt(x, y) - lumAt(x, y - 1));
-          gs.sort((a, b2) => a - b2);
-          const v = gs.length ? gs[Math.floor(gs.length * 0.75)] : 0;   // 기울어진 테도 잡히게 75퍼센타일
-          if (v > bv) { bv = v; best = y; }
-        }
-        return { y: bv >= 26 ? best : null, g: Math.round(bv) };
-      };
-      const beL = bottomEdge(eyeL.x, topL), beR = bottomEdge(eyeR.x, topR);
-      const botEdgeBoth = beL.y != null && beR.y != null && Math.abs(beL.y - beR.y) <= 3;
-      const botYL = botL != null ? botL : (botEdgeBoth ? beL.y : null);
-      const botYR = botR != null ? botR : (botEdgeBoth ? beR.y : null);
-      // 콧대 위아래 밝기 차 → 틴트(렌즈가 콧대까지 덮는다)
-      const bridgeLum = bridgeRow != null ? lumAt(cxFace, bridgeRow + 2) : skinL;
-      const lensDrop = Math.round(skinL - bridgeLum);
-      // 렌즈 세로 높이가 얼굴 높이의 3~22%여야 한다 (눈 밑 그늘·옷깃 같은 먼 선을 걸러 낸다)
-      // 26차: 상한을 0.160 → 0.22 로 넓혀 콧대와 위테는 잡히는데 아래테 간격이
-      //       17~21%(굵은 테·큰 렌즈)라 탈락하던 안경을 검출한다.
-      const gapOK = (t, b) => t != null && b != null && (b - t) >= fhPx * 0.030 && (b - t) <= fhPx * 0.22;
-      const lensShapeOK = topL != null && topR != null && gapOK(topL, botYL) && gapOK(topR, botYR);
-      const glasses = (bridgeRow != null && lensShapeOK)
-        || (bridgeEdge != null && lensShapeOK && templeL >= 1 && templeR >= 1);
-      let style = "none";
-      if (glasses) {
-        const lensRoom = topL != null ? Math.min(eyeY - topL, eyeY - (topR != null ? topR : eyeY)) : 0;
-        if (lensDark > 0.55 && lensRoom >= fhPx * 0.045) style = "sun";
-        else if (lensDark > 0.35 && lensRoom >= fhPx * 0.040) style = "tintsug";
-        else if (topL != null && topR != null && topL < eyeY - fhPx * 0.058 && topR < eyeY - fhPx * 0.058) style = "cateye";
-        else if (botL == null && botR == null) style = "rimless";
-        else style = "square";
-      }
-      return { glasses: glasses, style: style, lensDrop: lensDrop, dbg: {
-        topL: topL, botL: botYL, topR: topR, botR: botYR, bridge: bridgeRow, bridgeEdge: bridgeEdge, beG: [beL.g, beR.g],
-        templeL: templeL, templeR: templeR, lensDark: +lensDark.toFixed(2), thr: Math.round(thr),
-        eyeY: Math.round(eyeY), browY: Math.round(browY), eyeHW: Math.round(eyeHW),
-        win: [Math.round(topWin[0]), Math.round(topWin[1]), Math.round(botWin[0]), Math.round(botWin[1])],
-        crop: [rect.cx, rect.cy, side, G, G / 2 - rect.cx * k, G / 2 - rect.cy * k, k],
-        eye: [[Math.round(eyeL.x), Math.round(eyeL.y)], [Math.round(eyeR.x), Math.round(eyeR.y)]]
-      } };
-    }
-
-    /* 눈의 흰자로 사진의 노출·색온도를 보정한다 (25차)
-       96×96 크롭에서는 흰자가 1~2px라 화장·속눈썹 그늘이 섞였다. 얼굴이 260px이 되게
-       원본을 다시 그려 눈 주변을 넓게 표본한다. */
-    function sdScleraRef(img, feat, iw, ih, rect) {
-      if (!feat || !feat.eyeL || !feat.eyeR) return null;
-      const S = 260;
-      const side = Math.max(rect.w, rect.h) * 1.15;
-      const k = S / side;
-      const cv = document.createElement("canvas");
-      cv.width = S; cv.height = S;
-      const g = cv.getContext("2d", { willReadFrequently: true });
-      g.drawImage(img, S / 2 - rect.cx * k, S / 2 - rect.cy * k, iw * k, ih * k);
-      const d = g.getImageData(0, 0, S, S).data;
-      const px = [];
-      [feat.eyeL, feat.eyeR].forEach(e => {
-        const ex = S / 2 + (e.x * iw - rect.cx) * k, ey = S / 2 + (e.y * ih - rect.cy) * k;
-        const rx = Math.max(2.5, rect.w * k * 0.085), ry = Math.max(1.8, rect.h * k * 0.045);
-        for (let y = Math.round(ey - ry); y <= ey + ry; y++) {
-          for (let x = Math.round(ex - rx); x <= ex + rx; x++) {
-            if (x < 0 || y < 0 || x >= S || y >= S) continue;
-            const o = (y * S + x) * 4;
-            const r = d[o], g2 = d[o + 1], b = d[o + 2];
-            const l2 = sdLuma(r, g2, b);
-            const mx = Math.max(r, g2, b), mn = Math.min(r, g2, b);
-            const sat = mx ? (mx - mn) / mx : 0;
-            if (l2 < 105 || l2 > 250 || sat > 0.20) continue;
-            px.push([l2, r, g2, b]);
-          }
-        }
-      });
-      if (px.length < 12) return null;
-      px.sort((a, b2) => a[0] - b2[0]);
-      const i0 = Math.floor(px.length * 0.65), i1 = Math.max(i0 + 1, Math.floor(px.length * 0.92));
-      let r2 = 0, g2 = 0, b2 = 0, n2 = 0;
-      for (let i = i0; i < i1; i++) { const q = px[i]; r2 += q[1]; g2 += q[2]; b2 += q[3]; n2++; }
-      const rgb = [r2 / n2, g2 / n2, b2 / n2];
-      return { rgb: rgb, n: n2, lum: sdLuma(rgb[0], rgb[1], rgb[2]) };
-    }
-
-    // 사진 전체 좌표에서 머리카락이 어디까지 내려오는지 잰다 (분할 마스크, 25차)
-    // 96×96 얼굴 크롭은 어깨 아래 머리칼이 잘려 '긴머리'를 놓치므로 원본 비율로 측정한다.
-    // 검은 옷·배경이 머리로 분류된 경우를 막으려고 '정수리와 이어진 한 덩어리'만 머리카락으로 본다.
-    function sdHairMetricsFull(seg, img, iw, ih, rect, feat) {
-      if (!seg || !seg.cat || !seg.w) return null;
-      const W = Math.min(seg.w, 220), H = Math.max(1, Math.round(seg.h * W / seg.w));
-      // 같은 격자의 RGB (머리색 표본용)
-      const rgbCv = document.createElement("canvas");
-      rgbCv.width = W; rgbCv.height = H;
-      const rgbG = rgbCv.getContext("2d", { willReadFrequently: true });
-      rgbG.drawImage(img, 0, 0, W, H);
-      const rgb = rgbG.getImageData(0, 0, W, H).data;
-      const g = new Uint8Array(W * H);
-      for (let y = 0; y < H; y++) {
-        const sy = Math.min(seg.h - 1, Math.round(y * seg.h / H));
-        for (let x = 0; x < W; x++) {
-          const sx = Math.min(seg.w - 1, Math.round(x * seg.w / W));
-          g[y * W + x] = seg.cat[sy * seg.w + sx];
-        }
-      }
-      const kx = W / Math.max(1, iw), ky = H / Math.max(1, ih);
-      const fx0 = (rect.cx - rect.w / 2) * kx, fx1 = (rect.cx + rect.w / 2) * kx;
-      const fy0 = (rect.cy - rect.h / 2) * ky, fy1 = (rect.cy + rect.h / 2) * ky;
-      const fw = Math.max(3, fx1 - fx0), fh = Math.max(5, fy1 - fy0);
-      const rows = feat && feat.dbgRows;
-      const chinY = rows && rows.chin != null ? rows.chin * H : fy1 * 0.98;
-      const browY = rows && rows.brow != null ? rows.brow * H : fy0 + fh * 0.30;
-      const eyeY = rows && rows.eye != null ? rows.eye * H : fy0 + fh * 0.45;
-      // 머리 영역(정수리~턱, 얼굴 폭의 ±0.65)과 겹치는 덩어리를 머리카락으로 고른다
-      const headHit = (i) => {
-        const x = i % W, y = (i - x) / W;
-        return (x >= fx0 - fw * 0.65 && x <= fx1 + fw * 0.65 && y >= fy0 - fh * 0.55 && y <= chinY + fh * 0.55) ? 1 : 0;
-      };
-      const seen = new Uint8Array(W * H);
-      let best = null, bestScore = -1;
-      for (let i = 0; i < W * H; i++) {
-        if (g[i] !== 1 || seen[i]) continue;
-        let n = 0, score = 0;
-        const comp = [i]; seen[i] = 1;
-        const stack = [i];
-        while (stack.length) {
-          const cur = stack.pop(); n++; comp.push(cur);
-          if (headHit(cur)) score++;
-          const cx2 = cur % W, cy2 = (cur - cx2) / W;
-          const nb = [cur - 1, cur + 1, cur - W, cur + W];
-          for (let k = 0; k < 4; k++) {
-            const ni = nb[k];
-            if (ni < 0 || ni >= W * H) continue;
-            if (k < 2 && Math.abs((ni % W) - cx2) !== 1) continue;
-            if (g[ni] === 1 && !seen[ni]) { seen[ni] = 1; stack.push(ni); }
-          }
-        }
-        if (score > bestScore || (score === bestScore && n > 0 && comp.length > (best ? best.length : 0))) { bestScore = score; best = comp; }
-      }
-      if (!best || best.length < 40) return null;
-      const hair = new Uint8Array(W * H);
-      best.forEach(i => { hair[i] = 1; });
-      const isHair = (x, y) => x >= 0 && y >= 0 && x < W && y < H && hair[y * W + x] === 1;
-      const endAt = (dir) => {
-        let bestY = -99;
-        const xA = Math.max(0, Math.round(dir < 0 ? fx0 - fw * 0.50 : fx1 + fw * 0.01));
-        const xB = Math.min(W - 1, Math.round(dir < 0 ? fx0 - fw * 0.01 : fx1 + fw * 0.50));
-        for (let x = xA; x <= xB; x++) {
-          for (let y = H - 1; y >= Math.max(0, Math.round(fy0 - fh * 0.4)); y--) {
-            if (isHair(x, y)) { bestY = Math.max(bestY, (y - chinY) / fh); break; }
-          }
-        }
-        return bestY;
-      };
-      const fracAt = (y0, y1, dir, w) => {
-        let hit = 0, tot = 0;
-        const xA = Math.max(0, Math.round(dir < 0 ? fx0 - fw * w : fx1 + fw * 0.02));
-        const xB = Math.min(W - 1, Math.round(dir < 0 ? fx0 - fw * 0.02 : fx1 + fw * w));
-        for (let y = Math.max(0, Math.round(y0)); y <= Math.min(H - 1, Math.round(y1)); y++) {
-          for (let x = xA; x <= xB; x++) { tot++; if (isHair(x, y)) hit++; }
-        }
-        return tot >= 12 ? hit / tot : 0;
-      };
-      const sideThick = (dir) => {
-        let sum = 0, cnt = 0;
-        for (let y = Math.round(fy0 + fh * 0.36); y <= fy0 + fh * 0.60; y++) {
-          let w = 0;
-          for (let k = 1 + Math.round(fw * 0.01); k <= Math.round(fw * 0.30); k++) {
-            const x = Math.round(dir < 0 ? fx0 - k : fx1 + k);
-            if (x < 0 || x >= W) break;
-            if (isHair(x, y)) w++; else break;
-          }
-          sum += w; cnt++;
-        }
-        return cnt ? sum / cnt / fw : 0;
-      };
-      const topVol = (() => {
-        let sum = 0, cnt = 0;
-        for (let x = Math.round(fx0 + fw * 0.18); x <= fx1 - fw * 0.18; x++) {
-          let h = 0;
-          for (let y = Math.round(fy0 + fh * 0.05); y >= 0; y--) {
-            if (isHair(x, y)) h++; else if (h > 0) break;
-          }
-          sum += h; cnt++;
-        }
-        return cnt ? sum / cnt / fh : 0;
-      })();
-      /* 26차: 정수리 위로 솟은 덩어리(번·묶은머리)의 '최대 높이' — 평균(topVol)만 쓰면
-         좁고 높은 번이 옆머리에 묻혀 사라진다. 리본·번·묶음머리 판정용. */
-      const topMax = (() => {
-        let mx = 0;
-        for (let x = Math.round(fx0 + fw * 0.18); x <= fx1 - fw * 0.18; x++) {
-          let h = 0;
-          for (let y = Math.round(fy0 + fh * 0.05); y >= 0; y--) {
-            if (isHair(x, y)) h++; else if (h > 0) break;
-          }
-          if (h > mx) mx = h;
-        }
-        return mx / fh;
-      })();
-      const bangBox = (() => {
-        let hit = 0, tot = 0;
-        const y0 = Math.max(0, Math.round(browY - fh * 0.16)), y1 = Math.round(browY - fh * 0.02);
-        for (let y = y0; y <= y1; y++) {
-          for (let x = Math.round(fx0 + fw * 0.16); x <= fx1 - fw * 0.16; x++) {
-            tot++; if (isHair(x, y)) hit++;
-          }
-        }
-        return tot ? hit / tot : 0;
-      })();
-      // 머리색: 얼굴 위쪽(눈높이보다 위) 머리카락만, 밝은 쪽 55~88%의 평균
-      const sx0 = Math.max(0, Math.round(fx0 - fw * 0.45)), sx1 = Math.min(W - 1, Math.round(fx1 + fw * 0.45));
-      const sy0 = Math.max(0, Math.round(fy0 - fh * 0.60)), sy1 = Math.min(H - 1, Math.round(eyeY));
-      const cp = [];
-      for (let y = sy0; y <= sy1; y++) {
-        for (let x = sx0; x <= sx1; x++) {
-          if (!isHair(x, y)) continue;
-          const o = (y * W + x) * 4;
-          cp.push([sdLuma(rgb[o], rgb[o + 1], rgb[o + 2]), rgb[o], rgb[o + 1], rgb[o + 2]]);
-        }
-      }
-      cp.sort((a, b2) => a[0] - b2[0]);
-      let hh = { r: 0, g: 0, b: 0, n: 0 };
-      if (cp.length >= 40) {
-        const i0 = Math.floor(cp.length * 0.28), i1 = Math.max(i0 + 1, Math.floor(cp.length * 0.58));
-        let r2 = 0, g2 = 0, b2 = 0, n2 = 0;
-        for (let i = i0; i < i1; i++) { const q = cp[i]; r2 += q[1]; g2 += q[2]; b2 += q[3]; n2++; }
-        hh = { r: r2 / n2, g: g2 / n2, b: b2 / n2, n: n2 };
-      }
-      /* 목 폭 / 얼굴 폭 — 남녀 판정 보조 (남성은 목이 굵다) */
-      let neckW = 0;
-      {
-        const y0 = Math.round(chinY + fh * 0.05), y1 = Math.round(chinY + fh * 0.18);
-        const cxF = Math.round((fx0 + fx1) / 2);
-        for (let y = y0; y <= y1; y++) {
-          if (y < 0 || y >= H) continue;
-          let w = 0;
-          for (let x = cxF; x >= Math.max(0, Math.round(cxF - fw)); x--) { if (g[y * W + x] === 2 || g[y * W + x] === 3) w++; else break; }
-          for (let x = cxF + 1; x <= Math.min(W - 1, Math.round(cxF + fw)); x++) { if (g[y * W + x] === 2 || g[y * W + x] === 3) w++; else break; }
-          neckW = Math.max(neckW, w);
-        }
-        neckW = neckW / Math.max(1, fw);
-      }
-      const endL = endAt(-1), endR = endAt(1);
-      return {
-        l: +endL.toFixed(2), r: +endR.toFixed(2),
-        tL: +sideThick(-1).toFixed(2), tR: +sideThick(1).toFixed(2),
-        top: +topVol.toFixed(2), topMax: +topMax.toFixed(2), bangs: +bangBox.toFixed(2), neckW: +neckW.toFixed(2),
-        jawL: +fracAt(chinY - fh * 0.16, chinY, -1, 0.40).toFixed(2),
-        jawR: +fracAt(chinY - fh * 0.16, chinY, 1, 0.40).toFixed(2),
-        neckL: +fracAt(chinY + fh * 0.02, chinY + fh * 0.45, -1, 0.50).toFixed(2),
-        neckR: +fracAt(chinY + fh * 0.02, chinY + fh * 0.45, 1, 0.50).toFixed(2),
-        compN: best.length, hairRgb: hh
-      };
-    }
-
     function sdMixHex(a, b, t) {
       const pa = sdHexRgb(a), pb = sdHexRgb(b);
       const k = Math.max(0, Math.min(1, t));
@@ -5696,7 +5254,7 @@
 
     // 얼굴 사각형(이마~턱, 이미지 px) → 정사각 크롭에서 피부·머리·입술·볼 색 표본
     // feat: sdGeometry 가 돌려준 랜드마커 지표(있으면 눈·눈썹·입 위치를 사진에 정확히 맞춘다)
-    function sdSampleFace(img, rect, feat, seg) {
+    function sdSampleFace(img, rect, feat) {
       const iw = img.naturalWidth || img.width;
       const ih = img.naturalHeight || img.height;
       const S = 96;
@@ -5725,9 +5283,6 @@
       const rMouth = rows && rows.mouth != null ? rowOf(rows.mouth) : ft + fh * (feat && feat.mouthYr != null ? feat.mouthYr : 0.60);
       const yRef = rBrow;   // (호환용) 이제 brow 기준
       const fEyeYr = rEye, fBrowGap = rBrow, fMouthYr = rMouth;   // 아래 코드가 쓰는 '행' 변수
-      /* 25차: 머리카락·피부·옷을 분할 마스크로 구분한다 (없으면 예전 색 규칙) */
-      const cls = sdSegClassCrop(seg, iw, ih, sx, sy, side, S);
-      const clsAt = (x, y) => (cls && x >= 0 && y >= 0 && x < S && y < S) ? cls[(y | 0) * S + (x | 0)] : -1;
       let _dbgSkin = null;
       const patch = (cxr, cyr, rad) => {
         let r = 0, gg = 0, b = 0, n = 0;
@@ -5740,103 +5295,60 @@
         }
         return n ? [r / n, gg / n, b / n, n] : [0, 0, 0, 0];
       };
-      /* ---------- 피부톤 (25차: 분할 마스크 + 흰자 기준 화이트밸런스) ----------
-         예전에는 '피부색 규칙'(밝기 88 이상·붉은기)으로 볼 픽셀을 골랐다. 그래서
-         ① 짙은 피부는 규칙에 걸리지 않아 표본이 0 → 기본 살구색으로 떨어졌고
-         ② 검은 머리카락 그림자·어두운 옷깃이 섞여 한 단계씩 어둡게 나왔다.
-         이제 얼굴 피부(class 3) 픽셀만 모으고, 눈의 흰자로 사진의 색온도·노출을 보정한 뒤
-         7단계 팔레트의 '명도'에 맞춰 고른다. */
-      const skinPx = [];
-      const pushSkin = (x, y, arr) => {
-        if (x < 0 || y < 0 || x >= S || y >= S) return;
-        const p = at(x, y);
-        const l2 = sdLuma(p[0], p[1], p[2]);
-        if (cls) {
-          const c = clsAt(x, y);
-          if (c !== 3 && c !== 2) return;
-          if (l2 < 24 || l2 > 251) return;      // 눈동자·하이라이트 제외
-        } else {
-          if (!sdIsSkin(p[0], p[1], p[2])) return;
-          if (l2 < 70) return;
+      // 피부톤: 양쪽 볼 중 '밝게 빚은 쪽'의 밝은 피부(상위 62~92퍼센타일)만 표본으로 쓴다.
+      // 얼굴 가운데를 통째로 평균 내면 코·입 밑 그늘과 반대쪽 볼 그림자, 머리카락 그림자가 섞여
+      // 한국인 밝은 피부가 7단계 중 5번째 '베이지'로 어둡게 나왔다. (사진 노출은 +10%·+6 정도로만 보정)
+      const skinSides = [];
+      [[fl + fw * 0.10, fl + fw * 0.40], [fr - fw * 0.40, fr - fw * 0.10]].forEach(bx => {
+        const px = [];
+        for (let y = Math.round(ft + fh * 0.45); y < ft + fh * 0.72; y++) {
+          for (let x = Math.round(bx[0]); x < bx[1]; x++) {
+            if (x < 0 || y < 0 || x >= S || y >= S) continue;
+            const p = at(x, y);
+            if (!sdIsSkin(p[0], p[1], p[2])) continue;
+            const l2 = sdLuma(p[0], p[1], p[2]);
+            if (l2 < 70) continue;
+            px.push([l2, p[0], p[1], p[2]]);
+          }
         }
-        arr.push([l2, p[0], p[1], p[2]]);
-      };
-      // 볼 양쪽을 따로 모아 '밝게 빚은 쪽'을 쓴다 (한쪽 그림자가 톤을 끌어내리지 않게)
-      const skinSides = [[], []];
-      [[fl + fw * 0.10, fl + fw * 0.42], [fr - fw * 0.42, fr - fw * 0.10]].forEach((bx, si) => {
-        for (let y = Math.round(ft + fh * 0.38); y < ft + fh * 0.78; y++) {
-          for (let x = Math.round(bx[0]); x < bx[1]; x++) pushSkin(x, y, skinSides[si]);
-        }
-      });
-      let sr = 224, sg = 178, sb = 152, sn = 1, skinMedLum = 150;
-      const useSide = skinSides.map(arr => {
-        if (arr.length < 25) return null;
-        arr.sort((a, b2) => a[0] - b2[0]);
-        const i0 = Math.floor(arr.length * 0.62), i1 = Math.max(i0 + 1, Math.floor(arr.length * 0.92));
+        if (px.length < 30) { skinSides.push(null); return; }
+        px.sort((a, b2) => a[0] - b2[0]);
+        const i0 = Math.floor(px.length * 0.62), i1 = Math.max(i0 + 1, Math.floor(px.length * 0.92));
         let r2 = 0, g2 = 0, b2 = 0, n2 = 0;
-        for (let i = i0; i < i1; i++) { const q = arr[i]; r2 += q[1]; g2 += q[2]; b2 += q[3]; n2++; }
-        return { rgb: [r2 / n2, g2 / n2, b2 / n2], med: arr[Math.floor(arr.length * 0.5)][0], n: n2 };
-      }).filter(Boolean).sort((a, b2) => sdLuma.apply(null, b2.rgb) - sdLuma.apply(null, a.rgb));
-      if (useSide.length) {
-        sr = useSide[0].rgb[0]; sg = useSide[0].rgb[1]; sb = useSide[0].rgb[2]; sn = useSide[0].n; skinMedLum = useSide[0].med;
-      } else {
-        // 볼 표본이 부족한 사진(얼굴이 가려짐)은 얼굴 전체 피부로
-        const all = [];
-        for (let y = Math.round(ft); y < fb; y++) {
-          for (let x = Math.round(fl); x < fr; x++) pushSkin(x, y, all);
-        }
-        if (all.length) {
-          all.sort((a, b2) => a[0] - b2[0]);
-          const i0 = Math.floor(all.length * 0.55), i1 = Math.max(i0 + 1, Math.floor(all.length * 0.88));
-          let r2 = 0, g2 = 0, b2 = 0, n2 = 0;
-          for (let i = i0; i < i1; i++) { const q = all[i]; r2 += q[1]; g2 += q[2]; b2 += q[3]; n2++; }
-          sr = r2 / n2; sg = g2 / n2; sb = b2 / n2; sn = n2;
-          skinMedLum = all[Math.floor(all.length * 0.5)][0];
-        }
-      }
-      // 흰자(안구) 표본 → 사진의 색온도·노출 게인. 유리에 가려지면 게인 1.
-      const scleraRef = sdScleraRef(img, feat, iw, ih, rect);
-      const sclera = scleraRef ? scleraRef.rgb : null;
-      let gain = [1, 1, 1];
-      if (scleraRef) {
-        const L = scleraRef.lum;
-        let ex = (L >= 150 && L <= 250) ? 232 / L : 1;      // 흰자를 232로 (너무 어두운 표본은 무시)
-        ex = Math.max(0.90, Math.min(1.18, ex));
-        const m = (scleraRef.rgb[0] + scleraRef.rgb[1] + scleraRef.rgb[2]) / 3;
-        const ch = scleraRef.rgb.map(v => Math.max(0.94, Math.min(1.06, m / Math.max(40, v))));  // 색온도만
-        gain = [ch[0] * ex, ch[1] * ex, ch[2] * ex];
-      }
-      // 흰자를 못 찾은 어두운 사진은 노출만 완만히 올린다 (어두운 조명 셀카 보정)
-      if (!sclera && skinMedLum < 120) {
-        const lift = Math.min(1.22, 150 / Math.max(80, skinMedLum));
-        gain = [lift, lift, lift];
-      }
-      /* 26차 보정: 흰자 표본은 눈꺼풀·그늘을 잡는 일이 많다(실측 123~161). 185 미만이면
-         화이트밸런스를 버리고 24차와 같은 노출 보정(v*1.15+8)을 쓴다. */
-      if (!(scleraRef && scleraRef.lum >= 185)) {
-        const lift = skinMedLum < 120 ? Math.min(1.22, 150 / Math.max(80, skinMedLum)) : 1.15;
-        gain = [lift, lift, lift];
-      }
-      const skinR = Math.max(0, Math.min(255, sr * gain[0] * 1.02 + 2));
-      const skinG = Math.max(0, Math.min(255, sg * gain[1] * 1.02 + 2));
-      const skinB = Math.max(0, Math.min(255, sb * gain[2] * 1.02 + 2));
-      // 7단계 팔레트는 '명도'가 단계 그 자체다 → 채도·색조보다 명도 위주로 고른다
-      let skinHex = SD_PART_SKINS[0].hex, skinBestD = Infinity;
-      SD_PART_SKINS.forEach(s => {
-        const q = sdHexRgb(s.hex);
-        const d = Math.abs(sdLuma(q[0], q[1], q[2]) - sdLuma(skinR, skinG, skinB))
-          + Math.abs((skinR - skinB) - (q[0] - q[2])) * 0.30;
-        if (d < skinBestD) { skinBestD = d; skinHex = s.hex; }
+        for (let i = i0; i < i1; i++) { const q = px[i]; r2 += q[1]; g2 += q[2]; b2 += q[3]; n2++; }
+        skinSides.push({ rgb: [r2 / n2, g2 / n2, b2 / n2], med: px[Math.floor(px.length * 0.5)][0], n: n2 });
       });
-      _dbgSkin = {
-        n: sn, med: Math.round(skinMedLum), raw: sdToHex(sr, sg, sb),
-        wb: sdToHex(skinR, skinG, skinB), gain: +gain[0].toFixed(2),
-        sclera: sclera ? sdToHex(sclera[0], sclera[1], sclera[2]) : null,
-        cls: !!cls,
-        ratio: scleraRef ? +(sdLuma(skinR, skinG, skinB) / Math.max(1, scleraRef.lum)).toFixed(3) : null,
-        skinL: Math.round(sdLuma(skinR, skinG, skinB)),
-        scleraL: scleraRef ? Math.round(scleraRef.lum) : null
-      };
+      let sr = 0, sg = 0, sb = 0, sn = 0;
+      let skinMedLum = 150;
+      const lit = skinSides.filter(Boolean).sort((a, b2) => sdLuma.apply(null, b2.rgb) - sdLuma.apply(null, a.rgb))[0];
+      if (lit) {
+        sr = lit.rgb[0] * lit.n; sg = lit.rgb[1] * lit.n; sb = lit.rgb[2] * lit.n; sn = lit.n;
+        skinMedLum = lit.med;
+      }
+      if (!sn) {  // 볼 표본이 부족한 사진(얼굴이 가려짐)은 예전처럼 가운데 → 얼굴 전체 순으로
+        for (let y = Math.round(ft + fh * 0.42); y < ft + fh * 0.76; y++) {
+          for (let x = Math.round(fl + fw * 0.26); x < fl + fw * 0.74; x++) {
+            const p = at(x, y);
+            if (!sdIsSkin(p[0], p[1], p[2])) continue;
+            sr += p[0]; sg += p[1]; sb += p[2]; sn++;
+          }
+        }
+      }
+      if (!sn) {
+        for (let y = Math.round(ft); y < fb; y++) {
+          for (let x = Math.round(fl); x < fr; x++) {
+            const p = at(x, y);
+            if (!sdIsSkin(p[0], p[1], p[2])) continue;
+            sr += p[0]; sg += p[1]; sb += p[2]; sn++;
+          }
+        }
+      }
+      if (!sn) { sr = 224; sg = 178; sb = 152; sn = 1; }
+      // 사진 노출을 SD 팔레트에 맞춰 살짝만 올린다 (+15% · +8).
+      // 셀카는 대체로 실내 조명이라 팔레트보다 반 단계 어둡게 찍힌다 → 그만큼만 올려 '살구' 쪽에 앉힌다.
+      const skinAdj = (v) => Math.max(0, Math.min(255, v * 1.15 + 8));
+      let skinHex = sdToHex(skinAdj(sr / sn), skinAdj(sg / sn), skinAdj(sb / sn));
+      _dbgSkin = { n: sn, med: Math.round(skinMedLum), raw: sdToHex(sr / sn, sg / sn, sb / sn) };
       // 볼터치: 볼 vs 이마의 붉은기
       const cheekL = patch(fl + fw * 0.20, ft + fh * 0.60, fw * 0.11);
       const cheekR = patch(fl + fw * 0.80, ft + fh * 0.60, fw * 0.11);
@@ -5913,16 +5425,6 @@
       const addTo = (map, x, y) => {
         if (x < 0 || y < 0 || x >= S || y >= S) return;
         const p = at(x, y);
-        if (cls) {
-          if (clsAt(x, y) !== 1) return;   // 분할 마스크: 머리카락 픽셀만
-          const l0 = sdLuma(p[0], p[1], p[2]);
-          if (l0 > 246) return;            // 하이라이트 반사
-          const key0 = ((p[0] >> 4) << 8) | ((p[1] >> 4) << 4) | (p[2] >> 4);
-          const cur0 = map.get(key0) || { n: 0, r: 0, g: 0, b: 0 };
-          cur0.n++; cur0.r += p[0]; cur0.g += p[1]; cur0.b += p[2];
-          map.set(key0, cur0);
-          return;
-        }
         if (sdIsSkin(p[0], p[1], p[2])) return;
         if (sdLuma(p[0], p[1], p[2]) > 210) return;
         if (isBg(p[0], p[1], p[2])) return;
@@ -5997,8 +5499,6 @@
         if (Math.abs(l - hLum) > 46) return false;
         return Math.abs((r - g2) - (hc[0] - hc[1])) < 24 && Math.abs((g2 - b) - (hc[1] - hc[2])) < 24;
       };
-      // 25차: 좌표를 아는 자리에서는 분할 마스크를 먼저 믿는다 (옷·배경이 머리로 세지지 않는다)
-      const hairAt = (x, y, p) => cls ? (clsAt(x, y) === 1) : hairish(p[0], p[1], p[2]);
       // 얼굴 박스 기준 '띠'별 머리카락 비율. 사진 밖으로 잘려 나간 띠는 n 이 작아 신뢰하지 않는다.
       // 옆머리 띠 = 얼굴 옆선 바깥쪽만 표본 (얼굴·배경에 희석되지 않게)
       const sideBandOne = (y0, y1, w, dir) => {
@@ -6011,7 +5511,7 @@
             if (x < 0 || x >= S) continue;
             tot++;
             const pp = at(x, y);
-            if (hairAt(x, y, pp)) hit++;
+            if (hairish(pp[0], pp[1], pp[2])) hit++;
           }
         }
         return { d: tot ? hit / tot : 0, n: tot };
@@ -6029,7 +5529,7 @@
           for (let x = xA; x <= xB; x++) {
             tot++;
             const pp = at(x, y);
-            if (hairAt(x, y, pp)) hit++;
+            if (hairish(pp[0], pp[1], pp[2])) hit++;
           }
         }
         return { d: tot ? hit / tot : 0, n: tot };
@@ -6046,7 +5546,7 @@
             tot++;
             const pp = at(x, y);
             const l2 = sdLuma(pp[0], pp[1], pp[2]);
-            if (cls ? (clsAt(x, y) !== 1) : (sdIsSkin(pp[0], pp[1], pp[2]) || isBg(pp[0], pp[1], pp[2]) || l2 > 236)) continue;
+            if (sdIsSkin(pp[0], pp[1], pp[2]) || isBg(pp[0], pp[1], pp[2]) || l2 > 236) continue;
             hit++;
           }
         }
@@ -6078,72 +5578,49 @@
       let style;
       const jawAvg = bothJaw ? (jawL.d + jawR.d) / 2 : 0;
       const neckAvg = bothNeck ? (neckL.d + neckR.d) / 2 : 0;
-      /* ---------- 머리 길이 판정 v3 (25차) ----------
-         분할 마스크가 있으면 '얼굴 옆 띠의 비율'이 아니라 '머리카락이 실제로 어디까지 내려오는가'를
-         직접 잰다. 검은 정장·어두운 배경·목 그림자가 긴 머리로 세지고,
-         짧은 머리가 밝은 배경에서 단발이 되던 오인식이 사라진다. */
-      let hairEnd = null;
-      if (cls) hairEnd = sdHairMetricsFull(seg, img, iw, ih, rect, feat);
-      if (hairEnd && hairEnd.compN >= 40) {
-        const lo = Math.min(hairEnd.l, hairEnd.r), hi = Math.max(hairEnd.l, hairEnd.r);
-        const thickMax = Math.max(hairEnd.tL, hairEnd.tR);
-        const jawFrac = Math.max(hairEnd.jawL, hairEnd.jawR);
-        if (lo >= 0.30) style = "long";                                   // 양쪽 다 턱 아래로 길게
-        else if (hi >= 0.30 && lo <= 0.06) style = (thickMax <= 0.12 ? "pony" : "long");  // 한쪽만 길게: 관자가 얇으면 묶은 머리
-        else if (hi >= 0.18 && thickMax >= 0.16) style = "long";           // 반대쪽은 어깨 뒤로 가려짐
-        else if (hi >= 0.03 || jawFrac >= 0.45) style = "bob";             // 턱선 근처에서 끝남
-        else if (hi >= -0.12 && hairEnd.top >= 0.25 && thickMax <= 0.03 && hairEnd.bangs >= 0.06) style = "updo";  // 머리를 죄어 묶어 옆이 납작함
-        else if (thickMax <= 0.05 && (hairEnd.topMax || 0) >= 0.60) style = "updo";  // 정수리 위로 솟은 번·묶음머리
-        else style = "short";
-      } else if (cls) {
-        const lo = Math.min(jawL.d, jawR.d), hi = Math.max(jawL.d, jawR.d);
-        if (lo >= 0.34 && neckAvg >= 0.26) style = "long";
-        else if (hi >= 0.46 && lo <= 0.16 && (shMax >= 0.34 || neckMax >= 0.44)) style = "pony";
-        else if (hi >= 0.34 || jawAvg >= 0.30) style = "bob";
-        else if (crown.d >= 0.45) style = "updo";
-        else style = "short";
-      } else {
-        if (jawAvg >= 0.34 && neckAvg >= 0.26) style = "long";            // 양쪽으로 목 아래까지 내려온 긴머리
-        else if (jawAvg >= 0.55 && neckMax >= 0.40) style = "long";
-        else if (jawMax >= 0.46 && jawMin <= 0.16 && (shMax >= 0.34 || neckMax >= 0.44)) style = "pony";  // 한쪽만 길게 = 옆 포니테일
-        else if (jawMin >= 0.24 || jawMax >= 0.34 || cheekMax >= 0.34) style = "bob";   // 턱선에서 끝남
-        else if (cheekMax < 0.22 && jawMax < 0.24 && crown.d >= 0.45) style = "updo";    // 목덜미는 비었는데 정수리 볼륨
-        else style = "short";
-      }
+      if (jawAvg >= 0.34 && neckAvg >= 0.26) style = "long";            // 양쪽으로 목 아래까지 내려온 긴머리
+      else if (jawAvg >= 0.55 && neckMax >= 0.40) style = "long";
+      else if (jawMax >= 0.46 && jawMin <= 0.16 && (shMax >= 0.34 || neckMax >= 0.44)) style = "pony";  // 한쪽만 길게 = 옆 포니테일
+      else if (jawMin >= 0.24 || jawMax >= 0.34 || cheekMax >= 0.34) style = "bob";   // 턱선에서 끝남
+      else if (cheekMax < 0.22 && jawMax < 0.24 && crown.d >= 0.45) style = "updo";    // 목덜미는 비었는데 정수리 볼륨
+      else style = "short";
       let hairHexRefined = null;
-      /* 25차: 정수리와 이어진 머리카락 덩어리에서만 대표색을 낸다 — 옷깃·배경·그림자가 섞이지 않는다 */
-      if (hairEnd && hairEnd.hairRgb && hairEnd.hairRgb.n >= 40) {
-        const hg = gain[0] > 1 ? Math.min(1.25, gain[0]) : 1;
-        const hr = Math.min(255, hairEnd.hairRgb.r * hg), hgc = Math.min(255, hairEnd.hairRgb.g * hg), hb = Math.min(255, hairEnd.hairRgb.b * hg);
-        hairHexRefined = sdHairPaletteFromRgb(hr, hgc, hb);
-        if (_dbgSkin) {
-          _dbgSkin.hairSrc = sdToHex(hairEnd.hairRgb.r, hairEnd.hairRgb.g, hairEnd.hairRgb.b);
-          _dbgSkin.hairCal = sdToHex(hr, hgc, hb);
-          _dbgSkin.hairN = hairEnd.hairRgb.n;
-        }
-      }
-      // 앞머리: 이마(눈썹 바로 위) 띠가 머리카락으로 덮인 비율
-      let bangs = false;
-      if (hairEnd) bangs = hairEnd.bangs > 0.34;
-      else {
-        let bHit = 0, bTot = 0;
-        for (let y = Math.round(ft + fh * 0.02); y < Math.round(ft + fh * 0.20); y++) {
-          for (let x = Math.round(fl + fw * 0.14); x < Math.round(fr - fw * 0.14); x++) {
-            if (y < 0 || y >= S || x < 0 || x >= S) continue;
-            bTot++;
+      // 머리색 2차 보정: 마스크로 실제 머리카락 픽셀만 모아 평균색을 낸다
+      // (염색·금발처럼 표본 한 곳이 어두운 그늘일 때 머리색이 검정으로 뭉개지던 문제)
+      {
+        let ar = 0, ag = 0, ab = 0, an = 0;
+        for (let y = Math.max(0, Math.round(ft - fh * 0.32)); y <= Math.min(S - 1, Math.round(ft + fh * 0.08)); y++) {
+          for (let x = Math.max(0, Math.round(fl - fw * 0.04)); x <= Math.min(S - 1, Math.round(fr + fw * 0.04)); x++) {
             const pp = at(x, y);
-            if (hairAt(x, y, pp)) bHit++;
+            if (!hairish(pp[0], pp[1], pp[2])) continue;
+            ar += pp[0]; ag += pp[1]; ab += pp[2]; an++;
           }
         }
-        bangs = (bTot ? bHit / bTot : 0) > 0.32;
+        if (an >= 24) {
+          const avgHex = sdToHex(ar / an, ag / an, ab / an);
+          const avgL = sdLuma(ar / an, ag / an, ab / an);
+          if (Math.abs(avgL - hLum) >= 18) {
+            hairHexRefined = avgHex;
+          }
+        }
       }
-      /* ---------- 안경 (v3, 25차) ----------
-         v2는 '위아래가 밝은 얇은 선'만 테로 인정해서 뿔테·두꺼운 검은 테·무테를 모두 놓쳤다
-         (선경 님 사진 4장 중 1장만 잡힘). v3는 눈 한 쪽마다
-         ① 렌즈 위 테와 아래 테가 **한 쌍**으로 나타나는지(그 사이는 밝은 렌즈)
-         ② 두 눈 사이 콧대를 가로지르는 연결선 ③ 관자쪽 안경다리 ④ 좌우 대칭
-         을 따로 보고, 테 두께·렌즈 어둡기로 스타일을 고른다.
-         눈썹·아이라인은 '위테만' 있고 렌즈 사이가 밝지 않으며 콧대 연결선이 없어 걸러진다. */
+      // 앞머리 밀도: 눈썹 바로 위 이마 띠가 머리카락으로 덮였는지
+      let bHit = 0, bTot = 0;
+      for (let y = Math.round(ft + fh * 0.02); y < Math.round(ft + fh * 0.20); y++) {
+        for (let x = Math.round(fl + fw * 0.14); x < Math.round(fr - fw * 0.14); x++) {
+          if (y < 0 || y >= S || x < 0 || x >= S) continue;
+          bTot++;
+          const pp = at(x, y);
+          if (hairish(pp[0], pp[1], pp[2])) bHit++;
+        }
+      }
+      const bangs = (bTot ? bHit / bTot : 0) > 0.32;
+      /* ---------- 안경 (보수적, v2) ----------
+         예전 로직은 눈 높이의 '넓고 어두운 가로줄'을 렌즈 테로, 관자쪽 어두운 픽셀을 안경 다리로 세서
+         눈썹·앞머리가 있는 맨얼굴에도 하금테가 붙었다. 이제는
+         ① 눈썹 띠를 아예 제외하고 ② 눈 바로 위·아래의 '얇은' 어두운 선(위아래가 밝아야 함)과
+         ③ 콧대를 가로지르는 얇은 선 ④ 좌우 대칭을 함께 만족할 때만 안경으로 본다.
+         앞머리·눈썹처럼 위아래가 모두 어두운 두꺼운 덩어리는 테로 치지 않는다. */
       const faceLums = [];
       for (let y = Math.max(0, Math.round(ft)); y < Math.min(S, fb); y++) {
         for (let x = Math.max(0, Math.round(fl)); x < Math.min(S, fr); x++) {
@@ -6151,14 +5628,75 @@
           faceLums.push(sdLuma(p[0], p[1], p[2]));
         }
       }
-      const med = faceLums.length ? faceLums.slice().sort((a, b2) => a - b2)[Math.floor(faceLums.length / 2)] : 128;
+      const med = faceLums.length ? faceLums.sort((a, b2) => a - b2)[Math.floor(faceLums.length / 2)] : 128;
+      const thr = Math.min(med - 32, 132);
+      const dark = (x, y) => {
+        if (x < 0 || y < 0 || x >= S || y >= S) return false;
+        const p = at(x, y);
+        return sdLuma(p[0], p[1], p[2]) < thr;
+      };
+      const isLit = (x, y) => {
+        if (x < 0 || y < 0 || x >= S || y >= S) return false;
+        const p = at(x, y);
+        return sdLuma(p[0], p[1], p[2]) > thr + 26;
+      };
+      const runFrac = (y, x0, x1) => {
+        const a = Math.max(0, Math.round(x0)), b2 = Math.min(S - 1, Math.round(x1));
+        let n = 0, hit = 0;
+        for (let x = a; x <= b2; x++) { n++; if (dark(x, y)) hit++; }
+        return n ? hit / n : 0;
+      };
+      const litFrac = (y, x0, x1) => {
+        const a = Math.max(0, Math.round(x0)), b2 = Math.min(S - 1, Math.round(x1));
+        let n = 0, hit = 0;
+        for (let x = a; x <= b2; x++) { n++; if (isLit(x, y)) hit++; }
+        return n ? hit / n : 0;
+      };
+      const eyeY = fEyeYr;
+      const browY = fBrowGap;
+      const L0 = fl + fw * 0.10, L1 = fl + fw * 0.42;
+      const R0 = fr - fw * 0.42, R1 = fr - fw * 0.10;
+      const M0 = fl + fw * 0.44, M1 = fr - fw * 0.44;
+      const bandTop = Math.max(ft + 2, browY + fh * 0.012);   // 눈썹 띠는 제외
+      const bandBot = Math.min(fb - 2, eyeY + fh * 0.075);
+      let rimRows = 0, bridgeRows = 0, templeRows = 0, blockRows = 0;
+      for (let y = Math.round(bandTop); y <= bandBot; y++) {
+        const lf = runFrac(y, L0, L1), rf = runFrac(y, R0, R1), mf = runFrac(y, M0, M1);
+        const sym = Math.abs(lf - rf) <= 0.30;
+        const thin = litFrac(y - 3, L0, R1) >= 0.45 || litFrac(y + 3, L0, R1) >= 0.45;
+        if (!thin && lf > 0.5 && rf > 0.5) blockRows++;
+        if (lf >= 0.52 && rf >= 0.52 && sym && thin) rimRows++;
+        if (mf >= 0.45 && thin) bridgeRows++;
+        if ((dark(Math.round(fl + fw * 0.03), y) || dark(Math.round(fl + fw * 0.07), y)) &&
+            (dark(Math.round(fr - fw * 0.03), y) || dark(Math.round(fr - fw * 0.07), y))) templeRows++;
+      }
+      // 테가 보여도 앞머리·눈썹에 묻힌 두꺼운 어두운 블록이면 안경으로 치지 않는다
+      const glasses = rimRows >= 2 && bridgeRows >= 2 && blockRows <= 2;
+      // 안경 테 스타일: 렌즈 안쪽이 얼굴보다 얼마나 어두운지(틴트·선글라스) + 테 두께
+      let lensLum = 255, lensN = 0;
+      {
+        let sl = 0;
+        const ly0 = Math.round(eyeY - fh * 0.050), ly1 = Math.round(eyeY + fh * 0.050);
+        [[fl + fw * 0.13, fl + fw * 0.40], [fr - fw * 0.40, fr - fw * 0.13]].forEach(box => {
+          for (let y = Math.max(0, ly0); y <= Math.min(S - 1, ly1); y++) {
+            for (let x = Math.max(0, Math.round(box[0])); x <= Math.min(S - 1, Math.round(box[1])); x++) {
+              const q = at(x, y);
+              sl += sdLuma(q[0], q[1], q[2]);
+              lensN++;
+            }
+          }
+        });
+        if (lensN) lensLum = sl / lensN;
+      }
       const skinLum = sdLuma.apply(null, sdHexRgb(skinHex));
-      const eyeY = fEyeYr, browY = fBrowGap;   // 눈·눈썹 행 (아래 눈썹·수염 분석이 쓴다)
-      // 25차: 얼굴이 208px가 되게 다시 그린 고해상 크롭에서 안경을 잰다 (96px 크롭은 테가 1px로 뭉개짐)
-      const gdet = sdGlassesDetect(img, feat, iw, ih, rect, sdHexRgb(skinHex));
-      const glasses = gdet.glasses;
-      const glassesStyle = gdet.style;
-      const lensDrop = gdet.lensDrop;
+      const lensDrop = skinLum - lensLum;
+      let glassesStyle = "none";
+      if (glasses) {
+        if (lensDrop > 55) glassesStyle = "sun";
+        else if (templeRows >= 4) glassesStyle = "cateye";
+        else if (rimRows >= 5) glassesStyle = "square";
+        else glassesStyle = "half";
+      }
 
       /* ---------- 성별 휴리스틱 (랜드마커 + 픽셀) ----------
          랜드마커 지표(턱 폭·눈 크기·입술 두께)는 남녀 사진에서 거의 겹쳐서,
@@ -6196,7 +5734,7 @@
           for (let x = Math.round(x0); x < x1; x++) {
             if (x < 0 || y < 0 || x >= S || y >= S) continue;
             const p = at(x, y);
-            if (cls ? (clsAt(x, y) !== 3) : !sdIsSkin(p[0], p[1], p[2])) continue;
+            if (!sdIsSkin(p[0], p[1], p[2])) continue;
             n++;
             const l2 = sdLuma(p[0], p[1], p[2]);
             const mx3 = Math.max(p[0], p[1], p[2]), mn3 = Math.min(p[0], p[1], p[2]);
@@ -6211,39 +5749,24 @@
       const chinShadow = shadowFracIn(fl + fw * 0.38, mouthY + fh * 0.10, fl + fw * 0.62, mouthY + fh * 0.21);
       const beardFrac = Math.max(moustacheShadow, chinShadow);
 
-      /* ---------- 성별 점수 v3 (25차) ----------
-         v2는 '머리카락 길이'가 성별의 가장 큰 축이었는데, 그 길이 판정이 어두운 옷·배경에 속아
-         남성 6명이 모두 '여성'으로, 짧은 머리 여성 2명이 '남성'으로 뒤집혔다.
-         머리 길이를 분할 마스크로 바로잡고, 가중치도 '수염 > 머리 길이 > 턱/입술' 순으로 다시 잡았다. */
-      let ms = 0.42;                       // 기본은 약한 여성 쪽 (사진 13장 캘리브레이션)
-      if (style === "short") ms += 0.16;      // 짧은 머리는 남성 쪽이지만 결정적이지 않다
-      else if (style === "bob") ms += 0.05;
-      else if (style === "long") ms -= 0.22;
-      else if (style === "pony") ms -= 0.22;
-      else if (style === "updo") ms += 0.01;   // 묶은머리는 중립 (짧은 남성 머리와 구분이 어렵다)
-      if (beardFrac >= 0.30) ms += 0.30;      // 수염 그늘은 가장 확실한 남성 신호
-      else if (beardFrac >= 0.18) ms += 0.18;
-      else if (beardFrac >= 0.12) ms += 0.08;
-      if (browRowHit >= 4 && browDarkFrac >= 0.46) ms += 0.07;
-      else if (browDarkFrac < 0.24) ms -= 0.06;
+      let ms = 0.5;
+      if (style === "short") ms += 0.28;
+      else if (style === "long" || style === "pony" || style === "updo") ms -= 0.28;
+      if (browRowHit >= 4 && browDarkFrac >= 0.46) ms += 0.12;
+      else if (browDarkFrac < 0.26) ms -= 0.10;
+      if (beardFrac >= 0.30) ms += 0.26;
+      else if (beardFrac >= 0.16) ms += 0.14;
       const jr = feat && feat.jawRatio != null ? feat.jawRatio : 0.80;
       const flen = feat && feat.faceLen != null ? feat.faceLen : 1.25;
       const eo2 = feat && feat.eyeOpen != null ? feat.eyeOpen : 0.30;
       const lf2 = feat && feat.lipFull != null ? feat.lipFull : 0.10;
-      if (jr >= 0.865) ms += 0.06; else if (jr >= 0.825) ms += 0.02; else if (jr <= 0.79) ms -= 0.07;
-      if (flen >= 1.38) ms += 0.04;
-      if (eo2 >= 0.36) ms -= 0.06;
-      if (lf2 >= 0.115) ms -= 0.06; else if (lf2 <= 0.082) ms += 0.03;
-      if (bangs) ms -= 0.04;
-      /* 목 폭은 옷깃·스카프에 가려 믿기 어려워(0.0~1.3로 들쭉날쭉) 판정에서 뺐다. */
+      if (jr >= 0.86) ms += 0.14; else if (jr >= 0.82) ms += 0.07; else if (jr <= 0.77) ms -= 0.10;
+      if (flen >= 1.36) ms += 0.08;
+      if (eo2 >= 0.34) ms -= 0.08;
+      if (lf2 <= 0.085) ms += 0.10;
       ms = pxClamp(ms, 0, 1);
-      // 25차: 실측 분포(여 0.03~0.51 · 남 0.43~0.78)에 맞춰 경계 0.40.
-      // 다만 '강한 남성 단서'(수염 그늘·짧은 머리·넓은 턱)가 하나도 없으면 여성으로 둔다.
-      // (이마·눈썹만으로 남자로 뒤집히던 여성 사진 보호)
-      const shortish = style === "short" || (style === "updo" && hairEnd && hairEnd.top != null && hairEnd.top < 0.20);
-      const strongMale = (beardFrac >= 0.12) || shortish || jr >= 0.825;
-      const genderPx = (ms >= 0.40 && strongMale) ? "male" : "female";
-      const genderConfPx = pxClamp(Math.abs(ms - 0.40) / 0.09, 0, 1);   // 경계 근처에서 빠르게 포화 (실측 분포 폭이 좁다)
+      const genderPx = ms >= 0.5 ? "male" : "female";
+      const genderConfPx = pxClamp(Math.abs(ms - 0.5) * 2, 0, 1);
 
       return {
         skin: skinHex,
@@ -6263,10 +5786,10 @@
         lensDrop: Math.round(lensDrop),
         genderPx: genderPx,
         genderConfPx: +genderConfPx.toFixed(3),
-        dbgHair: { jawL: +dv(jawL).toFixed(2), jawR: +dv(jawR).toFixed(2), neckL: +dv(neckL).toFixed(2), neckR: +dv(neckR).toFixed(2), chkL: +dv(chkL).toFixed(2), chkR: +dv(chkR).toFixed(2), shL: +dv(shL).toFixed(2), shR: +dv(shR).toFixed(2), crown: +dv(crown).toFixed(2), end: hairEnd },
+        dbgHair: { jawL: +dv(jawL).toFixed(2), jawR: +dv(jawR).toFixed(2), neckL: +dv(neckL).toFixed(2), neckR: +dv(neckR).toFixed(2), chkL: +dv(chkL).toFixed(2), chkR: +dv(chkR).toFixed(2), shL: +dv(shL).toFixed(2), shR: +dv(shR).toFixed(2), crown: +dv(crown).toFixed(2) },
         dbgBrow: { dark: +browDarkFrac.toFixed(2), rows: browRowHit, browY: Math.round(browY), eyeY: Math.round(eyeY), fore: Math.round(foreMed) },
         dbgRect: { ft: Math.round(ft), fb: Math.round(fb), fl: Math.round(fl), fr: Math.round(fr), fw: Math.round(fw), fh: Math.round(fh), S: S },
-        dbgGlasses: gdet.dbg,
+        dbgGlasses: { rim: rimRows, bridge: bridgeRows, temple: templeRows, block: blockRows },
         dbgGender: { score: +ms.toFixed(2), beard: +beardFrac.toFixed(2), moustache: +moustacheShadow.toFixed(2), chin: +chinShadow.toFixed(2), skinMed: Math.round(skinMedLum) },
         dbgSkin: _dbgSkin,
         faceAspect: fh / Math.max(1, fw)
@@ -6336,9 +5859,6 @@
       const eyeWr = ((eyeWL + eyeWR) / 2) / faceW;
       const eyeGap = dist(133, 362) / faceW;
       const eyeYr = (eyeMidY - P(10).y) / faceH;
-      // 눈 중심(정규화 이미지 좌표) — 흰자(설명) 표본으로 사진의 색온도·노출을 보정하는 데 쓴다
-      const eyeLc = { x: (P(33).x + P(133).x) / 2, y: (P(33).y + P(133).y) / 2 };
-      const eyeRc = { x: (P(362).x + P(263).x) / 2, y: (P(362).y + P(263).y) / 2 };
       const alarW = dist(48, 278) / faceW;
       const noseYr = (P(4).y - P(10).y) / faceH;
       const mouthW = dist(61, 291) / faceW;
@@ -6377,10 +5897,8 @@
       if (lipFull <= 0.085) maleScore += 0.5;
       if (eyeOpen >= 0.34) maleScore -= 0.7;
       if (browGap <= 0.055) maleScore += 0.4;
-      // 25차: 예전에는 maleScore 0.9 이상 + conf 0.6 이상만 male 로 인정해 실사진 남성이 전부 null 이었다.
-      // 실측 분포(여 0.04~0.22 · 남 0.58~0.78)에 맞춰 0.45 를 경계로 둔다.
-      const gender = maleScore >= 0.45 ? "male" : (maleScore <= 0.32 ? "female" : null);
-      const genderConf = pxClamp(Math.abs(maleScore - 0.40) / 0.32, 0, 1);
+      const gender = maleScore >= 0.9 ? "male" : "female";
+      const genderConf = pxClamp(Math.abs(maleScore) / 1.2, 0, 1);
 
       const topY = Math.min(P(10).y, P(151).y, P(8).y);
       const botY = Math.max(P(152).y, P(175).y);
@@ -6408,9 +5926,6 @@
           eyeGap: eyeGap,
           eyeYr: eyeYr,
           eyeShape: eyeShape,
-          maleScore: maleScore,
-          eyeL: eyeLc,
-          eyeR: eyeRc,
           browGap: browGap,
           eyeTilt: eyeTilt,
           browArch: browArch,
@@ -6468,12 +5983,7 @@
       const iw = img.naturalWidth || img.width;
       const ih = img.naturalHeight || img.height;
       const ar = ih / Math.max(1, iw);
-      // 25차: 얼굴 랜드마크와 머리카락/피부 분할을 동시에 돌린다 (분할은 실패해도 색 밴드로 계속)
-      const detP = sdDetectFace(img);
-      const segP = sdSegmentSelfie(img).catch(() => null);
-      const det = await detP;
-      let seg = null;
-      try { seg = await segP; } catch (_) { seg = null; }
+      const det = await sdDetectFace(img);
       const face = det && det.pts ? det : null;
       const loadFailed = !!(det && det.failed);
       // 얼굴이 한 개도 없으면 '성공'으로 처리하지 않는다.
@@ -6491,54 +6001,17 @@
           h: Math.max(52, (n.b - n.t) * ih)
         };
       }
-      const appr = sdSampleFace(img, rect, geo ? geo.features : null, seg);
+      const appr = sdSampleFace(img, rect, geo ? geo.features : null);
       const feat = geo ? geo.features : sdFallbackFeatures(appr);
       const out = Object.assign({}, appr, feat);
       out.detected = true;
-      /* 성별: 픽셀 판정(수염·머리 길이·눈썹)과 랜드마크 판정(턱 폭·입술 두께·눈 크기)을
-         함께 본다. 둘이 같은 쪽이면 신뢰도를 올리고, 엇갈리면 낮게 둬서 자동 변경을 피한다. */
+      // 픽셀 단서까지 반영한 성별 판정이 있으면 그것을 최종값으로
       if (appr.genderPx) {
         out.gender = appr.genderPx;
         out.genderConf = appr.genderConfPx;
-        const gGeo = feat && feat.gender ? feat.gender : null;
-        out.dbgGeoGender = gGeo;
-        if (gGeo === appr.genderPx) out.genderConf = pxClamp((appr.genderConfPx || 0) + 0.30 + (feat.genderConf || 0) * 0.15, 0, 1);
-        else if (gGeo) out.genderConf = (appr.genderConfPx || 0) * 0.75;
       }
       out.engine = geo ? "landmark" : "pixels";
-      out.segmented = !!seg;
       return out;
-    }
-
-    /* 25차: 업로드 사진을 512 정사각 캔버스로 한 번 정규화한다.
-       같은 사진도 해상도에 따라 MobileNet top-1과 색 표본이 달라지던 문제(c5 검은 고양이 등)를 없앤다. */
-    function sdPetNormalize(img) {
-      const S = 512;
-      const cv = document.createElement("canvas");
-      cv.width = S; cv.height = S;
-      const g = cv.getContext("2d", { willReadFrequently: true });
-      const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
-      const side = Math.min(iw, ih);
-      const sx = Math.max(0, (iw - side) / 2), sy = Math.max(0, (ih - side) * 0.36);
-      g.imageSmoothingEnabled = true;
-      g.imageSmoothingQuality = "high";
-      g.drawImage(img, sx, sy, side, side, 0, 0, S, S);
-      return cv;
-    }
-
-    // AI(MobileNet)에는 자르지 않은 512px 이하 입력을 준다 (정사각 크롭은 주둥이·꼬리를 잘라 오히려 오답)
-    function sdPetAiInput(img) {
-      const M = 512;
-      const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
-      const k = Math.min(1, M / Math.max(iw, ih));
-      const cv = document.createElement("canvas");
-      cv.width = Math.max(1, Math.round(iw * k));
-      cv.height = Math.max(1, Math.round(ih * k));
-      const g = cv.getContext("2d");
-      g.imageSmoothingEnabled = true;
-      g.imageSmoothingQuality = "high";
-      g.drawImage(img, 0, 0, cv.width, cv.height);
-      return cv;
     }
 
     function sdAnalyzePet(img) {
@@ -6565,8 +6038,6 @@
       if (!bgList.length) bgList.push([255, 255, 255]);
       const isBg = (r, g2, b) => bgList.some(c => Math.abs(r - c[0]) + Math.abs(g2 - c[1]) + Math.abs(b - c[2]) < 42);
       // 가운데 타원(얼굴·몸) 안에서 배경색을 뺀 나머지 색을 모은다
-      /* 26차: 얼굴/몸 중심 박스로 좁혔다 — 타원 가장자리의 잔디·바닥·배경이
-         대표 덩어리로 올라오지 않게 한다(검은 고양이가 배경 회색으로 잡히던 문제). */
       const cx = S / 2, cy = S * 0.52;
       const buckets = new Map();
       let total = 0;
@@ -6575,7 +6046,7 @@
       let edgeSum = 0, edgeN = 0;
       for (let y = 0; y < S; y++) {
         for (let x = 0; x < S; x++) {
-          const dx = (x - cx) / (S * 0.27), dy = (y - cy) / (S * 0.33);
+          const dx = (x - cx) / (S * 0.32), dy = (y - cy) / (S * 0.38);
           if (dx * dx + dy * dy > 1) continue;
           const p = at(x, y);
           if (isBg(p[0], p[1], p[2])) continue;
@@ -6588,8 +6059,7 @@
           lumas.push(l2);
           // 머리 영역(사진 위쪽 가운데)은 바닥·몸 그늘·가슴 흰털이 섞이지 않아 '털 대표색'에 가장 좋다
           const hx = (x - S * 0.5) / (S * 0.20), hy = (y - S * 0.36) / (S * 0.17);
-          const dxc = (x - S * 0.5) / (S * 0.22), dyc = (y - S * 0.50) / (S * 0.26);
-          pxList.push({ l: l2, r: p[0], g: p[1], b: p[2], x: x, y: y, w: Math.exp(-(dxc * dxc + dyc * dyc) * 1.1), head: (hx * hx + hy * hy) <= 1 });
+          pxList.push({ l: l2, r: p[0], g: p[1], b: p[2], head: (hx * hx + hy * hy) <= 1 });
           if (x + 1 < S) {
             const q = at(x + 1, y);
             if (!isBg(q[0], q[1], q[2])) {
@@ -6603,103 +6073,57 @@
       if (!list.length || total < 40) {
         return { coat: "#f0dcc0", coatDark: "#cdb08c", coatHi: "#fff4e0", ear: "#c9a882", nose: "#3b2820", pattern: "solid", detected: false };
       }
-      /* ---------- 털색 k-means 3클러스터 (25차) ----------
-         예전 '밝은 쪽 60~90퍼센타일' 평균은 배경·바닥·하이라이트를 털색으로 끌어왔다
-         (검은 고양이가 회색, 잔디 위 코기가 연두). 이제 타원 안 픽셀을 색으로 3덩어리로
-         나눠 가장 큰 덩어리를 털색으로 쓰고, 덩어리 비율로 무늬(삼색·투톤)를 판단한다. */
-      const sample = [];
-      for (let i = 0; i < pxList.length; i += Math.max(1, Math.floor(pxList.length / 1200))) sample.push(pxList[i]);
-      const K = 3;
-      let cents = [];
-      for (let i = 0; i < K; i++) {
-        const q = list[Math.min(list.length - 1, i)] || list[0];
-        cents.push([q.r / q.n, q.g / q.n, q.b / q.n]);
-      }
-      // 무채색(흰 배경·회색 바닥)이 1순위면 색기 있는 통을 하나 센터로 넣는다
-      if (list.length > 1) {
-        const satOf = (v) => { const rr = v.r / v.n, gg = v.g / v.n, bb = v.b / v.n; const mx = Math.max(rr, gg, bb), mn = Math.min(rr, gg, bb); return mx ? (mx - mn) / mx : 0; };
-        if (satOf(list[0]) < 0.12) {
-          for (let i = 1; i < Math.min(list.length, 6); i++) {
-            if (satOf(list[i]) > 0.22 && list[i].n >= total * 0.12) { const q = list[i]; cents[0] = [q.r / q.n, q.g / q.n, q.b / q.n]; break; }
-          }
+      const satOf = (v) => {
+        const rr = v.r / v.n, gg = v.g / v.n, bb = v.b / v.n;
+        const mx3 = Math.max(rr, gg, bb), mn3 = Math.min(rr, gg, bb);
+        return mx3 ? (mx3 - mn3) / mx3 : 0;
+      };
+      // 가장 넓은 색이 거의 무채색(흰 가슴털·밝은 배경)이면, 그보다 작아도 색기 있는 털색을 대표색으로 쓴다.
+      // (오렌지 강아지를 흰 배경에서 찍어도 흰 털로 읽히지 않게)
+      let mainIdx = 0;
+      if (satOf(list[0]) < 0.12) {
+        for (let i = 1; i < Math.min(list.length, 6); i++) {
+          if (list[i].n >= total * 0.22 && satOf(list[i]) > 0.24) { mainIdx = i; break; }
         }
       }
-      const assign = new Array(sample.length).fill(0);
-      for (let it = 0; it < 7; it++) {
-        const acc = cents.map(() => [0, 0, 0, 0]);
-        for (let i = 0; i < sample.length; i++) {
-          const p = sample[i];
-          let bi = 0, bd = Infinity;
-          for (let c = 0; c < cents.length; c++) {
-            const d = (p.r - cents[c][0]) ** 2 + (p.g - cents[c][1]) ** 2 + (p.b - cents[c][2]) ** 2;
-            if (d < bd) { bd = d; bi = c; }
-          }
-          assign[i] = bi;
-          const a = acc[bi]; a[0] += p.r; a[1] += p.g; a[2] += p.b; a[3]++;
-        }
-        for (let c = 0; c < cents.length; c++) {
-          if (acc[c][3] >= 20) cents[c] = [acc[c][0] / acc[c][3], acc[c][1] / acc[c][3], acc[c][2] / acc[c][3]];
-        }
-      }
-      const share = cents.map(() => 0), wshare = cents.map(() => 0), wmean = cents.map(() => 0);
-      let wsum = 0;
-      for (let i = 0; i < sample.length; i++) { const w = sample[i].w || 1; share[assign[i]]++; wshare[assign[i]] += w; wmean[assign[i]] += w; wsum += w; }
-      const clusters = cents.map((c, i) => {
-        const mx = Math.max(c[0], c[1], c[2]), mn = Math.min(c[0], c[1], c[2]);
-        return { rgb: c, hex: sdToHex(c[0], c[1], c[2]), n: share[i], share: sample.length ? share[i] / sample.length : 0,
-          wshare: wsum ? wshare[i] / wsum : 0,
-          wmean: share[i] ? wmean[i] / share[i] : 0,
-          lum: sdLuma(c[0], c[1], c[2]), sat: mx ? (mx - mn) / mx : 0, hue: sdHueOf(c[0], c[1], c[2]), idx: i };
-      }).sort((a, b) => b.wshare - a.wshare);
-      /* 대표 털색(26차): 가운데 무게중심 가중을 빼고 **가장 큰 덩어리**를 대표색으로 고정한 뒤
-         밝기만 보정한다 — 가운데 가중이 남아 배경(잔디·바닥) 덩어리로 대표색이 뒤집히던 문제를 막는다. */
-      let main = clusters.slice().sort((a, b2) => b2.share - a.share)[0];   // 가장 큰 덩어리
-      if (main.lum < 100) {
-        const brighter = clusters.find(c => c.wshare >= 0.16 && c.lum >= 135);
-        if (brighter && main.lum < 80) main = brighter;   // 그늘 덩어리를 털색으로 쓰지 않는다
-      }
-      if (main.sat < 0.10 && main.lum > 185) {
-        const colored = clusters.find(c => c.wshare >= 0.16 && c.sat >= 0.20 && c.lum > 60);
-        if (colored) main = colored;
-      }
-      const mainPx = sample.filter((p, i) => assign[i] === main.idx);
-      // 중앙값 기준 ±15% 띠의 평균 (하이라이트·그늘을 함께 덜어 낸다)
-      const lumT = main.lum;
-      const band = mainPx.filter(p => p.l >= lumT * 0.85 && p.l <= lumT * 1.15);
-      const srcBand = band.length >= 25 ? band : mainPx.filter(p => p.l >= lumT * 0.75 && p.l <= lumT * 1.25);
-      const bs = srcBand.length ? srcBand : pxList;
-      const mr = bs.reduce((a, v) => a + v.r, 0) / bs.length;
-      const mg = bs.reduce((a, v) => a + v.g, 0) / bs.length;
-      const mb = bs.reduce((a, v) => a + v.b, 0) / bs.length;
-      let coatLum = sdLuma(mr, mg, mb);
+      // 털 대표색 = 배경을 뺀 털 픽셀 중 '밝은 쪽(60~90퍼센타일)'의 평균.
+      // 가장 많은 색 한 통을 쓰면 그늘이나 바닥 한 조각이 대표색이 되어
+      // 코기·골든리트리버가 '초코', 회색 러시안블루가 '검정'으로 어둡게 나왔다.
+      const pickBand = (arr) => {
+        const src = (arr.length >= 40 ? arr : pxList).slice().sort((a, b2) => a.l - b2.l);
+        const i0 = Math.floor(src.length * 0.60), i1 = Math.max(i0 + 1, Math.floor(src.length * 0.90));
+        const sel = src.slice(i0, i1);
+        const n = sel.length || 1;
+        return [sel.reduce((a2, v) => a2 + v.r, 0) / n, sel.reduce((a2, v) => a2 + v.g, 0) / n, sel.reduce((a2, v) => a2 + v.b, 0) / n];
+      };
+      const coatRgb = pickBand(pxList);
+      const mr = coatRgb[0], mg = coatRgb[1], mb = coatRgb[2];
+      // 검은 반려동물도 SD 캐릭터로는 형태가 보이게 살짝 밝힌다
+      const coatLum = sdLuma(mr, mg, mb);
       let coatHex = coatLum < 95
-        ? sdMixHex(sdToHex(mr, mg, mb), "#d9c6ae", 0.34)   // 검은 반려동물도 형태가 보이게 살짝 밝힘
+        ? sdMixHex(sdToHex(mr, mg, mb), "#d9c6ae", 0.34)
         : sdToHex(mr, mg, mb);
-      // 무늬(26차): k-means 덩어리 3개는 단색 털에서도 생긴다(비율 ≈ 1/3씩).
-      //   '대표색과 의미 있게 다른 밝기/색' + '충분한 비율'일 때만 투톤으로 본다.
-      let second = null, secondRatio = 0, pattern = "solid";
-      const cdist = (a, b2) => Math.abs(a.rgb[0] - b2.rgb[0]) + Math.abs(a.rgb[1] - b2.rgb[1]) + Math.abs(a.rgb[2] - b2.rgb[2]);
-      const others = clusters.filter(c => c.idx !== main.idx && c.share >= 0.22 && cdist(c, main) >= 60);
-      const strong = others.filter(c => Math.abs(c.lum - main.lum) >= 75);
-      if (strong.length) {
-        // 삼색: 대표색과 다른 덩어리가 둘 이상이고, 흰·검정·주황이 모두 있을 때
-        const oa = strong[0];
-        const white = clusters.some(c => c.lum >= 190 && c.sat <= 0.18 && c.share >= 0.14);
-        const darkC = clusters.some(c => c.lum <= 85 && c.share >= 0.14);
-        const orange = clusters.some(c => c.sat >= 0.30 && c.lum >= 70 && c.share >= 0.14);
-        const twoTone = strong.length >= 2 && cdist(strong[0], strong[1]) >= 60;
-        pattern = (white && darkC && orange && (twoTone || cdist(oa, main) >= 130)) ? "calico" : "bicolor";
-        second = oa.hex; secondRatio = oa.share;
+      let second = null, secondRatio = 0;
+      for (let i = 0; i < list.length; i++) {
+        if (i === mainIdx) continue;
+        const nr = list[i].r / list[i].n, ng = list[i].g / list[i].n, nb = list[i].b / list[i].n;
+        const dist = Math.abs(nr - mr) + Math.abs(ng - mg) + Math.abs(nb - mb);
+        if (dist > 70 && list[i].n > total * 0.14) { second = sdToHex(nr, ng, nb); secondRatio = list[i].n / total; break; }
       }
-      // 털 분포 통계: 밝기·채도·대비·흰/검 비율
+      // 털 분포 통계: 밝기·채도·대비·흰/검 비율 → 견종 추정을 정교하게
       lumas.sort((a, b) => a - b);
       const pct = q => lumas[Math.min(lumas.length - 1, Math.max(0, Math.round((lumas.length - 1) * q)))];
-      let sumL = 0;
-      let whiteN = 0, darkN = 0, midN = 0;
+      let whiteN = 0, darkN = 0, midN = 0, sumL = 0;
       lumas.forEach(l => { sumL += l; if (l > 208) whiteN++; else if (l < 92) darkN++; else if (l < 168) midN++; });
       const mx2 = Math.max(mr, mg, mb), mn2 = Math.min(mr, mg, mb);
       const coatSat = mx2 ? (mx2 - mn2) / mx2 : 0;
-      const coatHue = sdHueOf(mr, mg, mb);
+      let coatHue = 0;
+      if (mx2 !== mn2) {
+        if (mx2 === mr) coatHue = 60 * (((mg - mb) / (mx2 - mn2)) % 6);
+        else if (mx2 === mg) coatHue = 60 * (((mb - mr) / (mx2 - mn2)) + 2);
+        else coatHue = 60 * (((mr - mg) / (mx2 - mn2)) + 4);
+        if (coatHue < 0) coatHue += 360;
+      }
       const dark = coatLum < 70;
       // 무늬(줄무늬·점) 세기: 이웃 픽셀 밝기 차의 평균. 러시안블루처럼 고른 털은 작고, 태비는 크다.
       const edge = edgeN ? edgeSum / edgeN : 0;
@@ -6709,7 +6133,7 @@
         coatHi: sdShade(coatHex, dark ? 34 : 22),
         ear: second || sdShade(coatHex, dark ? 22 : -18),
         nose: dark ? "#151515" : "#3b2820",
-        pattern: pattern,
+        pattern: second ? "bicolor" : "solid",
         secondHex: second,
         secondRatio: +secondRatio.toFixed(3),
         coatLum: +coatLum.toFixed(1),
@@ -6721,7 +6145,6 @@
         whiteRatio: +(whiteN / Math.max(1, lumas.length)).toFixed(3),
         darkRatio: +(darkN / Math.max(1, lumas.length)).toFixed(3),
         midRatio: +(midN / Math.max(1, lumas.length)).toFixed(3),
-        clusters: clusters.map(c => ({ hex: c.hex, share: +c.share.toFixed(2), lum: Math.round(c.lum), sat: +c.sat.toFixed(2) })),
         shape: (() => { try { const g = sdPetKindGuess(img); return g && g.feats ? g.feats : null; } catch (_) { return null; } })(),
         detected: true
       };
@@ -7732,49 +7155,6 @@
       return hit ? hit.label : "";
     }
 
-    /* 사진 속 머리카락 색 → 16색 팔레트 (25차)
-       조명이 어두우면 모든 머리가 '흑발'로, 탈색·회색은 '금발'로 튀던 문제를
-       채도·색조·명도를 함께 보고 가른다. 회색·은발은 채도가 거의 0인 것을 이용한다. */
-    function sdHueOf(r, g, b) {
-      const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-      if (mx === mn) return 0;
-      let hue;
-      if (mx === r) hue = 60 * (((g - b) / (mx - mn)) % 6);
-      else if (mx === g) hue = 60 * (((b - r) / (mx - mn)) + 2);
-      else hue = 60 * (((r - g) / (mx - mn)) + 4);
-      return hue < 0 ? hue + 360 : hue;
-    }
-
-    function sdHairPaletteFromRgb(r, g, b) {
-      const L = sdLuma(r, g, b);
-      const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-      const sat = mx ? (mx - mn) / mx : 0;
-      let hue = 0;
-      if (mx !== mn) {
-        if (mx === r) hue = 60 * (((g - b) / (mx - mn)) % 6);
-        else if (mx === g) hue = 60 * (((b - r) / (mx - mn)) + 2);
-        else hue = 60 * (((r - g) / (mx - mn)) + 4);
-        if (hue < 0) hue += 360;
-      }
-      if (sat > 0.34 && (hue >= 340 || hue <= 14)) return L < 112 ? "#6a2536" : "#8c3b28";   // 와인·적갈색
-      if (sat < 0.10 && L >= 120) return L >= 185 ? "#dcdcdf" : "#8d8d96";                 // 은발·애쉬그레이
-      let best = SD_PART_HAIR_COLORS[0].hex, bd = Infinity;
-      SD_PART_HAIR_COLORS.forEach(c => {
-        const q = sdHexRgb(c.hex);
-        const ql = sdLuma(q[0], q[1], q[2]);
-        const qmx = Math.max(q[0], q[1], q[2]), qmn = Math.min(q[0], q[1], q[2]);
-        const qsat = qmx ? (qmx - qmn) / qmx : 0;
-        let d = Math.abs(ql - L) + Math.abs(qsat - sat) * 80;
-        if (sat < 0.16) d += qsat * 160;          // 회색빛 사진·회색 머리는 무채색 팔레트로
-        d += Math.abs((q[0] - q[2]) - (r - b)) * 0.35;
-        // 색조(HSV hue) 차이를 크게 벌점 — 밝은 웜브라운(20°)이 와인(340°)으로 튀던 문제
-        const qh = sdHueOf(q[0], q[1], q[2]), dh = Math.abs(qh - hue);
-        d += Math.min(dh, 360 - dh) * 0.9;
-        if (d < bd) { bd = d; best = c.hex; }
-      });
-      return best;
-    }
-
     function sdNearestPalette(hex, list) {
       const p = sdHexRgb(hex);
       let best = list[0], bd = Infinity;
@@ -7801,20 +7181,9 @@
       // 머리색: 사진 머리색 → 팔레트 중 가장 가까운 색
       if (src.hair) p.hairColor = sdNearestPalette(src.hair, SD_PART_HAIR_COLORS);
 
-      /* 머리 길이 · 앞머리 (25차: 남자도 5종 이상으로 나눈다)
-         예전에는 남자 49종이 dandy/asperm 둘로만 매핑돼 투블럭·버즈컷·버섯컷이 모두 '댄디컷'이었다.
-         앞머리 덮임(bangs)·정수리 볼륨(top)·머리끝 높이(hairEnd)로 나눈다. */
-      const hairTop = (f && f.dbgHair && f.dbgHair.end) ? f.dbgHair.end.top : null;
-      const bangRatio = (f && f.dbgHair && f.dbgHair.end) ? f.dbgHair.end.bangs : (src.bangs ? 0.6 : 0);
+      // 머리 길이 · 앞머리
       if (male) {
-        if (src.style === "long") p.hair = "asperm";
-        else if (src.style === "updo") p.hair = "manbun";
-        else if (src.style === "bob") p.hair = "dandy";
-        else if (src.bangs && bangRatio >= 0.55) p.hair = "twoblock";      // 앞머리를 덮은 투블럭·버섯컷
-        else if (src.bangs && bangRatio >= 0.34) p.hair = "seethrough";    // 시스루 댄디
-        else if (hairTop != null && hairTop >= 0.26) p.hair = "comma";     // 정수리 볼륨 = 쉼표머리
-        else if (hairTop != null && hairTop >= 0.15) p.hair = "dandy";
-        else p.hair = "crop";                                              // 짧은 크롭·버즈컷
+        p.hair = src.style === "long" ? "asperm" : "dandy";
       } else if (src.style === "pony") {
         p.hair = "pony";
       } else if (src.style === "updo") {
@@ -7840,7 +7209,7 @@
       const ba = src.browArch;
       const bd = src.browDown == null ? 0 : src.browDown;
       const bsad = src.browSad == null ? 0 : src.browSad;
-      if (bsad >= 0.018) p.brow = "droopy";   // 25차: 없는 id 'worried' → 실제 파츠 'droopy'
+      if (bsad >= 0.018) p.brow = "worried";
       else if (bd >= 0.45 || (ba != null && ba <= 0.028)) p.brow = "straight";
       else if (ba != null && ba >= 0.075) p.brow = "arch";
       else p.brow = male ? "thick" : "natural";
@@ -7856,7 +7225,7 @@
       // 입: 입술 두께 · 미소 · 좌우 입꼬리 비대칭
       const lf = src.lipFull == null ? 0.10 : src.lipFull;
       const asym = src.smileAsym == null ? 0 : src.smileAsym;
-      if (src.lipShape === "smile" && lf < 0.132) p.mouth = asym >= 0.045 ? "smile" : "soft";   // 25차: 죽은 삼항 수정
+      if (src.lipShape === "smile" && lf < 0.132) p.mouth = asym >= 0.045 ? "smile" : "smile";
       else if (lf >= 0.135) p.mouth = "plump";
       else if (src.lipShape === "soft") p.mouth = "soft";
       else if (src.lipShape === "smile") p.mouth = "smile";
@@ -10146,7 +9515,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261212p26";
+    const SD_PNG_VER = "?v=20261212p24";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -11411,7 +10780,7 @@
       { id: "corgi", label: "웰시코기", src: "pets/pet-corgi.png", size: "medium", note: "큰 귀 · 짧은 다리 숏다리" },
       { id: "jindo", label: "진돗개", src: "pets/pet-jindo.png", size: "large", note: "한국의 충견 · 씩씩한 귀" },
       { id: "samoyed", label: "사모예드", src: "pets/pet-samoyed.png", size: "large", note: "눈처럼 하얀 스피츠 · 복실복실" },
-      { id: "retriever-golden", label: "골든 리트리버", src: "pets/pet-retriever-golden.png", size: "large", note: "골든 리트리버 · 듬직한 대형견" },
+      { id: "retriever-golden", label: "황토 리트리버", src: "pets/pet-retriever-golden.png", size: "large", note: "골든 리트리버 · 듬직한 대형견" },
       { id: "retriever-black", label: "블랙 리트리버", src: "pets/pet-retriever-black.png", size: "large", note: "래브라도 · 윤기나는 검정 털" },
       { id: "cat", label: "고양이", src: "pets/pet-cat.png", size: "small", note: "크림빛 고양이" },
       { id: "cat-calico", label: "삼색이", src: "pets/pet-cat-calico.png", size: "small", note: "삼색 털 · 초록 눈" },
@@ -11745,23 +11114,7 @@
       "dingo": ["dog", "jindo"], "german shepherd": ["dog", ""], "kelpie": ["dog", ""],
       "shepherd": ["dog", ""], "terrier": ["dog", ""], "spaniel": ["dog", ""], "retriever": ["dog", ""],
       "pinscher": ["dog", ""], "mastiff": ["dog", ""], "saluki": ["dog", ""], "setter": ["dog", ""],
-      "pointer": ["dog", ""], "husky": ["dog", "husky"],
-      /* 25차: ImageNet에 있는데 표에 없어 '종류만' 남던 견종들 (한국에서 흔한 순) */
-      "shih-tzu": ["dog", ""], "lhasa": ["dog", ""], "pekinese": ["dog", ""], "papillon": ["dog", "chihuahua"],
-      "toy terrier": ["dog", "chihuahua"], "italian greyhound": ["dog", "chihuahua"], "miniature pinscher": ["dog", "chihuahua"],
-      "west highland white terrier": ["dog", "bichon"], "old english sheepdog": ["dog", "bichon"],
-      "shetland sheepdog": ["dog", "bordercollie"], "dalmatian": ["dog", "bordercollie"],
-      "cairn": ["dog", "yorkie"], "norfolk terrier": ["dog", "yorkie"], "norwich terrier": ["dog", "yorkie"],
-      "silky terrier": ["dog", "yorkie"], "australian terrier": ["dog", "yorkie"],
-      "scotch terrier": ["dog", "schnauzer"], "tibetan terrier": ["dog", "schnauzer"], "affenpinscher": ["dog", "schnauzer"],
-      "english setter": ["dog", "retriever-golden"], "irish setter": ["dog", "retriever-golden"],
-      "gordon setter": ["dog", "retriever-golden"], "vizsla": ["dog", "retriever-golden"], "leonberg": ["dog", "retriever-golden"],
-      "weimaraner": ["dog", "retriever-black"], "rottweiler": ["dog", "retriever-black"], "doberman": ["dog", "retriever-black"],
-      "great dane": ["dog", "retriever-black"], "newfoundland": ["dog", "retriever-black"], "greater swiss mountain dog": ["dog", "retriever-black"],
-      "brittany spaniel": ["dog", "cocker"], "sussex spaniel": ["dog", "cocker"], "clumber": ["dog", "cocker"], "irish water spaniel": ["dog", "cocker"],
-      "chow": ["dog", ""], "keeshond": ["dog", "pomeranian"], "basenji": ["dog", "shiba"], "dingo": ["dog", "jindo"],
-      "saluki": ["dog", ""], "afghan hound": ["dog", ""], "borzoi": ["dog", ""], "whippet": ["dog", ""],
-      "komondor": ["dog", ""], "briard": ["dog", ""], "bouvier": ["dog", ""], "mexican hairless": ["dog", ""]
+      "pointer": ["dog", ""], "husky": ["dog", "husky"]
     };
     let sdPetVisionPromise = null;
     function sdLoadScriptOnce(src) {
@@ -11814,39 +11167,6 @@
         return { kind: hit[0], breed: hit[1] || "", label: preds[i].className, prob: +prob.toFixed(2) };
       }
       return null;
-    }
-
-    /* ---------- 강아지/고양이 '종' 판별 보조 (COCO-SSD, CDN) ----------
-       25차: MobileNet 의 ImageNet 라벨은 고양이 사진을 개 품종으로 읽는 일이 잦았다
-       (삼색 고양이 → Cardigan Welsh corgi 0.12). COCO-SSD 는 cat/dog 두 클래스만
-       배우므로 '종'만은 훨씬 믿을 만하다. 품종은 MobileNet 이 계속 맡는다. */
-    let sdCocoPromise = null;
-    function sdLoadCoco() {
-      if (sdCocoPromise) return sdCocoPromise;
-      sdCocoPromise = (async () => {
-        await sdLoadScriptOnce("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js");
-        await sdLoadScriptOnce("https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js");
-        if (!window.cocoSsd) throw new Error("coco-ssd missing");
-        return await window.cocoSsd.load({ base: "lite_mobilenet_v2" });
-      })().catch(err => {
-        try { console.warn("[pet] 종 판별 보조 모델을 불러오지 못했습니다:", String(err && err.message || err)); } catch (_) {}
-        sdCocoPromise = null;
-        return null;
-      });
-      return sdCocoPromise;
-    }
-    async function sdPetCoco(img) {
-      const model = await sdTimeout(sdLoadCoco(), 25000);
-      if (!model) return null;
-      let dets = null;
-      try { dets = await sdTimeout(model.detect(img, 8, 0.20), 12000); } catch (_) { return null; }
-      if (!Array.isArray(dets)) return null;
-      let best = null;
-      dets.forEach(d => {
-        if (d.class !== "cat" && d.class !== "dog") return;
-        if (!best || d.score > best.score) best = { kind: d.class, score: d.score, bbox: d.bbox };
-      });
-      return best;
     }
 
     /* ---------- 강아지 / 고양이 자동 구분 ----------
@@ -12025,13 +11345,7 @@
       const whiteRatio = ff.whiteRatio != null ? ff.whiteRatio : 0;
       // 흰·크림을 가장 먼저 본다. 예전에는 '따뜻한 색' 분기가 먼저라
       // 흰 말티즈(coatLum 156·sat 0.165)가 노란 치즈색으로 칠해졌다.
-      // 25차: 흰 털을 '크림'으로 칠하던 문제 → 흰색 단계 추가. 검은 털은 명도·덩어리 비율로.
-      const cl = ff.clusters || [];
-      const darkShare = cl.filter(c => c.share >= 0.25 && c.lum < 95).reduce((a, c) => a + c.share, 0);
-      const whiteShare = cl.filter(c => c.share >= 0.25 && c.lum > 205 && c.sat < 0.12).reduce((a, c) => a + c.share, 0);
-      if (lum < 82 || (darkShare >= 0.45 && lum < 125)) return "black";
-      if (lum > 200 && sat < 0.13) return "white";
-      if (whiteShare >= 0.35) return "white";
+      if (lum < 88) return "black";
       if (sat < 0.20 && lum > 150) return "cream";
       if (whiteRatio > 0.20 && sat < 0.24 && lum > 138) return "cream";
       if (lum < 128 && sat > 0.30 && warm) return "choco";
@@ -12074,15 +11388,14 @@
          이제 견종은 '고양이'까지만 AI에서 받고, 묘종은 털색·채도·무늬(이웃 밝기 차)로 고른다. */
       if (ff.kind === "cat") {
         const edge = ff.edge != null ? ff.edge : 6;
-        // 25차: 순서를 '무늬 → 흰/검 → 회색 → 태비'로. 삼색을 턱시도·고등어로 먼저 먹던 문제 수정.
-        if (ff.pattern === "calico") return out("cat-calico", "흰·검정·주황이 섞인 삼색 털");
-        if (lum > 205 && sat < 0.13) return out("cat-white", "새하얀 털");
+        if (lum > 205 && sat < 0.12) return out("cat-white", "새하얀 털");
         if (lum < 86 && sat < 0.30) return out("cat-black", "까만 털");
         // 밝은 가슴·발 + 어두운 몸 = 턱시도
-        if (dark >= 0.16 && white >= 0.18) return out("cat-tuxedo", "검정 털에 하얀 가슴·발");
-        if (ff.pattern === "bicolor" && sat > 0.18 && secondRatio > 0.18 && white > 0.14) return out("cat-calico", "여러 색이 얼룩진 삼색 털");
-        // 은빛·청회색 단모 (러시안블루): 채도가 아주 낮고 무늬가 고르다
-        if (sat < 0.13 && lum >= 95 && lum <= 205 && contrast < 95) return out("cat-russian", "은빛 청회색 고른 털");
+        if (dark > 0.30 && white > 0.10) return out("cat-tuxedo", "검정 털에 하얀 가슴·발");
+        // 세 가지 색이 섞인 삼색이
+        if ((ff.pattern === "bicolor" && sat > 0.18 && secondRatio > 0.18 && white > 0.14)) return out("cat-calico", "여러 색이 얼룩진 삼색 털");
+        // 은빛·청회색 단모 (러시안블루): 채도가 낮고 무늬가 고르다
+        if (sat < 0.17 && lum >= 90 && lum <= 200) return out("cat-russian", "은빛 청회색 고른 털");
         // 주황·치즈 계열 (치즈태비)
         if (warm && sat >= 0.26 && lum >= 105) return out("cat-tabby", "치즈빛 바탕에 진한 줄무늬");
         // 회색·갈색 줄무니 (고등어태비)
@@ -12150,7 +11463,6 @@
        기본(basic)은 스프라이트 원래 색 그대로 → 예전 저장값과 똑같이 보인다. */
     const PET_TONES = [
       { id: "basic", label: "원래 색", note: "견종 스프라이트 그대로" },
-      { id: "white", label: "화이트", note: "새하얀 털", hex: "#f7f3ec" },
       { id: "cream", label: "크림", note: "아이보리·크림빛", hex: "#f6e4c6" },
       { id: "gold", label: "골든", note: "골드·살구빛", hex: "#e3b06a" },
       { id: "choco", label: "초코", note: "진한 초콜릿", hex: "#8a5433" },
@@ -12928,9 +12240,8 @@
         const img = new Image();
         img.onload = async () => {
           const noteEl = document.getElementById("pet-breed-desc");
-          const pimg = sdPetNormalize(img);   // 25차: 512 정사각 정규화 (해상도 무관)
           try {
-            draftAvatar.petSd = sdAnalyzePet(pimg);
+            draftAvatar.petSd = sdAnalyzePet(img);
             draftAvatar.petSd.kind = draftAvatar.petKind || "dog";
             draftAvatar.petGrid = null;
           } catch (err) {
@@ -12956,30 +12267,12 @@
           // 2) AI 품종 판별 (사진은 AI가 훨씬 정확하다 — 결과가 오면 교체)
           if (noteEl) noteEl.innerHTML = "<b>🔍 사진 속 아이를 AI로 확인하는 중…</b><br /><span style='color:#7b8a7c;'>털색으로 먼저 그려 두었어요</span>";
           let vis = null;
-          const aiImg = sdPetAiInput(img);
-          try { vis = await sdPetVision(aiImg); } catch (_) { vis = null; }
-          let coco = null;
-          try { coco = await sdPetCoco(img); } catch (_) { coco = null; }   // COCO 는 canvas 입력을 못 받는다
-          if (!vis && coco && coco.score >= 0.55) {
-            // MobileNet 이 아무 품종도 못 맞히면 COCO 의 종 판정만으로 시작한다 (품종은 털색으로)
-            vis = { kind: coco.kind, breed: "", label: "COCO " + coco.kind + " " + Math.round(coco.score * 100) + "%", prob: 0.5 };
-          }
+          try { vis = await sdPetVision(img); } catch (_) { vis = null; }
           if (vis) {
-            /* 품종 신뢰도가 낮으면(0.5 미만) COCO-SSD 의 cat/dog 판정을 우선한다.
-               (MobileNet 이 고양이를 Welsh corgi 로 읽는 경우를 잡는다) */
-            if (coco && coco.score >= 0.60 && (vis.prob || 0) < 0.50 && coco.kind !== vis.kind) {
-              vis = Object.assign({}, vis, { kind: coco.kind, breed: "", label: vis.label + " · COCO " + coco.kind + " " + Math.round(coco.score * 100) + "%" });
-            }
             const kindChanged = vis.kind !== draftAvatar.petKind;
             setPetKind(vis.kind);
             draftAvatar.petSd.kind = vis.kind;
-            // 25차: 종(kind)과 견종 접두사가 어긋나면(고양이 + dog 품종) 채택하지 않는다
-            const breedFitsKind = vis.breed && (vis.kind === "cat" ? String(vis.breed).indexOf("cat") === 0 : String(vis.breed).indexOf("cat") !== 0);
-            const colorCat = vis.kind === "cat" ? petBreedGuess(Object.assign({}, draftAvatar.petSd, { kind: "cat" })) : null;
-            const coatDecisive = colorCat && draftAvatar.petSd && (draftAvatar.petSd.pattern === "calico"
-              || (draftAvatar.petSd.darkRatio || 0) > 0.45 || (draftAvatar.petSd.whiteRatio || 0) > 0.55);
-            if (vis.kind === "cat" && colorCat && coatDecisive) draftAvatar.petBreed = colorCat.id;
-            else if (breedFitsKind) draftAvatar.petBreed = vis.breed;
+            if (vis.breed) draftAvatar.petBreed = vis.breed;
             else {
               // AI가 '고양이'까지만 알려 주면(예: Egyptian cat) 묘종·견종은 털색·무늬로 고른다
               const re = petBreedGuess(Object.assign({}, draftAvatar.petSd, { kind: vis.kind }));
@@ -12997,7 +12290,7 @@
             }
           } else {
             // 3) AI를 못 쓸 때만 실루엣으로 강아지/고양이를 보정 (확실할 때만)
-            const shapeGuess = sdPetKindGuess(pimg);
+            const shapeGuess = sdPetKindGuess(img);
             if (shapeGuess.conf >= 0.66 && shapeGuess.kind !== draftAvatar.petKind) {
               setPetKind(shapeGuess.kind);
               draftAvatar.petSd.kind = shapeGuess.kind;
@@ -13108,8 +12401,7 @@
             if (f.hair) draftAvatar.hairColor = f.hair;
             // 성별은 사용자가 직접 고른 적이 없을 때만 셀카 판정으로 바꾼다 (직접 고르면 존중)
             if (f.gender && f.gender !== draftAvatar.gender) {
-              const agree = f.dbgGeoGender && f.dbgGeoGender === f.gender;
-              const need = draftAvatar.genderTouched ? 0.78 : (agree ? 0.20 : 0.35);
+              const need = draftAvatar.genderTouched ? 0.78 : 0.55;
               if ((f.genderConf || 0) >= need) {
                 draftAvatar.gender = f.gender;
                 const outfits = f.gender === "male" ? MALE_OUTFITS : FEMALE_OUTFITS;
