@@ -2559,12 +2559,9 @@
       { id: "f-blackdress", label: "🖤 블랙 미디원피스", src: "guest-f-blackdress.png" },
       { id: "f-cardigan", label: "🧶 가디건·스커트", src: "guest-f-cardigan.png" },
       { id: "f-shirt", label: "👔 셔츠·네이비 슬랙스", src: "guest-f-shirt.png" },
-      { id: "f-knit", label: "🤍 니트·새틴스커트", src: "guest-f-knit.png" },
       { id: "f-charcoal", label: "🩶 차콜 수트 셋업", src: "guest-f-charcoal.png" },
-      /* 16차 신규: 하객룩 4종 (아이보리·세이지·라벤더 — 결혼식 하객 톤) */
-      { id: "f-boucle", label: "🤍 아이보리 트위드", src: "guest-f-boucle.png" },
+      /* 16차 신규: 하객룩 (세이지·라벤더 — 아이보리/화이트 제외) */
       { id: "f-pleats", label: "🌿 셔링·플리츠", src: "guest-f-pleats.png" },
-      { id: "f-creamset", label: "🤍 테일러드 셋업", src: "guest-f-creamset.png" },
       { id: "f-longdress", label: "💜 라벤더 롱원피스", src: "guest-f-longdress.png" }
     ];
     const MALE_OUTFITS = [
@@ -2585,7 +2582,7 @@
       { id: "m-moden", label: "🖤 모던 차콜 셋업", src: "guest-m-moden.png" }
     ];
     // Cache-buster for the guest sprite PNGs (GitHub Pages caches PNGs for 10 min)
-    const SPRITE_VER = "?v=20261211_outfits16";
+    const SPRITE_VER = "?v=20261211_outfits17";
     const GUEST_SPRITES = {};
     [...FEMALE_OUTFITS, ...MALE_OUTFITS].forEach(o => {
       const im = new Image();
@@ -6946,23 +6943,11 @@
       { id: "flower", label: "꽃 머리핀" },
       { id: "headband", label: "진주 머리띠" },
       { id: "band", label: "심플 머리띠" },
-      { id: "beret", label: "베레모" },
       { id: "earring", label: "진주 귀걸이" },
-      /* 15차 신규: 하객용 일상 소품 */
-      { id: "beanie", label: "니트 비니" },
-      { id: "cap", label: "볼캡" },
       { id: "pearlpin", label: "진주 머리핀" }
     ];
-    /* ---------- 🙂 얼굴형 5종 (윤곽 파츠) ----------
-       헤어·눈·피부 톤은 그대로 두고 얼굴 '테두리'만 바꾼다.
-       수치는 헤드 캔버스(72x100) 기준 hw=22 · chinY=61 에서의 오프셋/비율. */
-    const SD_PART_FACES = [
-      { id: "oval", label: "기본(계란형)", note: "부드러운 계란형" },
-      { id: "round", label: "둥근형", note: "짧고 동그란 윤곽" },
-      { id: "slender", label: "갸름한 V라인", note: "길고 뾰족한 턱" },
-      { id: "angular", label: "각진형", note: "또렷한 사각 턱" },
-      { id: "chubby", label: "통통한 볼", note: "볼살 가득한 윤곽" }
-    ];
+    /* ---------- 🙂 얼굴형 (원화 기본 둥근 SD 턱선 유지; 턱선 슬라이스 패치는 어색해 비활성) ---------- */
+    const SD_PART_FACES = [];
     const SD_FACE_SHAPES = {
       oval:    { cheek: 0.00, cheekY: 13.5, c2: 0.99, jawY0: 12.0, jaw: 0.47, jawY: 2.4, chin: 0.22, chinDrop: 1.40, shift: 0.0, earOut: 0.0, sideOut: 0.0, blushOut: 0.0, blushR: 1.00, chinR: 1.00 },
       round:   { cheek: 2.20, cheekY: 15.0, n: 1.85, chinDrop: 0.80, shift: -2.0, earOut: 1.20, sideOut: 1.30, blushOut: 1.00, blushR: 1.05, chinR: 1.06 },
@@ -9398,7 +9383,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261211p15b";
+    const SD_PNG_VER = "?v=20261211p17c";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -10147,10 +10132,6 @@
         return parts.eyeColor ? sdIrisTinted(f2, parts.eyeColor, gender) : f2;
       };
       if (eyeP) put(eyePart(eyeP));
-      /* 13차: 얼굴형 파츠(아래얼굴 윤곽) — 눈 파츠의 턱·볼 위에 얹는다.
-         파츠는 눈 아래(이음선)부터만 칠해지고 목은 원화 픽셀 그대로라 이음선이 보이지 않는다. */
-      const faceShapeP = pick("face", faceShapeId);
-      if (faceShapeP) put(facePart(faceShapeP));
       if (mouthP) put(mouthPart(mouthP));
       if (noseP) put(facePart(noseP));
       // 12차: 눈썹은 '투명 알파 매트'(눈썹 픽셀만 담김) → 피부톤 착색 없이 헤어 컬러로만 착색한다
@@ -11695,12 +11676,19 @@
         });
 
         // ---------- 얼굴형 (SD_PART_FACES 가 비어 있으면 숨김) ----------
-        sdSlotBar(document.getElementById("face-chips"), {
-          key: "face", label: "얼굴형",
-          items: SD_PART_FACES.map(f2 => ({ id: f2.id, label: f2.label, note: f2.note })),
-          current: () => parts.faceShape || "oval",
-          onPick: (id) => setPart("faceShape", id)
-        });
+        const faceChipsEl = document.getElementById("face-chips");
+        if (SD_PART_FACES.length) {
+          faceChipsEl.style.display = "";
+          sdSlotBar(faceChipsEl, {
+            key: "face", label: "얼굴형",
+            items: SD_PART_FACES.map(f2 => ({ id: f2.id, label: f2.label, note: f2.note })),
+            current: () => parts.faceShape || "oval",
+            onPick: (id) => setPart("faceShape", id)
+          });
+        } else if (faceChipsEl) {
+          faceChipsEl.innerHTML = "";
+          faceChipsEl.style.display = "none";
+        }
 
         // ---------- 헤어 스타일 ----------
         const hairList = SD_PART_HAIRS[isFemale ? "female" : "male"];
