@@ -1998,7 +1998,7 @@
       </div>
       <div class="modal-body">
         <div class="album-stage">
-          <img src="couple-happy-sprite.png?v=20261210d" alt="동진과 선경" />
+          <img src="couple-happy-sprite.png?v=20261211e" alt="동진과 선경" />
         </div>
         <div class="album-cover-label">🤍 우리의 가장 빛나는 순간 🤍</div>
         <div class="album-note">추억 사진들이 곧 업데이트될 예정이에요 🤍</div>
@@ -2008,7 +2008,7 @@
             🐾 버찌와 함께
           </div>
           <div class="album-card">
-            <img src="couple-sprite.png?v=20261210d" alt="동진과 선경" />
+            <img src="couple-sprite.png?v=20261211e" alt="동진과 선경" />
             💍 우리 둘의 하루
           </div>
           <div class="album-card">
@@ -3066,12 +3066,12 @@
     const coupleImg = new Image();
     let coupleLoaded = false;
     coupleImg.onload = () => { coupleLoaded = true; drawPreviewStart(); };
-    coupleImg.src = "couple-sprite.png?v=20261210d";
+    coupleImg.src = "couple-sprite.png?v=20261211e";
 
     const coupleHappyImg = new Image();
     let coupleHappyLoaded = false;
     coupleHappyImg.onload = () => { coupleHappyLoaded = true; };
-    coupleHappyImg.src = "couple-happy-sprite.png?v=20261210d";
+    coupleHappyImg.src = "couple-happy-sprite.png?v=20261211e";
 
     // Load Beozzi 16-bit Papillon sprite (from user's actual photos!)
     const beozziImg = new Image();
@@ -6621,7 +6621,13 @@
         { id: "hush", label: "허쉬컷" },
         { id: "bun", label: "똥머리" },
         { id: "lowpony", label: "로우 포니테일" },
-        { id: "braids", label: "양갈래 땋은머리" }
+        { id: "braids", label: "양갈래 땋은머리" },
+        { id: "highpony", label: "하이 포니테일" },
+        { id: "scurl", label: "S컬 펌" },
+        { id: "ccurl", label: "C컬 펌" },
+        { id: "fullbang", label: "풀뱅" },
+        { id: "leafbang", label: "깻잎 앞머리" },
+        { id: "lowbun", label: "로우번" }
       ],
       male: [
         { id: "dandy", label: "댄디컷" },
@@ -6636,19 +6642,24 @@
         { id: "slickback", label: "슬릭백" },
         { id: "seethrough", label: "시스루 댄디" },
         { id: "wolf", label: "울프컷" },
-        { id: "halfpomade", label: "반깐 포마드" }
+        { id: "halfpomade", label: "반깐 포마드" },
+        { id: "leaf", label: "리프컷" },
+        { id: "crop", label: "크롭컷" },
+        { id: "cover", label: "덮은 생머리" },
+        { id: "cleanpart", label: "가르마 깐머리" }
       ]
     };
-    // 9차 이전 저장값(헤어 id)을 10차 AI 헤어로 이어 준다
+    // 9차 이전 저장값(헤어 id)을 지금 AI 헤어로 이어 준다
     const SD_HAIR_ALIAS = {
-      /* 11차: 예전 저장값 → 새 파츠. 이제 실제 파츠가 있는 id(hime·see·halfup·pixie·lowpony·asperm·shadow·wolf)는
-         그대로 쓰고, 없어진 옛 스타일만 가장 가까운 새 파츠로 잇는다. */
+      /* 12차: 예전 저장값 → 새 파츠. 실제 파츠가 있는 id(hime·see·halfup·pixie·lowpony·asperm·
+         shadow·wolf·highpony·scurl·leaf·crop)는 그대로 쓰고, 없어진 옛 스타일만 가장 가까운
+         새 파츠로 잇는다. */
       halftie: "halfup", halfuptie: "halfup", halfbun: "halfup",
       highup: "updo", updo2: "updo",
       short: "pixie", cbob: "bob", tassel: "bob", midlayer: "layer",
-      wavypony: "pony", highpony: "pony", scurl: "wave", buildperm: "wave",
+      wavypony: "pony", buildperm: "wave",
       hippie: "wave", curly: "wave",
-      leaf: "dandy", ivy: "dandy", crop: "dandy", buzz: "dandy",
+      ivy: "dandy", buzz: "dandy",
       spike: "pomade", gail: "twoblock", side: "sidepart", partperm: "sidepart",
       long2: "long", straight: "long"
     };
@@ -6666,16 +6677,20 @@
     };
     // 짧은 머리 계열은 몸통도 '단발 스프라이트'(guest-bob-*.png)를 써서
     // 어깨로 흐르는 긴 머리칼이 남지 않게 한다.
-    const SD_SHORT_HAIRS = ["bob", "hime", "updo", "pony", "twin", "pixie", "wavypony", "cbob", "tassel", "midlayer", "highpony", "lowpony"];
+    const SD_SHORT_HAIRS = ["bob", "hime", "updo", "pony", "twin", "pixie", "wavypony", "cbob", "tassel", "midlayer", "highpony", "lowpony", "ccurl", "lowbun"];
     const SD_PART_EYES = [
-      /* 11차: AI 원화 눈 6종 (여: 윙크·수줍은 눈 / 남: 윙크·시크 눈매) */
+      /* 11차: AI 원화 눈 6종 (여: 윙크·수줍은 눈 / 남: 윙크·시크 눈매)
+         12차: +3종 (처진 강아지 눈 · 별빛 눈 · 나른한 눈) — 여·남 각각 */
       { id: "big", label: "큰 눈" },
       { id: "almond", label: "아몬드 눈" },
       { id: "cat", label: "고양이 눈매" },
       { id: "smile", label: "반달 웃는 눈" },
       { id: "wink", label: "윙크" },
       { id: "shy", label: "수줍은 눈", only: "female" },
-      { id: "sharp", label: "시크 눈매", only: "male" }
+      { id: "sharp", label: "시크 눈매", only: "male" },
+      { id: "puppy", label: "처진 강아지 눈" },
+      { id: "sparkle", label: "별빛 눈" },
+      { id: "sleepy", label: "나른한 눈" }
     ];
     function sdEyeList(gender) {
       const g = gender === "male" ? "male" : "female";
@@ -6697,7 +6712,9 @@
       { id: "plump", label: "도톰한 입술" },
       { id: "tongue", label: "메롱" },
       { id: "gasp", label: "놀란 입" },
-      { id: "pout", label: "삐죽 입" }
+      { id: "pout", label: "삐죽 입" },
+      { id: "kiss", label: "뽀뽀 입" },
+      { id: "cheer", label: "환호하는 입" }
     ];
     const SD_PART_GLASSES = [
       /* 11차: AI 원화 안경 6종 (parts/glasses-*.png) */
@@ -6707,17 +6724,19 @@
       { id: "half", label: "하금테" },
       { id: "sun", label: "선글라스" },
       { id: "oval", label: "오벌" },
-      { id: "cateye", label: "캣아이" }
+      { id: "cateye", label: "캣아이" },
+      { id: "rimless", label: "무테 안경" },
+      { id: "tint", label: "틴트 선글라스" }
     ];
     /* ---------- 새 부위: 눈썹 · 볼터치/주근깨 · 포인트 액세서리 ---------- */
     const SD_PART_BROWS = [
+      /* 12차: AI 원화 눈썹 5종 (parts/brow-*.png · 투명 알파 매트)
+         눈 파츠에 박혀 있던 눈썹은 지워 두었고, 이 파츠가 헤어 컬러로 착색되어 얹힌다. */
       { id: "natural", label: "자연 눈썹" },
       { id: "straight", label: "일자 눈썹" },
       { id: "arch", label: "아치 눈썹" },
-      { id: "thick", label: "두꺼운 눈썹" },
-      { id: "thin", label: "가는 눈썹" },
-      { id: "worried", label: "처진 눈썹" },
-      { id: "upbrow", label: "올라간 눈썹" }
+      { id: "thick", label: "짙은 눈썹" },
+      { id: "droopy", label: "순한 처진 눈썹" }
     ];
     const SD_PART_BLUSHES = [
       /* 11차: AI 원화 볼터치 4종 (parts/blush-*.png). 눈 파츠에 옅은 홍조가 이미 있어 '없음'은 그 자연 홍조만 남긴다. */
@@ -6733,6 +6752,7 @@
       { id: "ribbon", label: "리본 핀" },
       { id: "flower", label: "꽃 머리핀" },
       { id: "headband", label: "진주 머리띠" },
+      { id: "band", label: "심플 머리띠" },
       { id: "beret", label: "베레모" },
       { id: "earring", label: "진주 귀걸이" }
     ];
@@ -6764,16 +6784,23 @@
       { id: "chic", label: "😎 시크", eye: "cat", mouth: "chic" },
       { id: "wink", label: "😉 윙크", eye: "wink", mouth: "smile" },
       { id: "playful", label: "😛 장난꾸러기", eye: "wink", mouth: "tongue" },
-      { id: "oops", label: "😮 놀람", eye: "big", mouth: "gasp" }
+      { id: "oops", label: "😮 놀람", eye: "big", mouth: "gasp" },
+      { id: "puppy", label: "🐶 강아지눈", eye: "puppy", mouth: "soft" },
+      { id: "kiss", label: "😘 뽀뽀", eye: "wink", mouth: "kiss" },
+      { id: "sparkle", label: "✨ 반짝반짝", eye: "sparkle", mouth: "smile" },
+      { id: "dozy", label: "😴 나른나른", eye: "sleepy", mouth: "soft" },
+      { id: "cheer", label: "🎉 환호", eye: "smile", mouth: "cheer" }
     ];
     // 예전 저장값(방명록·미리보기)도 그대로 그려지도록 별칭을 맞춰 준다.
-    const SD_EYE_ALIAS = { sleepy: "almond", narrow: "almond", big: "big", tired: "almond", upturn: "cat",
-      calm: "almond", round: "big", droopy: "almond", star: "big", nap: "almond", doe: "big", chic: "almond", lash: "big" };
+    const SD_EYE_ALIAS = { sleepy: "sleepy", nap: "sleepy", tired: "sleepy", droopy: "puppy", doe: "puppy",
+      star: "sparkle", spark: "sparkle", narrow: "almond", big: "big", upturn: "cat",
+      calm: "almond", round: "big", chic: "almond", lash: "big" };
     // 11차: 없어진 안경 테 이름 → 새 AI 안경 파츠
     const SD_GLASSES_ALIAS = { tint: "sun", semi: "half", gold: "round", metal: "round", browline: "half" };
     const SD_NOSE_ALIAS = { button: "natural", dot: "high", sharp: "slim" };
     const SD_MOUTH_ALIAS = { neutral: "chic", pout: "plump", onecorner: "smile", grin: "smile", open: "laugh", smirk: "smile", moue: "plump", o: "plump" };
-    const SD_BROW_ALIAS = { auto: "natural" };
+    const SD_BROW_ALIAS = { auto: "natural", worried: "droopy", sad: "droopy", thin: "natural", soft: "natural",
+      upbrow: "arch", bold: "thick" };
     const SD_BLUSHSTYLE_ALIAS = { auto: "soft", blush: "soft" };
     const SD_ACCESSORY_ALIAS = { wearing: "ribbon", hairpin: "ribbon" };
     // 11차 검수 보정: 새로 만든 파츠 id 가 옛 별칭과 이름이 겹치면(예: mouth 'pout' 삐죽 입)
@@ -9173,7 +9200,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261211p11a";
+    const SD_PNG_VER = "?v=20261211p12a";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -9667,7 +9694,8 @@
       let byImg = SD_SKIN_TINT_CACHE.get(img);
       if (!byImg) { byImg = {}; SD_SKIN_TINT_CACHE.set(img, byImg); }
       const refKey = o.refLum ? Math.round(o.refLum) : 0;
-      const ck = targetHex + (o.zones ? "|z" : "|f") + (o.flat ? "|flat" : "") + (o.lipsOnly ? "|lip" : "") + "|" + refKey;
+      const ck = targetHex + (o.zones ? "|z" : "|f") + (o.flat ? "|flat" : "") + (o.lipsOnly ? "|lip" : "") + "|" + refKey
+        + (o.outfit ? "|" + o.outfit : "");
       if (byImg[ck]) return byImg[ck];
       // 레이어 자기 기준 vs 얼굴(눈 파츠) 기준 — 얼굴에 얹히는 입·볼 파츠는 얼굴 기준을 쓴다
       const refLum = Math.max(90, o.refLum || st.lum);
@@ -9703,6 +9731,21 @@
         const maskFlat = new Uint8Array(W * H);   // 팔·다리처럼 얇은 피부 줄 = 한 색으로 평평하게
         const put = (idx) => { mask[idx] = 1; };
         const putFlat = (idx) => { mask[idx] = 1; maskFlat[idx] = 1; };
+        /* 13차 QA: f-dress 크로스백(가죽 크림 가방 + 어깨끈)은 피부색과 비슷해
+           피부톤 착색에 함께 물든다 → 이 부위 픽셀은 착색에서 뺀다(손·팔은 그대로 살린다). */
+        const sc84 = Math.max(1, W / 84);   // 픽셀 좌표 → 84×150 원화 좌표
+        const bagMask = (idx) => {
+          if (o.outfit !== "f-dress") return false;
+          const px = (idx % W) / sc84, py = Math.floor(idx / W) / sc84;
+          // 가방 몸통 (x 46~70, y 84~100) · 어깨끈 (x 48~56 에서 52~60 으로 내려오는 띠)
+          if (px >= 45.5 && px <= 70.5 && py >= 84.0 && py <= 100.5) return true;
+          if (py >= 60.0 && py <= 86.5) {
+            const t = (py - 60.0) / 26.5;
+            const cx0 = 48.4 + 4.4 * t;
+            if (Math.abs(px - cx0) <= 3.1) return true;
+          }
+          return false;
+        };
         if (o.zones) {
           // ① 머리·얼굴·목·윗가슴 — 넓게
           const zy0 = Math.round(H * 0.07), zy1 = Math.round(H * 0.54);
@@ -9711,6 +9754,7 @@
             for (let x = zx0; x < zx1; x++) {
               const idx = y * W + x, i = idx * 4;
               if (d[i + 3] < 60) continue;
+              if (bagMask(idx)) continue;
               if (sdSkinish(d[i], d[i + 1], d[i + 2], refLum, 0.11)) put(idx);
             }
           }
@@ -9738,7 +9782,7 @@
               let ok = false;
               if (x <= last) {
                 const i = (y * W + x) * 4;
-                ok = d[i + 3] > 60 && !!sdSkinish(d[i], d[i + 1], d[i + 2], refLum, minSat);
+                ok = d[i + 3] > 60 && !bagMask(y * W + x) && !!sdSkinish(d[i], d[i + 1], d[i + 2], refLum, minSat);
                 // 신발이 시작되는 아래쪽은 색상까지 봐서 붉은 가죽 끈(색상 16° 안팎)을 뺀다
                 if (ok && y > H * 0.845) {
                   const hue = sdSkinHue(d[i], d[i + 1], d[i + 2]);
@@ -9860,7 +9904,7 @@
       // ① 뒤머리
       if (hairBackP) put(tinted(hairBackP, rec("hairBack")));
       // ② 민머리 베이스 바디 (원화 얼굴·코·피부톤) — 피부톤 선택값에 맞춰 다시 칠한다
-      put(skinHex ? sdSkinTintCanvas(base, skinHex, { zones: true }) : base);
+      put(skinHex ? sdSkinTintCanvas(base, skinHex, { zones: true, outfit: cfg.outfit }) : base);
       // ③ 얼굴(피부+눈) ④ 입 — 10차는 AI 파츠만 쓴다(코드로 그리는 얼굴 없음)
       const eyePart = (img) => {
         const f2 = facePart(img);
@@ -9869,7 +9913,11 @@
       if (eyeP) put(eyePart(eyeP));
       if (mouthP) put(mouthPart(mouthP));
       if (noseP) put(facePart(noseP));
-      if (browP) put(facePart(browP));
+      // 12차: 눈썹은 '투명 알파 매트'(눈썹 픽셀만 담김) → 피부톤 착색 없이 헤어 컬러로만 착색한다
+      if (browP) {
+        const br = rec("brow", parts.brow);
+        put(sdPngHairTinted(browP, parts.hairColor, br && br.palette));
+      }
       if (blushP) put(facePart(blushP));
       // ⑦ 안경 ⑧ 앞머리 ⑨ 액세서리
       if (glassesP) put(glassesP);

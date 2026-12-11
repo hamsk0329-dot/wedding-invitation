@@ -1,6 +1,6 @@
 {
- "name": "wedding-invitation AI illustrated parts (phase 11 · 336x600 4x)",
- "version": 11,
+ "name": "wedding-invitation AI illustrated parts (phase 12 · 336x600 4x)",
+ "version": 12,
  "updated": "2026-12-11",
  "canvas": {
   "width": 336,
@@ -36,8 +36,9 @@
   "scale": 4
  },
  "notes": [
-  "11차: 10차 AI 파츠에 헤어 여 8 · 남 7, 눈 2×2, 입 3×2, 안경 6, 볼터치 4, 액세서리 5 를 더했습니다.",
-  "모든 파츠는 원화(guest-*.png) 화풍 AI(images) 생성 → 옷 덩어리 정렬 + 눈 좌표 정렬(헤어·눈·입) 또는 렌즈/볼 중심 정렬(안경·볼터치·액세서리)로 336×600 에 맞췄습니다.",
+  "12차: 11차 파츠에 눈썹 5×2(여·남), 여자 헤어 3(하이 포니테일·S컬·C컬), 남자 헤어 3(리프·크롭·덮은머리), 눈 3×2(강아지·별빛·나른), 입 1×2(뽀뽀)를 더했습니다.",
+  "모든 파츠는 원화(guest-*.png) 화풍 AI(images) 생성 → 옷 덩어리 정렬 + 눈 좌표 정렬(헤어·눈·입·눈썹) 또는 렌즈/볼 중심 정렬(안경·볼터치·액세서리)로 336×600 에 맞췄습니다.",
+  "눈썹 파츠(brow-*)는 투명 알파 매트입니다 — 눈썹 픽셀만 담아 헤어 컬러에 맞춰 착색하고, 눈 파츠에 박혀 있던 원래 눈썹은 지워 두었습니다(겹침 없음).",
   "눈 파츠(eye-*)는 '얼굴 전체' 레이어입니다. 민머리 베이스의 얼굴을 덮으므로 피부 경계가 생기지 않습니다.",
   "입 파츠(mouth-*)는 입 주변만 담은 작은 패치입니다. 눈 파츠 위에 얹으면 입만 바뀝니다.",
   "안경(glasses-*)은 흰 배경에 단독으로 그린 테를 렌즈 중심이 양안 좌표에 오도록 배치했습니다(렌즈 안쪽은 투명).",
@@ -47,18 +48,20 @@
   "헤어 뒤통수(hair-*-back)는 완전 투명입니다. 정면 뷰라 모든 머리카락을 앞 레이어에 담았습니다.",
   "헤어 파츠는 HSV 명암비 방식으로 다시 착색합니다(그라데이션 보존).",
   "fit=f 파츠는 guest-base-f-*.png(여), fit=m 파츠(-m 접미사)는 guest-base-m-*.png(남) 기준입니다.",
-  "기본값: 여 eye-big·mouth-smile·hair-f-long / 남 eye-big-m·mouth-smile-m·hair-m-dandy."
+  "기본값: 여 eye-big·mouth-smile·hair-f-long·brow-natural / 남 eye-big-m·mouth-smile-m·hair-m-dandy·brow-natural-m."
  ],
  "defaults": {
   "f": {
    "eye": "big",
    "mouth": "smile",
-   "hair": "long"
+   "hair": "long",
+   "brow": "natural"
   },
   "m": {
    "eye": "big",
    "mouth": "smile",
-   "hair": "dandy"
+   "hair": "dandy",
+   "brow": "natural"
   }
  },
  "parts": [
@@ -607,6 +610,210 @@
    ]
   },
   {
+   "id": "hair-f-highpony-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-highpony-front.png",
+   "label": "하이 포니테일 앞머리",
+   "fit": "f",
+   "pair": "f-highpony",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-highpony-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-highpony-back.png",
+   "label": "하이 포니테일 뒤",
+   "fit": "f",
+   "pair": "f-highpony",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-scurl-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-scurl-front.png",
+   "label": "S컬 펌 앞머리",
+   "fit": "f",
+   "pair": "f-scurl",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-scurl-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-scurl-back.png",
+   "label": "S컬 펌 뒤",
+   "fit": "f",
+   "pair": "f-scurl",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-ccurl-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-ccurl-front.png",
+   "label": "C컬 펌 앞머리",
+   "fit": "f",
+   "pair": "f-ccurl",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-ccurl-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-ccurl-back.png",
+   "label": "C컬 펌 뒤",
+   "fit": "f",
+   "pair": "f-ccurl",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-fullbang-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-fullbang-front.png",
+   "label": "풀뱅 앞머리",
+   "fit": "f",
+   "pair": "f-fullbang",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-fullbang-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-fullbang-back.png",
+   "label": "풀뱅 뒤",
+   "fit": "f",
+   "pair": "f-fullbang",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-leafbang-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-leafbang-front.png",
+   "label": "깻잎 앞머리 앞머리",
+   "fit": "f",
+   "pair": "f-leafbang",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-leafbang-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-leafbang-back.png",
+   "label": "깻잎 앞머리 뒤",
+   "fit": "f",
+   "pair": "f-leafbang",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-lowbun-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-lowbun-front.png",
+   "label": "로우번 앞머리",
+   "fit": "f",
+   "pair": "f-lowbun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-lowbun-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-lowbun-back.png",
+   "label": "로우번 뒤",
+   "fit": "f",
+   "pair": "f-lowbun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
    "id": "hair-m-dandy-front",
    "kind": "hair-front",
    "slot": "hair-front",
@@ -1049,6 +1256,142 @@
    ]
   },
   {
+   "id": "hair-m-leaf-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-leaf-front.png",
+   "label": "리프컷 앞머리",
+   "fit": "m",
+   "pair": "m-leaf",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-leaf-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-leaf-back.png",
+   "label": "리프컷 뒤",
+   "fit": "m",
+   "pair": "m-leaf",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-crop-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-crop-front.png",
+   "label": "크롭컷 앞머리",
+   "fit": "m",
+   "pair": "m-crop",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-crop-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-crop-back.png",
+   "label": "크롭컷 뒤",
+   "fit": "m",
+   "pair": "m-crop",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-cover-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-cover-front.png",
+   "label": "덮은 생머리 앞머리",
+   "fit": "m",
+   "pair": "m-cover",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-cover-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-cover-back.png",
+   "label": "덮은 생머리 뒤",
+   "fit": "m",
+   "pair": "m-cover",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-cleanpart-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-cleanpart-front.png",
+   "label": "가르마 깐머리 앞머리",
+   "fit": "m",
+   "pair": "m-cleanpart",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-cleanpart-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-cleanpart-back.png",
+   "label": "가르마 깐머리 뒤",
+   "fit": "m",
+   "pair": "m-cleanpart",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
    "id": "eye-big",
    "kind": "eye",
    "slot": "eye",
@@ -1134,6 +1477,54 @@
    "slot": "eye",
    "file": "parts/eye-shy.png",
    "label": "수줍은 눈",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-puppy",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-puppy.png",
+   "label": "처진 강아지 눈",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-sparkle",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-sparkle.png",
+   "label": "별빛 눈",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-sleepy",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-sleepy.png",
+   "label": "나른한 눈",
    "fit": "f",
    "size": [
     336,
@@ -1273,6 +1664,38 @@
    ]
   },
   {
+   "id": "mouth-kiss",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-kiss.png",
+   "label": "뽀뽀 입",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-cheer",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-cheer.png",
+   "label": "환호하는 입",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
    "id": "glasses-round",
    "kind": "glasses",
    "slot": "glasses",
@@ -1369,6 +1792,38 @@
    ]
   },
   {
+   "id": "glasses-rimless",
+   "kind": "glasses",
+   "slot": "glasses",
+   "file": "parts/glasses-rimless.png",
+   "label": "무테 안경",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "glasses-tint",
+   "kind": "glasses",
+   "slot": "glasses",
+   "file": "parts/glasses-tint.png",
+   "label": "틴트 선글라스",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
    "id": "blush-soft",
    "kind": "blush",
    "slot": "blush",
@@ -1423,6 +1878,96 @@
    "file": "parts/blush-sunkissed.png",
    "label": "햇살 홍조",
    "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "brow-natural",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-natural.png",
+   "label": "자연 눈썹",
+   "fit": "f",
+   "tint": "hair",
+   "alpha": "matte",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "brow-straight",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-straight.png",
+   "label": "일자 눈썹",
+   "fit": "f",
+   "tint": "hair",
+   "alpha": "matte",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "brow-arch",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-arch.png",
+   "label": "아치 눈썹",
+   "fit": "f",
+   "tint": "hair",
+   "alpha": "matte",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "brow-thick",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-thick.png",
+   "label": "짙은 눈썹",
+   "fit": "f",
+   "tint": "hair",
+   "alpha": "matte",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "brow-droopy",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-droopy.png",
+   "label": "순한 처진 눈썹",
+   "fit": "f",
+   "tint": "hair",
+   "alpha": "matte",
    "size": [
     336,
     600
@@ -1518,6 +2063,54 @@
    "slot": "eye",
    "file": "parts/eye-sharp-m.png",
    "label": "시크 눈매",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-puppy-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-puppy-m.png",
+   "label": "처진 강아지 눈",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-sparkle-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-sparkle-m.png",
+   "label": "별빛 눈",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-sleepy-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-sleepy-m.png",
+   "label": "나른한 눈",
    "fit": "m",
    "size": [
     336,
@@ -1657,6 +2250,38 @@
    ]
   },
   {
+   "id": "mouth-kiss-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-kiss-m.png",
+   "label": "뽀뽀 입",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-cheer-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-cheer-m.png",
+   "label": "환호하는 입",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
    "id": "glasses-round-m",
    "kind": "glasses",
    "slot": "glasses",
@@ -1753,6 +2378,38 @@
    ]
   },
   {
+   "id": "glasses-rimless-m",
+   "kind": "glasses",
+   "slot": "glasses",
+   "file": "parts/glasses-rimless-m.png",
+   "label": "무테 안경",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "glasses-tint-m",
+   "kind": "glasses",
+   "slot": "glasses",
+   "file": "parts/glasses-tint-m.png",
+   "label": "틴트 선글라스",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
    "id": "blush-soft-m",
    "kind": "blush",
    "slot": "blush",
@@ -1807,6 +2464,96 @@
    "file": "parts/blush-sunkissed-m.png",
    "label": "햇살 홍조",
    "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "brow-natural-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-natural-m.png",
+   "label": "자연 눈썹",
+   "fit": "m",
+   "tint": "hair",
+   "alpha": "matte",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "brow-straight-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-straight-m.png",
+   "label": "일자 눈썹",
+   "fit": "m",
+   "tint": "hair",
+   "alpha": "matte",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "brow-arch-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-arch-m.png",
+   "label": "아치 눈썹",
+   "fit": "m",
+   "tint": "hair",
+   "alpha": "matte",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "brow-thick-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-thick-m.png",
+   "label": "짙은 눈썹",
+   "fit": "m",
+   "tint": "hair",
+   "alpha": "matte",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "brow-droopy-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-droopy-m.png",
+   "label": "순한 처진 눈썹",
+   "fit": "m",
+   "tint": "hair",
+   "alpha": "matte",
    "size": [
     336,
     600
@@ -1886,6 +2633,22 @@
    "slot": "acc",
    "file": "parts/acc-earring.png",
    "label": "진주 귀걸이",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "acc-band",
+   "kind": "acc",
+   "slot": "acc",
+   "file": "parts/acc-band.png",
+   "label": "심플 머리띠",
    "fit": "f",
    "size": [
     336,
