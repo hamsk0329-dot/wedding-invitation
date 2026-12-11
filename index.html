@@ -9879,6 +9879,19 @@
       SD_SKIN_STATS_CACHE.set(img, st);
       return st;
     }
+    /* 16차: 신규 하객룩은 아이보리·크림처럼 피부와 색이 가까운 옷이라,
+       피부톤 착색이 옷에 번지지 않도록 '옷 영역'을 84×150 좌표 사각형으로 잡아 두고
+       그 안에서는 진한 피부색(채도 0.13↑·색상 33° 이하)만 착색한다. */
+    const SD_TINT_GUARD = {
+      "f-boucle":   [[8, 62, 78, 150]],
+      "f-pleats":   [[8, 62, 78, 150]],
+      "f-creamset": [[8, 62, 78, 150]],
+      "f-longdress":[[8, 62, 78, 150]],
+      "m-linen":    [[8, 60, 78, 150]],
+      "m-double":   [[8, 60, 78, 150]],
+      "m-navyknit": [[8, 60, 78, 150]],
+      "m-moden":    [[8, 60, 78, 150]]
+    };
     const SD_SKIN_TINT_CACHE = new WeakMap();
     function sdSkinTintCanvas(img, targetHex, opts) {
       if (!img || !img.naturalWidth || !targetHex) return img;
@@ -10006,6 +10019,29 @@
                 const lum = sdSkinLum(d[i], d[i + 1], d[i + 2]);
                 if (sat < 0.16 && lum > refLum * 0.55) put(idx);
               }
+            }
+          }
+        }
+        /* 옷 영역 가드: 사각형 안에서는 진한 피부색만 통과시킨다 */
+        const gr = (o.zones && o.outfit && SD_TINT_GUARD[o.outfit]) || null;
+        if (gr && gr.length) {
+          const scG = Math.max(1, W / 84);
+          for (let idx = 0; idx < mask.length; idx++) {
+            if (!mask[idx]) continue;
+            const px = (idx % W) / scG, py = Math.floor(idx / W) / scG;
+            let inG = false;
+            for (let q = 0; q < gr.length; q++) {
+              const R = gr[q];
+              if (px >= R[0] && px <= R[2] && py >= R[1] && py <= R[3]) { inG = true; break; }
+            }
+            if (!inG) continue;
+            const i2 = idx * 4;
+            if (d[i2 + 3] < 60 ||
+                sdSkinSat(d[i2], d[i2 + 1], d[i2 + 2]) < 0.13 ||
+                sdSkinHue(d[i2], d[i2 + 1], d[i2 + 2]) > 33 ||
+                sdSkinLum(d[i2], d[i2 + 1], d[i2 + 2]) < 70) {
+              mask[idx] = 0;
+              maskFlat[idx] = 0;
             }
           }
         }
