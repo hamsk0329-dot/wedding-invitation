@@ -9567,36 +9567,80 @@
         const R = 26 * k;
         const box = cents.map(c => [Math.max(0, Math.floor(c[0] - R)), Math.max(0, Math.floor(c[1] - R)),
           Math.min(W, Math.ceil(c[0] + R)), Math.min(H, Math.ceil(c[1] + R))]);
-        const pick = (idx) => {
+        /* 11차 검수 보정 — 홍채만 칠하려면 '피부'를 먼저 걸러야 한다.
+           (1) 상자 안 밝은 피부의 중앙 밝기를 기준으로, 그 60%보다 어두운 픽셀만 후보로 둔다.
+               남자 눈 파츠는 피부 채도가 높아 색만 보면 얼굴이 통째로 후보가 되던 문제가 있었다.
+           (2) 후보를 덩어리로 나눠 홍채 크기(높이·폭·넓이) 덩어리만 칠한다 — 감은 눈 속눈썹 선은 얇아서 빠진다. */
+        const keep = new Uint8Array(W * H);
+        const seen = new Uint8Array(W * H);
+        const mkPick = (darkMax) => (idx) => {
           const r0 = d[idx * 4], g0 = d[idx * 4 + 1], b0 = d[idx * 4 + 2], a0 = d[idx * 4 + 3];
-          if (a0 < 180) return 0;
+          if (a0 < 200) return 0;
           const sat = sdSkinSat(r0, g0, b0), hue = sdSkinHue(r0, g0, b0), lum = sdSkinLum(r0, g0, b0);
-          return (sat >= 0.30 && hue < 62) ? lum : 0;      // 갈색 홍채만
+          if (!(sat >= 0.24 && hue < 66)) return 0;    // 갈색·검은자 계열
+          return lum <= darkMax ? lum : 0;             // 피부(밝음) 제외
         };
         let sum = 0, cnt = 0;
         box.forEach(([x0, y0, x1, y1]) => {
+          // 그 눈 상자의 피부 밝기(밝은 픽셀 중앙값)
+          const lums = [];
           for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
-            const L = pick(y * W + x);
-            if (L) { sum += L; cnt++; }
+            const idx = y * W + x;
+            if (d[idx * 4 + 3] < 235) continue;
+            const L = sdSkinLum(d[idx * 4], d[idx * 4 + 1], d[idx * 4 + 2]);
+            if (L > 170) lums.push(L);
           }
+          lums.sort((a, b) => a - b);
+          const skinLum = lums.length ? lums[Math.floor(lums.length / 2)] : 240;
+          const pick = mkPick(Math.max(56, skinLum * 0.60));
+          const parts = [];
+          const flush = (idx) => {
+            const q = [idx]; seen[idx] = 1;
+            const comp = [];
+            let mnx = W, mxx = -1, mny = H, mxy = -1;
+            while (q.length) {
+              const j = q.pop(); comp.push(j);
+              const jx = j % W, jy = (j - jx) / W;
+              if (jx < mnx) mnx = jx; if (jx > mxx) mxx = jx;
+              if (jy < mny) mny = jy; if (jy > mxy) mxy = jy;
+              const nx = [jx - 1, jx + 1, jx, jx], ny = [jy, jy, jy - 1, jy + 1];
+              for (let n = 0; n < 4; n++) {
+                const ax = nx[n], ay = ny[n];
+                if (ax < x0 || ax >= x1 || ay < y0 || ay >= y1) continue;
+                const kk = ay * W + ax;
+                if (seen[kk] || !pick(kk)) continue;
+                seen[kk] = 1; q.push(kk);
+              }
+            }
+            const cw = mxx - mnx + 1, chh = mxy - mny + 1;
+            // 홍채 정도 덩어리만 (속눈썹 선은 높이가 낮아 빠진다)
+            if (comp.length >= 160 && chh >= 12 && cw >= 10 && chh / cw >= 0.55) parts.push([mnx, mny, mxx + 1, mxy + 1]);
+          };
+          for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+            const idx = y * W + x;
+            if (!seen[idx] && pick(idx)) flush(idx);
+          }
+          // 채택한 덩어리 상자 안의 후보 픽셀은 모두 칠한다(하이라이트에 갈라진 홍채 조각 포함)
+          parts.forEach(([bx0, by0, bx1, by1]) => {
+            for (let y = by0; y < by1; y++) for (let x = bx0; x < bx1; x++) {
+              const idx = y * W + x, L = pick(idx);
+              if (L && !keep[idx]) { keep[idx] = 1; sum += L; cnt++; }
+            }
+          });
         });
         if (!cnt) { if (key) SD_IRIS_CACHE.set(key, img); return img; }
         const baseLum = Math.max(18, sum / cnt);
         const tHsv = sdPngRgbHsv(t[0], t[1], t[2]);
         const tLum = Math.max(30, sdSkinLum(t[0], t[1], t[2]));
-        box.forEach(([x0, y0, x1, y1]) => {
-          for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
-            const idx = y * W + x;
-            const L = pick(idx);
-            if (!L) continue;
-            // 색상(hue)만 목표색으로 바꾸고, 원래 홍채의 명암(그라데이션·하이라이트)은 그대로 살린다
-            const px = sdPngRgbHsv(d[idx * 4], d[idx * 4 + 1], d[idx * 4 + 2]);
-            const sIris = 0.30 * px[1] + 0.70 * tHsv[1];
-            const vIris = Math.min(1, px[2] * (0.78 + 0.30 * tHsv[2]));
-            const rgb = sdPngHsvRgb(tHsv[0], Math.min(1, sIris), vIris);
-            d[idx * 4] = rgb[0]; d[idx * 4 + 1] = rgb[1]; d[idx * 4 + 2] = rgb[2];
-          }
-        });
+        for (let idx = 0; idx < W * H; idx++) {
+          if (!keep[idx]) continue;
+          // 색상(hue)만 목표색으로 바꾸고, 원래 홍채의 명암(그라데이션·하이라이트)은 그대로 살린다
+          const px = sdPngRgbHsv(d[idx * 4], d[idx * 4 + 1], d[idx * 4 + 2]);
+          const sIris = 0.30 * px[1] + 0.70 * tHsv[1];
+          const vIris = Math.min(1, px[2] * (0.78 + 0.30 * tHsv[2]));
+          const rgb = sdPngHsvRgb(tHsv[0], Math.min(1, sIris), vIris);
+          d[idx * 4] = rgb[0]; d[idx * 4 + 1] = rgb[1]; d[idx * 4 + 2] = rgb[2];
+        }
         g.putImageData(id, 0, 0);
         cv._irisTinted = true;
         if (SD_IRIS_CACHE.size > 120) SD_IRIS_CACHE.clear();
