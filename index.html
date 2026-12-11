@@ -1535,7 +1535,133 @@
       .hud-btn.hud-btn-info { font-size: 10.5px; padding: 5px 9px; }
       .hud-bgm { padding: 3px 6px; min-width: 26px; font-size: 13px; }
     }
-  </style>
+  
+    /* ===== 🎮 메이플 캐릭터 생성창 스타일 스테이지 ===== */
+    .sd-stage {
+      position: sticky;
+      top: -14px;
+      z-index: 4;
+      margin: -14px -14px 0;
+      height: 214px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+      background:
+        radial-gradient(120% 80% at 50% 8%, #ffffff 0%, rgba(255,255,255,0) 55%),
+        linear-gradient(180deg, #f6faf1 0%, #eaf2e1 56%, #f6ecd9 100%);
+      border-bottom: 1.5px solid #d8cfbd;
+      box-shadow: 0 6px 10px -8px rgba(60, 70, 55, 0.45);
+    }
+    .sd-stage::before {
+      content: "";
+      position: absolute; inset: 0;
+      background-image: radial-gradient(#c8d6bf 1px, transparent 1px);
+      background-size: 12px 12px;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+    .sd-stage-rays {
+      position: absolute; left: 50%; top: -46%;
+      width: 360px; height: 360px; transform: translateX(-50%);
+      background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,0.85) 0deg 6deg, rgba(255,255,255,0) 6deg 16deg);
+      opacity: 0.55; pointer-events: none;
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 68%);
+      mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 68%);
+    }
+    .sd-stage-spot {
+      position: absolute; left: 50%; bottom: 30px;
+      width: 230px; height: 34px; transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(214, 190, 140, 0.5), rgba(214, 190, 140, 0) 70%);
+    }
+    .sd-stage-floor {
+      position: absolute; left: 50%; bottom: 14px;
+      width: 200px; height: 42px; transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 50% 38%, #f4ecda, #e5d9c0 58%, rgba(229, 217, 192, 0) 74%);
+      border: 1px solid rgba(198, 178, 140, 0.6);
+      box-shadow: inset 0 6px 12px rgba(255, 255, 255, 0.75);
+    }
+    #avatar-preview {
+      position: relative;
+      z-index: 2;
+      height: 200px;
+      width: auto;
+      filter: drop-shadow(0 5px 7px rgba(60, 70, 55, 0.2));
+      transform-origin: 50% 100%;
+    }
+    .sd-stage.pop #avatar-preview { animation: sd-pop 0.32s ease; }
+    @keyframes sd-pop {
+      0% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-5px) scale(1.03); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    .sd-stage-name {
+      position: absolute; z-index: 4; left: 50%; bottom: 5px; transform: translateX(-50%);
+      font-family: "Galmuri11", monospace; font-size: 10.5px; color: #6b7a66;
+      background: rgba(255, 253, 249, 0.88); border: 1px solid #d9d0bf; border-radius: 10px;
+      padding: 2px 9px; max-width: 78%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sd-stage-name.has-name { color: #33503a; font-weight: 700; }
+    .sd-stage-actions { position: absolute; z-index: 5; right: 9px; top: 9px; display: flex; gap: 5px; align-items: center; }
+    .sd-cam-btn {
+      font-family: "Galmuri11", monospace; font-size: 10.5px; padding: 5px 9px;
+      background: #ffffff; border: 2px solid var(--ink); border-radius: 4px; color: #2f3f31;
+      cursor: pointer; box-shadow: 0 2px 0 rgba(59, 40, 32, 0.35);
+    }
+    .sd-clear-btn {
+      font-family: "Galmuri11", monospace; font-size: 10px; padding: 5px 8px;
+      background: #fffdf9; border: 1.5px solid #cbb9a9; border-radius: 4px; color: #a4635f; cursor: pointer;
+    }
+    .sd-help { font-size: 10.5px; line-height: 1.45; color: #5f6f5b; margin: 8px 0 0; }
+    .sd-status {
+      font-size: 10.5px; line-height: 1.45; color: #3f5a41; margin-top: 6px;
+      background: #f1f7ec; border: 1px solid #d5e0cb; border-radius: 5px; padding: 6px 8px;
+    }
+    .slot-section {
+      margin-top: 10px; border: 2px solid #c9d6c2; background: #f8fbf4;
+      border-radius: 7px; padding: 6px 7px 9px;
+    }
+    .slot-section-head {
+      font-size: 11.5px; font-weight: 700; color: #3f5a41;
+      display: flex; justify-content: space-between; align-items: baseline; padding: 2px 2px 5px;
+    }
+    .slot-hint { font-weight: 400; font-size: 9.5px; color: #8b9a86; }
+    .slot-wrap { margin-top: 4px; }
+    .part-slot { display: flex; align-items: stretch; gap: 4px; }
+    .slot-nav, .slot-all {
+      flex: 0 0 auto; width: 31px; min-height: 33px;
+      border: 2px solid var(--ink); background: #ffffff; border-radius: 4px;
+      font-size: 11px; line-height: 1; color: #3a4a3b; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 0 rgba(59, 40, 32, 0.25);
+      touch-action: manipulation;
+    }
+    .slot-all { width: 26px; font-size: 10px; }
+    .slot-nav:active, .slot-all:active { background: #e7f1e2; transform: translateY(1px); }
+    .slot-mid {
+      flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px;
+      border: 2px solid var(--ink); background: #ffffff; border-radius: 4px;
+      padding: 5px 8px; cursor: pointer; text-align: left;
+      font-family: "Galmuri11", monospace; touch-action: pan-y;
+    }
+    .slot-mid:active { background: #f0f6ea; }
+    .slot-k { font-size: 10px; color: #7b8a7c; flex: 0 0 auto; }
+    .slot-v { flex: 1 1 auto; font-size: 12px; font-weight: 700; color: #2f3f31; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .slot-i { flex: 0 0 auto; font-size: 9.5px; color: #93a08f; }
+    .slot-panel {
+      display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; padding: 6px;
+      background: #ffffff; border: 1.5px dashed #c3d2bc; border-radius: 5px;
+      max-height: 148px; overflow-y: auto;
+    }
+    .slot-panel .px-chip { font-size: 10.5px; padding: 4px 7px; }
+    .color-line { margin-top: 8px; }
+    .color-k { font-size: 10.5px; font-weight: 700; color: #3f5a41; }
+    .color-line .part-picked { margin-left: 4px; }
+    .color-line .swatch-row { margin-top: 4px; gap: 7px; }
+    .tone-chip { font-size: 10.5px; padding: 4px 8px; }
+</style>
 </head>
 <body>
   <!-- FULLSCREEN PIXEL MAP -->
@@ -1632,63 +1758,63 @@
         <button class="modal-close" data-close="modal-write">X</button>
       </div>
       <div class="modal-body">
-        <div style="display:flex; gap:12px; align-items:center; background:#eef6eb; border:2px solid #c5d1be; border-radius:4px; padding:10px;">
-          <canvas id="avatar-preview" width="216" height="252" style="width:108px; height:126px; border:1.5px solid #c5d1be; border-radius:4px; background:#fff; flex-shrink:0;"></canvas>
-          <div style="flex:1;">
-            <div style="font-size:12px; font-weight:700; color:var(--green-dark); margin-bottom:6px;">내 얼굴 셀카 픽셀화</div>
-            <div style="display:flex; flex-wrap:wrap; gap:6px;">
-              <label class="pixel-btn lime" style="font-size:11px; padding:6px 10px;">
-                📷 내 셀카
+        <div id="custom-avatar-controls">
+          <!-- 🎮 메이플 캐릭터 생성창식 대형 스테이지 -->
+          <div class="sd-stage" id="sd-stage">
+            <div class="sd-stage-rays" aria-hidden="true"></div>
+            <div class="sd-stage-spot" aria-hidden="true"></div>
+            <canvas id="avatar-preview" width="336" height="600" aria-label="내 하객 캐릭터 미리보기"></canvas>
+            <div class="sd-stage-floor" aria-hidden="true"></div>
+            <div class="sd-stage-name" id="sd-stage-name">나의 하객 캐릭터</div>
+            <div class="sd-stage-actions">
+              <label class="sd-cam-btn">📷 내 셀카
                 <input type="file" id="selfie-input" accept="image/*" style="display:none;" />
               </label>
-              <button class="pixel-btn" id="btn-clear-selfie" style="font-size:10.5px; padding:6px 8px; display:none;">초기화</button>
+              <button class="sd-clear-btn" id="btn-clear-selfie" type="button" style="display:none;">초기화</button>
             </div>
-            <div style="font-size:10.5px; line-height:1.45; color:#5f6f5b; margin-top:6px;">💡 얼굴이 잘 보이는 <b>정면 셀카</b>로 올려주세요!<br />얼굴 랜드마크로 눈·코·입·볼·머리길이와 머리색을 읽어<br />64비트 SD 캐릭터에 그대로 반영해 드려요.</div>
-            <div id="selfie-status" style="display:none; font-size:10.5px; line-height:1.45; color:#3f5a41; margin-top:6px;"></div>
-            <div id="selfie-face-tags" style="display:none; flex-wrap:wrap; gap:4px; margin-top:6px;"></div>
           </div>
-        </div>
+          <div class="sd-help">💡 정면 셀카를 올리면 눈·코·입·볼·머리 길이·머리색을 읽어 64비트 SD 캐릭터로 만들어 드려요.</div>
+          <div id="selfie-status" class="sd-status" style="display:none;"></div>
+          <div id="selfie-face-tags" style="display:none; flex-wrap:wrap; gap:4px; margin-top:6px;"></div>
 
-        <label class="field-label">이름 / 닉네임 <span style="font-weight:400;color:#7b8a7c;">(최대 7자)</span></label>
-        <input type="text" id="guest-name" maxlength="7" placeholder="예: 민지, 철수" />
+          <label class="field-label">이름 / 닉네임 <span style="font-weight:400;color:#7b8a7c;">(최대 7자)</span></label>
+          <input type="text" id="guest-name" maxlength="7" placeholder="예: 민지, 철수" />
 
-        <div id="custom-avatar-controls">
-          <label class="field-label">성별</label>
-          <div class="chip-row" id="gender-chips"></div>
-
-          <div class="parts-box">
-            <div class="parts-box-head">
-              <span class="parts-box-title">🧩 내 캐릭터 얼굴 만들기</span>
-              <div class="chip-row" id="face-mode-chips" style="display:none;gap:4px;"></div>
-            </div>
-            <div id="parts-controls">
-              <label class="field-label">표정 프리셋 <span style="font-weight:400;color:#7b8a7c;">(한 번에 고르기)</span></label>
-              <div class="chip-row" id="expr-chips"></div>
-              <label class="field-label">헤어 스타일</label>
-              <div class="chip-row" id="hair-chips"></div>
-              <label class="field-label">헤어 컬러 <span id="hair-color-name" class="part-picked"></span></label>
+          <div class="slot-section">
+            <div class="slot-section-head">🙂 내 캐릭터 얼굴 <span class="slot-hint">◀ ▶ 로 휙휙 넘겨보세요</span></div>
+            <div class="slot-wrap" id="gender-chips"></div>
+            <div class="slot-wrap" id="expr-chips"></div>
+            <div class="slot-wrap" id="face-chips"></div>
+            <div class="slot-wrap" id="hair-chips"></div>
+            <div class="color-line">
+              <span class="color-k">헤어 컬러</span><span class="part-picked" id="hair-color-name"></span>
               <div class="swatch-row" id="hair-color-chips"></div>
-              <label class="field-label">눈 모양</label>
-              <div class="chip-row" id="eye-chips"></div>
-              <label class="field-label">눈 색 <span id="eye-color-name" class="part-picked"></span></label>
+            </div>
+            <div class="slot-wrap" id="eye-chips"></div>
+            <div class="color-line">
+              <span class="color-k">눈 색</span><span class="part-picked" id="eye-color-name"></span>
               <div class="swatch-row" id="eye-color-chips"></div>
-              <label class="field-label">입</label>
-              <div class="chip-row" id="mouth-chips"></div>
-              <label class="field-label">피부톤 <span id="skin-name" class="part-picked"></span></label>
+            </div>
+            <div class="slot-wrap" id="brow-chips"></div>
+            <div class="slot-wrap" id="nose-chips"></div>
+            <div class="slot-wrap" id="mouth-chips"></div>
+            <div class="slot-wrap" id="blush-chips"></div>
+            <div class="slot-wrap" id="glasses-chips"></div>
+            <div class="slot-wrap" id="accessory-chips"></div>
+            <div class="color-line">
+              <span class="color-k">피부톤</span><span class="part-picked" id="skin-name"></span>
               <div class="swatch-row" id="skin-chips"></div>
-              <label class="field-label">안경</label>
-              <div class="chip-row" id="glasses-chips"></div>
-              <label class="field-label">볼터치</label>
-              <div class="chip-row" id="blush-chips"></div>
-              <label class="field-label">액세서리</label>
-              <div class="chip-row" id="accessory-chips"></div>
             </div>
           </div>
 
-          <label class="field-label">하객룩 (10종)</label>
-          <div class="chip-grid-2" id="outfit-chips"></div>
-          <label class="field-label">반려동물 동반</label>
-          <div class="chip-row" id="pet-chips"></div>
+          <div class="slot-section">
+            <div class="slot-section-head">👗 하객룩</div>
+            <div class="slot-wrap" id="outfit-chips"></div>
+          </div>
+
+          <div class="slot-section">
+            <div class="slot-section-head">🐾 반려동물 동반</div>
+            <div class="slot-wrap" id="pet-chips"></div>
           <div id="pet-breed-preview-wrap" style="display:none; align-items:center; gap:8px; margin-top:8px; padding:8px 10px; background:#f7f8f3; border:1.5px solid #d7dfd0; border-radius:6px;">
             <img id="pet-breed-preview" alt="반려동물 미리보기" style="width:44px; height:56px; object-fit:contain; image-rendering:auto;" />
             <div style="font-size:11px; line-height:1.4; color:#4a634d;" id="pet-breed-desc"></div>
@@ -1700,7 +1826,7 @@
           </div>
           <div id="pet-expr-wrap" style="display:none; margin-top:9px;">
             <div class="field-label" style="margin:0 0 4px;">반려동물 표정</div>
-            <div class="chip-row" id="pet-expr-chips"></div>
+            <div class="slot-wrap" id="pet-expr-chips"></div>
             <div style="font-size:10.5px; line-height:1.45; color:#5f6f5b; margin-top:5px;">표정을 고르면 미리보기와 웨딩홀 맵의 아이 얼굴에 그대로 보여요 🐾</div>
           </div>
           <div id="pet-upload-wrap" style="display:none; margin-top:8px; padding:10px; background:#f4f7f1; border:1.5px dashed #b9c9b4; border-radius:6px;">
@@ -1719,6 +1845,7 @@
                      style="width:96px; font-size:10.5px; padding:4px 7px; border:1px solid #d7dfd0; border-radius:4px;" />
             </div>
             <div style="font-size:10.5px; line-height:1.45; color:#5f6f5b; margin-top:6px;">💡 반려동물의 <b>얼굴이 잘 보이는 사진</b>으로 올려주세요!<br />사진의 <b>털색·무늬·품종</b>을 읽어 가장 닮은 64비트 SD 반려동물로 그려드려요.<br />이름을 적으면 웨딩홀 맵에서 아이 발밑에 이름이 함께 보여요 🐾</div>
+          </div>
           </div>
         </div>
 
@@ -4851,6 +4978,9 @@
     function sdIsSkin(r, g, b) {
       const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
       if (mx < 55) return false;
+      // 짙은 갈색 머리카락(#3a2c25, luma≈47)이 '붉고 채도 높음'만 보고 피부로 잡히던 것을 막는다.
+      // 피부는 같은 붉은기라도 명도가 훨씬 높다 (그늘진 피부도 100 이상).
+      if (0.299 * r + 0.587 * g + 0.114 * b < 88) return false;
       if (r < g + 6 || r < b + 10) return false;
       return (mx - mn) / mx > 0.09;
     }
@@ -4927,10 +5057,14 @@
     }
 
     async function sdDetectFace(img) {
-      const lm = await sdTimeout(sdLoadLandmarker(), 20000);
-      if (!lm) return null;
+      let lm = null;
       try {
-        const res = lm.detect(img);
+        lm = await sdTimeout(sdLoadLandmarker(), 20000);
+      } catch (_) { lm = null; }
+      // 모델을 못 받은 경우({failed:true})와 '얼굴이 없음'(null)을 구분한다 — 안내 문구가 달라야 한다
+      if (!lm) return { failed: true };
+      try {
+        const res = await lm.detect(img);
         if (!res || !res.faceLandmarks || !res.faceLandmarks.length) return null;
         return { pts: res.faceLandmarks[0], blend: sdBlendScores(res.faceBlendshapes) };
       } catch (err) {
@@ -4956,7 +5090,8 @@
     }
 
     // 얼굴 사각형(이마~턱, 이미지 px) → 정사각 크롭에서 피부·머리·입술·볼 색 표본
-    function sdSampleFace(img, rect) {
+    // feat: sdGeometry 가 돌려준 랜드마커 지표(있으면 눈·눈썹·입 위치를 사진에 정확히 맞춘다)
+    function sdSampleFace(img, rect, feat) {
       const iw = img.naturalWidth || img.width;
       const ih = img.naturalHeight || img.height;
       const S = 96;
@@ -4976,6 +5111,16 @@
       const ft = pxClamp((rect.cy - rect.h / 2 - sy) / side * S, 0, S - 1);
       const fb = pxClamp((rect.cy + rect.h / 2 - sy) / side * S, 1, S);
       const fw = Math.max(6, fr - fl), fh = Math.max(8, fb - ft);
+      // 행 위치는 '사진 좌표의 랜드마커 값'으로 직접 계산한다.
+      // (eyeYr·mouthYr 같은 비율 값은 P10 기준이라 사진마다 기준이 달라 픽셀 띠가 어긋났다)
+      const rowOf = (ny) => (ny * ih - sy) / side * S;
+      const rows = feat && feat.dbgRows;
+      const rEye = rows && rows.eye != null ? rowOf(rows.eye) : ft + fh * (feat && feat.eyeYr != null ? feat.eyeYr : 0.45);
+      const rBrow = rows && rows.brow != null ? rowOf(rows.brow) : (rEye - fh * (feat && feat.browGap != null ? feat.browGap : 0.07));
+      const rMouth = rows && rows.mouth != null ? rowOf(rows.mouth) : ft + fh * (feat && feat.mouthYr != null ? feat.mouthYr : 0.60);
+      const yRef = rBrow;   // (호환용) 이제 brow 기준
+      const fEyeYr = rEye, fBrowGap = rBrow, fMouthYr = rMouth;   // 아래 코드가 쓰는 '행' 변수
+      let _dbgSkin = null;
       const patch = (cxr, cyr, rad) => {
         let r = 0, gg = 0, b = 0, n = 0;
         for (let y = Math.round(cyr - rad); y <= cyr + rad; y++) {
@@ -4987,16 +5132,46 @@
         }
         return n ? [r / n, gg / n, b / n, n] : [0, 0, 0, 0];
       };
-      // 피부톤: 얼굴 가운데(볼·코)
+      // 피부톤: 양쪽 볼 중 '밝게 빚은 쪽'의 밝은 피부(상위 62~92퍼센타일)만 표본으로 쓴다.
+      // 얼굴 가운데를 통째로 평균 내면 코·입 밑 그늘과 반대쪽 볼 그림자, 머리카락 그림자가 섞여
+      // 한국인 밝은 피부가 7단계 중 5번째 '베이지'로 어둡게 나왔다. (사진 노출은 +10%·+6 정도로만 보정)
+      const skinSides = [];
+      [[fl + fw * 0.10, fl + fw * 0.40], [fr - fw * 0.40, fr - fw * 0.10]].forEach(bx => {
+        const px = [];
+        for (let y = Math.round(ft + fh * 0.45); y < ft + fh * 0.72; y++) {
+          for (let x = Math.round(bx[0]); x < bx[1]; x++) {
+            if (x < 0 || y < 0 || x >= S || y >= S) continue;
+            const p = at(x, y);
+            if (!sdIsSkin(p[0], p[1], p[2])) continue;
+            const l2 = sdLuma(p[0], p[1], p[2]);
+            if (l2 < 70) continue;
+            px.push([l2, p[0], p[1], p[2]]);
+          }
+        }
+        if (px.length < 30) { skinSides.push(null); return; }
+        px.sort((a, b2) => a[0] - b2[0]);
+        const i0 = Math.floor(px.length * 0.62), i1 = Math.max(i0 + 1, Math.floor(px.length * 0.92));
+        let r2 = 0, g2 = 0, b2 = 0, n2 = 0;
+        for (let i = i0; i < i1; i++) { const q = px[i]; r2 += q[1]; g2 += q[2]; b2 += q[3]; n2++; }
+        skinSides.push({ rgb: [r2 / n2, g2 / n2, b2 / n2], med: px[Math.floor(px.length * 0.5)][0], n: n2 });
+      });
       let sr = 0, sg = 0, sb = 0, sn = 0;
-      for (let y = Math.round(ft + fh * 0.42); y < ft + fh * 0.76; y++) {
-        for (let x = Math.round(fl + fw * 0.26); x < fl + fw * 0.74; x++) {
-          const p = at(x, y);
-          if (!sdIsSkin(p[0], p[1], p[2])) continue;
-          sr += p[0]; sg += p[1]; sb += p[2]; sn++;
+      let skinMedLum = 150;
+      const lit = skinSides.filter(Boolean).sort((a, b2) => sdLuma.apply(null, b2.rgb) - sdLuma.apply(null, a.rgb))[0];
+      if (lit) {
+        sr = lit.rgb[0] * lit.n; sg = lit.rgb[1] * lit.n; sb = lit.rgb[2] * lit.n; sn = lit.n;
+        skinMedLum = lit.med;
+      }
+      if (!sn) {  // 볼 표본이 부족한 사진(얼굴이 가려짐)은 예전처럼 가운데 → 얼굴 전체 순으로
+        for (let y = Math.round(ft + fh * 0.42); y < ft + fh * 0.76; y++) {
+          for (let x = Math.round(fl + fw * 0.26); x < fl + fw * 0.74; x++) {
+            const p = at(x, y);
+            if (!sdIsSkin(p[0], p[1], p[2])) continue;
+            sr += p[0]; sg += p[1]; sb += p[2]; sn++;
+          }
         }
       }
-      if (sn < 20) {
+      if (!sn) {
         for (let y = Math.round(ft); y < fb; y++) {
           for (let x = Math.round(fl); x < fr; x++) {
             const p = at(x, y);
@@ -5006,8 +5181,11 @@
         }
       }
       if (!sn) { sr = 224; sg = 178; sb = 152; sn = 1; }
-      let skinHex = sdToHex(sr / sn, sg / sn, sb / sn);
-      skinHex = sdMixHex(skinHex, "#f6cfb2", 0.55);   // 사진 조명 색을 살리되 SD 톤으로 정규화
+      // 사진 노출을 SD 팔레트에 맞춰 살짝만 올린다 (+15% · +8).
+      // 셀카는 대체로 실내 조명이라 팔레트보다 반 단계 어둡게 찍힌다 → 그만큼만 올려 '살구' 쪽에 앉힌다.
+      const skinAdj = (v) => Math.max(0, Math.min(255, v * 1.15 + 8));
+      let skinHex = sdToHex(skinAdj(sr / sn), skinAdj(sg / sn), skinAdj(sb / sn));
+      _dbgSkin = { n: sn, med: Math.round(skinMedLum), raw: sdToHex(sr / sn, sg / sn, sb / sn) };
       // 볼터치: 볼 vs 이마의 붉은기
       const cheekL = patch(fl + fw * 0.20, ft + fh * 0.60, fw * 0.11);
       const cheekR = patch(fl + fw * 0.80, ft + fh * 0.60, fw * 0.11);
@@ -5129,14 +5307,20 @@
         .sort((a, b2) => b2.n - a.n)
         .slice(0, 3);
       pushCand(hairHex);
-      topCands(topB).forEach(c2 => pushCand(sdToHex(c2.r, c2.g, c2.b)));
-      topCands(sideB).forEach(c2 => pushCand(sdToHex(c2.r, c2.g, c2.b)));
+      const hc0 = hairCands[0] || sdHexRgb(hairHex);
+      const hLum0 = sdLuma(hc0[0], hc0[1], hc0[2]);
+      // 정수리·옆 띠의 후보는 '머리색과 명도가 비슷한' 것만 더한다.
+      // (회색 배경벽·창밖 하늘이 정수리 띠 위/옆에 걸려 머리색 후보로 들어오면
+      //  그 배경 전체가 '머리카락'으로 세져 짧은 머리가 장발로 판정됐다)
+      const sameHairLum = (c2) => Math.abs(c2.l - hLum0) <= 58;
+      topCands(topB).filter(sameHairLum).forEach(c2 => pushCand(sdToHex(c2.r, c2.g, c2.b)));
+      topCands(sideB).filter(sameHairLum).forEach(c2 => pushCand(sdToHex(c2.r, c2.g, c2.b)));
       // 하이라이트·그림자 변형도 같은 머리카락으로 본다
+      // (흰색을 섞은 밝은 변형은 넣지 않는다 — 회색 배경벽·흰 옷깃이 '머리카락'으로 잡히는 원인이었다)
       [...hairCands].forEach(c2 => {
         const hex2 = sdToHex(c2[0], c2[1], c2[2]);
-        pushCand(sdMixHex(hex2, "#ffffff", 0.34));
-        pushCand(sdMixHex(hex2, "#ffffff", 0.58));
         pushCand(sdMixHex(hex2, "#000000", 0.28));
+        pushCand(sdMixHex(hex2, "#000000", 0.45));
       });
       const hc = hairCands[0] || sdHexRgb(hairHex);
       const hLum = sdLuma(hc[0], hc[1], hc[2]);
@@ -5146,11 +5330,11 @@
         if (isBg(r, g2, b)) return false;
         for (let ci = 0; ci < hairCands.length; ci++) {
           const c2 = hairCands[ci];
-          if (Math.abs(r - c2[0]) + Math.abs(g2 - c2[1]) + Math.abs(b - c2[2]) < 104) return true;
+          if (Math.abs(r - c2[0]) + Math.abs(g2 - c2[1]) + Math.abs(b - c2[2]) < 96) return true;
         }
         const l = sdLuma(r, g2, b);
-        if (Math.abs(l - hLum) > 62) return false;
-        return Math.abs((r - g2) - (hc[0] - hc[1])) < 26 && Math.abs((g2 - b) - (hc[1] - hc[2])) < 26;
+        if (Math.abs(l - hLum) > 46) return false;
+        return Math.abs((r - g2) - (hc[0] - hc[1])) < 24 && Math.abs((g2 - b) - (hc[1] - hc[2])) < 24;
       };
       // 얼굴 박스 기준 '띠'별 머리카락 비율. 사진 밖으로 잘려 나간 띠는 n 이 작아 신뢰하지 않는다.
       // 옆머리 띠 = 얼굴 옆선 바깥쪽만 표본 (얼굴·배경에 희석되지 않게)
@@ -5209,32 +5393,34 @@
         const L = coverOne(y0, y1, w, -1), R = coverOne(y0, y1, w, 1);
         return L.d >= R.d ? L : R;
       };
-      const bCrown = wideBand(-0.40, 0.04, 0.55);
-      const bTemple = coverBand(0.04, 0.30, 0.34);
-      const bCheek = coverBand(0.30, 0.86, 0.40);
-      const bJaw = coverBand(0.88, 1.10, 0.44);
-      const bNeck = coverBand(1.08, 1.38, 0.50);
-      const bShL = coverOne(1.08, 1.95, 0.70, -1);
-      const bShR = coverOne(1.08, 1.95, 0.70, 1);
-      /* ---------- 머리 길이·스타일 판정 ----------
-         턱·목덜미·옆머리 '덮임' 비율로 긴머리 / 단발 / 포니테일 / 묶은머리 / 짧은머리를 나눈다.
-         예전 규칙은 어깨 띠가 사진 밖으로 잘리면 밀도 0 → 곧바로 '짧은머리'가 되어
-         여자 셀카가 전부 픽시컷으로 몰렸다. 이제 잘린 띠는 건너뛰고, 애매하면 단발로 둔다. */
+      /* ---------- 머리 길이·스타일 판정 (v2) ----------
+         예전에는 '피부·배경·밝은색이 아니면 머리카락'으로 셌다. 그래서 흰 티셔츠 그림자·목 그림자·옷깃이
+         머리로 잡혀, 짧은 가르마 남성은 장발(애즈펌)로, 한쪽 어깨만 밝은 긴 생머리 여성은 포니테일로 나왔다.
+         이제는 ①실제 머리색 후보와 맞는 픽셀(hairish)만 세고 ②좌우 양쪽에 머리카락이 있어야 긴머리로 본다.
+         (한쪽만 길게 내려오는 경우만 포니테일) */
+      const jawL = sideBandOne(0.86, 1.06, 0.42, -1), jawR = sideBandOne(0.86, 1.06, 0.42, 1);
+      const neckL = sideBandOne(1.06, 1.42, 0.46, -1), neckR = sideBandOne(1.06, 1.42, 0.46, 1);
+      const chkL = sideBandOne(0.34, 0.84, 0.38, -1), chkR = sideBandOne(0.34, 0.84, 0.38, 1);
+      const shL = sideBandOne(1.42, 2.10, 0.62, -1), shR = sideBandOne(1.42, 2.10, 0.62, 1);
+      const crown = wideBand(-0.40, 0.04, 0.50);
       const rel = b2 => b2.n >= 40;
-      const shL = bShL.d, shR = bShR.d;
-      const asym2 = Math.abs(shL - shR);
-      let style = "bob";
-      if (rel(bNeck) && bNeck.d >= 0.55) style = "long";
-      else if (rel(bJaw) && bJaw.d >= 0.80) style = "long";
-      else if (rel(bJaw) && bJaw.d >= 0.30) style = "bob";
-      else if (rel(bCheek) && bCheek.d >= 0.30) style = "bob";
-      else if (rel(bJaw) || rel(bCheek)) style = "short";
-      // 한쪽 어깨에만 길게 내려오면 한쪽 포니테일
-      const ponyish = rel(bShL) && rel(bShR) && Math.max(shL, shR) >= 0.45 && asym2 >= 0.22 && bCheek.d < 0.55;
-      // 목덜미·옆머리는 비었는데 정수리 볼륨이 크면 묶은머리
-      const updoish = bCheek.d < 0.20 && bJaw.d < 0.30 && bCrown.d >= 0.35;
-      if (ponyish) style = "pony";
-      else if (updoish && style === "short") style = "updo";
+      const dv = (b2) => rel(b2) ? b2.d : 0;
+      const bothJaw = rel(jawL) && rel(jawR), bothNeck = rel(neckL) && rel(neckR);
+      const jawMin = bothJaw ? Math.min(jawL.d, jawR.d) : 0;
+      const neckMin = bothNeck ? Math.min(neckL.d, neckR.d) : 0;
+      const jawMax = Math.max(dv(jawL), dv(jawR));
+      const neckMax = Math.max(dv(neckL), dv(neckR));
+      const cheekMax = Math.max(dv(chkL), dv(chkR));
+      const shMax = Math.max(dv(shL), dv(shR));
+      let style;
+      const jawAvg = bothJaw ? (jawL.d + jawR.d) / 2 : 0;
+      const neckAvg = bothNeck ? (neckL.d + neckR.d) / 2 : 0;
+      if (jawAvg >= 0.34 && neckAvg >= 0.26) style = "long";            // 양쪽으로 목 아래까지 내려온 긴머리
+      else if (jawAvg >= 0.55 && neckMax >= 0.40) style = "long";
+      else if (jawMax >= 0.46 && jawMin <= 0.16 && (shMax >= 0.34 || neckMax >= 0.44)) style = "pony";  // 한쪽만 길게 = 옆 포니테일
+      else if (jawMin >= 0.24 || jawMax >= 0.34 || cheekMax >= 0.34) style = "bob";   // 턱선에서 끝남
+      else if (cheekMax < 0.22 && jawMax < 0.24 && crown.d >= 0.45) style = "updo";    // 목덜미는 비었는데 정수리 볼륨
+      else style = "short";
       let hairHexRefined = null;
       // 머리색 2차 보정: 마스크로 실제 머리카락 픽셀만 모아 평균색을 낸다
       // (염색·금발처럼 표본 한 곳이 어두운 그늘일 때 머리색이 검정으로 뭉개지던 문제)
@@ -5266,42 +5452,69 @@
         }
       }
       const bangs = (bTot ? bHit / bTot : 0) > 0.32;
-      // 안경(보수적): 눈 높이의 넓은 어두운 가로줄 + 관자쪽 어두운 픽셀
-      const lums = [];
-      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const p = at(x, y); lums.push(sdLuma(p[0], p[1], p[2])); }
-      const med = lums.sort((a, b) => a - b)[Math.floor(lums.length / 2)];
-      const thr = Math.min(med - 30, 130);
+      /* ---------- 안경 (보수적, v2) ----------
+         예전 로직은 눈 높이의 '넓고 어두운 가로줄'을 렌즈 테로, 관자쪽 어두운 픽셀을 안경 다리로 세서
+         눈썹·앞머리가 있는 맨얼굴에도 하금테가 붙었다. 이제는
+         ① 눈썹 띠를 아예 제외하고 ② 눈 바로 위·아래의 '얇은' 어두운 선(위아래가 밝아야 함)과
+         ③ 콧대를 가로지르는 얇은 선 ④ 좌우 대칭을 함께 만족할 때만 안경으로 본다.
+         앞머리·눈썹처럼 위아래가 모두 어두운 두꺼운 덩어리는 테로 치지 않는다. */
+      const faceLums = [];
+      for (let y = Math.max(0, Math.round(ft)); y < Math.min(S, fb); y++) {
+        for (let x = Math.max(0, Math.round(fl)); x < Math.min(S, fr); x++) {
+          const p = at(x, y);
+          faceLums.push(sdLuma(p[0], p[1], p[2]));
+        }
+      }
+      const med = faceLums.length ? faceLums.sort((a, b2) => a - b2)[Math.floor(faceLums.length / 2)] : 128;
+      const thr = Math.min(med - 32, 132);
       const dark = (x, y) => {
         if (x < 0 || y < 0 || x >= S || y >= S) return false;
         const p = at(x, y);
         return sdLuma(p[0], p[1], p[2]) < thr;
       };
-      const maxRun = (y, x0, x1) => {
-        let best = 0, cur = 0;
-        for (let x = Math.max(0, x0); x <= Math.min(S - 1, x1); x++) {
-          if (dark(x, y)) { cur++; if (cur > best) best = cur; } else cur = 0;
-        }
-        return best;
+      const isLit = (x, y) => {
+        if (x < 0 || y < 0 || x >= S || y >= S) return false;
+        const p = at(x, y);
+        return sdLuma(p[0], p[1], p[2]) > thr + 26;
       };
-      let wideRows = 0, templeRows = 0, bridgeRows = 0;
-      const e0 = Math.round(ft + fh * 0.32), e1 = Math.round(ft + fh * 0.58);
-      const need = Math.max(4, Math.round(fw * 0.15));
-      for (let y = e0; y <= e1 && y < S; y++) {
-        const lw = maxRun(y, Math.round(fl + fw * 0.04), Math.round(fl + fw * 0.44));
-        const rw = maxRun(y, Math.round(fr - fw * 0.44), Math.round(fr - fw * 0.04));
-        const bw = maxRun(y, Math.round(fl + fw * 0.44), Math.round(fr - fw * 0.44));
-        if (lw >= need && rw >= need) wideRows++;
-        if (bw >= Math.max(2, Math.round(fw * 0.05))) bridgeRows++;
-        if (dark(Math.round(fl + fw * 0.06), y) || dark(Math.round(fl + fw * 0.10), y) ||
-            dark(Math.round(fr - fw * 0.06), y) || dark(Math.round(fr - fw * 0.10), y)) templeRows++;
+      const runFrac = (y, x0, x1) => {
+        const a = Math.max(0, Math.round(x0)), b2 = Math.min(S - 1, Math.round(x1));
+        let n = 0, hit = 0;
+        for (let x = a; x <= b2; x++) { n++; if (dark(x, y)) hit++; }
+        return n ? hit / n : 0;
+      };
+      const litFrac = (y, x0, x1) => {
+        const a = Math.max(0, Math.round(x0)), b2 = Math.min(S - 1, Math.round(x1));
+        let n = 0, hit = 0;
+        for (let x = a; x <= b2; x++) { n++; if (isLit(x, y)) hit++; }
+        return n ? hit / n : 0;
+      };
+      const eyeY = fEyeYr;
+      const browY = fBrowGap;
+      const L0 = fl + fw * 0.10, L1 = fl + fw * 0.42;
+      const R0 = fr - fw * 0.42, R1 = fr - fw * 0.10;
+      const M0 = fl + fw * 0.44, M1 = fr - fw * 0.44;
+      const bandTop = Math.max(ft + 2, browY + fh * 0.012);   // 눈썹 띠는 제외
+      const bandBot = Math.min(fb - 2, eyeY + fh * 0.075);
+      let rimRows = 0, bridgeRows = 0, templeRows = 0, blockRows = 0;
+      for (let y = Math.round(bandTop); y <= bandBot; y++) {
+        const lf = runFrac(y, L0, L1), rf = runFrac(y, R0, R1), mf = runFrac(y, M0, M1);
+        const sym = Math.abs(lf - rf) <= 0.30;
+        const thin = litFrac(y - 3, L0, R1) >= 0.45 || litFrac(y + 3, L0, R1) >= 0.45;
+        if (!thin && lf > 0.5 && rf > 0.5) blockRows++;
+        if (lf >= 0.52 && rf >= 0.52 && sym && thin) rimRows++;
+        if (mf >= 0.45 && thin) bridgeRows++;
+        if ((dark(Math.round(fl + fw * 0.03), y) || dark(Math.round(fl + fw * 0.07), y)) &&
+            (dark(Math.round(fr - fw * 0.03), y) || dark(Math.round(fr - fw * 0.07), y))) templeRows++;
       }
-      const glasses = (wideRows >= 3 && templeRows >= 3) || (bridgeRows >= 5 && templeRows >= 3);
-      // 안경 테 스타일: 렌즈 안쪽이 얼굴보다 얼마나 어두운지(틴트·선글라스) + 테 모양(줄 수)
+      // 테가 보여도 앞머리·눈썹에 묻힌 두꺼운 어두운 블록이면 안경으로 치지 않는다
+      const glasses = rimRows >= 2 && bridgeRows >= 2 && blockRows <= 2;
+      // 안경 테 스타일: 렌즈 안쪽이 얼굴보다 얼마나 어두운지(틴트·선글라스) + 테 두께
       let lensLum = 255, lensN = 0;
       {
         let sl = 0;
-        const ly0 = Math.round(ft + fh * 0.34), ly1 = Math.round(ft + fh * 0.54);
-        [[fl + fw * 0.12, fl + fw * 0.42], [fr - fw * 0.42, fr - fw * 0.12]].forEach(box => {
+        const ly0 = Math.round(eyeY - fh * 0.050), ly1 = Math.round(eyeY + fh * 0.050);
+        [[fl + fw * 0.13, fl + fw * 0.40], [fr - fw * 0.40, fr - fw * 0.13]].forEach(box => {
           for (let y = Math.max(0, ly0); y <= Math.min(S - 1, ly1); y++) {
             for (let x = Math.max(0, Math.round(box[0])); x <= Math.min(S - 1, Math.round(box[1])); x++) {
               const q = at(x, y);
@@ -5316,12 +5529,82 @@
       const lensDrop = skinLum - lensLum;
       let glassesStyle = "none";
       if (glasses) {
-        if (lensDrop > 58) glassesStyle = "sun";
-        else if (lensDrop > 30) glassesStyle = "tint";
-        else if (wideRows >= 5 && bridgeRows >= 4) glassesStyle = "square";
-        else if (wideRows >= 4 && templeRows >= 5) glassesStyle = "cateye";
+        if (lensDrop > 55) glassesStyle = "sun";
+        else if (templeRows >= 4) glassesStyle = "cateye";
+        else if (rimRows >= 5) glassesStyle = "square";
         else glassesStyle = "half";
       }
+
+      /* ---------- 성별 휴리스틱 (랜드마커 + 픽셀) ----------
+         랜드마커 지표(턱 폭·눈 크기·입술 두께)는 남녀 사진에서 거의 겹쳐서,
+         여성 0.58·남성 0.0 으로 임계(0.6)를 넘지 못해 자동 판정이 사실상 죽어 있었다.
+         여기에 머리 길이·눈썹 두께/진하기·수염 그림자 같은 픽셀 단서를 더해 점수를 만든다. */
+      const foreBandL = [];
+      for (let y = Math.round(browY - fh * 0.30); y < browY - fh * 0.10; y++) {
+        for (let x = Math.max(0, Math.round(fl + fw * 0.30)); x < Math.min(S, fl + fw * 0.70); x++) {
+          if (y < 0 || y >= S) continue;
+          const p = at(x, y);
+          foreBandL.push(sdLuma(p[0], p[1], p[2]));
+        }
+      }
+      foreBandL.sort((a, b2) => a - b2);
+      const foreMed = foreBandL.length ? foreBandL[Math.floor(foreBandL.length * 0.60)] : med;
+      let browHit = 0, browN = 0, browRowHit = 0;
+      for (let y = Math.round(browY - fh * 0.018); y <= browY + fh * 0.022; y++) {
+        let hit = 0, n = 0;
+        [[fl + fw * 0.16, fl + fw * 0.40], [fr - fw * 0.40, fr - fw * 0.16]].forEach(bx => {
+          for (let x = Math.max(0, Math.round(bx[0])); x < Math.min(S, bx[1]); x++) {
+            if (y < 0 || y >= S) continue;
+            n++;
+            const p = at(x, y);
+            if (sdLuma(p[0], p[1], p[2]) < foreMed - 26) hit++;
+          }
+        });
+        browHit += hit; browN += n;
+        if (n && hit / n >= 0.45) browRowHit++;
+      }
+      const browDarkFrac = browN ? browHit / browN : 0;
+      // 수염 그림자: 인중(코밑~입 위)과 턱에서 '주변 피부보다 어둡고 채도 낮은' 픽셀 비율
+      const shadowFracIn = (x0, y0, x1, y1) => {
+        let n = 0, hit = 0;
+        for (let y = Math.round(y0); y < y1; y++) {
+          for (let x = Math.round(x0); x < x1; x++) {
+            if (x < 0 || y < 0 || x >= S || y >= S) continue;
+            const p = at(x, y);
+            if (!sdIsSkin(p[0], p[1], p[2])) continue;
+            n++;
+            const l2 = sdLuma(p[0], p[1], p[2]);
+            const mx3 = Math.max(p[0], p[1], p[2]), mn3 = Math.min(p[0], p[1], p[2]);
+            const sat3 = mx3 ? (mx3 - mn3) / mx3 : 0;
+            if (l2 < skinMedLum - 12 && l2 > skinMedLum - 62 && sat3 < 0.26) hit++;
+          }
+        }
+        return n >= 20 ? hit / n : 0;
+      };
+      const mouthY = fMouthYr;
+      const moustacheShadow = shadowFracIn(fl + fw * 0.36, mouthY - fh * 0.085, fl + fw * 0.64, mouthY - fh * 0.025);
+      const chinShadow = shadowFracIn(fl + fw * 0.38, mouthY + fh * 0.10, fl + fw * 0.62, mouthY + fh * 0.21);
+      const beardFrac = Math.max(moustacheShadow, chinShadow);
+
+      let ms = 0.5;
+      if (style === "short") ms += 0.28;
+      else if (style === "long" || style === "pony" || style === "updo") ms -= 0.28;
+      if (browRowHit >= 4 && browDarkFrac >= 0.46) ms += 0.12;
+      else if (browDarkFrac < 0.26) ms -= 0.10;
+      if (beardFrac >= 0.30) ms += 0.26;
+      else if (beardFrac >= 0.16) ms += 0.14;
+      const jr = feat && feat.jawRatio != null ? feat.jawRatio : 0.80;
+      const flen = feat && feat.faceLen != null ? feat.faceLen : 1.25;
+      const eo2 = feat && feat.eyeOpen != null ? feat.eyeOpen : 0.30;
+      const lf2 = feat && feat.lipFull != null ? feat.lipFull : 0.10;
+      if (jr >= 0.86) ms += 0.14; else if (jr >= 0.82) ms += 0.07; else if (jr <= 0.77) ms -= 0.10;
+      if (flen >= 1.36) ms += 0.08;
+      if (eo2 >= 0.34) ms -= 0.08;
+      if (lf2 <= 0.085) ms += 0.10;
+      ms = pxClamp(ms, 0, 1);
+      const genderPx = ms >= 0.5 ? "male" : "female";
+      const genderConfPx = pxClamp(Math.abs(ms - 0.5) * 2, 0, 1);
+
       return {
         skin: skinHex,
         skinShade: sdShade(skinHex, -26),
@@ -5338,6 +5621,14 @@
         freckleRatio: +freckleRatio.toFixed(3),
         freckles: freckleRatio >= 0.03 && freckleRatio < 0.10 && freckleBoth,
         lensDrop: Math.round(lensDrop),
+        genderPx: genderPx,
+        genderConfPx: +genderConfPx.toFixed(3),
+        dbgHair: { jawL: +dv(jawL).toFixed(2), jawR: +dv(jawR).toFixed(2), neckL: +dv(neckL).toFixed(2), neckR: +dv(neckR).toFixed(2), chkL: +dv(chkL).toFixed(2), chkR: +dv(chkR).toFixed(2), shL: +dv(shL).toFixed(2), shR: +dv(shR).toFixed(2), crown: +dv(crown).toFixed(2) },
+        dbgBrow: { dark: +browDarkFrac.toFixed(2), rows: browRowHit, browY: Math.round(browY), eyeY: Math.round(eyeY), fore: Math.round(foreMed) },
+        dbgRect: { ft: Math.round(ft), fb: Math.round(fb), fl: Math.round(fl), fr: Math.round(fr), fw: Math.round(fw), fh: Math.round(fh), S: S },
+        dbgGlasses: { rim: rimRows, bridge: bridgeRows, temple: templeRows, block: blockRows },
+        dbgGender: { score: +ms.toFixed(2), beard: +beardFrac.toFixed(2), moustache: +moustacheShadow.toFixed(2), chin: +chinShadow.toFixed(2), skinMed: Math.round(skinMedLum) },
+        dbgSkin: _dbgSkin,
         faceAspect: fh / Math.max(1, fw)
       };
     }
@@ -5450,10 +5741,16 @@
       const botY = Math.max(P(152).y, P(175).y);
       const leftX = Math.min(P(234).x, P(132).x, P(58).x);
       const rightX = Math.max(P(454).x, P(361).x, P(288).x);
+      // eyeYr·mouthYr·browGap 은 P10(이마 기준점) 기준 비율이다.
+      // 얼굴 박스의 위(topY, 보통 P151 정수리 쪽)와 P10 사이의 차이를 알아야
+      // 픽셀 표본(눈썹·눈·입)을 사진의 실제 위치에 놓을 수 있다.
+      const topYr = pxClamp((P(10).y - topY) / faceH, 0, 0.34);
 
       return {
         rectN: { l: leftX, r: rightX, t: topY, b: botY },
         features: {
+          dbgRows: { eye: +eyeMidY.toFixed(4), brow: +browY.toFixed(4), mouth: +P(13).y.toFixed(4), nose: +P(4).y.toFixed(4), chin: +P(152).y.toFixed(4), top: +topY.toFixed(4), bot: +botY.toFixed(4) },
+          topYr: topYr,
           faceShape: faceShape,
           faceLen: faceLen,
           lowCheekW: lowCheekW,
@@ -5523,11 +5820,14 @@
       const iw = img.naturalWidth || img.width;
       const ih = img.naturalHeight || img.height;
       const ar = ih / Math.max(1, iw);
+      const det = await sdDetectFace(img);
+      const face = det && det.pts ? det : null;
+      const loadFailed = !!(det && det.failed);
+      // 얼굴이 한 개도 없으면 '성공'으로 처리하지 않는다.
+      // (예전에는 강아지 사진도 detected:true 로 넘어가 '얼굴을 찾지 못했어요' 안내가 죽은 코드였다)
+      if (!face) return { detected: false, reason: loadFailed ? "engine" : "none" };
       let geo = null;
-      const face = await sdDetectFace(img);
-      if (face) {
-        try { geo = sdGeometry(face, ar); } catch (err) { geo = null; }
-      }
+      try { geo = sdGeometry(face, ar); } catch (err) { geo = null; }
       let rect = sdFallbackRect(img);
       if (geo && geo.rectN) {
         const n = geo.rectN;
@@ -5538,48 +5838,72 @@
           h: Math.max(52, (n.b - n.t) * ih)
         };
       }
-      const appr = sdSampleFace(img, rect);
+      const appr = sdSampleFace(img, rect, geo ? geo.features : null);
       const feat = geo ? geo.features : sdFallbackFeatures(appr);
       const out = Object.assign({}, appr, feat);
       out.detected = true;
+      // 픽셀 단서까지 반영한 성별 판정이 있으면 그것을 최종값으로
+      if (appr.genderPx) {
+        out.gender = appr.genderPx;
+        out.genderConf = appr.genderConfPx;
+      }
+      out.engine = geo ? "landmark" : "pixels";
       return out;
     }
 
     function sdAnalyzePet(img) {
-      const S = 56;
+      const S = 72;
       const d = sdSquareData(img, S);
       const at = (x, y) => { const i = (y * S + x) * 4; return [d[i], d[i + 1], d[i + 2]]; };
-      // 사진 테두리의 대표색 = 배경. 배경과 비슷한 색은 털색 후보에서 뺀다.
+      // 배경: 사진 테두리에 실제로 많은 색들(벽 + 바닥처럼 두 색일 수 있다).
+      // 한 색만 배경으로 보면 나머지 배경(바닥·그림자)이 털색에 섞여 회색 고양이가 '검정'이 됐다.
       const border = new Map();
       const addB = (x, y) => {
         const p = at(x, y);
-        const key = ((p[0] >> 5) << 6) | ((p[1] >> 5) << 3) | (p[2] >> 5);
+        const key = ((p[0] >> 4) << 8) | ((p[1] >> 4) << 4) | (p[2] >> 4);
         const cur = border.get(key) || { n: 0, r: 0, g: 0, b: 0 };
         cur.n++; cur.r += p[0]; cur.g += p[1]; cur.b += p[2];
         border.set(key, cur);
       };
       for (let x = 0; x < S; x++) { addB(x, 0); addB(x, 1); addB(x, S - 2); addB(x, S - 1); }
       for (let y = 0; y < S; y++) { addB(0, y); addB(1, y); addB(S - 2, y); addB(S - 1, y); }
-      let bg = null;
-      border.forEach(v => { if (!bg || v.n > bg.n) bg = v; });
-      const bgc = bg ? [bg.r / bg.n, bg.g / bg.n, bg.b / bg.n] : [255, 255, 255];
+      let borderTotal = 0;
+      border.forEach(v => { borderTotal += v.n; });
+      const bgList = [...border.values()]
+        .filter(v => v.n >= borderTotal * 0.035)
+        .map(v => [v.r / v.n, v.g / v.n, v.b / v.n]);
+      if (!bgList.length) bgList.push([255, 255, 255]);
+      const isBg = (r, g2, b) => bgList.some(c => Math.abs(r - c[0]) + Math.abs(g2 - c[1]) + Math.abs(b - c[2]) < 42);
       // 가운데 타원(얼굴·몸) 안에서 배경색을 뺀 나머지 색을 모은다
-      const cx = S / 2, cy = S * 0.55;
+      const cx = S / 2, cy = S * 0.52;
       const buckets = new Map();
       let total = 0;
       const lumas = [];
+      const pxList = [];        // {l,r,g,b,head}
+      let edgeSum = 0, edgeN = 0;
       for (let y = 0; y < S; y++) {
         for (let x = 0; x < S; x++) {
-          const dx = (x - cx) / (S * 0.34), dy = (y - cy) / (S * 0.40);
+          const dx = (x - cx) / (S * 0.32), dy = (y - cy) / (S * 0.38);
           if (dx * dx + dy * dy > 1) continue;
           const p = at(x, y);
-          if (Math.abs(p[0] - bgc[0]) + Math.abs(p[1] - bgc[1]) + Math.abs(p[2] - bgc[2]) < 80) continue;
-          const key = ((p[0] >> 5) << 6) | ((p[1] >> 5) << 3) | (p[2] >> 5);
+          if (isBg(p[0], p[1], p[2])) continue;
+          const key = ((p[0] >> 4) << 8) | ((p[1] >> 4) << 4) | (p[2] >> 4);
           const cur = buckets.get(key) || { n: 0, r: 0, g: 0, b: 0 };
           cur.n++; cur.r += p[0]; cur.g += p[1]; cur.b += p[2];
           buckets.set(key, cur);
           total++;
-          lumas.push(sdLuma(p[0], p[1], p[2]));
+          const l2 = sdLuma(p[0], p[1], p[2]);
+          lumas.push(l2);
+          // 머리 영역(사진 위쪽 가운데)은 바닥·몸 그늘·가슴 흰털이 섞이지 않아 '털 대표색'에 가장 좋다
+          const hx = (x - S * 0.5) / (S * 0.20), hy = (y - S * 0.36) / (S * 0.17);
+          pxList.push({ l: l2, r: p[0], g: p[1], b: p[2], head: (hx * hx + hy * hy) <= 1 });
+          if (x + 1 < S) {
+            const q = at(x + 1, y);
+            if (!isBg(q[0], q[1], q[2])) {
+              edgeSum += Math.abs(sdLuma(q[0], q[1], q[2]) - sdLuma(p[0], p[1], p[2]));
+              edgeN++;
+            }
+          }
         }
       }
       const list = [...buckets.values()].sort((a, b) => b.n - a.n);
@@ -5599,8 +5923,18 @@
           if (list[i].n >= total * 0.22 && satOf(list[i]) > 0.24) { mainIdx = i; break; }
         }
       }
-      const main = list[mainIdx];
-      const mr = main.r / main.n, mg = main.g / main.n, mb = main.b / main.n;
+      // 털 대표색 = 배경을 뺀 털 픽셀 중 '밝은 쪽(60~90퍼센타일)'의 평균.
+      // 가장 많은 색 한 통을 쓰면 그늘이나 바닥 한 조각이 대표색이 되어
+      // 코기·골든리트리버가 '초코', 회색 러시안블루가 '검정'으로 어둡게 나왔다.
+      const pickBand = (arr) => {
+        const src = (arr.length >= 40 ? arr : pxList).slice().sort((a, b2) => a.l - b2.l);
+        const i0 = Math.floor(src.length * 0.60), i1 = Math.max(i0 + 1, Math.floor(src.length * 0.90));
+        const sel = src.slice(i0, i1);
+        const n = sel.length || 1;
+        return [sel.reduce((a2, v) => a2 + v.r, 0) / n, sel.reduce((a2, v) => a2 + v.g, 0) / n, sel.reduce((a2, v) => a2 + v.b, 0) / n];
+      };
+      const coatRgb = pickBand(pxList);
+      const mr = coatRgb[0], mg = coatRgb[1], mb = coatRgb[2];
       // 검은 반려동물도 SD 캐릭터로는 형태가 보이게 살짝 밝힌다
       const coatLum = sdLuma(mr, mg, mb);
       let coatHex = coatLum < 95
@@ -5628,6 +5962,8 @@
         if (coatHue < 0) coatHue += 360;
       }
       const dark = coatLum < 70;
+      // 무늬(줄무늬·점) 세기: 이웃 픽셀 밝기 차의 평균. 러시안블루처럼 고른 털은 작고, 태비는 크다.
+      const edge = edgeN ? edgeSum / edgeN : 0;
       return {
         coat: coatHex,
         coatDark: sdShade(coatHex, dark ? 16 : -30),
@@ -5642,6 +5978,7 @@
         coatHue: +coatHue.toFixed(1),
         meanLum: +(sumL / Math.max(1, lumas.length)).toFixed(1),
         contrast: +(pct(0.92) - pct(0.08)).toFixed(1),
+        edge: +edge.toFixed(2),
         whiteRatio: +(whiteN / Math.max(1, lumas.length)).toFixed(3),
         darkRatio: +(darkN / Math.max(1, lumas.length)).toFixed(3),
         midRatio: +(midN / Math.max(1, lumas.length)).toFixed(3),
@@ -6517,13 +6854,10 @@
       const eo = clamp(src.eyeOpen == null ? 0.32 : src.eyeOpen, 0, 1);
       const tilt = src.eyeTilt == null ? 0 : src.eyeTilt;
       // 실제 사진의 eyeOpen 은 0.15~0.55, tilt 는 -0.1~0.2 에 몰린다 (그 분포에 맞춘 눈매 판정)
+      // 결과는 카달로그에 실제로 있는 id 로만 낸다 (예전의 calm·lash·nap 은 별칭으로만 존재해 칩이 비었다)
       if (tilt >= 0.165) p.eye = "cat";
-      else if (tilt <= -0.105) p.eye = "droopy";
-      else if (eo >= 0.360) p.eye = "big";
-      else if (eo >= 0.280) p.eye = "almond";
-      else if (eo >= 0.215) p.eye = "lash";
-      else if (eo >= 0.155) p.eye = "calm";
-      else p.eye = "nap";
+      else if (eo >= 0.345) p.eye = "big";
+      else p.eye = "almond";
 
       // 눈썹: 아치 높이 + 눈썹 내림(찡그림)
       const ba = src.browArch;
@@ -6545,17 +6879,16 @@
       // 입: 입술 두께 · 미소 · 좌우 입꼬리 비대칭
       const lf = src.lipFull == null ? 0.10 : src.lipFull;
       const asym = src.smileAsym == null ? 0 : src.smileAsym;
-      if (src.lipShape === "smile" && asym >= 0.022 && lf < 0.132) p.mouth = "smirk";
-      else if (src.lipShape === "smile" && lf < 0.132) p.mouth = "smile";
+      if (src.lipShape === "smile" && lf < 0.132) p.mouth = asym >= 0.045 ? "smile" : "smile";
       else if (lf >= 0.135) p.mouth = "plump";
-      else if (src.lipShape === "soft") p.mouth = asym >= 0.022 ? "smirk" : "soft";
+      else if (src.lipShape === "soft") p.mouth = "soft";
       else if (src.lipShape === "smile") p.mouth = "smile";
       else p.mouth = "chic";
 
       // 안경 (테 스타일까지)
       if (src.glasses) {
-        const gs = src.glassesStyle || "square";
-        p.glasses = gs === "none" ? "square" : gs;
+        p.glasses = sdPartId("glasses", src.glassesStyle || "square");
+        if (!p.glasses || p.glasses === "none") p.glasses = "square";
       } else {
         p.glasses = "none";
       }
@@ -10281,8 +10614,8 @@
        오프라인이거나 모델을 못 받으면 아래의 색·실루엣 추정으로 조용히 물러난다. */
     const SD_PET_IMAGE_LABELS = {
       // 고양이 (10종)
-      "tabby": ["cat", "cat-tabby"], "tiger cat": ["cat", "cat-tabby"],
-      "egyptian cat": ["cat", "cat-mackerel"], "siamese cat": ["cat", "cat-siamese"],
+      "egyptian cat": ["cat", ""], "tabby": ["cat", "cat-tabby"], "tiger cat": ["cat", "cat-tabby"],
+      "siamese cat": ["cat", "cat-siamese"],
       "persian cat": ["cat", "cat-persian"], "lynx": ["cat", "cat"], "cougar": ["cat", "cat"],
       // 강아지 (30종)
       "golden retriever": ["dog", "retriever-golden"],
@@ -10538,11 +10871,16 @@
       if (hue < 0) hue += 360;
       const warm = hue >= 10 && hue <= 62;
       const cool = hue >= 175 && hue <= 265;
+      const whiteRatio = ff.whiteRatio != null ? ff.whiteRatio : 0;
+      // 흰·크림을 가장 먼저 본다. 예전에는 '따뜻한 색' 분기가 먼저라
+      // 흰 말티즈(coatLum 156·sat 0.165)가 노란 치즈색으로 칠해졌다.
       if (lum < 88) return "black";
-      if (lum < 132 && sat > 0.28 && warm) return "choco";
-      if (cool && sat < 0.3) return "gray";
-      if (lum > 232 && sat < 0.16) return "cream";
-      if (warm && sat >= 0.42) return lum > 205 ? "gold" : "choco";
+      if (sat < 0.20 && lum > 150) return "cream";
+      if (whiteRatio > 0.20 && sat < 0.24 && lum > 138) return "cream";
+      if (lum < 128 && sat > 0.30 && warm) return "choco";
+      if (sat < 0.16 && lum >= 88 && lum < 205) return "gray";
+      if (cool && sat < 0.30) return "gray";
+      if (warm && sat >= 0.42) return lum >= 130 ? "gold" : "choco";
       if (warm && sat >= 0.26) return "gold";
       if (warm) return "cheese";
       return "basic";
@@ -10574,19 +10912,23 @@
       const cool = hue >= 175 && hue <= 265;
       const out = (id, why) => ({ id: id, why: why, tone: petToneGuess(ff) });
 
-      /* ---------- 고양이 ---------- */
+      /* ---------- 고양이 ----------
+         'Egyptian cat' 하나만으로 고등어태비를 고르면 주황 치즈태비도, 회색 러시안블루도 모두 고등어가 된다.
+         이제 견종은 '고양이'까지만 AI에서 받고, 묘종은 털색·채도·무늬(이웃 밝기 차)로 고른다. */
       if (ff.kind === "cat") {
-        if (cool && sat < 0.24 && lum > 105 && lum < 200) return out("cat-russian", "은빛 청회색 단모");
-        if (lum > 208 && sat < 0.12) return out("cat-white", "새하얀 털");
-        if (lum < 78) return out("cat-black", "까만 털");
+        const edge = ff.edge != null ? ff.edge : 6;
+        if (lum > 205 && sat < 0.12) return out("cat-white", "새하얀 털");
+        if (lum < 86 && sat < 0.30) return out("cat-black", "까만 털");
         // 밝은 가슴·발 + 어두운 몸 = 턱시도
-        if (dark > 0.28 && white > 0.12) return out("cat-tuxedo", "검정 털에 하얀 가슴·발");
+        if (dark > 0.30 && white > 0.10) return out("cat-tuxedo", "검정 털에 하얀 가슴·발");
         // 세 가지 색이 섞인 삼색이
-        if ((ff.pattern === "bicolor" && secondRatio > 0.18) || (white > 0.24 && secondRatio > 0.14 && midRatio > 0.18)) return out("cat-calico", "여러 색이 얼룩진 삼색 털");
-        // 오렌지·치즈 계열 줄무니
-        if (warm && lum > 150) return out("cat-tabby", "치즈빛 바탕에 진한 줄무늬");
+        if ((ff.pattern === "bicolor" && sat > 0.18 && secondRatio > 0.18 && white > 0.14)) return out("cat-calico", "여러 색이 얼룩진 삼색 털");
+        // 은빛·청회색 단모 (러시안블루): 채도가 낮고 무늬가 고르다
+        if (sat < 0.17 && lum >= 90 && lum <= 200) return out("cat-russian", "은빛 청회색 고른 털");
+        // 주황·치즈 계열 (치즈태비)
+        if (warm && sat >= 0.26 && lum >= 105) return out("cat-tabby", "치즈빛 바탕에 진한 줄무늬");
         // 회색·갈색 줄무니 (고등어태비)
-        if (contrast > 96 || (sat < 0.26 && lum >= 78 && lum < 175)) return out("cat-mackerel", "회갈색 바탕에 고른 줄무늬");
+        if (sat < 0.34 || contrast > 90 || edge >= 10) return out("cat-mackerel", "회갈색 바탕에 고른 줄무늬");
         return out("cat", "크림빛 고양이 털");
       }
 
@@ -10612,8 +10954,8 @@
       // 회색+흰 고대비 = 시베리안 허스키
       if (cool && white > 0.14 && contrast > 118) return out("husky", "회색&화이트 마스크 털");
       // 흰 계열 (몰티즈 · 비숑 · 사모예드 · 진돗개)
-      if (lum > 205 && sat < 0.20) {
-        if (sat >= 0.11) return out("jindo", "살짝 크림빛 도는 흰 털");
+      if (lum > 196 && sat < 0.22) {
+        if (sat >= 0.13) return out("jindo", "살짝 크림빛 도는 흰 털");
         if (pointy && white > 0.35) return out("samoyed", "눈처럼 하얀 복실복실한 털");
         if (contrast > 185) return out("bichon", "곱슬곱슬한 하얀 털");
         return out("maltese", "하얀 장모 털");
@@ -10763,83 +11105,213 @@
       return null;
     }
 
+    /* ================= 🎮 메이플 캐릭터 생성창식 커스터마이저 ================= */
+    const SD_SLOT_OPEN = new Set();      // '전체 보기'를 펼쳐 둔 슬롯
+    let sdActiveHold = null;             // 진행 중인 길게 누르기 {key, stop}
+    let sdHoldKey = "";                  // 이 슬롯 바의 키
+
+    function sdStagePop() {
+      const st = document.getElementById("sd-stage");
+      if (!st) return;
+      st.classList.remove("pop");
+      void st.offsetWidth;
+      st.classList.add("pop");
+    }
+
+    /* ◀ [ 라벨 · 값 (i/n) ] ▶  슬롯 바.
+       · 양옆 버튼을 누르면 순환(wrap-around)하며 바로 캐릭터가 바뀐다
+       · 길게 누르면 점점 빨라지며 휙휙 넘어간다
+       · 가운데를 좌우로 쓸어도 넘어간다
+       · 항목이 많으면 ▾ 로 전체 목록을 펼친다 (펼침 상태는 다시 그려도 유지) */
+    function sdSlotBar(host, o) {
+      if (!host) return;
+      const key = o.key || o.label || "slot";
+      sdHoldKey = key;
+      const items = (o.items || []).filter(Boolean);
+      host.innerHTML = "";
+      host.className = "slot-wrap";
+      if (!items.length) { host.style.display = "none"; return; }
+      host.style.display = "";
+      let idx = (() => {
+        const cur = typeof o.current === "function" ? o.current() : o.current;
+        const i = items.findIndex(it => it.id === cur);
+        return i < 0 ? 0 : i;
+      })();
+      const apply = (k) => {
+        const n = items.length;
+        idx = ((k % n) + n) % n;
+        if (o.onPick) o.onPick(items[idx].id, idx);
+        sdStagePop();
+      };
+      const step = (d) => apply(idx + d);
+
+      const bar = document.createElement("div");
+      bar.className = "part-slot";
+      const prev = document.createElement("button");
+      prev.type = "button"; prev.className = "slot-nav"; prev.textContent = "◀";
+      prev.setAttribute("aria-label", (o.label || "") + " 이전");
+      const next = document.createElement("button");
+      next.type = "button"; next.className = "slot-nav"; next.textContent = "▶";
+      next.setAttribute("aria-label", (o.label || "") + " 다음");
+      const mid = document.createElement("button");
+      mid.type = "button"; mid.className = "slot-mid";
+      const it = items[idx] || { label: "" };
+      mid.innerHTML = '<span class="slot-k">' + escapeHtml(o.label || "") + '</span>' +
+        '<span class="slot-v">' + escapeHtml(it.label || "") + '</span>' +
+        '<span class="slot-i">' + (idx + 1) + "/" + items.length + '</span>';
+
+      // 길게 누르면 연속 넘김
+      let to = null, iv = null;
+      const stopHold = () => {
+        if (to) clearTimeout(to);
+        if (iv) clearInterval(iv);
+        to = iv = null;
+        host.dataset.holding = "";
+        if (sdActiveHold && sdActiveHold.stop === stopHold) sdActiveHold = null;
+        document.removeEventListener("pointerup", stopHold, true);
+        document.removeEventListener("pointercancel", stopHold, true);
+      };
+      const startHold = (d) => {
+        // 같은 슬롯(또는 다른 슬롯)의 이전 타이머가 살아 있으면 먼저 멈춘다.
+        // (값이 바뀌면 바를 다시 그리는데, 그때 이전 타이머를 죽이면 '휙휙'이 한 칸에서 멈춘다)
+        if (sdActiveHold) { try { sdActiveHold.stop(); } catch (_) {} sdActiveHold = null; }
+        stopHold();
+        step(d);
+        host.dataset.holding = "1";
+        sdActiveHold = { key: key, stop: stopHold };
+        document.addEventListener("pointerup", stopHold, true);
+        document.addEventListener("pointercancel", stopHold, true);
+        let n = 0;
+        to = setTimeout(() => {
+          iv = setInterval(() => {
+            n++;
+            step(d);
+            if (n > 30) stopHold();
+          }, Math.max(55, 110 - n * 2));
+        }, 300);
+      };
+      [[prev, -1], [next, 1]].forEach(pair => {
+        const btn = pair[0], d = pair[1];
+        btn.addEventListener("pointerdown", (ev) => {
+          if (ev.button != null && ev.button !== 0) return;
+          ev.preventDefault();
+          startHold(d);
+        });
+        btn.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          if (host.dataset.holding === "1") return;   // 길게 누르기로 이미 넘겼다
+          step(d);
+        });
+      });
+
+      // 좌우로 쓸면 넘어간다
+      let sx0 = null, sy0 = null, moved = false;
+      mid.addEventListener("touchstart", (e) => {
+        const t = e.touches[0]; sx0 = t.clientX; sy0 = t.clientY; moved = false;
+      }, { passive: true });
+      mid.addEventListener("touchmove", (e) => {
+        if (sx0 == null) return;
+        const t = e.touches[0], dx = t.clientX - sx0, dy = t.clientY - sy0;
+        if (Math.abs(dx) > 26 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          moved = true;
+          step(dx < 0 ? 1 : -1);
+          sx0 = t.clientX;
+        }
+      }, { passive: true });
+      mid.addEventListener("touchend", () => { sx0 = null; }, { passive: true });
+
+      // 전체 보기
+      const openKey = o.key || o.label || "slot";
+      let panel = null, allBtn = null;
+      const togglePanel = () => {
+        if (!panel) return;
+        const open = panel.style.display !== "none";
+        panel.style.display = open ? "none" : "";
+        if (open) SD_SLOT_OPEN.delete(openKey); else SD_SLOT_OPEN.add(openKey);
+        if (allBtn) allBtn.textContent = open ? "▾" : "▴";
+      };
+      if (o.expand && items.length > 3) {
+        const isOpen = SD_SLOT_OPEN.has(openKey);
+        allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.className = "slot-all";
+        allBtn.textContent = isOpen ? "▴" : "▾";
+        allBtn.setAttribute("aria-label", (o.label || "") + " 전체 보기");
+        allBtn.addEventListener("click", (ev) => { ev.preventDefault(); togglePanel(); });
+        mid.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          if (moved) { moved = false; return; }
+          togglePanel();
+        });
+        panel = document.createElement("div");
+        panel.className = "slot-panel";
+        if (!isOpen) panel.style.display = "none";
+        items.forEach((x, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "px-chip" + (x.id === it.id ? " active" : "");
+          b.textContent = x.label;
+          if (x.note) b.title = x.note;
+          b.addEventListener("click", () => apply(i));
+          panel.appendChild(b);
+        });
+      }
+
+      bar.appendChild(prev); bar.appendChild(mid); bar.appendChild(next);
+      if (allBtn) bar.appendChild(allBtn);
+      host.appendChild(bar);
+      if (panel) host.appendChild(panel);
+    }
+
     function renderAvatarPreview() {
       const c = document.getElementById("avatar-preview");
-      if (c.width !== 216 || c.height !== 252) {
-        c.width = 216;
-        c.height = 252;
-      }
+      if (!c) return;
+      const W = 336, H = 600;
+      if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
       const cx = c.getContext("2d");
       cx.imageSmoothingEnabled = true;
       cx.imageSmoothingQuality = "high";
-      cx.clearRect(0, 0, c.width, c.height);
-      cx.save();
-      cx.translate(108, 207);
-      // 위아래로 넉넉한 여백을 두고 그린다 (머리카락·발끝이 절대 잘리지 않게)
-      cx.scale(3.75, 3.75);
-      const hasPet = !!(draftAvatar.hasPet || (Array.isArray(draftAvatar.petGrid) && draftAvatar.petGrid.length > 0) || draftAvatar.petSd);
-      // The person always sits dead-centre; the pet stands beside them, so toggling
-      // the pet or changing the outfit never moves the character.
-      const px = 0;
-      draw64BitGuestSprite(cx, px, 0, draftAvatar, 0);
+      cx.clearRect(0, 0, W, H);
       const petDesc = avatarPetDesc(draftAvatar);
+      const hasPet = !!(petDesc || (Array.isArray(draftAvatar.petGrid) && draftAvatar.petGrid.length > 0) ||
+        (draftAvatar.hasPet && draftAvatar.petBreed !== "none"));
+      // 사람은 늘 가운데, 반려동물은 옆에. 반려동물이 있으면 둘 다 담기게 살짝 줄인다.
+      const S = hasPet ? 9.9 : 12.3;        // 1 유닛(캐릭터 키 45유닛) → 캔버스 px
+      const feetY = hasPet ? 556 : 574;
+      const px = hasPet ? 128 : 168;
+      cx.save();
+      cx.translate(px, feetY);
+      cx.scale(S, S);
+      draw64BitGuestSprite(cx, 0, 0, draftAvatar, 0);
       if (petDesc) {
-        drawSdPuppy(cx, px + 15, 0, 18, petDesc);
+        // 스테이지에서는 대형견도 잘리지 않게 크기 차이를 조금 눌러 준다
+        const info = petBreedInfo(petDesc.breed);
+        const base = info ? (PET_SIZE_SCALE[info.size] || 1) : 1;
+        drawSdPuppy(cx, 12.5, 0, 18, Object.assign({}, petDesc, { sizeScale: base * 0.78 }));
       } else if (Array.isArray(draftAvatar.petGrid) && draftAvatar.petGrid.length > 0) {
-        drawPixelPetGrid(cx, px + 14, 0, draftAvatar.petGrid, 0);
-      } else if (draftAvatar.hasPet) {
-        drawDefaultPetSprite(cx, px + 13, 0, 0);
+        drawPixelPetGrid(cx, 11, 0, draftAvatar.petGrid, 0);
+      } else if (draftAvatar.hasPet && draftAvatar.petBreed !== "none") {
+        drawDefaultPetSprite(cx, 10, 0, 0);
       }
       cx.restore();
     }
 
     function buildCustomizerChips() {
       const isFemale = (draftAvatar.gender || "female") === "female";
-      const genWrap = document.getElementById("gender-chips");
-      if (genWrap) {
-        genWrap.innerHTML = "";
-        [{ id: "female", label: "👗 여자" }, { id: "male", label: "👔 남자" }].forEach(g => {
-          const b = document.createElement("button");
-          b.className = "px-chip" + ((draftAvatar.gender || "female") === g.id ? " active" : "");
-          b.textContent = g.label;
-          b.onclick = () => {
-            draftAvatar.gender = g.id;
-            const outfits = g.id === "female" ? FEMALE_OUTFITS : MALE_OUTFITS;
-            draftAvatar.hair = g.id === "female" ? "long" : "dandy";
-            draftAvatar.hairColor = g.id === "female" ? "#3b2a20" : "#1e1a19";
-            draftAvatar.outfit = outfits[0].id;
-            if (draftAvatar.sdParts) {
-              const list = SD_PART_HAIRS[g.id === "female" ? "female" : "male"];
-              draftAvatar.sdParts.hair = list[0].id;
-              draftAvatar.sdParts.gender = g.id;
-            }
-            buildCustomizerChips();
-            renderAvatarPreview();
-          };
-          genWrap.appendChild(b);
-        });
-      }
-
-      /* ---------- 🧩 SD 파츠 얼굴 (9차: 모드 전환 없이 단일 캐릭터) ----------
-         · '파츠 / 원화' 버튼은 없앴다. 항상 SD 파츠 캐릭터로 그린다.
-         · 예전에 저장된 '원화' 모드 방명록(sdParts 없음)은 그대로 렌더되도록
-           sdParts 가 없으면 기본 파츠로 채운다(내부 호환용 fallback). */
+      /* ---------- 🧩 SD 파츠 얼굴 (단일 캐릭터) ---------- */
       if (!draftAvatar.sdParts) draftAvatar.sdParts = sdDefaultParts(draftAvatar.gender || "female");
       if (draftAvatar.sdParts && !draftAvatar.sdParts.gender) draftAvatar.sdParts.gender = draftAvatar.gender || "female";
       const parts = draftAvatar.sdParts || null;
-      const partsBox = document.querySelector(".parts-box");
-      if (partsBox) partsBox.classList.remove("off");
 
-      const mkChip = (wrap, label, active, onClick, title) => {
-        if (!wrap) return;
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "px-chip" + (active ? " active" : "");
-        b.textContent = label;
-        if (title) b.title = title;
-        b.onclick = onClick;
-        wrap.appendChild(b);
-      };
+      // 스테이지 이름표 = 닉네임
+      const nameEl = document.getElementById("sd-stage-name");
+      const nmEl = document.getElementById("guest-name");
+      if (nameEl) {
+        const nm = nmEl ? nmEl.value.trim() : "";
+        nameEl.textContent = nm || "나의 하객 캐릭터";
+        nameEl.classList.toggle("has-name", !!nm);
+      }
+
       const mkSwatch = (wrap, hex, label, active, onClick) => {
         if (!wrap) return;
         const b = document.createElement("button");
@@ -10868,50 +11340,66 @@
           buildCustomizerChips();
           renderAvatarPreview();
         };
-        // 얼굴형 (윤곽 5종)
-        const fcWrap = document.getElementById("face-chips");
-        if (fcWrap) {
-          fcWrap.innerHTML = "";
-          SD_PART_FACES.forEach(f2 => mkChip(fcWrap, f2.label, (parts.faceShape || "oval") === f2.id, () => setPart("faceShape", f2.id), f2.note));
-        }
-        // 표정 프리셋
-        const exprWrap = document.getElementById("expr-chips");
-        if (exprWrap) {
-          exprWrap.innerHTML = "";
-          SD_EXPRESSIONS.forEach(ex => {
-            // 수줍은 눈(eye-shy)은 여자 파츠만 있어, 남자는 가장 가까운 아몬드 눈으로 보여 준다
-            const exEye = (!isFemale && ex.eyeM) ? ex.eyeM : ex.eye;
-            const on = parts.eye === exEye && parts.mouth === ex.mouth;
-            const b = document.createElement("button");
-            b.type = "button";
-            b.className = "px-chip" + (on ? " active" : "");
-            b.textContent = ex.label;
-            b.onclick = () => {
-              parts.eye = exEye;
-              parts.mouth = ex.mouth;
-              buildCustomizerChips();
-              renderAvatarPreview();
-            };
-            exprWrap.appendChild(b);
-          });
-        }
-        // 헤어 스타일
-        const hairWrap = document.getElementById("hair-chips");
-        if (hairWrap) {
-          hairWrap.innerHTML = "";
-          const list = SD_PART_HAIRS[isFemale ? "female" : "male"];
-          if (!list.some(h => h.id === parts.hair)) parts.hair = list[0].id;
-          list.forEach((h, i) => {
-            const b = document.createElement("button");
-            b.type = "button";
-            b.className = "px-chip" + (parts.hair === h.id ? " active" : "");
-            b.dataset.hair = String(i);
-            b.textContent = h.label;
-            b.onclick = () => setPart("hair", h.id);
-            hairWrap.appendChild(b);
-          });
-        }
-        // 헤어 컬러
+
+        // ---------- 성별 ----------
+        sdSlotBar(document.getElementById("gender-chips"), {
+          key: "gender", label: "성별",
+          items: [{ id: "female", label: "👗 여자" }, { id: "male", label: "👔 남자" }],
+          current: () => draftAvatar.gender || "female",
+          onPick: (id) => {
+            if (id === draftAvatar.gender) return;
+            draftAvatar.gender = id;
+            draftAvatar.genderTouched = true;
+            const outfits = id === "female" ? FEMALE_OUTFITS : MALE_OUTFITS;
+            draftAvatar.outfit = outfits[0].id;
+            draftAvatar.sdParts.gender = id;
+            const list = SD_PART_HAIRS[id === "female" ? "female" : "male"];
+            if (!list.some(h => h.id === draftAvatar.sdParts.hair)) draftAvatar.sdParts.hair = list[0].id;
+            if (!sdEyeList(id).some(e => e.id === draftAvatar.sdParts.eye)) draftAvatar.sdParts.eye = "almond";
+            buildCustomizerChips(); renderAvatarPreview();
+          }
+        });
+
+        // ---------- 표정 프리셋 ----------
+        sdSlotBar(document.getElementById("expr-chips"), {
+          key: "expr", label: "표정",
+          items: [{ id: "__custom", label: "✏️ 직접 조합" }].concat(SD_EXPRESSIONS.map(ex => ({ id: ex.id, label: ex.label }))),
+          current: () => {
+            const ex = SD_EXPRESSIONS.find(e => {
+              const eye = (!isFemale && e.eyeM) ? e.eyeM : e.eye;
+              return parts.eye === eye && parts.mouth === e.mouth;
+            });
+            return ex ? ex.id : "__custom";
+          },
+          onPick: (id) => {
+            if (id === "__custom") return;
+            const ex = SD_EXPRESSIONS.find(e => e.id === id);
+            if (!ex) return;
+            parts.eye = (!isFemale && ex.eyeM) ? ex.eyeM : ex.eye;
+            parts.mouth = ex.mouth;
+            buildCustomizerChips(); renderAvatarPreview();
+          }
+        });
+
+        // ---------- 얼굴형 (SD_PART_FACES 가 비어 있으면 숨김) ----------
+        sdSlotBar(document.getElementById("face-chips"), {
+          key: "face", label: "얼굴형",
+          items: SD_PART_FACES.map(f2 => ({ id: f2.id, label: f2.label, note: f2.note })),
+          current: () => parts.faceShape || "oval",
+          onPick: (id) => setPart("faceShape", id)
+        });
+
+        // ---------- 헤어 스타일 ----------
+        const hairList = SD_PART_HAIRS[isFemale ? "female" : "male"];
+        if (!hairList.some(h => h.id === parts.hair)) parts.hair = hairList[0].id;
+        sdSlotBar(document.getElementById("hair-chips"), {
+          key: "hair", label: "헤어", expand: true,
+          items: hairList.map(h => ({ id: h.id, label: h.label })),
+          current: () => parts.hair,
+          onPick: (id) => setPart("hair", id)
+        });
+
+        // ---------- 헤어 컬러 (스와치) ----------
         const hcWrap = document.getElementById("hair-color-chips");
         if (hcWrap) {
           hcWrap.innerHTML = "";
@@ -10922,15 +11410,16 @@
           const picked = SD_PART_HAIR_COLORS.find(c => c.hex === parts.hairColor);
           if (nm) nm.textContent = picked ? picked.label : "";
         }
-        // 눈 모양
-        const eyeWrap = document.getElementById("eye-chips");
-        if (eyeWrap) {
-          eyeWrap.innerHTML = "";
-          sdEyeList(isFemale ? "female" : "male").forEach(e => {
-            mkChip(eyeWrap, e.label, parts.eye === e.id, () => setPart("eye", e.id));
-          });
-        }
-        // 눈 색
+
+        // ---------- 눈 모양 ----------
+        sdSlotBar(document.getElementById("eye-chips"), {
+          key: "eye", label: "눈",
+          items: sdEyeList(isFemale ? "female" : "male").map(e => ({ id: e.id, label: e.label })),
+          current: () => parts.eye,
+          onPick: (id) => setPart("eye", id)
+        });
+
+        // ---------- 눈 색 (스와치) ----------
         const ecWrap = document.getElementById("eye-color-chips");
         if (ecWrap) {
           ecWrap.innerHTML = "";
@@ -10941,18 +11430,48 @@
           const picked = SD_PART_EYE_COLORS.find(c => c.hex === parts.eyeColor);
           if (nm) nm.textContent = picked ? picked.label : "";
         }
-        // 코 · 입
-        const noseWrap = document.getElementById("nose-chips");
-        if (noseWrap) {
-          noseWrap.innerHTML = "";
-          SD_PART_NOSES.forEach(n => mkChip(noseWrap, n.label, parts.nose === n.id, () => setPart("nose", n.id)));
-        }
-        const mouthWrap = document.getElementById("mouth-chips");
-        if (mouthWrap) {
-          mouthWrap.innerHTML = "";
-          SD_PART_MOUTHS.forEach(m => mkChip(mouthWrap, m.label, parts.mouth === m.id, () => setPart("mouth", m.id)));
-        }
-        // 피부톤
+
+        // ---------- 눈썹 · 코 · 입 ----------
+        sdSlotBar(document.getElementById("brow-chips"), {
+          key: "brow", label: "눈썹",
+          items: SD_PART_BROWS.map(b2 => ({ id: b2.id, label: b2.label })),
+          current: () => parts.brow,
+          onPick: (id) => setPart("brow", id)
+        });
+        sdSlotBar(document.getElementById("nose-chips"), {
+          key: "nose", label: "코",
+          items: SD_PART_NOSES.map(n => ({ id: n.id, label: n.label })),
+          current: () => parts.nose,
+          onPick: (id) => setPart("nose", id)
+        });
+        sdSlotBar(document.getElementById("mouth-chips"), {
+          key: "mouth", label: "입",
+          items: SD_PART_MOUTHS.map(m => ({ id: m.id, label: m.label })),
+          current: () => parts.mouth,
+          onPick: (id) => setPart("mouth", id)
+        });
+
+        // ---------- 볼터치 · 안경 · 액세서리 ----------
+        sdSlotBar(document.getElementById("blush-chips"), {
+          key: "blush", label: "볼터치",
+          items: SD_PART_BLUSHES.map(b2 => ({ id: b2.id, label: b2.label })),
+          current: () => parts.blushStyle,
+          onPick: (id) => setPart("blushStyle", id)
+        });
+        sdSlotBar(document.getElementById("glasses-chips"), {
+          key: "glasses", label: "안경",
+          items: SD_PART_GLASSES.map(g2 => ({ id: g2.id, label: g2.label })),
+          current: () => parts.glasses || "none",
+          onPick: (id) => setPart("glasses", id)
+        });
+        sdSlotBar(document.getElementById("accessory-chips"), {
+          key: "acc", label: "액세서리",
+          items: SD_PART_ACCESSORIES.map(a2 => ({ id: a2.id, label: a2.label })),
+          current: () => parts.accessory || "none",
+          onPick: (id) => setPart("accessory", id)
+        });
+
+        // ---------- 피부톤 (스와치) ----------
         const skinWrap = document.getElementById("skin-chips");
         if (skinWrap) {
           skinWrap.innerHTML = "";
@@ -10961,90 +11480,51 @@
           const picked = SD_PART_SKINS.find(s => s.hex === parts.skin);
           if (nm) nm.textContent = picked ? picked.label : "";
         }
-        // 안경
-        const glWrap = document.getElementById("glasses-chips");
-        if (glWrap) {
-          glWrap.innerHTML = "";
-          SD_PART_GLASSES.forEach(g2 => mkChip(glWrap, g2.label, (parts.glasses || "none") === g2.id, () => setPart("glasses", g2.id)));
-        }
-        // 눈썹
-        const brWrap = document.getElementById("brow-chips");
-        if (brWrap) {
-          brWrap.innerHTML = "";
-          SD_PART_BROWS.forEach(b2 => mkChip(brWrap, b2.label, parts.brow === b2.id, () => setPart("brow", b2.id)));
-        }
-        // 볼터치 · 주근깨
-        const blWrap = document.getElementById("blush-chips");
-        if (blWrap) {
-          blWrap.innerHTML = "";
-          SD_PART_BLUSHES.forEach(b2 => mkChip(blWrap, b2.label, parts.blushStyle === b2.id, () => setPart("blushStyle", b2.id)));
-        }
-        // 포인트 액세서리
-        const acWrap = document.getElementById("accessory-chips");
-        if (acWrap) {
-          acWrap.innerHTML = "";
-          SD_PART_ACCESSORIES.forEach(a2 => mkChip(acWrap, a2.label, (parts.accessory || "none") === a2.id, () => setPart("accessory", a2.id)));
-        }
-      } else {
-        ["face-chips", "hair-chips", "hair-color-chips", "eye-chips", "eye-color-chips", "nose-chips", "mouth-chips", "skin-chips", "glasses-chips", "brow-chips", "blush-chips", "accessory-chips"].forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.innerHTML = "";
-        });
       }
 
+      // ---------- 하객룩 ----------
       const outfits = isFemale ? FEMALE_OUTFITS : MALE_OUTFITS;
-      const outWrap = document.getElementById("outfit-chips");
-      outWrap.innerHTML = "";
-      outfits.forEach(o => {
-        const b = document.createElement("button");
-        b.className = "px-chip" + (draftAvatar.outfit === o.id ? " active" : "");
-        b.textContent = o.label;
-        b.onclick = () => {
-          draftAvatar.outfit = o.id;
-          buildCustomizerChips();
-          renderAvatarPreview();
-        };
-        outWrap.appendChild(b);
+      if (!outfits.some(o => o.id === draftAvatar.outfit)) draftAvatar.outfit = outfits[0].id;
+      sdSlotBar(document.getElementById("outfit-chips"), {
+        key: "outfit", label: "하객룩", expand: true,
+        items: outfits.map(o => ({ id: o.id, label: o.label })),
+        current: () => draftAvatar.outfit,
+        onPick: (id) => { draftAvatar.outfit = id; buildCustomizerChips(); renderAvatarPreview(); }
       });
 
       /* ---------- 🐾 반려동물 (견종별 스프라이트) ---------- */
-      const petWrap = document.getElementById("pet-chips");
       const curBreed = draftAvatar.petBreed || (draftAvatar.hasPet ? "default" : "none");
-      if (petWrap) {
-        petWrap.innerHTML = "";
-        const opts = [{ id: "none", label: "없음", note: "" }].concat(PET_BREEDS.map(b => ({ id: b.id, label: b.label, note: b.note })));
-        if (draftAvatar.petSd) opts.push({ id: "photo", label: "📷 우리 아이", note: "올린 사진에서 읽은 털색으로 그렸어요" });
-        opts.push({ id: "default", label: "기본 강아지", note: "크림빛 SD 강아지" });
-        opts.forEach(p => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "px-chip" + (curBreed === p.id ? " active" : "");
-          b.textContent = p.label;
-          const info = petBreedInfo(p.id);
-          if (info) b.title = info.note + " · " + petSizeLabelOf(info);
-          else if (p.note) b.title = p.note;
-          b.onclick = () => {
-            draftAvatar.petBreed = p.id;
-            draftAvatar.hasPet = p.id !== "none";
-            draftAvatar.pet = p.id === "none" ? "none" : "dog";
-            if (p.id === "none") {
-              draftAvatar.petGrid = null;
-              const pIn = document.getElementById("pet-input");
-              if (pIn) pIn.value = "";
-              const pClr = document.getElementById("btn-clear-pet");
-              if (pClr) pClr.style.display = "none";
-            }
-            buildCustomizerChips();
-            renderAvatarPreview();
-          };
-          petWrap.appendChild(b);
-        });
-      }
+      const petOpts = [{ id: "none", label: "🐾 없음", note: "" }]
+        .concat(PET_BREEDS.map(b => ({ id: b.id, label: b.label, note: b.note })));
+      if (draftAvatar.petSd) petOpts.push({ id: "photo", label: "📷 우리 아이", note: "올린 사진에서 읽은 털색으로 그렸어요" });
+      petOpts.push({ id: "default", label: "기본 강아지", note: "크림빛 SD 강아지" });
+      sdSlotBar(document.getElementById("pet-chips"), {
+        key: "pet", label: "반려동물", expand: true,
+        items: petOpts.map(p => ({ id: p.id, label: p.label, note: p.note || (petBreedInfo(p.id) ? petBreedInfo(p.id).note : "") })),
+        current: () => curBreed,
+        onPick: (p) => {
+          draftAvatar.petBreed = p;
+          draftAvatar.hasPet = p !== "none";
+          draftAvatar.pet = p === "none" ? "none" : "dog";
+          if (p === "none") {
+            draftAvatar.petGrid = null;
+            const pIn = document.getElementById("pet-input");
+            if (pIn) pIn.value = "";
+            const pClr = document.getElementById("btn-clear-pet");
+            if (pClr) pClr.style.display = "none";
+          } else if (petBreedInfo(p)) {
+            ensureBreedImages();
+          }
+          buildCustomizerChips();
+          renderAvatarPreview();
+        }
+      });
+
       const upWrap = document.getElementById("pet-upload-wrap");
       if (upWrap) upWrap.style.display = draftAvatar.hasPet ? "block" : "none";
-
       const exWrap = document.getElementById("pet-expr-wrap");
       if (exWrap) exWrap.style.display = draftAvatar.hasPet ? "block" : "none";
+
       // 털색(모색) 칩 — 견종/묘종을 골랐을 때만
       const toneWrap = document.getElementById("pet-tone-wrap");
       const toneChips = document.getElementById("pet-tone-chips");
@@ -11057,7 +11537,7 @@
         PET_TONES.forEach(t => {
           const b = document.createElement("button");
           b.type = "button";
-          b.className = "px-chip" + (curTone === t.id ? " active" : "");
+          b.className = "px-chip tone-chip" + (curTone === t.id ? " active" : "");
           b.textContent = (t.hex ? "⬤ " : "🎨 ") + t.label;
           if (t.hex) b.style.color = t.id === "cream" || t.id === "cheese" ? "#6b5a35" : "#3a4a3b";
           b.title = t.note;
@@ -11073,24 +11553,15 @@
           toneName.textContent = picked ? picked.label : "";
         }
       }
-      const exChips = document.getElementById("pet-expr-chips");
-      if (exChips) {
-        exChips.innerHTML = "";
-        const curExpr = petExprId(draftAvatar.petExpr);
-        PET_EXPRESSIONS.forEach(ex => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "px-chip" + (curExpr === ex.id ? " active" : "");
-          b.textContent = ex.label;
-          if (ex.note) b.title = ex.note;
-          b.onclick = () => {
-            draftAvatar.petExpr = ex.id;
-            buildCustomizerChips();
-            renderAvatarPreview();
-          };
-          exChips.appendChild(b);
-        });
-      }
+
+      // 반려동물 표정
+      sdSlotBar(document.getElementById("pet-expr-chips"), {
+        key: "petexpr", label: "표정",
+        items: PET_EXPRESSIONS.map(ex => ({ id: ex.id, label: ex.label, note: ex.note })),
+        current: () => petExprId(draftAvatar.petExpr),
+        onPick: (id) => { draftAvatar.petExpr = id; buildCustomizerChips(); renderAvatarPreview(); }
+      });
+
       // 고른 견종 미리보기
       const pvWrap = document.getElementById("pet-breed-preview-wrap");
       const pvImg = document.getElementById("pet-breed-preview");
@@ -11118,6 +11589,19 @@
     }
     buildCustomizerChips();
     renderAvatarPreview();
+    // 닉네임을 적으면 스테이지 이름표에 바로 보인다
+    (function () {
+      const nmEl = document.getElementById("guest-name");
+      if (!nmEl) return;
+      nmEl.addEventListener("input", () => {
+        const nameEl = document.getElementById("sd-stage-name");
+        if (!nameEl) return;
+        const nm = nmEl.value.trim();
+        nameEl.textContent = nm || "나의 하객 캐릭터";
+        nameEl.classList.toggle("has-name", !!nm);
+      });
+    })();
+
     // 견종 스프라이트는 화면이 뜨자마자 미리 받아 둔다 (지도에 하객 반려동물이 바로 보이도록)
     try { ensureBreedImages(); } catch (_) {}
     window.addEventListener("load", () => { setTimeout(ensureBreedImages, 600); });
@@ -11173,9 +11657,20 @@
           let vis = null;
           try { vis = await sdPetVision(img); } catch (_) { vis = null; }
           if (vis) {
+            const kindChanged = vis.kind !== draftAvatar.petKind;
             setPetKind(vis.kind);
+            draftAvatar.petSd.kind = vis.kind;
             if (vis.breed) draftAvatar.petBreed = vis.breed;
-            else if (!draftAvatar.petBreed) draftAvatar.petBreed = vis.kind === "cat" ? "cat" : "default";
+            else {
+              // AI가 '고양이'까지만 알려 주면(예: Egyptian cat) 묘종·견종은 털색·무늬로 고른다
+              const re = petBreedGuess(Object.assign({}, draftAvatar.petSd, { kind: vis.kind }));
+              draftAvatar.petBreed = re.id;
+            }
+            // ★ 2단계에서 품종이 바뀌면(예: 강아지 → 고양이) 1단계 털색 추정은 버리고 다시 계산한다.
+            //   (예전에는 주황 고양이에 1단계 '초코'가 남아 진한 갈색으로 칠해졌다)
+            const reTone = petToneGuess(Object.assign({}, draftAvatar.petSd, { kind: vis.kind }));
+            applyPetToneGuess(draftAvatar.petBreed, reTone);
+            if (kindChanged || !vis.breed) { try { console.info("[pet] 품종 재판정", draftAvatar.petBreed, reTone); } catch (_) {} }
             const vInfo = petBreedInfo(draftAvatar.petBreed);
             if (noteEl && vInfo) {
               const kindTxt = vis.kind === "cat" ? "🐱 고양이" : "🐶 강아지";
@@ -11292,12 +11787,16 @@
             draftAvatar.pixelGrid = null;
             draftAvatar.glasses = !!f.glasses;
             if (f.hair) draftAvatar.hairColor = f.hair;
-            if (f.gender && f.gender !== draftAvatar.gender && (f.genderConf || 0) >= 0.6) {
-              draftAvatar.gender = f.gender;
-              const outfits = f.gender === "male" ? MALE_OUTFITS : FEMALE_OUTFITS;
-              if (!outfits.some(o => o.id === draftAvatar.outfit)) draftAvatar.outfit = outfits[0].id;
-              const hairs = f.gender === "male" ? MALE_HAIRS : FEMALE_HAIRS;
-              if (!hairs.some(h => h.id === draftAvatar.hair)) draftAvatar.hair = hairs[0].id;
+            // 성별은 사용자가 직접 고른 적이 없을 때만 셀카 판정으로 바꾼다 (직접 고르면 존중)
+            if (f.gender && f.gender !== draftAvatar.gender) {
+              const need = draftAvatar.genderTouched ? 0.78 : 0.55;
+              if ((f.genderConf || 0) >= need) {
+                draftAvatar.gender = f.gender;
+                const outfits = f.gender === "male" ? MALE_OUTFITS : FEMALE_OUTFITS;
+                if (!outfits.some(o => o.id === draftAvatar.outfit)) draftAvatar.outfit = outfits[0].id;
+                const hairs = f.gender === "male" ? MALE_HAIRS : FEMALE_HAIRS;
+                if (!hairs.some(h => h.id === draftAvatar.hair)) draftAvatar.hair = hairs[0].id;
+              }
             }
             // 🧩 셀카 랜드마크 → 부위별 파츠 자동 조립 (눈·코·입·피부톤·헤어·안경)
             const keepEyeColor = draftAvatar.sdParts ? draftAvatar.sdParts.eyeColor : null;
@@ -11309,11 +11808,15 @@
             if (statusEl) {
               statusEl.textContent = f.engine === "landmark"
                 ? "✅ 얼굴 랜드마크 468개로 정밀 분석했어요!"
-                : "✅ 사진에서 특징을 읽어 그렸어요 (정밀 분석기는 오프라인)";
+                : "✅ 사진에서 읽은 색과 윤곽으로 그렸어요";
             }
           } else {
             draftAvatar.sdFace = null;
-            if (statusEl) statusEl.textContent = "😢 얼굴을 찾지 못했어요. 얼굴이 크게 나온 정면 사진으로 다시 시도해 주세요.";
+            if (statusEl) {
+              statusEl.textContent = (f && f.reason === "engine")
+                ? "😢 지금은 정밀 분석기를 불러오지 못했어요. 잠시 후 다시 시도해 주세요."
+                : "😢 얼굴을 찾지 못했어요. 얼굴이 크게 나온 정면 사진으로 다시 시도해 주세요.";
+            }
           }
           document.getElementById("btn-clear-selfie").style.display = "inline-block";
           renderAvatarPreview();
