@@ -1,6 +1,6 @@
 {
- "name": "wedding-invitation AI illustrated parts (phase 21 · 336x600 4x)",
- "version": 21,
+ "name": "wedding-invitation AI illustrated parts (phase 22 · 336x600 4x)",
+ "version": 22,
  "updated": "2026-12-11",
  "canvas": {
   "width": 336,
@@ -37,6 +37,12 @@
   "scale": 4
  },
  "notes": [
+  "22차: chignon(낮은 올림 뱅)의 정수리 가로 틈과 정수리·왼쪽 관자놀이 1~2px 밝은 테를 머리카락 톤으로 채웠습니다(같은 행 머리카락 중간색 사용, 세로 결 유지).",
+  "22차: mohawk(소프트 모히크) 양옆 페이드 경계의 톱니를 1~2px 메우고 경계 알파를 부드럽게 해 민머리 윤곽이 드러나지 않게 했습니다.",
+  "22차: 여자 헤어 2종(트윈 웨이브·깔끔한 로우 번) + 남자 2종(소프트 가르마 펌·페이드 숏컷) 추가 → 헤어 여 52→54, 남 45→47. 신규 4종 정수리·관자놀이 노출 0 검증.",
+  "22차: 안경 2종(엠버 틴트·스퀘어 블랙) 추가 → 안경 13→15.",
+  "22차: 볼터치/포인트 2종(글리터 치크·콧등 반창고) 추가 → 볼터치 10→12.",
+  "22차: 소품 2종(체크 베레모·리본 머리띠) 추가 → 액세서리 25→27.",
   "21차: highbun(당고머리)·braidbang(땋은 앞머리 롱)의 왼쪽 관자놀이에 민머리 베이스 윤곽이 얇게 비치고 정수리에 살구색 구멍이 남던 부분을 헤어 컬러 톤으로 채워 보완했습니다(오른쪽·정수리 포함 재확인).",
   "21차: 기존 mouth-* 파츠 28장(여 14·남 14)의 턱 아래 밝은 덮개를 정리했습니다 — 파츠 알파를 '베이스 원화 입 ∪ 파츠 입술/치아' 영역으로 좁히고 입 아래는 부드럽게 페이드, 게스트 베이스 실루엣 밖은 제거해 어떤 피부톤에서도 턱선과 목 그늘이 깔끔하게 나옵니다.",
   "21차: 여자 헤어 3종(버블 포니테일·링글 양갈래·낮은 올림 뱅) + 남자 3종(소프트 모히크·젖은 컬·아프로) 추가 → 헤어 여 49→52, 남 42→45. 신규 6종 모두 정수리·관자놀이 노출 0 검증.",
@@ -5792,6 +5798,302 @@
    "slot": "acc",
    "file": "parts/acc-earmuffs.png",
    "label": "귀마개",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-spacewave-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-spacewave-front.png",
+   "label": "트윈 웨이브 앞머리",
+   "fit": "f",
+   "pair": "f-spacewave",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-spacewave-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-spacewave-back.png",
+   "label": "트윈 웨이브 뒤",
+   "fit": "f",
+   "pair": "f-spacewave",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-slickbun-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-slickbun-front.png",
+   "label": "깔끔한 로우 번 앞머리",
+   "fit": "f",
+   "pair": "f-slickbun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-slickbun-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-slickbun-back.png",
+   "label": "깔끔한 로우 번 뒤",
+   "fit": "f",
+   "pair": "f-slickbun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-partedperm-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-partedperm-front.png",
+   "label": "소프트 가르마 펌 앞머리",
+   "fit": "m",
+   "pair": "m-partedperm",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-partedperm-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-partedperm-back.png",
+   "label": "소프트 가르마 펌 뒤",
+   "fit": "m",
+   "pair": "m-partedperm",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-fadebuzz-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-fadebuzz-front.png",
+   "label": "페이드 숏컷 앞머리",
+   "fit": "m",
+   "pair": "m-fadebuzz",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-fadebuzz-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-fadebuzz-back.png",
+   "label": "페이드 숏컷 뒤",
+   "fit": "m",
+   "pair": "m-fadebuzz",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "glasses-tintedamber",
+   "kind": "glasses",
+   "slot": "glasses",
+   "file": "parts/glasses-tintedamber.png",
+   "label": "엠버 틴트",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "glasses-tintedamber-m",
+   "kind": "glasses",
+   "slot": "glasses",
+   "file": "parts/glasses-tintedamber-m.png",
+   "label": "엠버 틴트",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "glasses-blackframe",
+   "kind": "glasses",
+   "slot": "glasses",
+   "file": "parts/glasses-blackframe.png",
+   "label": "스퀘어 블랙",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "glasses-blackframe-m",
+   "kind": "glasses",
+   "slot": "glasses",
+   "file": "parts/glasses-blackframe-m.png",
+   "label": "스퀘어 블랙",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "blush-glittercheek",
+   "kind": "blush",
+   "slot": "blush",
+   "file": "parts/blush-glittercheek.png",
+   "label": "글리터 치크",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "blush-glittercheek-m",
+   "kind": "blush",
+   "slot": "blush",
+   "file": "parts/blush-glittercheek-m.png",
+   "label": "글리터 치크",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "blush-nosebandaid",
+   "kind": "blush",
+   "slot": "blush",
+   "file": "parts/blush-nosebandaid.png",
+   "label": "콧등 반창고",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "blush-nosebandaid-m",
+   "kind": "blush",
+   "slot": "blush",
+   "file": "parts/blush-nosebandaid-m.png",
+   "label": "콧등 반창고",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "acc-checkberet",
+   "kind": "acc",
+   "slot": "acc",
+   "file": "parts/acc-checkberet.png",
+   "label": "체크 베레모",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "acc-ribbonband",
+   "kind": "acc",
+   "slot": "acc",
+   "file": "parts/acc-ribbonband.png",
+   "label": "리본 머리띠",
    "fit": "f",
    "size": [
     336,
