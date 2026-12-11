@@ -6826,7 +6826,10 @@
         { id: "chignon", label: "낮은 올림 뱅" },
         /* 22차 신규 */
         { id: "spacewave", label: "트윈 웨이브" },
-        { id: "slickbun", label: "깔끔한 로우 번" }
+        { id: "slickbun", label: "깔끔한 로우 번" },
+        /* 23차 신규 */
+        { id: "bixie", label: "빅시컷" },
+        { id: "frenchtwist", label: "프렌치 트위스트" }
       ],
       male: [
         { id: "dandy", label: "댄디컷" },
@@ -6883,7 +6886,10 @@
         { id: "afro", label: "아프로" },
         /* 22차 신규 */
         { id: "partedperm", label: "소프트 가르마 펌" },
-        { id: "fadebuzz", label: "페이드 숏컷" }
+        { id: "fadebuzz", label: "페이드 숏컷" },
+        /* 23차 신규 */
+        { id: "undercut", label: "언더컷" },
+        { id: "shagcut", label: "샤기컷" }
       ]
     };
     // 9차 이전 저장값(헤어 id)을 지금 AI 헤어로 이어 준다
@@ -6920,7 +6926,8 @@
       /* 19차 신규 */ "pincurlbob",
       /* 20차 신규 */ "highbun", "asymmbob",
       /* 21차 신규 */ "bubblepony", "chignon",
-      /* 22차 신규 */ "slickbun"];
+      /* 22차 신규 */ "slickbun",
+      /* 23차 신규 */ "bixie", "frenchtwist"];
     const SD_PART_EYES = [
       /* 11차: AI 원화 눈 6종 (여: 윙크·수줍은 눈 / 남: 윙크·시크 눈매)
          12차: +3종 (처진 강아지 눈 · 별빛 눈 · 나른한 눈) — 여·남 각각 */
@@ -6942,7 +6949,10 @@
       { id: "closed", label: "감은 눈" },
       /* 21차 신규: 별 동공 · 차분한 반눈 */
       { id: "star", label: "별 동공" },
-      { id: "calm", label: "차분한 반눈" }
+      { id: "calm", label: "차분한 반눈" },
+      /* 23차 신규: 여우 눈매 · 도도한 반눈 */
+      { id: "fox", label: "여우 눈매" },
+      { id: "pouty", label: "도도한 반눈" }
     ];
     function sdEyeList(gender) {
       const g = gender === "male" ? "male" : "female";
@@ -6975,7 +6985,10 @@
       { id: "whistle", label: "휘파람" },
       /* 21차 신규: 치아 미소 · 오물오물 */
       { id: "grin", label: "치아 미소" },
-      { id: "chew", label: "오물오물" }
+      { id: "chew", label: "오물오물" },
+      /* 23차 신규: 아랫입술 깨물기 · 볼 부풀린 입 */
+      { id: "bite", label: "아랫입술 깨물기" },
+      { id: "puff", label: "볼 부풀린 입" }
     ];
     const SD_PART_GLASSES = [
       /* 11차: AI 원화 안경 6종 (parts/glasses-*.png) */
@@ -7060,7 +7073,10 @@
       { id: "earmuffs", label: "귀마개" },
       /* 22차 신규: 체크 베레모 · 리본 머리띠 */
       { id: "checkberet", label: "체크 베레모" },
-      { id: "ribbonband", label: "리본 머리띠" }
+      { id: "ribbonband", label: "리본 머리띠" },
+      /* 23차 신규: 새싹 핀 · 나비 핀 */
+      { id: "leafpin", label: "새싹 핀" },
+      { id: "butterflypin", label: "나비 핀" }
     ];
     /* ---------- 🙂 얼굴형 (원화 기본 둥근 SD 턱선 유지; 턱선 슬라이스 패치는 어색해 비활성) ---------- */
     const SD_PART_FACES = [];
@@ -9499,7 +9515,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261211p22";
+    const SD_PNG_VER = "?v=20261211p23";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",

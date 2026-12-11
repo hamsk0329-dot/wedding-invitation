@@ -1,6 +1,6 @@
 {
- "name": "wedding-invitation AI illustrated parts (phase 22 · 336x600 4x)",
- "version": 22,
+ "name": "wedding-invitation AI illustrated parts (phase 23 · 336x600 4x)",
+ "version": 23,
  "updated": "2026-12-11",
  "canvas": {
   "width": 336,
@@ -37,6 +37,11 @@
   "scale": 4
  },
  "notes": [
+  "23차: spacewave(트윈 웨이브) 정수리 윗선의 1~2px 밝은 테를 머리카락 톤으로 정리했습니다 — 얇은 머리칼과 정수리 덩어리 사이로 민머리 베이스의 밝은 살구색이 비치던 틈을 행별 좌·우 머리카락 색 그라데이션으로 메워 윤곽이 매끈합니다.",
+  "23차: 여자 헤어 2종(빅시컷·프렌치 트위스트) + 남자 2종(언더컷·샤기컷) 추가 → 헤어 여 54→56, 남 47→49. 신규 4종 정수리·관자놀이 노출 0 검증.",
+  "23차: 눈 2종(여우 눈매·도도한 반눈) 여·남 추가 → 눈 16→18.",
+  "23차: 입 2종(아랫입술 깨물기·볼 부풀린 입) 여·남 추가 → 입 16→18.",
+  "23차: 소품 2종(새싹 핀·나비 핀) 추가 → 액세서리 27→29.",
   "22차: chignon(낮은 올림 뱅)의 정수리 가로 틈과 정수리·왼쪽 관자놀이 1~2px 밝은 테를 머리카락 톤으로 채웠습니다(같은 행 머리카락 중간색 사용, 세로 결 유지).",
   "22차: mohawk(소프트 모히크) 양옆 페이드 경계의 톱니를 1~2px 메우고 경계 알파를 부드럽게 해 민머리 윤곽이 드러나지 않게 했습니다.",
   "22차: 여자 헤어 2종(트윈 웨이브·깔끔한 로우 번) + 남자 2종(소프트 가르마 펌·페이드 숏컷) 추가 → 헤어 여 52→54, 남 45→47. 신규 4종 정수리·관자놀이 노출 0 검증.",
@@ -6094,6 +6099,302 @@
    "slot": "acc",
    "file": "parts/acc-ribbonband.png",
    "label": "리본 머리띠",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-bixie-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-bixie-front.png",
+   "label": "빅시컷 앞머리",
+   "fit": "f",
+   "pair": "f-bixie",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-bixie-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-bixie-back.png",
+   "label": "빅시컷 뒤",
+   "fit": "f",
+   "pair": "f-bixie",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-frenchtwist-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-frenchtwist-front.png",
+   "label": "프렌치 트위스트 앞머리",
+   "fit": "f",
+   "pair": "f-frenchtwist",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-frenchtwist-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-frenchtwist-back.png",
+   "label": "프렌치 트위스트 뒤",
+   "fit": "f",
+   "pair": "f-frenchtwist",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-undercut-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-undercut-front.png",
+   "label": "언더컷 앞머리",
+   "fit": "m",
+   "pair": "m-undercut",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-undercut-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-undercut-back.png",
+   "label": "언더컷 뒤",
+   "fit": "m",
+   "pair": "m-undercut",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-shagcut-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-shagcut-front.png",
+   "label": "샤기컷 앞머리",
+   "fit": "m",
+   "pair": "m-shagcut",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-shagcut-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-shagcut-back.png",
+   "label": "샤기컷 뒤",
+   "fit": "m",
+   "pair": "m-shagcut",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-fox",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-fox.png",
+   "label": "여우 눈매",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-fox-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-fox-m.png",
+   "label": "여우 눈매",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-pouty",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-pouty.png",
+   "label": "도도한 반눈",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-pouty-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-pouty-m.png",
+   "label": "도도한 반눈",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-bite",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-bite.png",
+   "label": "아랫입술 깨물기",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-bite-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-bite-m.png",
+   "label": "아랫입술 깨물기",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-puff",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-puff.png",
+   "label": "볼 부풀린 입",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-puff-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-puff-m.png",
+   "label": "볼 부풀린 입",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "acc-leafpin",
+   "kind": "acc",
+   "slot": "acc",
+   "file": "parts/acc-leafpin.png",
+   "label": "새싹 핀",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "acc-butterflypin",
+   "kind": "acc",
+   "slot": "acc",
+   "file": "parts/acc-butterflypin.png",
+   "label": "나비 핀",
    "fit": "f",
    "size": [
     336,
