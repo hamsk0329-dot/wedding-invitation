@@ -11264,6 +11264,36 @@
       if (panel) host.appendChild(panel);
     }
 
+    /* 첫 로드에서 파츠 PNG가 늦게 도착하거나 한 장이 실패하면
+       캐릭터가 '민머리' 또는 '빈 스테이지'로 남는다. 몇 번만 다시 그려 스스로 회복시킨다. */
+    let sdHealTimer = null, sdHealTries = 0;
+    function sdPreviewEmpty() {
+      const c = document.getElementById("avatar-preview");
+      if (!c) return false;
+      try {
+        const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+        for (let i = 3; i < d.length; i += 4) if (d[i] > 8) return false;
+        return true;
+      } catch (_) { return false; }
+    }
+    function sdSchedulePreviewHeal() {
+      if (sdHealTries >= 5) return;
+      if (sdHealTimer) clearTimeout(sdHealTimer);
+      sdHealTimer = setTimeout(() => {
+        sdHealTimer = null;
+        let need = false;
+        try { need = avatarPartsOn(draftAvatar) && !sdPngComposite(draftAvatar); } catch (_) {}
+        if (!need) { try { need = sdPreviewEmpty(); } catch (_) {} }
+        if (!need) { sdHealTries = 0; return; }
+        sdHealTries++;
+        // 두 번째 시도부터는 '실패'로 표시된 스프라이트를 다시 받아 본다 (일시적 네트워크 오류 회복)
+        if (sdHealTries === 2 && typeof GUEST_BASE_STATE === "object") {
+          Object.keys(GUEST_BASE_STATE).forEach(k => { if (GUEST_BASE_STATE[k] === "missing") delete GUEST_BASE_STATE[k]; });
+        }
+        try { renderAvatarPreview(); } catch (_) {}
+      }, 450 + sdHealTries * 350);
+    }
+
     function renderAvatarPreview() {
       const c = document.getElementById("avatar-preview");
       if (!c) return;
@@ -11295,6 +11325,7 @@
         drawDefaultPetSprite(cx, 10, 0, 0);
       }
       cx.restore();
+      sdSchedulePreviewHeal();
     }
 
     function buildCustomizerChips() {
