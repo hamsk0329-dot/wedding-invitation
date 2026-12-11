@@ -6811,7 +6811,11 @@
         /* 18차 신규: 롱·업스타일 */
         { id: "layeredlong", label: "레이어드 롱" },
         { id: "halfbun", label: "반묶음 번" },
-        { id: "crownbraid", label: "왕관 땋은머리" }
+        { id: "crownbraid", label: "왕관 땋은머리" },
+        /* 19차 신규 */
+        { id: "mermaidwave", label: "여신 웨이브" },
+        { id: "fishtail", label: "물고기 땋은머리" },
+        { id: "pincurlbob", label: "핀컬 단발" }
       ],
       male: [
         { id: "dandy", label: "댄디컷" },
@@ -6853,7 +6857,11 @@
         /* 18차 신규 */
         { id: "slickside", label: "사이드 포마드" },
         { id: "natshort", label: "내추럴 숏컷" },
-        { id: "twoblockshadow", label: "투블럭 섀도우펌" }
+        { id: "twoblockshadow", label: "투블럭 섀도우펌" },
+        /* 19차 신규 */
+        { id: "mullet", label: "세미 멀릿" },
+        { id: "spiky", label: "스파이크" },
+        { id: "messycurl", label: "헝클 곱슬" }
       ]
     };
     // 9차 이전 저장값(헤어 id)을 지금 AI 헤어로 이어 준다
@@ -6886,7 +6894,8 @@
     // 짧은 머리 계열은 몸통도 '단발 스프라이트'(guest-bob-*.png)를 써서
     // 어깨로 흐르는 긴 머리칼이 남지 않게 한다.
     const SD_SHORT_HAIRS = ["bob", "hime", "updo", "pony", "twin", "pixie", "wavypony", "cbob", "tassel", "midlayer", "highpony", "lowpony", "ccurl", "lowbun", "doublebun", "boypixie", "bangpony", "wavybob",
-      /* 16차 신규 단발 계열 */ "bluntbob", "hushbob", "outcurlbob", "halfbob", "shortbob"];
+      /* 16차 신규 단발 계열 */ "bluntbob", "hushbob", "outcurlbob", "halfbob", "shortbob",
+      /* 19차 신규 */ "pincurlbob"];
     const SD_PART_EYES = [
       /* 11차: AI 원화 눈 6종 (여: 윙크·수줍은 눈 / 남: 윙크·시크 눈매)
          12차: +3종 (처진 강아지 눈 · 별빛 눈 · 나른한 눈) — 여·남 각각 */
@@ -6902,7 +6911,10 @@
       { id: "sleepy", label: "나른한 눈" },
       /* 17차 신규: 하트 눈 · 글썽 눈 */
       { id: "heart", label: "하트 눈" },
-      { id: "teary", label: "글썽 눈" }
+      { id: "teary", label: "글썽 눈" },
+      /* 19차 신규: 사슴 눈 · 감은 눈 */
+      { id: "fawn", label: "사슴 눈" },
+      { id: "closed", label: "감은 눈" }
     ];
     function sdEyeList(gender) {
       const g = gender === "male" ? "male" : "female";
@@ -6929,7 +6941,10 @@
       { id: "cheer", label: "환호하는 입" },
       /* 17차 신규: 개성 입 2종 */
       { id: "cat", label: "고양이 입" },
-      { id: "smirk", label: "씨익 미소" }
+      { id: "smirk", label: "씨익 미소" },
+      /* 19차 신규: 송곳니 · 휘파람 */
+      { id: "fang", label: "송곳니" },
+      { id: "whistle", label: "휘파람" }
     ];
     const SD_PART_GLASSES = [
       /* 11차: AI 원화 안경 6종 (parts/glasses-*.png) */
@@ -6988,7 +7003,11 @@
       { id: "headphone", label: "슬림 헤드폰" },
       /* 18차 신규 */
       { id: "headsunglass", label: "머리 위 선글라스" },
-      { id: "daisypin", label: "데이지 머리핀" }
+      { id: "daisypin", label: "데이지 머리핀" },
+      /* 19차 신규: 고양이 귀 머리띠 · 둥근 똑딱핀 · 들꽃 화관 */
+      { id: "catears", label: "고양이 귀 머리띠" },
+      { id: "roundclip", label: "둥근 똑딱핀" },
+      { id: "flowerwreath", label: "들꽃 화관" }
     ];
     /* ---------- 🙂 얼굴형 (원화 기본 둥근 SD 턱선 유지; 턱선 슬라이스 패치는 어색해 비활성) ---------- */
     const SD_PART_FACES = [];
@@ -9427,7 +9446,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261211p18a";
+    const SD_PNG_VER = "?v=20261211p19";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -10101,6 +10120,68 @@
       byImg[ck] = cv;
       return cv;
     }
+    /* 19차: 복숭아 블러셔 전용 착색.
+       18차 파츠는 채도가 낮은 살구색이라 위 착색 경로에서 '피부'로 분류돼
+       피부색×명암비로 덮였고, 그 결과 밝은 피부에서는 갈색 그림자처럼,
+       중간·진한 피부에서는 탁한 얼룩처럼 보였다.
+       → 파츠의 알파를 모양(번짐)으로만 쓰고, 피부톤에 맞춘 '화사한 코랄 핑크'를 다시 얹는다.
+         · 밝은 피부: 진하고 맑은 코랄 핑크
+         · 어두운 피부: 피부 밝기보다 어두워지지 않게 밝기를 끌어올려 탁함 방지 */
+    const SD_BLUSH_ROSY_STYLES = { peachblush: 1 };
+    const SD_BLUSH_ROSY_CACHE = new WeakMap();
+    function sdBlushRosyLayer(img, skinHex, refLum) {
+      if (!img || !img.naturalWidth || !skinHex) return img;
+      const refKey = Math.round(refLum || 0);
+      let byHex = SD_BLUSH_ROSY_CACHE.get(img);
+      if (!byHex) { byHex = {}; SD_BLUSH_ROSY_CACHE.set(img, byHex); }
+      const ck = skinHex + "|" + refKey;
+      if (byHex[ck]) return byHex[ck];
+      const W = img.naturalWidth, H = img.naturalHeight;
+      const cv = document.createElement("canvas");
+      cv.width = W; cv.height = H;
+      const g = cv.getContext("2d", { willReadFrequently: true });
+      try {
+        g.drawImage(img, 0, 0);
+        const id = g.getImageData(0, 0, W, H);
+        const d = id.data;
+        const t = sdPngHexRgb(skinHex);
+        const skinLum = sdSkinLum(t[0], t[1], t[2]);
+        // 피부가 밝을수록 코랄을 진하게, 어두울수록 피부에 맞춰 부드럽게
+        const amt = Math.min(0.74, Math.max(0.46, 0.46 + (skinLum - 140) / 250));
+        const rose = [246, 112, 112];
+        let core = [
+          Math.round(t[0] * (1 - amt) + rose[0] * amt),
+          Math.round(t[1] * (1 - amt) + rose[1] * amt),
+          Math.round(t[2] * (1 - amt) + rose[2] * amt)
+        ];
+        // 어두운 피부에서 얼룩처럼 가라앉지 않게: 홍조 밝기를 피부 밝기의 92% 이상으로 올린다
+        const need = skinLum * 0.92;
+        let cl = sdSkinLum(core[0], core[1], core[2]);
+        if (cl < need && cl > 1) {
+          const k = Math.min(1.9, need / cl);
+          core = core.map(v => Math.min(255, Math.round(v * k)));
+        }
+        const ref = Math.max(90, refKey || skinLum);
+        for (let idx = 0; idx < W * H; idx++) {
+          const i = idx * 4;
+          const a0 = d[i + 3];
+          if (a0 < 8) continue;
+          const r0 = d[i], g0 = d[i + 1], b0 = d[i + 2];
+          const sat0 = sdSkinSat(r0, g0, b0), hue0 = sdSkinHue(r0, g0, b0), lum0 = sdSkinLum(r0, g0, b0);
+          // 홍조 픽셀만 다시 칠한다(반창고 크림색·매력점 갈색은 건드리지 않는다)
+          if (!(sat0 >= 0.14 && hue0 <= 36 && lum0 >= ref * 0.40)) continue;
+          const depth = Math.min(1, Math.max(0.42, (sat0 - 0.05) / 0.24));   // 중심은 진하게, 가장자리는 옅게
+          const k = 0.92 * depth;
+          d[i] = Math.round(r0 * (1 - k) + core[0] * k);
+          d[i + 1] = Math.round(g0 * (1 - k) + core[1] * k);
+          d[i + 2] = Math.round(b0 * (1 - k) + core[2] * k);
+        }
+        g.putImageData(id, 0, 0);
+        cv._blushRosy = skinHex;
+        byHex[ck] = cv;
+        return cv;
+      } catch (_) { return img; }
+    }
     function sdPngBaseBody(cfg) {
       const parts = cfg && cfg.sdParts;
       if (!parts || !cfg.outfit) return null;
@@ -10183,7 +10264,10 @@
         const br = rec("brow", parts.brow);
         put(sdPngHairTinted(browP, parts.hairColor, br && br.palette));
       }
-      if (blushP) put(facePart(blushP));
+      if (blushP) {
+        const bStyle = sdPartId("blushStyle", parts.blushStyle);
+        put((skinHex && SD_BLUSH_ROSY_STYLES[bStyle]) ? sdBlushRosyLayer(blushP, skinHex, eyeSkinRef) : facePart(blushP));
+      }
       // ⑦ 안경 ⑧ 앞머리 ⑨ 액세서리
       if (glassesP) put(glassesP);
       if (hairFrontP) put(tinted(hairFrontP, rec("hairFront")));

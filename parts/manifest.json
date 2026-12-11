@@ -1,6 +1,6 @@
 {
- "name": "wedding-invitation AI illustrated parts (phase 18 · 336x600 4x)",
- "version": 18,
+ "name": "wedding-invitation AI illustrated parts (phase 19 · 336x600 4x)",
+ "version": 19,
  "updated": "2026-12-11",
  "canvas": {
   "width": 336,
@@ -37,6 +37,14 @@
   "scale": 4
  },
  "notes": [
+  "19차: 여자 헤어 3종(여신 웨이브·물고기 땋은머리·핀컬 단발) + 남자 3종(세미 멀릿·스파이크·헝클 곱슬)을 더했습니다. 헤어 여 43→46종, 남 36→39종.",
+  "19차 신규 헤어도 images --edit(원화 참조) 336×600 RGBA 원본에서 머리카락 픽셀만 알파 매트로 뽑았고(코드 도형 0), 뒤통수 레이어는 정면 뷰라 완전 투명입니다.",
+  "19차: 브리프의 spacebuns·himecut(히메컷)·buzz(버즈컷)·curtain(커튼뱅)은 11~14차에 이미 있어 ID·스타일이 겹치므로, 겹치지 않는 새 스타일(여신 웨이브·물고기 땋은머리·핀컬 단발·세미 멀릿·스파이크·헝클 곱슬)로 채웠습니다.",
+  "19차: 눈 2종 추가 — 사슴 눈(eye-fawn: 동그랗고 맑은 눈 + 큰 하이라이트)·감은 눈(eye-closed: 눈웃음과 다른 조용히 감은 눈, 속눈썹만). 눈 12→14종(여·남).",
+  "19차: 입 2종 추가 — 송곳니(mouth-fang: 웃을 때 작은 송곳니)·휘파람(mouth-whistle: 작게 오므린 뾰로통 입). 입 12→14종(여·남).",
+  "19차: 일상 소품 3종 추가 — 고양이 귀 머리띠(acc-catears)·둥근 똑딱핀(acc-roundclip)·들꽃 화관(acc-flowerwreath). 액세서리 17→20종. 18차 모자 밀착 기준(폭 154~194·아랫단 y 160~172)을 따랐습니다.",
+  "19차: 복숭아 블러셔(blush-peachblush) 톤 보정 — 선경 님 검수 피드백대로 채도 높은 코랄 핑크로 다시 그리고(index.html sdBlushRosyLayer 전용 착색), 밝은 피부에서 갈색 그림자처럼 보이던 문제와 중간·진한 피부의 탁함을 없앴습니다.",
+  "19차: 흰 배경 컷아웃의 흰 매트를 역산(un-premultiply)해 블러셔·신규 소품 테두리에 흰 테가 남지 않게 했습니다.",
   "18차: 여자 헤어 3종(레이어드 롱·반묶음 번·왕관 땋은머리) + 남자 3종(사이드 포마드·내추럴 숏컷·투블럭 섀도우펌)을 더했습니다.  헤어 여 40→43종, 남 33→36종.",
   "18차 신규 헤어는 images --edit(원화 참조) 336×600 RGBA 원본에서 머리카락 픽셀만 알파 매트로 뽑았고(코드 도형 0), 눈·코 조각이 섞이지 않도록 눈 파츠 픽셀을 기준으로 제외했습니다.",
   "18차: 브리프의 highpony(하이 포니테일)·layer(레이어드컷)·shadow(섀도우펌)·slickback(슬릭백)은 11·12차에 이미 있어 ID가 겹치므로, 겹치지 않는 새 스타일(왕관 땋은머리·레이어드 롱·투블럭 섀도우펌 등)로 채웠습니다.",
@@ -4648,6 +4656,386 @@
    "slot": "acc",
    "file": "parts/acc-daisypin.png",
    "label": "데이지 머리핀",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-mermaidwave-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-mermaidwave-front.png",
+   "label": "여신 웨이브 앞머리",
+   "fit": "f",
+   "pair": "f-mermaidwave",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-mermaidwave-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-mermaidwave-back.png",
+   "label": "여신 웨이브 뒤",
+   "fit": "f",
+   "pair": "f-mermaidwave",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-fishtail-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-fishtail-front.png",
+   "label": "물고기 땋은머리 앞머리",
+   "fit": "f",
+   "pair": "f-fishtail",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-fishtail-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-fishtail-back.png",
+   "label": "물고기 땋은머리 뒤",
+   "fit": "f",
+   "pair": "f-fishtail",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-pincurlbob-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-pincurlbob-front.png",
+   "label": "핀컬 단발 앞머리",
+   "fit": "f",
+   "pair": "f-pincurlbob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-pincurlbob-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-pincurlbob-back.png",
+   "label": "핀컬 단발 뒤",
+   "fit": "f",
+   "pair": "f-pincurlbob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-mullet-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-mullet-front.png",
+   "label": "세미 멀릿 앞머리",
+   "fit": "m",
+   "pair": "m-mullet",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-mullet-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-mullet-back.png",
+   "label": "세미 멀릿 뒤",
+   "fit": "m",
+   "pair": "m-mullet",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-spiky-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-spiky-front.png",
+   "label": "스파이크 앞머리",
+   "fit": "m",
+   "pair": "m-spiky",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-spiky-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-spiky-back.png",
+   "label": "스파이크 뒤",
+   "fit": "m",
+   "pair": "m-spiky",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-messycurl-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-messycurl-front.png",
+   "label": "헝클 곱슬 앞머리",
+   "fit": "m",
+   "pair": "m-messycurl",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-messycurl-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-messycurl-back.png",
+   "label": "헝클 곱슬 뒤",
+   "fit": "m",
+   "pair": "m-messycurl",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-fawn",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-fawn.png",
+   "label": "사슴 눈",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-fawn-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-fawn-m.png",
+   "label": "사슴 눈",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-closed",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-closed.png",
+   "label": "감은 눈",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-closed-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-closed-m.png",
+   "label": "감은 눈",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-fang",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-fang.png",
+   "label": "송곳니",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-fang-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-fang-m.png",
+   "label": "송곳니",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-whistle",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-whistle.png",
+   "label": "휘파람",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-whistle-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-whistle-m.png",
+   "label": "휘파람",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "acc-catears",
+   "kind": "acc",
+   "slot": "acc",
+   "file": "parts/acc-catears.png",
+   "label": "고양이 귀 머리띠",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "acc-roundclip",
+   "kind": "acc",
+   "slot": "acc",
+   "file": "parts/acc-roundclip.png",
+   "label": "둥근 똑딱핀",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "acc-flowerwreath",
+   "kind": "acc",
+   "slot": "acc",
+   "file": "parts/acc-flowerwreath.png",
+   "label": "들꽃 화관",
    "fit": "f",
    "size": [
     336,
