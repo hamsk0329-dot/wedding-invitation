@@ -1615,8 +1615,9 @@
       background: #fffdf9; border: 1.5px solid #cbb9a9; border-radius: 4px; color: #a4635f; cursor: pointer;
     }
     @media (max-height: 730px) {
-      .sd-stage { height: 182px; }
-      #avatar-preview { height: 170px; }
+      .sd-stage { height: 174px; }
+      #avatar-preview { height: 162px; }
+      .sd-submit-bar { padding: 5px 14px calc(6px + env(safe-area-inset-bottom)); }
     }
     /* ===== 🎲 16차: 메이플 생성창 창틀 · 카테고리 탭 · 주사위 ===== */
     /* 샴페인 골드/아이보리 게임 창틀 — 스테이지 안쪽에 겹쳐 그린다 */
@@ -1728,7 +1729,7 @@
     /* 저장(입장) 버튼은 늘 손 닿는 곳에 */
     .sd-submit-bar {
       position: sticky; bottom: -14px; z-index: 7; display: flex; gap: 8px;
-      margin: 10px -14px -14px; padding: 9px 14px calc(9px + env(safe-area-inset-bottom));
+      margin: 8px -14px -14px; padding: 6px 14px calc(7px + env(safe-area-inset-bottom));
       background: linear-gradient(180deg, rgba(255, 253, 249, 0), #fffdf9 42%);
       border-top: 1px solid rgba(214, 203, 189, 0.75);
     }
