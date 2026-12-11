@@ -6800,7 +6800,18 @@
         /* 15차 신규 */
         { id: "glamwave", label: "물결 롱펌" },
         { id: "bobperm", label: "일자 단발 펌" },
-        { id: "lowtwin", label: "로우 양갈래" }
+        { id: "lowtwin", label: "로우 양갈래" },
+        /* 16차 신규: 단발 계열 다양화 + 반묶음 웨이브 */
+        { id: "bluntbob", label: "칼단발" },
+        { id: "hushbob", label: "허쉬 단발" },
+        { id: "outcurlbob", label: "외컬 단발" },
+        { id: "halfbob", label: "단발 반묶음" },
+        { id: "shortbob", label: "숏단발" },
+        { id: "halfwave", label: "반묶음 웨이브" },
+        /* 18차 신규: 롱·업스타일 */
+        { id: "layeredlong", label: "레이어드 롱" },
+        { id: "halfbun", label: "반묶음 번" },
+        { id: "crownbraid", label: "왕관 땋은머리" }
       ],
       male: [
         { id: "dandy", label: "댄디컷" },
@@ -6835,7 +6846,14 @@
         { id: "volumedandy", label: "내린 댄디 볼륨" },
         { id: "medwolf", label: "미디엄 울프" },
         { id: "allback", label: "올백" },
-        { id: "roughcomma", label: "러프 쉼표" }
+        { id: "roughcomma", label: "러프 쉼표" },
+        /* 16차 신규 */
+        { id: "wolfperm", label: "울프 펌" },
+        { id: "downperm", label: "다운 펌" },
+        /* 18차 신규 */
+        { id: "slickside", label: "사이드 포마드" },
+        { id: "natshort", label: "내추럴 숏컷" },
+        { id: "twoblockshadow", label: "투블럭 섀도우펌" }
       ]
     };
     // 9차 이전 저장값(헤어 id)을 지금 AI 헤어로 이어 준다
@@ -6844,7 +6862,7 @@
          shadow·wolf·highpony·scurl·leaf·crop)는 그대로 쓰고, 없어진 옛 스타일만 가장 가까운
          새 파츠로 잇는다. 14차: tassel·hippie·buzz 는 진짜 파츠가 생겨 별칭에서 빼고,
          ivy → ivyleague · gail → guile 로 새 파츠에 이어 준다. */
-      halftie: "halfup", halfuptie: "halfup", halfbun: "halfup",
+      halftie: "halfup", halfuptie: "halfup", 
       highup: "updo", updo2: "updo",
       short: "pixie", cbob: "bob", midlayer: "layer",
       wavypony: "pony", buildperm: "wave",
@@ -6867,7 +6885,8 @@
     };
     // 짧은 머리 계열은 몸통도 '단발 스프라이트'(guest-bob-*.png)를 써서
     // 어깨로 흐르는 긴 머리칼이 남지 않게 한다.
-    const SD_SHORT_HAIRS = ["bob", "hime", "updo", "pony", "twin", "pixie", "wavypony", "cbob", "tassel", "midlayer", "highpony", "lowpony", "ccurl", "lowbun", "doublebun", "boypixie", "bangpony", "wavybob"];
+    const SD_SHORT_HAIRS = ["bob", "hime", "updo", "pony", "twin", "pixie", "wavypony", "cbob", "tassel", "midlayer", "highpony", "lowpony", "ccurl", "lowbun", "doublebun", "boypixie", "bangpony", "wavybob",
+      /* 16차 신규 단발 계열 */ "bluntbob", "hushbob", "outcurlbob", "halfbob", "shortbob"];
     const SD_PART_EYES = [
       /* 11차: AI 원화 눈 6종 (여: 윙크·수줍은 눈 / 남: 윙크·시크 눈매)
          12차: +3종 (처진 강아지 눈 · 별빛 눈 · 나른한 눈) — 여·남 각각 */
@@ -6880,7 +6899,10 @@
       { id: "sharp", label: "시크 눈매", only: "male" },
       { id: "puppy", label: "처진 강아지 눈" },
       { id: "sparkle", label: "별빛 눈" },
-      { id: "sleepy", label: "나른한 눈" }
+      { id: "sleepy", label: "나른한 눈" },
+      /* 17차 신규: 하트 눈 · 글썽 눈 */
+      { id: "heart", label: "하트 눈" },
+      { id: "teary", label: "글썽 눈" }
     ];
     function sdEyeList(gender) {
       const g = gender === "male" ? "male" : "female";
@@ -6904,7 +6926,10 @@
       { id: "gasp", label: "놀란 입" },
       { id: "pout", label: "삐죽 입" },
       { id: "kiss", label: "뽀뽀 입" },
-      { id: "cheer", label: "환호하는 입" }
+      { id: "cheer", label: "환호하는 입" },
+      /* 17차 신규: 개성 입 2종 */
+      { id: "cat", label: "고양이 입" },
+      { id: "smirk", label: "씨익 미소" }
     ];
     const SD_PART_GLASSES = [
       /* 11차: AI 원화 안경 6종 (parts/glasses-*.png) */
@@ -6916,7 +6941,10 @@
       { id: "oval", label: "오벌" },
       { id: "cateye", label: "캣아이" },
       { id: "rimless", label: "무테 안경" },
-      { id: "tint", label: "틴트 선글라스" }
+      { id: "tint", label: "틴트 선글라스" },
+      /* 17차 신규: 반무테 · 연한 틴트 */
+      { id: "halfframe", label: "반무테" },
+      { id: "tintsug", label: "연한 틴트" }
     ];
     /* ---------- 새 부위: 눈썹 · 볼터치/주근깨 · 포인트 액세서리 ---------- */
     const SD_PART_BROWS = [
@@ -6934,7 +6962,11 @@
       { id: "soft", label: "수줍은 볼" },
       { id: "doll", label: "인형 볼" },
       { id: "freckle", label: "주근깨" },
-      { id: "sunkissed", label: "햇살 홍조" }
+      { id: "sunkissed", label: "햇살 홍조" },
+      /* 18차 신규: 볼 반창고 · 눈밑 매력점 · 복숭아 블러셔 */
+      { id: "bandaid", label: "볼 반창고" },
+      { id: "beautymark", label: "눈밑 매력점" },
+      { id: "peachblush", label: "복숭아 블러셔" }
     ];
     const SD_PART_ACCESSORIES = [
       /* 11차: AI 원화 액세서리 5종 (parts/acc-*.png) */
@@ -6944,7 +6976,19 @@
       { id: "headband", label: "진주 머리띠" },
       { id: "band", label: "심플 머리띠" },
       { id: "earring", label: "진주 귀걸이" },
-      { id: "pearlpin", label: "진주 머리핀" }
+      { id: "pearlpin", label: "진주 머리핀" },
+      /* 15·16·17차: 하객용 일상 소품 */
+      { id: "beret", label: "베레모" },
+      { id: "beanie", label: "니트 비니" },
+      { id: "cap", label: "볼캡" },
+      { id: "bucket", label: "버킷햇" },
+      { id: "newsboy", label: "뉴스보이캡" },
+      { id: "hairclaw", label: "집게 머리핀" },
+      { id: "ribbonpin", label: "리본 머리핀" },
+      { id: "headphone", label: "슬림 헤드폰" },
+      /* 18차 신규 */
+      { id: "headsunglass", label: "머리 위 선글라스" },
+      { id: "daisypin", label: "데이지 머리핀" }
     ];
     /* ---------- 🙂 얼굴형 (원화 기본 둥근 SD 턱선 유지; 턱선 슬라이스 패치는 어색해 비활성) ---------- */
     const SD_PART_FACES = [];
@@ -9383,7 +9427,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261211p17c";
+    const SD_PNG_VER = "?v=20261211p18a";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",

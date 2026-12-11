@@ -1,6 +1,6 @@
 {
- "name": "wedding-invitation AI illustrated parts (phase 15 · 336x600 4x)",
- "version": 15,
+ "name": "wedding-invitation AI illustrated parts (phase 18 · 336x600 4x)",
+ "version": 18,
  "updated": "2026-12-11",
  "canvas": {
   "width": 336,
@@ -37,6 +37,26 @@
   "scale": 4
  },
  "notes": [
+  "18차: 여자 헤어 3종(레이어드 롱·반묶음 번·왕관 땋은머리) + 남자 3종(사이드 포마드·내추럴 숏컷·투블럭 섀도우펌)을 더했습니다.  헤어 여 40→43종, 남 33→36종.",
+  "18차 신규 헤어는 images --edit(원화 참조) 336×600 RGBA 원본에서 머리카락 픽셀만 알파 매트로 뽑았고(코드 도형 0), 눈·코 조각이 섞이지 않도록 눈 파츠 픽셀을 기준으로 제외했습니다.",
+  "18차: 브리프의 highpony(하이 포니테일)·layer(레이어드컷)·shadow(섀도우펌)·slickback(슬릭백)은 11·12차에 이미 있어 ID가 겹치므로, 겹치지 않는 새 스타일(왕관 땋은머리·레이어드 롱·투블럭 섀도우펌 등)로 채웠습니다.",
+  "18차: 볼터치·얼굴 포인트 3종 추가 — 볼 반창고(blush-bandaid)·눈밑 매력점(blush-beautymark)·복숭아 블러셔(blush-peachblush). 볼터치 4→7종.",
+  "18차: 일상 소품 2종 추가 — 머리 위 선글라스(acc-headsunglass)·데이지 머리핀(acc-daisypin). 액세서리 15→17종.",
+  "18차: 모자 5종(비니·볼캡·버킷햇·베레모·뉴스보이캡)을 선경 님 검수 피드백대로 이마에 푹 눌러쓴 비율로 다시 배치했습니다 — 폭 162~174px, 아랫단 y=172~180(정수리 위로 뜨지 않음).",
+  "18차: 헤드폰(acc-headphone)은 밴드를 머리 곡선에 밀착(폭 190·아랫단 y=220)시키고 이어패드를 40px로 줄여 귀 위치에만 붙였습니다.",
+  "18차: 눈 파츠 22장 전수 점검 — 눈 파츠 안에 그려져 있던 눈썹을 피부색으로 지우고(눈썹 파츠와 이중으로 겹치지 않게), 턱·볼 경계의 흰 테를 주변 피부색으로 정리했습니다.",
+  "17차: 클래식 베레모(acc-beret)를 11차의 복슬 털모자 느낌에서 갈색 울 베레모로 다시 그렸습니다(굵은 갈색 외곽선·플랫 셀 셰이딩, images --edit 원화 참조).",
+  "17차: 일상 소품 3종 추가 — 뉴스보이캡(acc-newsboy)·리본 머리핀(acc-ribbonpin)·슬림 헤드폰(acc-headphone). 헤드폰은 16차에서 보류했던 것을 얇은 아치+컴팩트 이어패드로 다시 뽑아 눈을 가리지 않게 배치했습니다(파츠 12→15종).",
+  "17차: 안경 2종 추가 — 반무테(glasses-halfframe, 얇은 금속 하단 테 + 위는 무테)·연한 틴트 선글라스(glasses-tintsug, 렌즈 알파 34%로 눈이 비침).",
+  "17차: 입 2종 추가 — 고양이 입(mouth-cat, :3)·씨익 미소(mouth-smirk). 입 파츠는 입 주변 피부 패치를 베이스 얼굴 피부색에 맞춰 색보정해 이음새가 없습니다.",
+  "17차: 눈 2종 추가 — 하트 눈(eye-heart, 눈동자에 작은 하트 하이라이트)·글썽 눈(eye-teary, 눈물 맺힌 윤기). 윙크·나른한 눈은 이미 있어 그대로 두고, 개성 눈을 더 넓혔습니다.",
+  "17차 참고: 윙크 눈(eye-wink)·나른한 눈(eye-sleepy)은 11·12차에 이미 있어 새로 만들지 않았습니다(여·남 모두 목록에 있음).",
+  "16차: 비니·볼캡을 실사 사진 컷아웃 느낌에서 원화 화풍으로 재제작했습니다 — images --edit 원화(guest-* 참조)로 다시 그린 원본에서 오브젝트 알파만 뽑아 배치했고, 굵은 갈색 외곽선·플랫 셀 셰이딩이라 다른 파츠와 같은 화풍입니다.",
+  "16차: 여자 단발 계열 6종(칼단발·허쉬 단발·외컬 단발·단발 반묶음·숏단발·반묶음 웨이브) + 남자 2종(울프 펌·다운 펌)을 더했습니다. 헤어 여 34→40종, 남 31→33종.",
+  "16차 신규 헤어는 images --edit(원화 참조) 336×600 RGBA 원본에서 머리카락 픽셀만 알파 매트로 뽑았고(코드 도형 0), 단발은 얼굴·귀를 덮는 머리카락을 자르지 않고 피부색만 색으로 빼는 새 마스크(mask16)를 썼습니다.",
+  "16차: 시스루 가르마(seepart)·투블럭(twoblock) 파츠의 귀 바깥쪽에 떠 있던 얇은 선 조각을 알파 단계에서 제거했습니다(seepart 286px·twoblock 1,154px).",
+  "16차: 일상 소품 2종(버킷햇·집게 머리핀) 추가 — 12종.",
+  "모든 파츠는 원화(guest-*.png) 화풍 AI(images) 생성 → 알파 매트 파이프라인으로 제작했고, 헤어 컬러 10색 착색이 그대로 먹습니다.",
   "15차 재보정: 1차 클린업이 남자 헤어의 붉은 테를 지우며 생긴 목·턱 옆 하얀 틈과 뜬 선을 없앴습니다 — 붉은 밴드 영역만 골라(따뜻한 색 영역 성장) 머리카락 2px 이내는 머리카락 톤으로, 나머지는 알파 0으로 정리하고, 테두리와 닿지 않는 구멍은 베이스 피부색/머리카락 톤으로 메웠습니다(27장 갱신, 장수·이름 변화 없음).",
   "15차: 신규 헤어 여 3종(물결 롱펌·일자 단발 펌·로우 양갈래) + 남 4종(내린 댄디 볼륨·미디엄 울프·올백·러프 쉼표) = 7종(앞/뒤 14장)과 하객용 소품 3종(니트 비니·볼캡·진주 머리핀)을 더했습니다.  헤어 여 31→34종, 남 27→31종.",
   "15차 클린업: 남자 헤어 27종 전부와 여자 14차 신규 9종의 귀·턱선 안쪽 붉은 림라이트·귀 껍질 잔상을 파츠 PNG 단계에서 정밀 제거(남자는 붉은 채도 픽셀 제거, 여자는 귀 위 껍질을 머리카락 톤으로 재칠)했습니다.",
@@ -3752,6 +3772,882 @@
    "slot": "acc",
    "file": "parts/acc-pearlpin.png",
    "label": "진주 머리핀",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-bluntbob-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-bluntbob-front.png",
+   "label": "칼단발 앞머리",
+   "fit": "f",
+   "pair": "f-bluntbob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-bluntbob-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-bluntbob-back.png",
+   "label": "칼단발 뒤통수",
+   "fit": "f",
+   "pair": "f-bluntbob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-hushbob-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-hushbob-front.png",
+   "label": "허쉬 단발 앞머리",
+   "fit": "f",
+   "pair": "f-hushbob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-hushbob-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-hushbob-back.png",
+   "label": "허쉬 단발 뒤통수",
+   "fit": "f",
+   "pair": "f-hushbob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-outcurlbob-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-outcurlbob-front.png",
+   "label": "외컬 단발 앞머리",
+   "fit": "f",
+   "pair": "f-outcurlbob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-outcurlbob-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-outcurlbob-back.png",
+   "label": "외컬 단발 뒤통수",
+   "fit": "f",
+   "pair": "f-outcurlbob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-halfbob-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-halfbob-front.png",
+   "label": "단발 반묶음 앞머리",
+   "fit": "f",
+   "pair": "f-halfbob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-halfbob-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-halfbob-back.png",
+   "label": "단발 반묶음 뒤통수",
+   "fit": "f",
+   "pair": "f-halfbob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-shortbob-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-shortbob-front.png",
+   "label": "숏단발 앞머리",
+   "fit": "f",
+   "pair": "f-shortbob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-shortbob-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-shortbob-back.png",
+   "label": "숏단발 뒤통수",
+   "fit": "f",
+   "pair": "f-shortbob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-halfwave-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-halfwave-front.png",
+   "label": "반묶음 웨이브 앞머리",
+   "fit": "f",
+   "pair": "f-halfwave",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-halfwave-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-halfwave-back.png",
+   "label": "반묶음 웨이브 뒤통수",
+   "fit": "f",
+   "pair": "f-halfwave",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-wolfperm-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-wolfperm-front.png",
+   "label": "울프 펌 앞머리",
+   "fit": "m",
+   "pair": "m-wolfperm",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-wolfperm-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-wolfperm-back.png",
+   "label": "울프 펌 뒤통수",
+   "fit": "m",
+   "pair": "m-wolfperm",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-downperm-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-downperm-front.png",
+   "label": "다운 펌 앞머리",
+   "fit": "m",
+   "pair": "m-downperm",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-downperm-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-downperm-back.png",
+   "label": "다운 펌 뒤통수",
+   "fit": "m",
+   "pair": "m-downperm",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "acc-bucket",
+   "kind": "acc",
+   "slot": "acc",
+   "file": "parts/acc-bucket.png",
+   "label": "버킷햇",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "acc-hairclaw",
+   "kind": "acc",
+   "slot": "acc",
+   "file": "parts/acc-hairclaw.png",
+   "label": "집게 머리핀",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "acc-newsboy",
+   "kind": "acc",
+   "slot": "acc",
+   "file": "parts/acc-newsboy.png",
+   "label": "뉴스보이캡",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "acc-ribbonpin",
+   "kind": "acc",
+   "slot": "acc",
+   "file": "parts/acc-ribbonpin.png",
+   "label": "리본 머리핀",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "acc-headphone",
+   "kind": "acc",
+   "slot": "acc",
+   "file": "parts/acc-headphone.png",
+   "label": "슬림 헤드폰",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "glasses-halfframe",
+   "kind": "glasses",
+   "slot": "glasses",
+   "file": "parts/glasses-halfframe.png",
+   "label": "반무테",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "glasses-halfframe-m",
+   "kind": "glasses",
+   "slot": "glasses",
+   "file": "parts/glasses-halfframe-m.png",
+   "label": "반무테",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "glasses-tintsug",
+   "kind": "glasses",
+   "slot": "glasses",
+   "file": "parts/glasses-tintsug.png",
+   "label": "연한 틴트",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "glasses-tintsug-m",
+   "kind": "glasses",
+   "slot": "glasses",
+   "file": "parts/glasses-tintsug-m.png",
+   "label": "연한 틴트",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-cat",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-cat.png",
+   "label": "고양이 입",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-cat-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-cat-m.png",
+   "label": "고양이 입",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-smirk",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-smirk.png",
+   "label": "씨익 미소",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-smirk-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-smirk-m.png",
+   "label": "씨익 미소",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-heart",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-heart.png",
+   "label": "하트 눈",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-heart-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-heart-m.png",
+   "label": "하트 눈",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-teary",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-teary.png",
+   "label": "글썽 눈",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-teary-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-teary-m.png",
+   "label": "글썽 눈",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-layeredlong-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-layeredlong-front.png",
+   "label": "레이어드 롱 앞머리",
+   "fit": "f",
+   "pair": "f-layeredlong",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-layeredlong-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-layeredlong-back.png",
+   "label": "레이어드 롱 뒤",
+   "fit": "f",
+   "pair": "f-layeredlong",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-halfbun-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-halfbun-front.png",
+   "label": "반묶음 번 앞머리",
+   "fit": "f",
+   "pair": "f-halfbun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-halfbun-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-halfbun-back.png",
+   "label": "반묶음 번 뒤",
+   "fit": "f",
+   "pair": "f-halfbun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-crownbraid-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-crownbraid-front.png",
+   "label": "왕관 땋은머리 앞머리",
+   "fit": "f",
+   "pair": "f-crownbraid",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-crownbraid-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-crownbraid-back.png",
+   "label": "왕관 땋은머리 뒤",
+   "fit": "f",
+   "pair": "f-crownbraid",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-slickside-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-slickside-front.png",
+   "label": "사이드 포마드 앞머리",
+   "fit": "m",
+   "pair": "m-slickside",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-slickside-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-slickside-back.png",
+   "label": "사이드 포마드 뒤",
+   "fit": "m",
+   "pair": "m-slickside",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-natshort-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-natshort-front.png",
+   "label": "내추럴 숏컷 앞머리",
+   "fit": "m",
+   "pair": "m-natshort",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-natshort-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-natshort-back.png",
+   "label": "내추럴 숏컷 뒤",
+   "fit": "m",
+   "pair": "m-natshort",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-twoblockshadow-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-twoblockshadow-front.png",
+   "label": "투블럭 섀도우펌 앞머리",
+   "fit": "m",
+   "pair": "m-twoblockshadow",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-twoblockshadow-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-twoblockshadow-back.png",
+   "label": "투블럭 섀도우펌 뒤",
+   "fit": "m",
+   "pair": "m-twoblockshadow",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "blush-bandaid",
+   "kind": "blush",
+   "slot": "blush",
+   "file": "parts/blush-bandaid.png",
+   "label": "볼 반창고",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "blush-bandaid-m",
+   "kind": "blush",
+   "slot": "blush",
+   "file": "parts/blush-bandaid-m.png",
+   "label": "볼 반창고",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "blush-beautymark",
+   "kind": "blush",
+   "slot": "blush",
+   "file": "parts/blush-beautymark.png",
+   "label": "눈밑 매력점",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "blush-beautymark-m",
+   "kind": "blush",
+   "slot": "blush",
+   "file": "parts/blush-beautymark-m.png",
+   "label": "눈밑 매력점",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "blush-peachblush",
+   "kind": "blush",
+   "slot": "blush",
+   "file": "parts/blush-peachblush.png",
+   "label": "복숭아 블러셔",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "blush-peachblush-m",
+   "kind": "blush",
+   "slot": "blush",
+   "file": "parts/blush-peachblush-m.png",
+   "label": "복숭아 블러셔",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "acc-headsunglass",
+   "kind": "acc",
+   "slot": "acc",
+   "file": "parts/acc-headsunglass.png",
+   "label": "머리 위 선글라스",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "acc-daisypin",
+   "kind": "acc",
+   "slot": "acc",
+   "file": "parts/acc-daisypin.png",
+   "label": "데이지 머리핀",
    "fit": "f",
    "size": [
     336,
