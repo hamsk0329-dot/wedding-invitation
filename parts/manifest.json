@@ -1,6 +1,6 @@
 {
- "name": "wedding-invitation AI illustrated parts (phase 45 · 336x600 4x)",
- "version": 46,
+ "name": "wedding-invitation AI illustrated parts (phase 46 · 336x600 4x)",
+ "version": 47,
  "updated": "2026-12-13",
  "canvas": {
   "width": 336,
@@ -37,6 +37,7 @@
   "scale": 4
  },
  "notes": [
+  "46차: ① CHANGELOG-45 의 기존 파츠 수 오기 정정(554 → 570, 2곳). ② 헤어 파츠 16장 신규(여 4종·남 4종 = afropuffs·bantu·crimppony·ringletbob / longshag·bowlfade·afrobun·longcurl). 336×600 RGBA, 기존 파츠 586장 변경 0장. SD_SHORT_HAIRS 에는 뒤 최하단이 짧은 afropuffs(233)·bantu(225)·ringletbob(257) 3종만 추가하고, 크림프 포니테일(crimppony, 뒤 292)은 어깨를 덮는 길이라 제외 → 54 → 57종. ③ 동물 6종 신규(whale·shark·zebra·rhino·camel·goat) — 122장 → 128장, 등록 117 → 123종. ④ index.html: SD_PNG_VER·PET_IMG_VER ?v=20261213p47. 매니페스트 v47 · phase 46.",
   "45차: ① 헤어 파츠 16장 신규(여 4종·남 4종 = ringletlong·puppytail·oneshoulder·braidedbun / lowbunm·frohawk·halfupm·curlypony). 336×600 RGBA, 기존 파츠 570장 변경 0장. SD_SHORT_HAIRS 에는 뒤 최하단 189px(앞 232) 인 braidedbun 만 추가(코르크스크류 장발 347·한쪽 어깨 롱 312·하이 퍼피 테일 296 은 어깨를 덮는 길이라 제외) → 53 → 54종. ② 동물 6종 신규(hippo·giraffe·lion·elephant·polarbear·goldfish) — 116장 → 122장, 등록 111 → 117종. ③ index.html: SD_PNG_VER·PET_IMG_VER ?v=20261213p46. 매니페스트 v46 · phase 45.",
   "44차: ① SD_SHORT_HAIRS 문서-코드 불일치 수정 — 43차 문서가 추가했다고 적은 4종 중 실제로 짧은 머리인 mixie·italianbob·updowave 만 등록하고(땋은 반묶음 braidedhalfup 은 어깨 아래로 흐르는 긴 머리라 제외), 44차 신규 중 bouffant·sidebun·spacebun 을 더해 47 → 53종. ② 헤어 파츠 16장 신규(여 4종·남 4종 = butterflycut·bouffant·sidebun·spacebun / afrotaper·cowlick·sideundercut·zigzagpart). 336×600 RGBA, 기존 파츠 554장 변경 0장. ③ 동물 6종 신규(wombat·narwhal·toucan·armadillo·bushbaby·octopus) — 110장 → 116장, 등록 105 → 111종. ④ index.html: SD_PNG_VER·PET_IMG_VER ?v=20261213p45. 매니페스트 v45 · phase 44.",
   "43차: ① 남자 헤어 ID 분리 — 여자 레거시와 ID 가 겹치던 highpony·afro·lowpony 를 남자 쪽에서 mhighpony·mafro·mlowpony 로 나눴다(파일명·pair 는 그대로, SD_PNG_HAIR_ALIAS 로 연결). ② 헤어 파츠 16장 신규(여 4종·남 4종 = mixie·italianbob·braidedhalfup·updowave / frenchcrop·slickmiddle·pompadour·messypart). 336×600 RGBA, 기존 파츠 538장 변경 0장. ③ 동물 6종 신규(owl·beaver·mole·puffin·platypus·monkey) — 104장 → 110장, 등록 99 → 105종. ④ index.html: SD_PNG_VER·PET_IMG_VER ?v=20261213p44, petBreedGuess 표준 세트 13번째(턱시도 실사진) 검증. 매니페스트 v44 · phase 43.",
@@ -9992,6 +9993,278 @@
    "label": "곱슬 포니테일 뒤",
    "fit": "m",
    "pair": "m-curlypony",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-afropuffs-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-afropuffs-front.png",
+   "label": "아프로 트윈 퍼프 앞머리",
+   "fit": "f",
+   "pair": "f-afropuffs",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-afropuffs-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-afropuffs-back.png",
+   "label": "아프로 트윈 퍼프 뒤",
+   "fit": "f",
+   "pair": "f-afropuffs",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-bantu-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-bantu-front.png",
+   "label": "밴투 노트 앞머리",
+   "fit": "f",
+   "pair": "f-bantu",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-bantu-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-bantu-back.png",
+   "label": "밴투 노트 뒤",
+   "fit": "f",
+   "pair": "f-bantu",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-crimppony-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-crimppony-front.png",
+   "label": "크림프 포니테일 앞머리",
+   "fit": "f",
+   "pair": "f-crimppony",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-crimppony-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-crimppony-back.png",
+   "label": "크림프 포니테일 뒤",
+   "fit": "f",
+   "pair": "f-crimppony",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-ringletbob-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-ringletbob-front.png",
+   "label": "링글 단발 앞머리",
+   "fit": "f",
+   "pair": "f-ringletbob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-ringletbob-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-ringletbob-back.png",
+   "label": "링글 단발 뒤",
+   "fit": "f",
+   "pair": "f-ringletbob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-longshag-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-longshag-front.png",
+   "label": "롱 샤기컷 앞머리",
+   "fit": "m",
+   "pair": "m-longshag",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-longshag-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-longshag-back.png",
+   "label": "롱 샤기컷 뒤",
+   "fit": "m",
+   "pair": "m-longshag",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-bowlfade-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-bowlfade-front.png",
+   "label": "버섯 페이드 앞머리",
+   "fit": "m",
+   "pair": "m-bowlfade",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-bowlfade-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-bowlfade-back.png",
+   "label": "버섯 페이드 뒤",
+   "fit": "m",
+   "pair": "m-bowlfade",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-afrobun-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-afrobun-front.png",
+   "label": "아프로 번 앞머리",
+   "fit": "m",
+   "pair": "m-afrobun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-afrobun-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-afrobun-back.png",
+   "label": "아프로 번 뒤",
+   "fit": "m",
+   "pair": "m-afrobun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-longcurl-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-longcurl-front.png",
+   "label": "곱슬 장발 앞머리",
+   "fit": "m",
+   "pair": "m-longcurl",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-longcurl-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-longcurl-back.png",
+   "label": "곱슬 장발 뒤",
+   "fit": "m",
+   "pair": "m-longcurl",
    "size": [
     336,
     600
