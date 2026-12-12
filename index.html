@@ -7495,7 +7495,12 @@
         { id: "afro", label: "아프로 볼륨" },
         { id: "crimp", label: "크림프 웨이브" },
         { id: "victoryroll", label: "빅토리롤 업스타일" },
-        { id: "spikepunk", label: "펑크 스파이크" }
+        { id: "spikepunk", label: "펑크 스파이크" },
+        /* 39차 신규: 사이드 언더컷 롱 · 코일 링글 롱 · 양갈래 땋은 올림 번 · 사이드 스웹 롱 */
+        { id: "sidecut", label: "사이드 언더컷 롱" },
+        { id: "coilylong", label: "코일 링글 롱" },
+        { id: "twinbraidbun", label: "양갈래 땋은 올림 번" },
+        { id: "sidesweep", label: "사이드 스웹 롱" }
       ],
       male: [
         { id: "dandy", label: "댄디컷" },
@@ -7577,7 +7582,12 @@
         { id: "flattop", label: "플랫탑" },
         { id: "cornrows", label: "코른로우" },
         { id: "longstraight", label: "센터 장발" },
-        { id: "dreads", label: "숏 드레드" }
+        { id: "dreads", label: "숏 드레드" },
+        /* 39차 신규: 상투 · 낮은 포니테일 · 장발 웨이브 · 사이드 뱅 숏 */
+        { id: "topknot", label: "상투" },
+        { id: "lowpony", label: "낮은 포니테일" },
+        { id: "longwave", label: "장발 웨이브" },
+        { id: "sidefringe", label: "사이드 뱅 숏" }
       ]
     };
     // 9차 이전 저장값(헤어 id)을 지금 AI 헤어로 이어 준다
@@ -10270,7 +10280,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261212p39";
+    const SD_PNG_VER = "?v=20261213p40";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -11608,7 +11618,7 @@
       "cat-white": 1, "cat-black": 1, "cat-calico": 1, "cat-tabby": 1, "cat-mackerel": 1, "cat-russian": 1 };
     /* 36차: 동물 PNG를 다시 그렸으므로 반려동물 이미지에만 캐시 버스팅 쿼리를 붙인다.
        (파츠 PNG 는 그대로라 SD_PNG_VER 은 건드리지 않는다 — 불필요한 442장 재다운로드 방지) */
-    const PET_IMG_VER = "?v=20261212p39";
+    const PET_IMG_VER = "?v=20261213p40";
     const PET_IMGS = {};
     Object.keys(PET_VARIANTS).forEach(k => {
       const im = new Image();
@@ -11698,7 +11708,14 @@
       { id: "capybara", label: "카피바라", src: "pets/pet-capybara.png", size: "medium", note: "둥근 갈색 몸 · 납작한 코 · 나른한 눈" },
       { id: "duckling", label: "오리 새끼", src: "pets/pet-duckling.png", size: "small_pet", note: "노란 솜털 · 주황 부리 · 동글동글" },
       { id: "turtle", label: "아기 거북", src: "pets/pet-turtle.png", size: "small_pet", note: "연둣빛 피부 · 노란 테 두른 등딱지" },
-      { id: "penguin", label: "아기 펭귄", src: "pets/pet-penguin.png", size: "small_pet", note: "회색 솜털 · 흰 얼굴 · 주황 부리" }
+      { id: "penguin", label: "아기 펭귄", src: "pets/pet-penguin.png", size: "small_pet", note: "회색 솜털 · 흰 얼굴 · 주황 부리" },
+      /* 39차 추가 6종 (기존 80장·등록 75종과 겹치지 않게) */
+      { id: "raccoon", label: "너구리", src: "pets/pet-raccoon.png", size: "small_pet", note: "회색 복슬 털 · 검은 눈가 마스크 · 줄무늬 꼬리" },
+      { id: "redpanda", label: "레서판다", src: "pets/pet-redpanda.png", size: "small_pet", note: "붉은 갈색 털 · 크림 얼굴 · 고리 꼬리" },
+      { id: "quokka", label: "쿼카", src: "pets/pet-quokka.png", size: "small_pet", note: "따뜻한 갈색 털 · 웃는 볼 · 크림 배" },
+      { id: "axolotl", label: "우파루파", src: "pets/pet-axolotl.png", size: "small_pet", note: "분홍 몸 · 아가미 깃 · 동그란 눈" },
+      { id: "seal", label: "물개 새끼", src: "pets/pet-seal.png", size: "small_pet", note: "은회색 솜털 · 흰 배 · 동글동글" },
+      { id: "alpaca", label: "아기 알파카", src: "pets/pet-alpaca.png", size: "small_pet", note: "크림 복슬 털 · 이마 술 · 짧은 목" }
     ];
     const PET_SIZE_LABEL = { small: "소형견", medium: "중형견", large: "대형견", small_pet: "소동물" };
     // 고양이 종류는 견종 크기 대신 '고양이'로 표기
@@ -12059,6 +12076,13 @@
       "duckling": ["dog", "duckling"], "duck": ["dog", "duckling"], "drakes": ["dog", "duckling"],
       "turtle": ["dog", "turtle"], "box turtle": ["dog", "turtle"], "terrapin": ["dog", "turtle"],
       "penguin": ["dog", "penguin"], "king penguin": ["dog", "penguin"],
+      /* 39차: 신규 6종이 AI 라벨에서 바로 잡히도록 */
+      "raccoon": ["dog", "raccoon"], "ringtail": ["dog", "raccoon"],
+      "red panda": ["dog", "redpanda"], "lesser panda": ["dog", "redpanda"], "ailurus": ["dog", "redpanda"],
+      "quokka": ["dog", "quokka"],
+      "axolotl": ["dog", "axolotl"], "ambystoma": ["dog", "axolotl"],
+      "seal": ["dog", "seal"], "harbor seal": ["dog", "seal"], "sea lion": ["dog", "seal"],
+      "alpaca": ["dog", "alpaca"], "llama": ["dog", "alpaca"], "vicuna": ["dog", "alpaca"],
       "hedgehog": ["dog", "hedgehog"], "echidna": ["dog", "hedgehog"],
       "red fox": ["dog", "fox"], "kit fox": ["dog", "fox"], "arctic fox": ["dog", "fox"], "grey fox": ["dog", "fox"],
       "sulphur-crested cockatoo": ["dog", "parrot"], "lorikeet": ["dog", "parrot"], "macaw": ["dog", "parrot"],
@@ -12427,6 +12451,26 @@
       const earRiseV = sp.earRise != null ? sp.earRise : 0;
       const bodyAspectV = sp.bodyAspect || 0;
       const edgeD = ff.edge != null ? ff.edge : 6;      // 강아지 분기용 털 결(줄·곰슬) 세기
+      /* ---------- 39차: 실사진에서 새던 세 갈래를 막는 공통 잣대 ----------
+         실사진에서는 털 덩어리(clusters)가 사진 배경·그림자까지 담는다. 색 하나(lum·sat)로
+         견종을 정하면 ⑴ 붉은 쿠션·원목 바닥 같은 배경이 '검정 털'로 세어져 흰 강아지가
+         보더콜리·비글로 가고 ⑵ '베이지 장모' 통이 코기·골든까지 먹고 ⑶ 따뜻한 조명에
+         물든 흰 털(채도 상승)이 코기가 됐다. 그래서 아래 세 가지를 함께 본다.
+         · darkFur   : 채도 낮은(무채색) 검정 덩어리 비율 — 진짜 검은 털만 '검정'으로 인정
+         · brightFur : 밝고 무채색인 덩어리 비율 — 배경에 물들지 않은 흰·크림 털의 증거
+         · erectEar  : 서 있는 귀 · longBody: 옆으로 긴 몸 · bigHead: 정면의 큰 머리 */
+      const cl = (ff.clusters && ff.clusters.length) ? ff.clusters : [];
+      const shareIf = (fn) => cl.filter(fn).reduce((a, c) => a + c.share, 0);
+      const darkFur = cl.length
+        ? shareIf(c => c.share >= 0.12 && c.lum < 95 && (c.sat == null || c.sat <= 0.26))
+        : dark;                      // 덩어리 정보가 없으면 기존 비율 그대로(기존 동작 유지)
+      const brightFur = cl.length
+        ? shareIf(c => c.share >= 0.12 && c.lum >= 185 && (c.sat == null || c.sat <= 0.17))
+        : 0;
+      const creamFur = brightFur >= 0.15 && darkFur < 0.15;
+      const erectEar = pointy || (!!sp.twoEars && sharpEar >= 3.5);
+      const longBody = bodyAspectV >= 1.20;
+      const bigHead = headShare >= 0.80;
       /* 토끼: 머리 돔보다 '훨씬' 길게 솟은 두 귀 + 그 사이 깊은 골 + 짧게 앉은 몸.
          37차: 진돗개(중형·황구/백구 17건)·보더콜리(흑백 15건)처럼 귀가 솟은 견종이
          earRise 0.30 만 넘으면 이 분기로 새던 오탐을 막는다.
@@ -12440,11 +12484,14 @@
       const bunnyWide = bodyAspectV > 0.95 && bodyAspectV <= 1.15;
       const bunnyEars = !!sp.twoEars && sharpEar >= (bunnyWide ? 5.0 : 4.5) && bodyAspectV > 0 && bodyAspectV <= 1.15
         && dipPx >= headH * (bunnyWide ? 0.32 : 0.30);
-      const bunnyRise = bunnyWide ? 0.45 : 0.42;
+      /* 39차: 넓은 자세(누운 토끼)는 상대 측 독립 스윕에서 진돗개·보더콜리가 토끼로
+         넘어오는 케이스가 남아 있어(2→25건 · 0→5건) 귀 길이 기준을 0.45 → 0.48,
+         아주 흰 털 완화 분기는 0.38 → 0.41 로 살짝 조인다(앉은 자세는 37차 그대로). */
+      const bunnyRise = bunnyWide ? 0.48 : 0.42;
       if (bunnyEars && earRiseV >= bunnyRise && lum > 150 && sat < 0.30 && dark < 0.28 && white >= 0.10)
         return out("bunny", bunnyWide ? "옆으로 누운 몸 · 길게 솟은 두 귀" : "머리보다 길게 솟은 두 귀 · 짧게 앉은 몸");
       // 아주 밝고 무늬 없는 털 + 동그랗게 앉은 몸: 귀가 0.33 만 넘어도 토끼로 본다(흰 토끼)
-      if (bunnyEars && earRiseV >= (bunnyWide ? 0.38 : 0.33) && lum > 205 && sat < 0.14 && white >= 0.30 && dark < 0.12
+      if (bunnyEars && earRiseV >= (bunnyWide ? 0.41 : 0.33) && lum > 205 && sat < 0.14 && white >= 0.30 && dark < 0.12
         && (sp.headShare != null ? sp.headShare : 1) <= 0.70)
         return out("bunny", "새하얀 털 · 길게 솟은 두 귀");
       // 햄스터: 귀가 거의 안 보이고 머리가 몸통만큼 넓은 동글동글한 몸 + 진한 골든 털
@@ -12460,26 +12507,39 @@
         return out("italiangrey", "가느다란 회색 몸 · 큰 귀");
       // 청회색 계열: 요크셔테리어(실버블루) / 시바·진돗개의 회색빛
       if (cool && sat < 0.22 && lum < 150) return out("yorkie", "실버블루빛 실키한 털");
-      // 검정 + 흰 반점 = 보더콜리
-      if (dark > 0.33 && white > 0.08) return out("bordercollie", "검정과 흰색이 나뉜 털");
+      // 검정 + 흰 반점 = 보더콜리 (39차: 검정은 '무채색 검정 덩어리'일 때만 — 붉은 쿠션·그림자는 제외)
+      if (dark > 0.33 && white > 0.08 && darkFur >= 0.18 && lum < 190)
+        return out("bordercollie", "검정과 흰색이 나뉜 털");
       // 아주 검은 털
       if (lum < 60) return sat >= 0.13 ? out("dachshund", "어두운 초콜릿 털") : out("retriever-black", "윤기나는 검정 털");
-      if (lum < 102) return sat > 0.13 ? out("dachshund", "어두운 초콜릿 털") : out("retriever-black", "검은 털");
+      if (lum < 102) {
+        /* 39차: 노을·실내등으로 붉게 물든 사진은 채도가 0.8을 넘는다 — 초코색 단모가 아니라
+           금빛 털에 색이 덮인 경우가 많아, 밝은 금빛 덩어리가 함께 있으면 골든으로 본다. */
+        const warmHi = cl.filter(c => c.share >= 0.20 && c.lum >= 160 && c.sat != null && c.sat >= 0.50).reduce((a, c) => a + c.share, 0);
+        if (sat >= 0.80 && warm && warmHi >= 0.20) return out("retriever-golden", "노을빛에 물든 금빛 털");
+        return sat > 0.13 ? out("dachshund", "어두운 초콜릿 털") : out("retriever-black", "검은 털");
+      }
       // 진한 초코색 단모 = 초코 닥스훈트
       if (lum >= 102 && lum < 126 && sat > 0.32 && warm) return out("dachshund-choco", "진한 초콜릿빛 단모");
-      // 삼색(검정+흰+갈색) = 비글
-      if (dark > 0.16 && white > 0.16 && warm) return out("beagle", "삼색 무늬 털");
+      // 삼색(검정+흰+갈색) = 비글 (39차: 검정이 무채색 덩어리일 때만)
+      if (dark > 0.16 && white > 0.16 && warm && darkFur >= 0.12) return out("beagle", "삼색 무늬 털");
       // 회색+흰 고대비 = 시베리안 허스키
       if (cool && white > 0.14 && contrast > 118) return out("husky", "회색&화이트 마스크 털");
-      // 흰 계열 (몰티즈 · 비숑 · 사모예드 · 진돗개)
-      if (lum > 196 && sat < 0.22) {
+      /* 흰 계열 (몰티즈 · 비숑 · 사모예드 · 진돗개)
+         39차: 붉은 쿠션 위의 흰 말티즈처럼 배경이 털색을 물들이면 대표 채도가 0.34까지
+         올라가 이 분기에 못 들어오고 아래 '따뜻한 갈색 = 코기'로 떨어졌다(비숑→코기).
+         밝고 무채색인 털 덩어리(creamFur)가 있으면 배경에 물든 채도는 무시한다. */
+      if ((lum > 196 && sat < 0.22) || (creamFur && white >= 0.06 && sat <= 0.45)) {
         /* 36차: 비숑 우선 조건 — 흰·크림 털에 곱슬한 결(이웃 밝기 차 edge 큼)이면
            크림빛이어서 진돗개로 빠지지 않게 비숑으로 본다. (d6 비숑 묻힘 수정) */
         const curlyCoat = edgeD >= 9;
-        if (curlyCoat && white >= 0.30 && !pointy) return out("bichon", "곱슬곱슬한 흰·크림 털");
-        if (sat >= 0.13) return out("jindo", "살짝 크림빛 도는 흰 털");
+        if (curlyCoat && white >= 0.30 && !pointy && !erectEar) return out("bichon", "곱슬곱슬한 흰·크림 털");
+        // 39차: 귀가 서 있는 흰·크림 개는 진돗개·사모예드 쪽, 귀가 늘어진 개는 말티즈·비숑 쪽이다.
         if (pointy && white > 0.35) return out("samoyed", "눈처럼 하얀 복실복실한 털");
-        if (curlyCoat) return out("bichon", "곱슬곱슬한 하얀 털");
+        if (erectEar) return out("jindo", "서 있는 귀 · 크림빛 도는 흰 털");
+        // 배경에 물든 채도(sat)로는 크림빛 진돗개와 흰 말티즈를 가릅니다(진돗개 크림 0.13~0.26).
+        if (sat >= 0.13 && sat <= 0.26) return out("jindo", "살짝 크림빛 도는 흰 털");
+        if (curlyCoat && white >= 0.20) return out("bichon", "곱슬곱슬한 하얀 털");
         return out("maltese", "하얀 장모 털");
       }
       // 밝은 크림 · 파프라이 (프렌치불독은 얼굴에 검은 마스크가 있다)
@@ -12488,23 +12548,37 @@
         return out("chihuahua", "밝은 크림빛 단모");
       }
       if (lum > 195 && sat < 0.28) return out("jindo", "밝은 황갈색 털");
-      // 오렌지 · 황토 계열
+      /* 오렌지 · 황토 계열
+         39차: 코기는 색만으로 시바·골든·닥스훈트 장모와 구분되지 않는다. 서 있는 귀와
+         넓은 머리(정면)·긴 몸(옆모습)을 함께 볼 때만 코기로 보고, 닥스훈트 장모는
+         옆으로 긴 몸일 때만 인정한다. 늘어진 귀의 금빛 큰 개는 골든리트리버로 보낸다. */
       if (warm && sat >= 0.55) {
+        if (erectEar && (bigHead || longBody)) return out("corgi", "주황빛 털 + 흰 가슴");
         if (pointy) return out("shiba", "고운 오렌지빛 털 · 뾰족한 귀");
         if (contrast < 102) return out("pomeranian", "복실복실한 오렌지 털");
-        if (headShare >= 0.85) return out("corgi", "주황빛 털 + 흰 가슴");
-        if (contrast >= 112) return out("retriever-golden", "진한 황토 · 골드 털");
+        if (lum >= 150 && lum <= 228) return out("retriever-golden", "진한 황토 · 골드 털");
         return out("poodle", "살구빛 곱슬 털");
       }
       if (warm && sat >= 0.40) {
-        if (lum > 200) return out("corgi", "주황빛 털 + 흰 가슴");
+        if (erectEar && (bigHead || longBody)) return out("corgi", "주황빛 털 + 흰 가슴");
+        if (lum > 200 && white >= 0.20) return out("corgi", "주황빛 털 + 흰 가슴");
+        if (!erectEar && contrast < 102 && white < 0.15) return out("poodle", "살구빛 곱슬 털");
+        if (!erectEar && lum >= 150 && lum <= 228) return out("retriever-golden", "골드빛 털 · 늘어진 귀");
         return out("shiba", "고운 오렌지빛 털");
       }
       if (warm && sat >= 0.24) {
+        if (longBody && !erectEar) return out("dachshund-long", "부드러운 베이지 장모 · 긴 몸");
+        if (erectEar) return out("corgi", "주황빛 털 + 흰 가슴");
         if (lum > 205) return out("chihuahua", "밝은 살구빛 단모");
-        return out("dachshund-long", "부드러운 베이지 장모");
+        if (lum >= 150) return out("retriever-golden", "골드빛 털 · 늘어진 귀");
+        return out("corgi", "따뜻한 갈색 털");
       }
       if (lum > 190) return out("jindo", "밝은 황갈색 털");
+      // 39차: 따뜻한 조명에 물든 흰·크림 털은 채도가 올라 여기까지 내려온다 → 흰 강아지로 되돌린다
+      if (creamFur && white >= 0.10) {
+        if (edgeD >= 9 && white >= 0.20) return out("bichon", "곱슬곱슬한 흰·크림 털");
+        return out("maltese", "하얀 장모 털");
+      }
       if (warm) return out("corgi", "따뜻한 갈색 털");
       return out("shiba", "사진에서 읽은 털색");
     }
