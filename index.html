@@ -10146,7 +10146,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261212p30";
+    const SD_PNG_VER = "?v=20261212p31";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -10654,7 +10654,7 @@
       let byImg = SD_SKIN_TINT_CACHE.get(img);
       if (!byImg) { byImg = {}; SD_SKIN_TINT_CACHE.set(img, byImg); }
       const refKey = o.refLum ? Math.round(o.refLum) : 0;
-      const ck = targetHex + (o.zones ? "|z" : "|f") + (o.flat ? "|flat" : "") + (o.lipsOnly ? "|lip" : "") + "|" + refKey
+      const ck = targetHex + (o.zones ? "|z" : "|f") + (o.flat ? "|flat" : "") + (o.lipsOnly ? "|lip" : "") + (o.partInk ? "|ink" : "") + "|" + refKey
         + (o.outfit ? "|" + o.outfit : "");
       if (byImg[ck]) return byImg[ck];
       // 레이어 자기 기준 vs 얼굴(눈 파츠) 기준 — 얼굴에 얹히는 입·볼 파츠는 얼굴 기준을 쓴다
@@ -10684,6 +10684,35 @@
           }
           g.putImageData(id, 0, 0);
           cv._lipsOnly = true;
+          byImg[ck] = cv;
+          return cv;
+        }
+        // 30차: 눈·입 파츠를 '투명 레이어'로 쓰면서 생긴 반투명 가장자리 문제 해결.
+        // 알파를 섞어 칠하면 어두운 피부에서 테두리가 밝게 뜨므로,
+        // 피부 픽셀은 목표 톤으로 '그대로' 칠하고(덮임 정도는 알파가 담당),
+        // 눈·입 그림(진한 색)은 밝기만 피부에 맞춰 조절한다.
+        if (o.partInk) {
+          for (let idx = 0; idx < W * H; idx++) {
+            const i = idx * 4;
+            if (d[i + 3] < 8) continue;
+            const r0 = d[i], g0 = d[i + 1], b0 = d[i + 2];
+            if (sdSkinish(r0, g0, b0, refLum, 0.10)) {
+              // 피부 픽셀: 목표 톤 × (자기 명암비) — 파츠가 지닌 눈밑·턱 음영은 살린다
+              const k0 = Math.min(kMax, Math.max(0.70, sdSkinLum(r0, g0, b0) / refLum));
+              d[i] = Math.min(255, Math.round(t[0] * k0));
+              d[i + 1] = Math.min(255, Math.round(t[1] * k0));
+              d[i + 2] = Math.min(255, Math.round(t[2] * k0));
+            } else {
+              // 30차 검수 보정: 흰자·이빨·눈 반짝임 같은 '거의 흰색' 픽셀은 피부톤 배율로 눌러 어두워지지 않게 살짝만 조절
+              const mn0 = Math.min(r0, g0, b0), mx0 = Math.max(r0, g0, b0);
+              const kAcc = (mn0 > 200 && (mx0 - mn0) <= 20) ? Math.max(sAcc, 0.94) : sAcc;
+              d[i] = Math.min(255, Math.round(r0 * kAcc));
+              d[i + 1] = Math.min(255, Math.round(g0 * kAcc));
+              d[i + 2] = Math.min(255, Math.round(b0 * kAcc));
+            }
+          }
+          g.putImageData(id, 0, 0);
+          cv._partInk = true;
           byImg[ck] = cv;
           return cv;
         }
@@ -10943,9 +10972,11 @@
       const tinted = (img, r2) => sdPngHairTinted(img, parts.hairColor, r2 && r2.palette);
       // 얼굴에 얹히는 파츠(눈·입·코·눈썹·볼)는 '눈 파츠의 피부 기준 명도'로 함께 칠해
       // 파츠끼리 톤이 어긋나 사각으로 도드라지지 않게 한다
-      const eyeSkinRef = eyeP ? (sdSkinStats(eyeP) || {}).lum : 0;
-      const facePart = (img) => skinHex ? sdSkinTintCanvas(img, skinHex, { refLum: eyeSkinRef }) : img;
-      const mouthPart = (img) => skinHex ? sdSkinTintCanvas(img, skinHex, { refLum: eyeSkinRef, flat: true }) : img;
+      // 30차: 눈·입 파츠를 '투명 레이어'로 바꿔 파츠 자체의 피부 표본이 거의 남지 않는다 →
+      // 피부 기준 명도는 베이스 바디(얼굴 원화)에서 잡는다 (파츠 톤이 어긋나 밝은 패치가 생기지 않게).
+      const eyeSkinRef = (sdSkinStats(base) || {}).lum || (eyeP ? (sdSkinStats(eyeP) || {}).lum : 0);
+      const facePart = (img) => skinHex ? sdSkinTintCanvas(img, skinHex, { refLum: eyeSkinRef, partInk: true }) : img;
+      const mouthPart = (img) => skinHex ? sdSkinTintCanvas(img, skinHex, { refLum: eyeSkinRef, partInk: true }) : img;
 
       // ① 뒤머리
       if (hairBackP) put(tinted(hairBackP, rec("hairBack")));
