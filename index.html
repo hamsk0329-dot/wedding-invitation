@@ -7525,7 +7525,12 @@
         { id: "butterflycut", label: "버터플라이컷" },
         { id: "bouffant", label: "부퐁 업스타일" },
         { id: "sidebun", label: "옆 낮은 번" },
-        { id: "spacebun", label: "우주인 번" }
+        { id: "spacebun", label: "우주인 번" },
+        /* 45차 신규: 코르크스크류 장발 · 하이 퍼피 테일 · 한쪽 어깨 롱 · 땋은 낮은 번 */
+        { id: "ringletlong", label: "코르크스크류 장발" },
+        { id: "puppytail", label: "하이 퍼피 테일" },
+        { id: "oneshoulder", label: "한쪽 어깨 롱" },
+        { id: "braidedbun", label: "땋은 낮은 번" }
       ],male: [
         { id: "dandy", label: "댄디컷" },
         { id: "comma", label: "쉼표머리" },
@@ -7636,7 +7641,12 @@
         { id: "afrotaper", label: "아프로 테이퍼" },
         { id: "cowlick", label: "고집머리" },
         { id: "sideundercut", label: "사이드 언더컷" },
-        { id: "zigzagpart", label: "지그재그 가르마" }
+        { id: "zigzagpart", label: "지그재그 가르마" },
+        /* 45차 신규: 낮은 번 · 아프로 호크 · 하프 업 · 곱슬 포니테일 */
+        { id: "lowbunm", label: "낮은 번" },
+        { id: "frohawk", label: "아프로 호크" },
+        { id: "halfupm", label: "하프 업" },
+        { id: "curlypony", label: "곱슬 포니테일" }
       ]
     };
     // 9차 이전 저장값(헤어 id)을 지금 AI 헤어로 이어 준다
@@ -7686,7 +7696,9 @@
       /* 43차 신규: 믹시컷·이탈리안 보브·웨이브 올림 (땋은 반묶음은 어깨 아래로 흐르는 긴 머리라 제외) */
       "mixie", "italianbob", "updowave",
       /* 44차 신규: 부퐁 업스타일·옆 낮은 번·우주인 번 (버터플라이컷은 어깨까지 흐르는 중단발이라 제외) */
-      "bouffant", "sidebun", "spacebun"];
+      "bouffant", "sidebun", "spacebun",
+      /* 45차 신규: 땋은 낮은 번(뒤 최하단 189·앞 232)만 — 코르크스크류 장발(347)·한쪽 어깨 롱(312)·하이 퍼피 테일(296)은 어깨를 덮는 길이라 제외 */
+      "braidedbun"];
     const SD_PART_EYES = [
       /* 11차: AI 원화 눈 6종 (여: 윙크·수줍은 눈 / 남: 윙크·시크 눈매)
          12차: +3종 (처진 강아지 눈 · 별빛 눈 · 나른한 눈) — 여·남 각각 */
@@ -10350,7 +10362,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261213p45";
+    const SD_PNG_VER = "?v=20261213p46";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -11688,7 +11700,7 @@
       "cat-white": 1, "cat-black": 1, "cat-calico": 1, "cat-tabby": 1, "cat-mackerel": 1, "cat-russian": 1 };
     /* 36차: 동물 PNG를 다시 그렸으므로 반려동물 이미지에만 캐시 버스팅 쿼리를 붙인다.
        (파츠 PNG 는 그대로라 SD_PNG_VER 은 건드리지 않는다 — 불필요한 442장 재다운로드 방지) */
-    const PET_IMG_VER = "?v=20261213p45";
+    const PET_IMG_VER = "?v=20261213p46";
     const PET_IMGS = {};
     Object.keys(PET_VARIANTS).forEach(k => {
       const im = new Image();
@@ -11820,7 +11832,14 @@
       { id: "toucan", label: "아기 토코투칸", src: "pets/pet-toucan.png", size: "small_pet", note: "검정 깃털 · 노란 가슴 · 큰 부리" },
       { id: "armadillo", label: "아기 아르마딜로", src: "pets/pet-armadillo.png", size: "small_pet", note: "회색 갑옷 판 · 크림 얼굴 · 고리 꼬리" },
       { id: "bushbaby", label: "아기 갈라고", src: "pets/pet-bushbaby.png", size: "small_pet", note: "큰 호박색 눈 · 큰 귀 · 복슬 꼬리" },
-      { id: "octopus", label: "아기 문어", src: "pets/pet-octopus.png", size: "small_pet", note: "산호빛 몸 · 여덟 다리 · 말린 촉수" }
+      { id: "octopus", label: "아기 문어", src: "pets/pet-octopus.png", size: "small_pet", note: "산호빛 몸 · 여덟 다리 · 말린 촉수" },
+      /* 45차 신규 6종 */
+      { id: "hippo", label: "아기 하마", src: "pets/pet-hippo.png", size: "small_pet", note: "푸른 회색 몸 · 크림 배 · 넓적 주둥이" },
+      { id: "giraffe", label: "아기 기린", src: "pets/pet-giraffe.png", size: "small_pet", note: "버터빛 털 · 둥근 갈색 점 · 꼬마 뿔" },
+      { id: "lion", label: "아기 사자", src: "pets/pet-lion.png", size: "small_pet", note: "황금빛 털 · 짧은 갈기 · 꼬리 술" },
+      { id: "elephant", label: "아기 코끼리", src: "pets/pet-elephant.png", size: "small_pet", note: "회청색 피부 · 커다란 부채 귀 · 말린 코" },
+      { id: "polarbear", label: "아기 북극곰", src: "pets/pet-polarbear.png", size: "small_pet", note: "눈처럼 하얀 털 · 동그란 귀 · 짧은 주둥이" },
+      { id: "goldfish", label: "아기 금붕어", src: "pets/pet-goldfish.png", size: "small_pet", note: "주황 몸 · 너울 꼬리 · 동그란 입" }
     ];
     const PET_SIZE_LABEL = { small: "소형견", medium: "중형견", large: "대형견", small_pet: "소동물" };
     // 고양이 종류는 견종 크기 대신 '고양이'로 표기
@@ -12229,7 +12248,14 @@
       "toucan": ["dog", "toucan"], "toco toucan": ["dog", "toucan"], "ramphastos": ["dog", "toucan"],
       "armadillo": ["dog", "armadillo"], "dasypus": ["dog", "armadillo"], "pangolin": ["dog", "armadillo"],
       "bushbaby": ["dog", "bushbaby"], "galago": ["dog", "bushbaby"], "lemurine": ["dog", "bushbaby"],
-      "octopus": ["dog", "octopus"], "common octopus": ["dog", "octopus"], "squid": ["dog", "octopus"]
+      "octopus": ["dog", "octopus"], "common octopus": ["dog", "octopus"], "squid": ["dog", "octopus"],
+      /* 45차: 신규 6종이 AI 라벨에서 바로 잡히도록 */
+      "hippopotamus": ["dog", "hippo"], "hippo": ["dog", "hippo"], "river horse": ["dog", "hippo"],
+      "giraffe": ["dog", "giraffe"], "giraffa": ["dog", "giraffe"],
+      "lion": ["dog", "lion"], "lion cub": ["dog", "lion"], "panthera leo": ["dog", "lion"],
+      "elephant": ["dog", "elephant"], "african elephant": ["dog", "elephant"], "indian elephant": ["dog", "elephant"], "tusker": ["dog", "elephant"],
+      "polar bear": ["dog", "polarbear"], "ice bear": ["dog", "polarbear"], "white bear": ["dog", "polarbear"],
+      "goldfish": ["dog", "goldfish"], "carassius auratus": ["dog", "goldfish"]
     };
     let sdPetVisionPromise = null;
     function sdLoadScriptOnce(src) {
