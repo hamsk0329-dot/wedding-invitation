@@ -10146,7 +10146,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261212p31";
+    const SD_PNG_VER = "?v=20261212p32";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -11413,7 +11413,7 @@
 
     /* ===== 견종별 SD 반려동물 스프라이트 (pets/pet-<breed>.png, 202px 높이·투명 배경) =====
        size: 소/중/대형견 크기 차이를 맵·방명록 렌더링에서 실제로 다르게 보이게 한다. */
-    const PET_SIZE_SCALE = { small: 0.72, medium: 1.0, large: 1.34 };
+    const PET_SIZE_SCALE = { small: 0.72, medium: 1.0, large: 1.34, small_pet: 0.66 };
     const PET_BREEDS = [
       { id: "maltese", label: "말티즈", src: "pets/pet-maltese.png", size: "small", note: "하얀 장모 · 쪼꼬미 단추코" },
       { id: "pomeranian", label: "포메라니안", src: "pets/pet-pomeranian.png", size: "small", note: "복실복실 오렌지 털 · 여우 얼굴" },
@@ -11444,6 +11444,12 @@
       { id: "samoyed", label: "사모예드", src: "pets/pet-samoyed.png", size: "large", note: "눈처럼 하얀 스피츠 · 복실복실" },
       { id: "retriever-golden", label: "골든 리트리버", src: "pets/pet-retriever-golden.png", size: "large", note: "골든 리트리버 · 듬직한 대형견" },
       { id: "retriever-black", label: "블랙 리트리버", src: "pets/pet-retriever-black.png", size: "large", note: "래브라도 · 윤기나는 검정 털" },
+      { id: "maltipoo", label: "말티푸", src: "pets/pet-maltipoo.png", size: "small", note: "아이보리 살구 곱슬 · 몰티즈×푸들" },
+      { id: "spitz", label: "스피츠", src: "pets/pet-spitz.png", size: "medium", note: "눈처럼 하얀 스피츠 · 뾰족 귀와 말린 꼬리" },
+      { id: "cavalier", label: "카발리에 킹 찰스", src: "pets/pet-cavalier.png", size: "small", note: "밤색&화이트 장모 · 긴 깃털 귀" },
+      { id: "papillon", label: "빠삐용", src: "pets/pet-papillon.png", size: "small", note: "나비 날개 귀 · 블랙&화이트" },
+      { id: "dalmatian", label: "달마시안", src: "pets/pet-dalmatian.png", size: "large", note: "흰 털 · 검은 점박이" },
+      { id: "jackrussell", label: "잭러셀테리어", src: "pets/pet-jackrussell.png", size: "small", note: "흰 몸 · 갈색 귀·눈가 패치" },
       { id: "cat", label: "고양이", src: "pets/pet-cat.png", size: "small", note: "크림빛 고양이" },
       { id: "cat-calico", label: "삼색이", src: "pets/pet-cat-calico.png", size: "small", note: "삼색 털 · 초록 눈" },
       { id: "cat-tabby", label: "치즈태비", src: "pets/pet-cat-tabby.png", size: "small", note: "치즈빛 줄무늬 고양이" },
@@ -11453,20 +11459,27 @@
       { id: "cat-black", label: "검정고양이", src: "pets/pet-cat-black.png", size: "small", note: "까만 털 · 노란 눈" },
       { id: "cat-siamese", label: "샴", src: "pets/pet-cat-siamese.png", size: "small", note: "크림 몸 · 갈색 포인트" },
       { id: "cat-persian", label: "페르시안", src: "pets/pet-cat-persian.png", size: "small", note: "복슬복슬 장모 · 동글 얼굴" },
-      { id: "cat-russian", label: "러시안불루", src: "pets/pet-cat-russian.png", size: "small", note: "은빛 회색 털 · 초록 눈" }
+      { id: "cat-russian", label: "러시안불루", src: "pets/pet-cat-russian.png", size: "small", note: "은빛 회색 털 · 초록 눈" },
+      { id: "cat-ragdoll", label: "래그돌", src: "pets/pet-cat-ragdoll.png", size: "cat", note: "크림 장모 · 갈색 포인트 · 파란 눈" },
+      { id: "cat-scottish", label: "스코티시폴드", src: "pets/pet-cat-scottish.png", size: "cat", note: "회색 태비 · 접힌 귀 · 동그란 얼굴" },
+      { id: "cat-cheese", label: "진한 치즈태비", src: "pets/pet-cat-cheese.png", size: "cat", note: "진한 치즈빛 줄무늬 · 흰 앞가슴" },
+      { id: "cat-bengal", label: "뱅갈", src: "pets/pet-cat-bengal.png", size: "cat", note: "골든 로제트 점무늬 · 초록 눈" },
+      { id: "bunny", label: "토끼", src: "pets/pet-bunny.png", size: "small_pet", note: "하얀 털 · 분홍 긴 귀" },
+      { id: "hamster", label: "햄스터", src: "pets/pet-hamster.png", size: "small_pet", note: "골든 털 · 크림 배 · 해바라기씨" }
     ];
-    const PET_SIZE_LABEL = { small: "소형견", medium: "중형견", large: "대형견" };
+    const PET_SIZE_LABEL = { small: "소형견", medium: "중형견", large: "대형견", small_pet: "소동물" };
     // 고양이 종류는 견종 크기 대신 '고양이'로 표기
     function petSizeLabelOf(info) {
       if (!info) return "";
-      return String(info.id || "").indexOf("cat") === 0 ? "고양이" : (PET_SIZE_LABEL[info.size] || "");
+      if (String(info.id || "").indexOf("cat") === 0) return "고양이";
+      return PET_SIZE_LABEL[info.size] || "";
     }
     function petBreedInfo(id) {
       return PET_BREEDS.find(b => b.id === id) || null;
     }
 
     /* ===== 반려동물 표정 =====
-       39종 스프라이트(강아지·고양이) 위에 가볍게 얹는 오버레이.
+       견종·고양이 스프라이트(강아지·고양이·소동물) 위에 가볍게 얹는 오버레이.
        기본(basic)은 아무것도 얹지 않아 예전 저장값과 똑같이 보인다(100% 하위 호환). */
     const PET_EXPRESSIONS = [
       { id: "basic", label: "🙂 기본", note: "있는 그대로" },

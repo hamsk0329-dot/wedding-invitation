@@ -1,6 +1,6 @@
 {
- "name": "wedding-invitation AI illustrated parts (phase 30 · 336x600 4x)",
- "version": 31,
+ "name": "wedding-invitation AI illustrated parts (phase 31 · 336x600 4x)",
+ "version": 32,
  "updated": "2026-12-12",
  "canvas": {
   "width": 336,
@@ -37,6 +37,9 @@
   "scale": 4
  },
  "notes": [
+  "31차: 앞머리 파츠 21장의 이마 틈새에 27차가 덧칠한 살색 패치·검은 테두리를 c3f8d9f 상태로 원상 복구했습니다(이마 얼룩 제거, 파츠 378장 수 유지). 액세서리 신규 추가 0종.",
+  "31차: 반려동물 12종 스프라이트 추가(pets/pet-maltipoo·spitz·cavalier·papillon·dalmatian·jackrussell·cat-ragdoll·cat-scottish·cat-cheese·cat-bengal·bunny·hamster) — PET_BREEDS 52종. 토끼·햄스터는 크기 라벨 '소동물'.",
+  "31차: SD_PNG_VER '?v=20261212p32' · manifest v32.",
   "29차: 뒤머리(hair-*-back) 105장이 전부 빈 파일(alpha 0)이어서 앞머리 얼굴 구멍과 베이스 턱 사이로 맵 배경이 흰 초승달처럼 비쳤습니다. 뒤머리 레이어에 그 틈(베이스와 앞머리 사이 15px 이내)을 머리카락 색으로 메워, 턱 옆·귀밑 배경 노출 0px로 정리했습니다(앞머리 파츠는 변경 0px).",
   "29차: 눈 파츠 34장의 턱·광대 외곽에 남은 근백색 테두리(360px)를 인접 피부색으로 정리했습니다. 눈·속눈썹·홍채·볼터치는 변경 0px.",
   "28차: 여자 눈 파츠 17장의 피부 채움색(#FDEDDE 계열)을 베이스 기본 살구(#F6D3B9 계열, 실측 246,213,188)로 채널 게인 통일 — 눈 흰자·홍채·속눈썹·입술·볼터치는 게인에서 제외(채도 0.30 이상 보호)해 확대해도 얼굴 2톤 경계 0px.",
