@@ -1,6 +1,6 @@
 {
- "name": "wedding-invitation AI illustrated parts (phase 46 · 336x600 4x)",
- "version": 47,
+ "name": "wedding-invitation AI illustrated parts (phase 47 · 336x600 4x)",
+ "version": 48,
  "updated": "2026-12-13",
  "canvas": {
   "width": 336,
@@ -37,6 +37,7 @@
   "scale": 4
  },
  "notes": [
+  "47차: ① 헤어 파츠 16장 신규(여 4종·남 4종 = boxbraids·volumemagic·beehive·twistout / crewcut·mjellyperm·tuckback·midcurtain). 336×600 RGBA, 기존 파츠 602장 변경 0장. SD_SHORT_HAIRS 에는 올림머리 beehive(뒤 최하단 228) 1종만 추가하고, 박스 브레이드(360)·볼륨 매직(339)·트위스트 아웃(271)은 목·어깨를 덮는 길이라 제외 → 57 → 58종. ② 동물 6종 신규(dolphin·jellyfish·bee·snail·calf·swan) — 128장 → 134장, 등록 123 → 129종. ③ index.html: SD_PNG_VER·PET_IMG_VER ?v=20261213p48. 매니페스트 v48 · phase 47. 액세서리 추가 없음.",
   "46차: ① CHANGELOG-45 의 기존 파츠 수 오기 정정(554 → 570, 2곳). ② 헤어 파츠 16장 신규(여 4종·남 4종 = afropuffs·bantu·crimppony·ringletbob / longshag·bowlfade·afrobun·longcurl). 336×600 RGBA, 기존 파츠 586장 변경 0장. SD_SHORT_HAIRS 에는 뒤 최하단이 짧은 afropuffs(233)·bantu(225)·ringletbob(257) 3종만 추가하고, 크림프 포니테일(crimppony, 뒤 292)은 어깨를 덮는 길이라 제외 → 54 → 57종. ③ 동물 6종 신규(whale·shark·zebra·rhino·camel·goat) — 122장 → 128장, 등록 117 → 123종. ④ index.html: SD_PNG_VER·PET_IMG_VER ?v=20261213p47. 매니페스트 v47 · phase 46.",
   "45차: ① 헤어 파츠 16장 신규(여 4종·남 4종 = ringletlong·puppytail·oneshoulder·braidedbun / lowbunm·frohawk·halfupm·curlypony). 336×600 RGBA, 기존 파츠 570장 변경 0장. SD_SHORT_HAIRS 에는 뒤 최하단 189px(앞 232) 인 braidedbun 만 추가(코르크스크류 장발 347·한쪽 어깨 롱 312·하이 퍼피 테일 296 은 어깨를 덮는 길이라 제외) → 53 → 54종. ② 동물 6종 신규(hippo·giraffe·lion·elephant·polarbear·goldfish) — 116장 → 122장, 등록 111 → 117종. ③ index.html: SD_PNG_VER·PET_IMG_VER ?v=20261213p46. 매니페스트 v46 · phase 45.",
   "44차: ① SD_SHORT_HAIRS 문서-코드 불일치 수정 — 43차 문서가 추가했다고 적은 4종 중 실제로 짧은 머리인 mixie·italianbob·updowave 만 등록하고(땋은 반묶음 braidedhalfup 은 어깨 아래로 흐르는 긴 머리라 제외), 44차 신규 중 bouffant·sidebun·spacebun 을 더해 47 → 53종. ② 헤어 파츠 16장 신규(여 4종·남 4종 = butterflycut·bouffant·sidebun·spacebun / afrotaper·cowlick·sideundercut·zigzagpart). 336×600 RGBA, 기존 파츠 554장 변경 0장. ③ 동물 6종 신규(wombat·narwhal·toucan·armadillo·bushbaby·octopus) — 110장 → 116장, 등록 105 → 111종. ④ index.html: SD_PNG_VER·PET_IMG_VER ?v=20261213p45. 매니페스트 v45 · phase 44.",
@@ -10265,6 +10266,278 @@
    "label": "곱슬 장발 뒤",
    "fit": "m",
    "pair": "m-longcurl",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-boxbraids-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-boxbraids-front.png",
+   "label": "박스 브레이드 앞머리",
+   "fit": "f",
+   "pair": "f-boxbraids",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-boxbraids-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-boxbraids-back.png",
+   "label": "박스 브레이드 뒤",
+   "fit": "f",
+   "pair": "f-boxbraids",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-volumemagic-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-volumemagic-front.png",
+   "label": "볼륨 매직 앞머리",
+   "fit": "f",
+   "pair": "f-volumemagic",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-volumemagic-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-volumemagic-back.png",
+   "label": "볼륨 매직 뒤",
+   "fit": "f",
+   "pair": "f-volumemagic",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-beehive-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-beehive-front.png",
+   "label": "벌집 업스타일 앞머리",
+   "fit": "f",
+   "pair": "f-beehive",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-beehive-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-beehive-back.png",
+   "label": "벌집 업스타일 뒤",
+   "fit": "f",
+   "pair": "f-beehive",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-twistout-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-twistout-front.png",
+   "label": "트위스트 아웃 앞머리",
+   "fit": "f",
+   "pair": "f-twistout",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-twistout-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-twistout-back.png",
+   "label": "트위스트 아웃 뒤",
+   "fit": "f",
+   "pair": "f-twistout",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-crewcut-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-crewcut-front.png",
+   "label": "크루컷 앞머리",
+   "fit": "m",
+   "pair": "m-crewcut",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-crewcut-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-crewcut-back.png",
+   "label": "크루컷 뒤",
+   "fit": "m",
+   "pair": "m-crewcut",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-mjellyperm-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-mjellyperm-front.png",
+   "label": "젤리펌 앞머리",
+   "fit": "m",
+   "pair": "m-mjellyperm",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-mjellyperm-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-mjellyperm-back.png",
+   "label": "젤리펌 뒤",
+   "fit": "m",
+   "pair": "m-mjellyperm",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-tuckback-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-tuckback-front.png",
+   "label": "귀 뒤 슬릭 앞머리",
+   "fit": "m",
+   "pair": "m-tuckback",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-tuckback-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-tuckback-back.png",
+   "label": "귀 뒤 슬릭 뒤",
+   "fit": "m",
+   "pair": "m-tuckback",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-midcurtain-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-midcurtain-front.png",
+   "label": "미들 커튼 앞머리",
+   "fit": "m",
+   "pair": "m-midcurtain",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-midcurtain-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-midcurtain-back.png",
+   "label": "미들 커튼 뒤",
+   "fit": "m",
+   "pair": "m-midcurtain",
    "size": [
     336,
     600
