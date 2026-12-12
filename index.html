@@ -7500,7 +7500,12 @@
         { id: "sidecut", label: "사이드 언더컷 롱" },
         { id: "coilylong", label: "코일 링글 롱" },
         { id: "twinbraidbun", label: "양갈래 땋은 올림 번" },
-        { id: "sidesweep", label: "사이드 스웹 롱" }
+        { id: "sidesweep", label: "사이드 스웹 롱" },
+        /* 40차 신규: 빈티지 핑거웨이브 · 셔글 컬 숏 · 허니컴 번 · C컬 픽시 */
+        { id: "fingerwave", label: "빈티지 핑거웨이브" },
+        { id: "shagcurl", label: "셔글 컬 숏" },
+        { id: "honeycombbun", label: "허니컴 번" },
+        { id: "csidepixie", label: "C컬 픽시" }
       ],
       male: [
         { id: "dandy", label: "댄디컷" },
@@ -7587,7 +7592,12 @@
         { id: "topknot", label: "상투" },
         { id: "lowpony", label: "낮은 포니테일" },
         { id: "longwave", label: "장발 웨이브" },
-        { id: "sidefringe", label: "사이드 뱅 숏" }
+        { id: "sidefringe", label: "사이드 뱅 숏" },
+        /* 40차 신규: 크림프 숏 · 컬리 프린지 · 커튼 컬 · 보브 컬 */
+        { id: "crimpshort", label: "크림프 숏" },
+        { id: "curlyfringe", label: "컬리 프린지" },
+        { id: "curtaincurl", label: "커튼 컬" },
+        { id: "bobcurl", label: "보브 컬" }
       ]
     };
     // 9차 이전 저장값(헤어 id)을 지금 AI 헤어로 이어 준다
@@ -7627,7 +7637,8 @@
       /* 21차 신규 */ "bubblepony", "chignon",
       /* 22차 신규 */ "slickbun",
       /* 23차 신규 */ "bixie", "frenchtwist",
-      /* 33차 신규: 턱·턱 아래 길이 단발 */ "sleekbob", "straightbob"];
+      /* 33차 신규: 턱·턱 아래 길이 단발 */ "sleekbob", "straightbob",
+      /* 40차 신규: 짧은 컷·올림머리 */ "fingerwave", "shagcurl", "honeycombbun", "csidepixie"];
     const SD_PART_EYES = [
       /* 11차: AI 원화 눈 6종 (여: 윙크·수줍은 눈 / 남: 윙크·시크 눈매)
          12차: +3종 (처진 강아지 눈 · 별빛 눈 · 나른한 눈) — 여·남 각각 */
@@ -10280,7 +10291,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261213p40";
+    const SD_PNG_VER = "?v=20261213p41";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -11618,7 +11629,7 @@
       "cat-white": 1, "cat-black": 1, "cat-calico": 1, "cat-tabby": 1, "cat-mackerel": 1, "cat-russian": 1 };
     /* 36차: 동물 PNG를 다시 그렸으므로 반려동물 이미지에만 캐시 버스팅 쿼리를 붙인다.
        (파츠 PNG 는 그대로라 SD_PNG_VER 은 건드리지 않는다 — 불필요한 442장 재다운로드 방지) */
-    const PET_IMG_VER = "?v=20261213p40";
+    const PET_IMG_VER = "?v=20261213p41";
     const PET_IMGS = {};
     Object.keys(PET_VARIANTS).forEach(k => {
       const im = new Image();
@@ -11715,7 +11726,14 @@
       { id: "quokka", label: "쿼카", src: "pets/pet-quokka.png", size: "small_pet", note: "따뜻한 갈색 털 · 웃는 볼 · 크림 배" },
       { id: "axolotl", label: "우파루파", src: "pets/pet-axolotl.png", size: "small_pet", note: "분홍 몸 · 아가미 깃 · 동그란 눈" },
       { id: "seal", label: "물개 새끼", src: "pets/pet-seal.png", size: "small_pet", note: "은회색 솜털 · 흰 배 · 동글동글" },
-      { id: "alpaca", label: "아기 알파카", src: "pets/pet-alpaca.png", size: "small_pet", note: "크림 복슬 털 · 이마 술 · 짧은 목" }
+      { id: "alpaca", label: "아기 알파카", src: "pets/pet-alpaca.png", size: "small_pet", note: "크림 복슬 털 · 이마 술 · 짧은 목" },
+      /* 40차 추가 6종 (기존 86장·등록 81종과 겹치지 않게) */
+      { id: "koala", label: "아기 코알라", src: "pets/pet-koala.png", size: "small_pet", note: "회색 솜털 · 큰 털 귀 · 동그란 코" },
+      { id: "panda", label: "아기 판다", src: "pets/pet-panda.png", size: "small_pet", note: "흰 털 · 검은 눈가 · 검은 귀" },
+      { id: "tiger", label: "아기 호랑이", src: "pets/pet-tiger.png", size: "small_pet", note: "주황 털 · 줄무늬 · 크림 배" },
+      { id: "fawn", label: "아기 사슴", src: "pets/pet-fawn.png", size: "small_pet", note: "연갈색 털 · 흰 점 · 어린 뿔" },
+      { id: "piglet", label: "아기 돼지", src: "pets/pet-piglet.png", size: "small_pet", note: "분홍 털 · 동그란 코 · 말린 꼬리" },
+      { id: "lamb", label: "아기 양", src: "pets/pet-lamb.png", size: "small_pet", note: "크림 양털 · 옆으로 처진 귀" }
     ];
     const PET_SIZE_LABEL = { small: "소형견", medium: "중형견", large: "대형견", small_pet: "소동물" };
     // 고양이 종류는 견종 크기 대신 '고양이'로 표기
@@ -12089,7 +12107,14 @@
       "angora cat": ["cat", "cat-angora"], "turkish angora": ["cat", "cat-angora"],
       "ragdoll": ["cat", "cat-ragdoll"], "scottish fold": ["cat", "cat-scottish"],
       "bengal cat": ["cat", "cat-bengal"], "norwegian forest": ["cat", "cat-norwegian"],
-      "abyssinian": ["cat", "cat-abyssinian"]
+      "abyssinian": ["cat", "cat-abyssinian"],
+      /* 40차: 신규 6종이 AI 라벨에서 바로 잡히도록 */
+      "koala": ["dog", "koala"], "phascolarctos": ["dog", "koala"],
+      "giant panda": ["dog", "panda"], "panda": ["dog", "panda"],
+      "tiger": ["dog", "tiger"], "tiger cub": ["dog", "tiger"],
+      "deer": ["dog", "fawn"], "fawn": ["dog", "fawn"], "elk": ["dog", "fawn"], "hartebeest": ["dog", "fawn"],
+      "pig": ["dog", "piglet"], "piglet": ["dog", "piglet"], "hog": ["dog", "piglet"], "swine": ["dog", "piglet"],
+      "sheep": ["dog", "lamb"], "lamb": ["dog", "lamb"], "ram": ["dog", "lamb"], "bighorn": ["dog", "lamb"]
     };
     let sdPetVisionPromise = null;
     function sdLoadScriptOnce(src) {
@@ -12427,6 +12452,9 @@
         /* 36차: 뱅갈 — 골든 바탕 + 로제트 점무늬(대비 큰 반점) */
         if (ff.pattern === "bicolor" && warm && sat >= 0.32 && lum >= 110 && lum <= 195 && edge >= 8)
           return out("cat-bengal", "골든 바탕 + 로제트 점무늬");
+        /* 40차: 표준 12장 c1(주황 태비)은 coatSat 0.239 로 0.26 문턱에 걸려 '회갈색 고등어'가 됐다.
+           따뜻한 주황(채도 0.22 이상·hue 12~34)은 태비로 받는다. 회갈색(unit 0.18·hue 40)은 제외. */
+        if (warm && sat >= 0.22 && sat < 0.45 && hue >= 12 && hue <= 34 && lum >= 140) return out("cat-tabby", "주황빛 바탕에 진한 줄무늬");
         if (warm && sat >= 0.26 && lum >= 105) {
           if (sat >= 0.45 && lum < 160) return out("cat-cheese", "진한 치즈빛 바탕에 짙은 줄무늬");
           return out("cat-tabby", "치즈빛 바탕에 진한 줄무늬");
@@ -12468,6 +12496,17 @@
         ? shareIf(c => c.share >= 0.12 && c.lum >= 185 && (c.sat == null || c.sat <= 0.17))
         : 0;
       const creamFur = brightFur >= 0.15 && darkFur < 0.15;
+      /* ---------- 40차: 상대 측 표준 12장에서 새로 드러난 두 잣대 ----------
+         · tanFur     : 따뜻하고 채도 있는(≥0.28) 중간 밝기 덩어리 비율 — 털에 실제로 깔린
+                        크림·살구 그늘(비숑)과 갈색 무늬(비글)의 증거. 배경 그림자는 채도가 낮아 안 세진다.
+         · pureWhiteFur: 참흰 픽셀이 많고(whiteRatio ≥ 0.30) 중간 밝기가 거의 없는(midRatio < 0.20) 털.
+                        d1 말티즈는 어두운 쿠션 배경 때문에 darkRatio 0.37 이 잡혀 비글 '삼색'으로,
+                        배경 경계가 edge 를 올려 비숑 '곱슬'로 갔다. 참흰색 + 중간밝기 부재를 함께 보면
+                        두 오인을 같이 막을 수 있다. */
+      const tanFur = cl.length
+        ? shareIf(c => c.share >= 0.12 && c.lum >= 95 && c.lum <= 225 && c.sat != null && c.sat >= 0.28)
+        : 0;
+      const pureWhiteFur = white >= 0.30 && midRatio < 0.20 && tanFur < 0.10;
       const erectEar = pointy || (!!sp.twoEars && sharpEar >= 3.5);
       const longBody = bodyAspectV >= 1.20;
       const bigHead = headShare >= 0.80;
@@ -12494,12 +12533,28 @@
       if (bunnyEars && earRiseV >= (bunnyWide ? 0.41 : 0.33) && lum > 205 && sat < 0.14 && white >= 0.30 && dark < 0.12
         && (sp.headShare != null ? sp.headShare : 1) <= 0.70)
         return out("bunny", "새하얀 털 · 길게 솟은 두 귀");
+      /* ---------- 40차: 39차 earRise 상향(0.45→0.48)으로 빠진 '누운 흰 토끼' 구제 ----------
+         귀 길이(earRise)만 낮춰 다시 받으면 진돗개·보더콜리 오탐이 곧바로 늘어난다(스윕 확인).
+         대신 '토끼 귀'의 형태 증거가 아주 뚜렷할 때만 연다:
+           · sharpEar ≥ 7.0  : 귀끝이 아주 뾰족(개 귀 중에서는 드물다)
+           · dip ≥ 0.32·headH: 두 귀 사이 골이 머리 높이의 1/3 이상
+           · 밝고 검은 기 없는 털(lum > 185 · sat < 0.16 · white ≥ 0.30 · dark < 0.15)
+         이 조건에서 earRise 0.36 까지 받아도 진돗개·보더콜리 6,000표본 오탐 0건(40차 스윕). */
+      if (bunnyWide && earRiseV >= 0.36 && sharpEar >= 7.0 && dipPx >= headH * 0.32
+        && lum > 185 && sat < 0.16 && white >= 0.30 && dark < 0.15)
+        return out("bunny", "누운 자세 · 아주 뾰족하고 긴 두 귀");
       // 햄스터: 귀가 거의 안 보이고 머리가 몸통만큼 넓은 동글동글한 몸 + 진한 골든 털
       if (!sp.twoEars && earRiseV < 0.08 && bodyAspectV >= 1.0 && (sp.headShare || 0) >= 0.80
         && warm && sat >= 0.45 && lum >= 130 && lum <= 205) return out("hamster", "동글동글한 몸 · 골든 털");
       // 달마시안: 흰 털 + 군데군데 검은 반점 (보더콜리보다 흰 비율이 훨씬 높다)
       if (white >= 0.38 && dark >= 0.10 && dark <= 0.33 && contrast >= 130 && sat < 0.20 && lum >= 150)
         return out("dalmatian", "흰 털에 검은 점박이");
+      /* 40차: 비숑 — 밝은 무채색 겉털(brightFur ≥ 0.40) + 따뜻한 크림 그늘 + 늘어진 귀.
+         d6 비숑은 coatSat 0.128·whiteRatio 0.022 라 39차의 흰 강아지 분기(white ≥ 0.06)에
+         못 들어가 마지막 '따뜻한 갈색 = 코기'로 떨어졌다. 대표색 채도 대신 겉털 덩어리로 판단. */
+      if (brightFur >= 0.40 && tanFur >= 0.15 && tanFur <= 0.42 && !erectEar && !pointy
+        && lum >= 150 && dark < 0.25 && white < 0.30)
+        return out("bichon", "크림빛 도는 흰 털 · 복슬한 결");
       // 베들링턴: 푸른빛 회색 + 곱슬한 결(이웃 밝기 차가 큰) 털
       if (cool && sat < 0.20 && lum >= 110 && lum < 175 && edgeD >= 9) return out("bedlington", "푸른빛 회색 곱슬 털");
       // 이탈리안 그레이하운드: 가느다란 옆으로 긴 회색 몸 + 큰 귀
@@ -12522,7 +12577,7 @@
       // 진한 초코색 단모 = 초코 닥스훈트
       if (lum >= 102 && lum < 126 && sat > 0.32 && warm) return out("dachshund-choco", "진한 초콜릿빛 단모");
       // 삼색(검정+흰+갈색) = 비글 (39차: 검정이 무채색 덩어리일 때만)
-      if (dark > 0.16 && white > 0.16 && warm && darkFur >= 0.12) return out("beagle", "삼색 무늬 털");
+      if (dark > 0.16 && white > 0.16 && warm && darkFur >= 0.12 && !pureWhiteFur) return out("beagle", "삼색 무늬 털");
       // 회색+흰 고대비 = 시베리안 허스키
       if (cool && white > 0.14 && contrast > 118) return out("husky", "회색&화이트 마스크 털");
       /* 흰 계열 (몰티즈 · 비숑 · 사모예드 · 진돗개)
@@ -12533,6 +12588,13 @@
         /* 36차: 비숑 우선 조건 — 흰·크림 털에 곱슬한 결(이웃 밝기 차 edge 큼)이면
            크림빛이어서 진돗개로 빠지지 않게 비숑으로 본다. (d6 비숑 묻힘 수정) */
         const curlyCoat = edgeD >= 9;
+        /* 40차: 참흰 털 안에서 곱슬(edge ≥ 14)과 실키를 가른다.
+           d1 말티즈는 배경 그림자가 darkRatio·edge 를 올려도 순백(whiteRatio 0.615·midRatio 0.009)이고
+           결이 매끈(edge 11.6) → 말티즈. 참흰 비숑(b1 CC 사진 edge 15.6)은 곱슬 → 비숑. */
+        if (pureWhiteFur && !pointy && !erectEar) {
+          if (edgeD >= 14) return out("bichon", "곱슬곱슬한 흰·크림 털");
+          return out("maltese", "하얀 장모 털");
+        }
         if (curlyCoat && white >= 0.30 && !pointy && !erectEar) return out("bichon", "곱슬곱슬한 흰·크림 털");
         // 39차: 귀가 서 있는 흰·크림 개는 진돗개·사모예드 쪽, 귀가 늘어진 개는 말티즈·비숑 쪽이다.
         if (pointy && white > 0.35) return out("samoyed", "눈처럼 하얀 복실복실한 털");
@@ -12552,16 +12614,25 @@
          39차: 코기는 색만으로 시바·골든·닥스훈트 장모와 구분되지 않는다. 서 있는 귀와
          넓은 머리(정면)·긴 몸(옆모습)을 함께 볼 때만 코기로 보고, 닥스훈트 장모는
          옆으로 긴 몸일 때만 인정한다. 늘어진 귀의 금빛 큰 개는 골든리트리버로 보낸다. */
+      /* 40차: 코기 — 흰 가슴·발(밝은 무채색 덩어리 brightFur ≥ 0.12)이 함께 보이는 따뜻한 털은
+         귀가 검출되지 않아도 코기로 본다. 39차에는 d4 코기가 sharp 6.5 로 잡혀 코기가 됐지만,
+         귀 검출이 빠지면 아래 '금빛 = 골든' 분기로 넘어갈 여지가 있었다. */
+      const whiteChest = !erectEar && brightFur >= 0.12;
       if (warm && sat >= 0.55) {
         if (erectEar && (bigHead || longBody)) return out("corgi", "주황빛 털 + 흰 가슴");
         if (pointy) return out("shiba", "고운 오렌지빛 털 · 뾰족한 귀");
         if (contrast < 102) return out("pomeranian", "복실복실한 오렌지 털");
+        if (whiteChest && lum >= 140) return out("corgi", "주황빛 털 + 흰 가슴");
         if (lum >= 150 && lum <= 228) return out("retriever-golden", "진한 황토 · 골드 털");
         return out("poodle", "살구빛 곱슬 털");
       }
       if (warm && sat >= 0.40) {
         if (erectEar && (bigHead || longBody)) return out("corgi", "주황빛 털 + 흰 가슴");
         if (lum > 200 && white >= 0.20) return out("corgi", "주황빛 털 + 흰 가슴");
+        /* 40차: 포메라니안 — 세 톤의 오렌지 털이 고르게 깔려 전체 대비가 낮다(contrast 86.9·
+           midRatio 0.789). 39차에는 '살구빛 곱슬 = 푸들'(대비 134)에 먹혔다(d3). */
+        if (contrast < 95 && midRatio >= 0.65 && sat >= 0.43) return out("pomeranian", "복실복실한 오렌지 털");
+        if (whiteChest && lum >= 140) return out("corgi", "주황빛 털 + 흰 가슴");
         if (!erectEar && contrast < 102 && white < 0.15) return out("poodle", "살구빛 곱슬 털");
         if (!erectEar && lum >= 150 && lum <= 228) return out("retriever-golden", "골드빛 털 · 늘어진 귀");
         return out("shiba", "고운 오렌지빛 털");
@@ -12570,6 +12641,12 @@
         if (longBody && !erectEar) return out("dachshund-long", "부드러운 베이지 장모 · 긴 몸");
         if (erectEar) return out("corgi", "주황빛 털 + 흰 가슴");
         if (lum > 205) return out("chihuahua", "밝은 살구빛 단모");
+        if (whiteChest && lum >= 140) return out("corgi", "주황빛 털 + 흰 가슴");
+        /* 40차: 골든리트리버는 더 붉은 금빛(hue ≤ 24.5) — 살구빛 푸들(d2 hue 27.9)과 갈라 준다. */
+        if (hue <= 24.5 && lum >= 150) return out("retriever-golden", "골드빛 털 · 늘어진 귀");
+        /* 40차: 살구빛 푸들 — 곱슬한 결(edge 14~21)에 노란 살구빛. 들풀로 edge 가 27 이상으로
+           부푼 사진은 곱슬로 보지 않는다. (d2 푸들은 39차까지 '금빛 = 골든'으로 갔다.) */
+        if (!erectEar && sat <= 0.40 && hue <= 42 && dark < 0.35 && edgeD >= 14 && edgeD <= 21) return out("poodle", "살구빛 곱슬 털");
         if (lum >= 150) return out("retriever-golden", "골드빛 털 · 늘어진 귀");
         return out("corgi", "따뜻한 갈색 털");
       }

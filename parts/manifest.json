@@ -1,6 +1,6 @@
 {
- "name": "wedding-invitation AI illustrated parts (phase 39 · 336x600 4x)",
- "version": 40,
+ "name": "wedding-invitation AI illustrated parts (phase 40 · 336x600 4x)",
+ "version": 41,
  "updated": "2026-12-13",
  "canvas": {
   "width": 336,
@@ -37,6 +37,7 @@
   "scale": 4
  },
  "notes": [
+  "40차: ① 헤어 파츠 16장 신규(여 4종·남 4종 = fingerwave·shagcurl·honeycombbun·csidepixie / crimpshort·curlyfringe·curtaincurl·bobcurl). 336×600 RGBA, 35차 마스크 파이프라인. 기존 파츠 490장 변경 0장. ② 동물 6종 신규 — 기존 원화 동물 화풍 레퍼런스로 images --edit 생성 → 배경 제거·높이 202px 정규화. 86장 → 92장. ③ index.html: SD_PNG_VER·PET_IMG_VER 모두 ?v=20261213p41, PET_BREEDS·SD_PET_IMAGE_LABELS에 6종 등록. ④ petBreedGuess: 상대 측 표준 실사진 12장의 강아지 오인 4건(말티즈→비글·푸들→골든·포메→푸들·비숑→코기)과 귀 미검출 코기→골든 여지를 잣대 추가(tanFur·pureWhiteFur·whiteChest·hue)로 보완, 주황 태비 경계 완화. ⑤ 토끼(bunny): earRise 0.48 을 유지하되 아주 뾰족하고 긴 귀(sharpEar ≥ 7·dip ≥ 0.32·headH)에 한해 0.36 까지 구제. manifest v41 · phase 40.",
   "39차: ① 헤어 파츠 16장 신규(여 4종·남 4종 = sidecut·coilylong·twinbraidbun·sidesweep / topknot·lowpony·longwave·sidefringe). 336×600 RGBA, 35차 마스크 파이프라인(hairmask35 + 원화 정규화)으로 제작. 기존 파츠 474장은 변경 0장. ② 동물 6종 신규(raccoon·redpanda·quokka·axolotl·seal·alpaca) — 기존 원화 동물 5종을 화풍 레퍼런스로 images --edit 생성 → 배경 제거·높이 202px 정규화. 80장 → 86장. ③ index.html: SD_PNG_VER·PET_IMG_VER 모두 ?v=20261213p40, PET_BREEDS에 6종 등록, SD_PET_IMAGE_LABELS에 신규 라벨 매핑. ④ petBreedGuess: 실사진 표준 세트의 강아지 오인(말티즈→보더콜리·코기/골든→닥스훈트 장모·비숑→코기)을 무채색 검정 덩어리(darkFur)·밝은 무채색 털(brightFur)·서 있는 귀/긴 몸 조건으로 보완. ⑤ 토끼(bunny) 누운 자세 earRise 0.45 → 0.48(흰 털 완화 0.38 → 0.41)로 오탐을 줄임. manifest v40 · phase 39.",
   "38차: ① 헤어 파츠 16장 신규(여 4종·남 4종 = afro·crimp·victoryroll·spikepunk / flattop·cornrows·longstraight·dreads). 336×600 RGBA, 35차 마스크 파이프라인(hairmask35 + 원화 정규화)으로 제작. 38차 보완: 부피가 큰 스타일(아프로·빅토리롤·플랫탑)에서는 정수리 아치 평탄화(fix_crown_arc)를 건너뛰어 컬·번이 잘리거나 앞/뒤 레이어 경계에 배경이 비치던 1~2px 틈을 없앴고, 좁은 틈으로 두피가 보이는 스타일은 fill_scalp_gaps로 메우고, 귀 언저리 살색 얼룩은 fix_hair_skin+smooth_light_patches로, 넓은 이질 색 판은 retint_crown_artifacts로 눌렀다. 기존 파츠 458장은 변경 0장. ② 동물 6종 신규(chinchilla·squirrel·capybara·duckling·turtle·penguin) — 기존 원화 동물 5종을 화풍 레퍼런스로 images --edit 생성 → 배경 제거·높이 202px 정규화. 74장 → 80장. ③ index.html: SD_PNG_VER·PET_IMG_VER 모두 ?v=20261212p39, PET_BREEDS에 6종 등록, SD_PET_IMAGE_LABELS에 신규 라벨 매핑. ④ petBreedGuess 토끼(bunny) 누운 자세 보완 — 몸통 bodyAspect ≤ 1.15까지 받되 넓은 자세는 earRise ≥ 0.45 · dip ≥ 0.32·headH로 조여 진돗개·보더콜리 오탐 0건 유지. manifest v39 · phase 38.",
   "37차: ① 헤어 파츠 16장 신규(여 4종·남 4종 = hollywood·waterfall·shortshag·crescentbob / broccoli·hardpart·fauxhawk·beachwave). 336×600 RGBA, 35차 마스크 파이프라인(hairmask35 + 원화 정규화)으로 제작 후 정수리 빗살 띠·관자놀이 직각 노치를 다듬고, 목 중앙에 남은 머리카락을 지워(clear_neck) 목 노출을 깔끔하게, 밝은 림라이트 테를 안쪽 머리색으로 되돌렸다(fix_halo). 기존 파츠 442장은 변경 0장. ② 동물 6종 신규(shitzu·aussie·mainecoon·guineapig·meerkat·ferret) — 기존 원화 동물 5종을 화풍 레퍼런스로 images --edit 생성 → 배경 제거·높이 202px 정규화. 68종 → 74종. ③ index.html: SD_PNG_VER·PET_IMG_VER 모두 ?v=20261212p38, PET_BREEDS에 6종 등록, SD_PET_IMAGE_LABELS에 신규 라벨 매핑(shih-tzu→shitzu, australian shepherd→aussie, maine coon→mainecoon, guinea pig→guineapig(구 hamster), meerkat, ferret). ④ petBreedGuess 토끼(bunny) 형태 분기 보완 — 진돗개·보더콜리 오탐 0건(귀 길이 0.42·골 깊이 0.30·headH, 몸통 bodyAspect≤0.95, 귀끝 sharp≥4.5, 큰 검은 덩어리 제외 + 아주 하얀 털은 0.33 완화). AI 라벨(rabbit/hare/angora) 경로 유지. manifest v38 · phase 37.",
@@ -8353,6 +8354,278 @@
    "label": "사이드 뱅 숏 뒤",
    "fit": "m",
    "pair": "m-sidefringe",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-fingerwave-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-fingerwave-front.png",
+   "label": "빈티지 핑거웨이브 앞머리",
+   "fit": "f",
+   "pair": "f-fingerwave",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-fingerwave-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-fingerwave-back.png",
+   "label": "빈티지 핑거웨이브 뒤",
+   "fit": "f",
+   "pair": "f-fingerwave",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-shagcurl-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-shagcurl-front.png",
+   "label": "셔글 컬 숏 앞머리",
+   "fit": "f",
+   "pair": "f-shagcurl",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-shagcurl-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-shagcurl-back.png",
+   "label": "셔글 컬 숏 뒤",
+   "fit": "f",
+   "pair": "f-shagcurl",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-honeycombbun-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-honeycombbun-front.png",
+   "label": "허니컴 번 앞머리",
+   "fit": "f",
+   "pair": "f-honeycombbun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-honeycombbun-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-honeycombbun-back.png",
+   "label": "허니컴 번 뒤",
+   "fit": "f",
+   "pair": "f-honeycombbun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-csidepixie-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-csidepixie-front.png",
+   "label": "C컬 픽시 앞머리",
+   "fit": "f",
+   "pair": "f-csidepixie",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-csidepixie-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-csidepixie-back.png",
+   "label": "C컬 픽시 뒤",
+   "fit": "f",
+   "pair": "f-csidepixie",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-crimpshort-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-crimpshort-front.png",
+   "label": "크림프 숏 앞머리",
+   "fit": "m",
+   "pair": "m-crimpshort",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-crimpshort-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-crimpshort-back.png",
+   "label": "크림프 숏 뒤",
+   "fit": "m",
+   "pair": "m-crimpshort",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-curlyfringe-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-curlyfringe-front.png",
+   "label": "컬리 프린지 앞머리",
+   "fit": "m",
+   "pair": "m-curlyfringe",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-curlyfringe-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-curlyfringe-back.png",
+   "label": "컬리 프린지 뒤",
+   "fit": "m",
+   "pair": "m-curlyfringe",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-curtaincurl-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-curtaincurl-front.png",
+   "label": "커튼 컬 앞머리",
+   "fit": "m",
+   "pair": "m-curtaincurl",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-curtaincurl-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-curtaincurl-back.png",
+   "label": "커튼 컬 뒤",
+   "fit": "m",
+   "pair": "m-curtaincurl",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-bobcurl-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-bobcurl-front.png",
+   "label": "보브 컬 앞머리",
+   "fit": "m",
+   "pair": "m-bobcurl",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-bobcurl-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-bobcurl-back.png",
+   "label": "보브 컬 뒤",
+   "fit": "m",
+   "pair": "m-bobcurl",
    "size": [
     336,
     600
