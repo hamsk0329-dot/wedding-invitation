@@ -7485,7 +7485,12 @@
         { id: "fluffycurl", label: "플러피 컬" },
         { id: "straightbob", label: "일자 칼단발" },
         { id: "shaggywave", label: "샤기 웨이브" },
-        { id: "sideponytail", label: "사이드 포니테일" }
+        { id: "sideponytail", label: "사이드 포니테일" },
+        /* 37차 신규: 올드 할리우드 웨이브 · 폭포 땋기 · 숏 샤기 · 초승달 앞머리 단발 */
+        { id: "hollywood", label: "할리우드 웨이브" },
+        { id: "waterfall", label: "폭포 땋은머리" },
+        { id: "shortshag", label: "숏 샤기컷" },
+        { id: "crescentbob", label: "초승달 앞머리 단발" }
       ],
       male: [
         { id: "dandy", label: "댄디컷" },
@@ -7557,7 +7562,12 @@
         { id: "curltop", label: "컬리 탑" },
         { id: "flowperm", label: "플로우 펌" },
         { id: "slickquiff", label: "슬릭 퀴프" },
-        { id: "messyshort", label: "메시 쇼트" }
+        { id: "messyshort", label: "메시 쇼트" },
+        /* 37차 신규: 브로콜리 펌 · 하드 가르마 · 소프트 폭스호크 · 비치 웨이브 */
+        { id: "broccoli", label: "브로콜리 펌" },
+        { id: "hardpart", label: "하드 가르마" },
+        { id: "fauxhawk", label: "소프트 폭스호크" },
+        { id: "beachwave", label: "비치 웨이브" }
       ]
     };
     // 9차 이전 저장값(헤어 id)을 지금 AI 헤어로 이어 준다
@@ -10250,7 +10260,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261212p36";
+    const SD_PNG_VER = "?v=20261212p38";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -11588,7 +11598,7 @@
       "cat-white": 1, "cat-black": 1, "cat-calico": 1, "cat-tabby": 1, "cat-mackerel": 1, "cat-russian": 1 };
     /* 36차: 동물 PNG를 다시 그렸으므로 반려동물 이미지에만 캐시 버스팅 쿼리를 붙인다.
        (파츠 PNG 는 그대로라 SD_PNG_VER 은 건드리지 않는다 — 불필요한 442장 재다운로드 방지) */
-    const PET_IMG_VER = "?v=20261212p37";
+    const PET_IMG_VER = "?v=20261212p38";
     const PET_IMGS = {};
     Object.keys(PET_VARIANTS).forEach(k => {
       const im = new Image();
@@ -11664,7 +11674,14 @@
       { id: "fox", label: "사막여우", src: "pets/pet-fox.png", size: "small_pet", note: "모래빛 털 · 커다란 귀" },
       { id: "otter", label: "수달", src: "pets/pet-otter.png", size: "small_pet", note: "갈색 털 · 동글동글 얼굴" },
       { id: "hedgehog", label: "고슴도치", src: "pets/pet-hedgehog.png", size: "small_pet", note: "가시 등 · 뾰족 코" },
-      { id: "parrot", label: "왕관앵무", src: "pets/pet-parrot.png", size: "small_pet", note: "노란 볏 · 볼의 주황 점" }
+      { id: "parrot", label: "왕관앵무", src: "pets/pet-parrot.png", size: "small_pet", note: "노란 볏 · 볼의 주황 점" },
+      /* 37차 추가 6종 (기존 68종과 겹치지 않게) */
+      { id: "shitzu", label: "시츄", src: "pets/pet-shitzu.png", size: "small", note: "크림 장모 · 납작한 얼굴 · 긴 수염" },
+      { id: "aussie", label: "오스트레일리안 셰퍼드", src: "pets/pet-aussie.png", size: "medium", note: "블루 멀 · 흰 가슴 · 호박색 눈" },
+      { id: "mainecoon", label: "메인쿤", src: "pets/pet-mainecoon.png", size: "cat", note: "갈색 태비 장모 · 귀 끝 술 · 풍성한 꼬리" },
+      { id: "guineapig", label: "기니피그", src: "pets/pet-guineapig.png", size: "small_pet", note: "주황&흰 얼룩 · 동그란 몸 · 꼬리 없음" },
+      { id: "meerkat", label: "미어캣", src: "pets/pet-meerkat.png", size: "small_pet", note: "모래빛 털 · 검은 눈가 · 서서 두리번" },
+      { id: "ferret", label: "페럿", src: "pets/pet-ferret.png", size: "small_pet", note: "크림 털 · 갈색 눈가 마스크 · 긴 몸" }
     ];
     const PET_SIZE_LABEL = { small: "소형견", medium: "중형견", large: "대형견", small_pet: "소동물" };
     // 고양이 종류는 견종 크기 대신 '고양이'로 표기
@@ -11990,7 +12007,7 @@
       "pinscher": ["dog", ""], "mastiff": ["dog", ""], "saluki": ["dog", ""], "setter": ["dog", ""],
       "pointer": ["dog", ""], "husky": ["dog", "husky"],
       /* 25차: ImageNet에 있는데 표에 없어 '종류만' 남던 견종들 (한국에서 흔한 순) */
-      "shih-tzu": ["dog", ""], "lhasa": ["dog", ""], "pekinese": ["dog", ""], "papillon": ["dog", "papillon"],
+      "lhasa": ["dog", ""], "pekinese": ["dog", ""], "papillon": ["dog", "papillon"],
       "toy terrier": ["dog", "chihuahua"], "italian greyhound": ["dog", "italiangrey"], "miniature pinscher": ["dog", "minipin"],
       "west highland white terrier": ["dog", "bichon"], "old english sheepdog": ["dog", "bichon"],
       "shetland sheepdog": ["dog", "sheltie"], "dalmatian": ["dog", "dalmatian"],
@@ -12007,11 +12024,17 @@
       "komondor": ["dog", ""], "briard": ["dog", ""], "bouvier": ["dog", ""], "mexican hairless": ["dog", ""],
       /* 36차: 새로 추가한 동물들이 AI 라벨에서 바로 잡히도록 (ImageNet 라벨 → 견종/묘종/소동물) */
       "bedlington terrier": ["dog", "bedlington"], "blenheim spaniel": ["dog", "cavalier"],
+      /* 37차: 신규 6종이 AI 라벨에서 바로 잡히도록 */
+      "shih-tzu": ["dog", "shitzu"], "shih tzu": ["dog", "shitzu"],
+      "australian shepherd": ["dog", "aussie"],
+      "maine coon": ["cat", "mainecoon"], "maine cat": ["cat", "mainecoon"],
+      "guinea pig": ["dog", "guineapig"], "meerkat": ["dog", "meerkat"],
+      "ferret": ["dog", "ferret"], "black-footed ferret": ["dog", "ferret"],
       "jack russell": ["dog", "jackrussell"], "patterdale": ["dog", "jackrussell"],
       "maltipoo": ["dog", "maltipoo"], "cavapoo": ["dog", "maltipoo"], "cockapoo": ["dog", "maltipoo"],
       "japanese spitz": ["dog", "spitz"], "spitz": ["dog", "spitz"],
       "wood rabbit": ["dog", "bunny"], "hare": ["dog", "bunny"], "angora": ["dog", "bunny"],
-      "hamster": ["dog", "hamster"], "guinea pig": ["dog", "hamster"],
+      "hamster": ["dog", "hamster"],
       "hedgehog": ["dog", "hedgehog"], "echidna": ["dog", "hedgehog"],
       "red fox": ["dog", "fox"], "kit fox": ["dog", "fox"], "arctic fox": ["dog", "fox"], "grey fox": ["dog", "fox"],
       "sulphur-crested cockatoo": ["dog", "parrot"], "lorikeet": ["dog", "parrot"], "macaw": ["dog", "parrot"],
@@ -12380,9 +12403,21 @@
       const earRiseV = sp.earRise != null ? sp.earRise : 0;
       const bodyAspectV = sp.bodyAspect || 0;
       const edgeD = ff.edge != null ? ff.edge : 6;      // 강아지 분기용 털 결(줄·곰슬) 세기
-      // 토끼: 머리보다 훨씬 길게 솟은 두 귀 + 밝은 털
-      if (!!sp.twoEars && earRiseV >= 0.30 && dipPx >= headH * 0.16 && lum > 150 && sat < 0.30)
-        return out("bunny", "머리보다 길게 솟은 두 귀 · 밝은 털");
+      /* 토끼: 머리 돔보다 '훨씬' 길게 솟은 두 귀 + 그 사이 깊은 골 + 짧게 앉은 몸.
+         37차: 진돗개(중형·황구/백구 17건)·보더콜리(흑백 15건)처럼 귀가 솟은 견종이
+         earRise 0.30 만 넘으면 이 분기로 새던 오탐을 막는다.
+         → 귀 길이 0.42 · 골 깊이 0.30·headH · 귀끝 뾰족함 4.5 로 올리고, 아주 하얀 털은
+           한 단계 완화(0.33)해서 흰 토끼를 살린다.
+           옆으로 긴(선 자세) 몸통과 큰 검은 덩어리(보더콜리·진돗개 흑구)는 제외.
+         AI 라벨(rabbit/hare/angora) 경로는 그대로라 실사진 토끼는 표에서 먼저 잡힌다. */
+      const bunnyEars = !!sp.twoEars && sharpEar >= 4.5 && bodyAspectV > 0 && bodyAspectV <= 0.95
+        && dipPx >= headH * 0.30;
+      if (bunnyEars && earRiseV >= 0.42 && lum > 150 && sat < 0.30 && dark < 0.28 && white >= 0.10)
+        return out("bunny", "머리보다 길게 솟은 두 귀 · 짧게 앉은 몸");
+      // 아주 밝고 무늬 없는 털 + 동그랗게 앉은 몸: 귀가 0.33 만 넘어도 토끼로 본다(흰 토끼)
+      if (bunnyEars && earRiseV >= 0.33 && lum > 205 && sat < 0.14 && white >= 0.30 && dark < 0.12
+        && (sp.headShare != null ? sp.headShare : 1) <= 0.70)
+        return out("bunny", "새하얀 털 · 길게 솟은 두 귀");
       // 햄스터: 귀가 거의 안 보이고 머리가 몸통만큼 넓은 동글동글한 몸 + 진한 골든 털
       if (!sp.twoEars && earRiseV < 0.08 && bodyAspectV >= 1.0 && (sp.headShare || 0) >= 0.80
         && warm && sat >= 0.45 && lum >= 130 && lum <= 205) return out("hamster", "동글동글한 몸 · 골든 털");
