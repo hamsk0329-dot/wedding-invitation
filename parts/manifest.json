@@ -1,6 +1,6 @@
 {
- "name": "wedding-invitation AI illustrated parts (phase 43 · 336x600 4x)",
- "version": 44,
+ "name": "wedding-invitation AI illustrated parts (phase 44 · 336x600 4x)",
+ "version": 45,
  "updated": "2026-12-13",
  "canvas": {
   "width": 336,
@@ -37,6 +37,7 @@
   "scale": 4
  },
  "notes": [
+  "44차: ① SD_SHORT_HAIRS 문서-코드 불일치 수정 — 43차 문서가 추가했다고 적은 4종 중 실제로 짧은 머리인 mixie·italianbob·updowave 만 등록하고(땋은 반묶음 braidedhalfup 은 어깨 아래로 흐르는 긴 머리라 제외), 44차 신규 중 bouffant·sidebun·spacebun 을 더해 47 → 53종. ② 헤어 파츠 16장 신규(여 4종·남 4종 = butterflycut·bouffant·sidebun·spacebun / afrotaper·cowlick·sideundercut·zigzagpart). 336×600 RGBA, 기존 파츠 554장 변경 0장. ③ 동물 6종 신규(wombat·narwhal·toucan·armadillo·bushbaby·octopus) — 110장 → 116장, 등록 105 → 111종. ④ index.html: SD_PNG_VER·PET_IMG_VER ?v=20261213p45. 매니페스트 v45 · phase 44.",
   "43차: ① 남자 헤어 ID 분리 — 여자 레거시와 ID 가 겹치던 highpony·afro·lowpony 를 남자 쪽에서 mhighpony·mafro·mlowpony 로 나눴다(파일명·pair 는 그대로, SD_PNG_HAIR_ALIAS 로 연결). ② 헤어 파츠 16장 신규(여 4종·남 4종 = mixie·italianbob·braidedhalfup·updowave / frenchcrop·slickmiddle·pompadour·messypart). 336×600 RGBA, 기존 파츠 538장 변경 0장. ③ 동물 6종 신규(owl·beaver·mole·puffin·platypus·monkey) — 104장 → 110장, 등록 99 → 105종. ④ index.html: SD_PNG_VER·PET_IMG_VER ?v=20261213p44, petBreedGuess 표준 세트 13번째(턱시도 실사진) 검증. 매니페스트 v44 · phase 43.",
   "42차: ① hair-f-pufftop-back 재제작 — 41차 파일은 전 픽셀 alpha 0 + RGB 아래 캐릭터 전체 그림 199KB 가 남은 저장 오류였다. 35차 마스크의 \"목덜미 옆머리\" 드롭(귀·턱 아래 덩어리가 정수리와 끊겨 버려짐)을 고쳐(upright nape rescue) 뒤통수 볼륨을 되살리고 좌우 대칭으로 정리, 5.8KB(2,328px)·alpha 0 픽셀 RGB (0,0,0). ② 헤어 파츠 16장 신규(여 4종·남 4종 = curlypixie·loopedbraid·bowlbob·tuckedbob / tightperm·manbraid·messyquiff·highpony). 336×600 RGBA, 기존 파츠 522장 변경 0장. ③ 동물 6종 신규(prairiedog·badger·lemur·flamingo·seahorse·skunk) — 98장 → 104장, 등록 93 → 99종. ④ index.html: SD_PNG_VER·PET_IMG_VER ?v=20261213p43, petBreedGuess 턱시도 분기 보완(실제 CC 턱시도 사진 4장 교차 검증, 표준 12장 12/12 유지). 매니페스트 v43 · phase 42.",
   "41차: ① 헤어 파츠 16장 신규(여 4종·남 4종 = pageboy·bubblebraid·pufftop·featherbob / ducktail·brushup·wavycrop·asymcurtain). 336×600 RGBA, 35차 마스크 파이프라인. 기존 파츠 506장 변경 0장. ② 동물 6종 신규 — 기존 원화 동물 화풍 레퍼런스로 images --edit 생성 → 배경 제거·높이 202px 정규화. 92장 → 98장. ③ index.html: SD_PNG_VER·PET_IMG_VER 모두 ?v=20261213p42, PET_BREEDS·SD_PET_IMAGE_LABELS에 6종 등록. ④ petBreedGuess: 샴(cat-siamese) 전용 분기 추가(표준 12장 11/12 → 12/12), 고등어↔치즈태비 경계를 색상각+주황 덩어리로 정교화, clusters/midRatio 누락 입력 가드(Array.isArray·존재 체크·덩어리 추정)로 단위 합성 입력 오판 제거. manifest v42 · phase 41.",
@@ -9446,6 +9447,278 @@
    "label": "헝클 가르마 뒤",
    "fit": "m",
    "pair": "m-messypart",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-butterflycut-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-butterflycut-front.png",
+   "label": "버터플라이컷 앞머리",
+   "fit": "f",
+   "pair": "f-butterflycut",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-butterflycut-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-butterflycut-back.png",
+   "label": "버터플라이컷 뒤",
+   "fit": "f",
+   "pair": "f-butterflycut",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-bouffant-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-bouffant-front.png",
+   "label": "부퐁 업스타일 앞머리",
+   "fit": "f",
+   "pair": "f-bouffant",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-bouffant-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-bouffant-back.png",
+   "label": "부퐁 업스타일 뒤",
+   "fit": "f",
+   "pair": "f-bouffant",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-sidebun-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-sidebun-front.png",
+   "label": "옆 낮은 번 앞머리",
+   "fit": "f",
+   "pair": "f-sidebun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-sidebun-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-sidebun-back.png",
+   "label": "옆 낮은 번 뒤",
+   "fit": "f",
+   "pair": "f-sidebun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-spacebun-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-spacebun-front.png",
+   "label": "우주인 번 앞머리",
+   "fit": "f",
+   "pair": "f-spacebun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-spacebun-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-spacebun-back.png",
+   "label": "우주인 번 뒤",
+   "fit": "f",
+   "pair": "f-spacebun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-afrotaper-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-afrotaper-front.png",
+   "label": "아프로 테이퍼 앞머리",
+   "fit": "m",
+   "pair": "m-afrotaper",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-afrotaper-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-afrotaper-back.png",
+   "label": "아프로 테이퍼 뒤",
+   "fit": "m",
+   "pair": "m-afrotaper",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-cowlick-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-cowlick-front.png",
+   "label": "고집머리 앞머리",
+   "fit": "m",
+   "pair": "m-cowlick",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-cowlick-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-cowlick-back.png",
+   "label": "고집머리 뒤",
+   "fit": "m",
+   "pair": "m-cowlick",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-sideundercut-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-sideundercut-front.png",
+   "label": "사이드 언더컷 앞머리",
+   "fit": "m",
+   "pair": "m-sideundercut",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-sideundercut-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-sideundercut-back.png",
+   "label": "사이드 언더컷 뒤",
+   "fit": "m",
+   "pair": "m-sideundercut",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-zigzagpart-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-zigzagpart-front.png",
+   "label": "지그재그 가르마 앞머리",
+   "fit": "m",
+   "pair": "m-zigzagpart",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-zigzagpart-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-zigzagpart-back.png",
+   "label": "지그재그 가르마 뒤",
+   "fit": "m",
+   "pair": "m-zigzagpart",
    "size": [
     336,
     600

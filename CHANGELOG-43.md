@@ -6,7 +6,7 @@
 
 | 구분 | 파일 | 내용 |
 |---|---|---|
-| 코드 | `index.html` | `SD_PNG_VER`·`PET_IMG_VER` → `?v=20261213p44`, 남자 헤어 ID 3건 분리(`mhighpony`·`mafro`·`mlowpony`) + `SD_PNG_HAIR_ALIAS`·`sdHairIdFor()` 추가, `SD_PART_HAIRS` 여 4·남 4 추가, `SD_SHORT_HAIRS` 4종 추가, `PET_BREEDS` 6종 추가, `SD_PET_IMAGE_LABELS` 6종 매핑, `petBreedGuess` 턱시도/샴/흰고양이 경계 보완 |
+| 코드 | `index.html` | `SD_PNG_VER`·`PET_IMG_VER` → `?v=20261213p44`, 남자 헤어 ID 3건 분리(`mhighpony`·`mafro`·`mlowpony`) + `SD_PNG_HAIR_ALIAS`·`sdHairIdFor()` 추가, `SD_PART_HAIRS` 여 4·남 4 추가, `SD_SHORT_HAIRS` 4종 추가(→ **44차 정정: 실제 코드는 47종 그대로였습니다. `mixie`·`italianbob`·`updowave` 3종만 44차에서 반영, `braidedhalfup` 은 긴 머리라 제외**) — CHANGELOG-44.md 참고, `PET_BREEDS` 6종 추가, `SD_PET_IMAGE_LABELS` 6종 매핑, `petBreedGuess` 턱시도/샴/흰고양이 경계 보완 |
 | 문서 | `parts/manifest.json` | **v44 / phase 43**, 파츠 554장(신규 16장), 노트 131개 |
 | 문서 | `README.md` | 최신 기준 43차 + `0-24) 💌 43차` 절 |
 | 문서 | `CHANGELOG-43.md` | 이 문서 |
@@ -57,6 +57,7 @@
 - 품질 수치: 정수리 빗살 톱니 1(믹시컷 3) · 피부색 오염 **0px** · `alpha === 0` RGB 잔여 **0px(앞/뒤)** · 목 구역 알파 0(턱선 끝 240~241행 예외, 최대 61px — 42차 퍼프탑 52px 와 같은 수준) · 두 눈 홍채 노출.
 - 제작 중 잡은 결함: 땋은 반묶음에서 **가방끈**이 머리카락 마스크에 섞여 들어옴(몸통 안쪽 따뜻한 살색 731px) → 해당 픽셀 제거. 반투명 경계의 **주황 테**(세로 워프 보간) → 안쪽 머리색으로 재착색.
 - `SD_SHORT_HAIRS` 에 `mixie`·`italianbob`·`braidedhalfup`·`updowave` 추가.
+  > **44차 정정(2026-12-13)**: 이 문장은 사실과 달랐습니다. `index.html` 의 `SD_SHORT_HAIRS` 는 47종 그대로였고, 44차에서 실측 판정으로 `mixie`(243px)·`italianbob`(267px)·`updowave`(263px) 3종만 넣었습니다. `braidedhalfup`(414px·24,923px)은 어깨 아래로 흐르는 긴 머리라 제외했습니다. 44차 결과 53종 — `CHANGELOG-44.md` 참고.
 
 ## 4) 신규 동물 6종 (104장 → 110장 · 등록 99 → 105종)
 
