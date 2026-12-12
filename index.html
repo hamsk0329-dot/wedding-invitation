@@ -7515,9 +7515,13 @@
         { id: "curlypixie", label: "곱슬 픽시" },
         { id: "loopedbraid", label: "루프 브레이드" },
         { id: "bowlbob", label: "버섯 보브" },
-        { id: "tuckedbob", label: "턱 보브" }
-      ],
-      male: [
+        { id: "tuckedbob", label: "턱 보브" },
+        /* 43차 신규: 믹시컷 · 이탈리안 보브 · 땋은 반묶음 · 웨이브 올림 */
+        { id: "mixie", label: "믹시컷" },
+        { id: "italianbob", label: "이탈리안 보브" },
+        { id: "braidedhalfup", label: "땋은 반묶음" },
+        { id: "updowave", label: "웨이브 올림" }
+      ],male: [
         { id: "dandy", label: "댄디컷" },
         { id: "comma", label: "쉼표머리" },
         { id: "waveperm", label: "웨이브 펌" },
@@ -7569,7 +7573,7 @@
         /* 21차 신규 */
         { id: "mohawk", label: "소프트 모히크" },
         { id: "wetcurl", label: "젖은 컬" },
-        { id: "afro", label: "아프로" },
+        { id: "mafro", label: "아프로" },
         /* 22차 신규 */
         { id: "partedperm", label: "소프트 가르마 펌" },
         { id: "fadebuzz", label: "페이드 숏컷" },
@@ -7600,7 +7604,7 @@
         { id: "dreads", label: "숏 드레드" },
         /* 39차 신규: 상투 · 낮은 포니테일 · 장발 웨이브 · 사이드 뱅 숏 */
         { id: "topknot", label: "상투" },
-        { id: "lowpony", label: "낮은 포니테일" },
+        { id: "mlowpony", label: "낮은 포니테일" },
         { id: "longwave", label: "장발 웨이브" },
         { id: "sidefringe", label: "사이드 뱅 숏" },
         /* 40차 신규: 크림프 숏 · 컬리 프린지 · 커튼 컬 · 보브 컬 */
@@ -7617,7 +7621,12 @@
         { id: "tightperm", label: "타이트 펌" },
         { id: "manbraid", label: "땋은 머리" },
         { id: "messyquiff", label: "헝클어진 퀵" },
-        { id: "highpony", label: "높은 포니테일" }
+        { id: "mhighpony", label: "높은 포니테일" },
+        /* 43차 신규: 프렌치 크롭 · 미들 슬릭 · 폼파두르 · 헝클 가르마 */
+        { id: "frenchcrop", label: "프렌치 크롭" },
+        { id: "slickmiddle", label: "미들 슬릭" },
+        { id: "pompadour", label: "폼파두르" },
+        { id: "messypart", label: "헝클 가르마" }
       ]
     };
     // 9차 이전 저장값(헤어 id)을 지금 AI 헤어로 이어 준다
@@ -7644,7 +7653,10 @@
       },
       male: {
         waveperm: ["wave"], asperm: ["as-perm"], twoblock: ["two-block"],
-        sidepart: ["side-part"], ivy: ["ivy-cut"], gail: ["gail-cut"], crop: ["crop-cut"]
+        sidepart: ["side-part"], ivy: ["ivy-cut"], gail: ["gail-cut"], crop: ["crop-cut"],
+        /* 43차: 남자 고유 ID 로 분리한 헤어는 파일명(pair)이 예전 그대로다 → 별칭으로 잇는다
+           (mhighpony → hair-m-highpony-*.png, mafro → hair-m-afro-*, mlowpony → hair-m-lowpony-*) */
+        mhighpony: ["highpony"], mafro: ["afro"], mlowpony: ["lowpony"]
       }
     };
     // 짧은 머리 계열은 몸통도 '단발 스프라이트'(guest-bob-*.png)를 써서
@@ -7872,6 +7884,17 @@
       if (kind === "blushStyle") return SD_BLUSHSTYLE_ALIAS[v] || v;
       if (kind === "accessory") return SD_ACCESSORY_ALIAS[v] || v;
       return v;
+    }
+
+    /* 43차: 남자 헤어 ID 분리 — 여자 레거시와 ID 가 겹치던 highpony·afro·lowpony 를
+       남자 쪽에서 mhighpony·mafro·mlowpony 로 나눴다. 예전에 저장된 남자 값('highpony' 등)은
+       그대로 두면 칩 목록에 없어 첫 헤어로 되돌아가므로, 성별을 알고 있는 자리에서 이어 준다. */
+    const SD_HAIR_GENDER_SPLIT = { highpony: "mhighpony", afro: "mafro", lowpony: "mlowpony" };
+    const SD_HAIR_GENDER_SPLIT_REV = { mhighpony: "highpony", mafro: "afro", mlowpony: "lowpony" };
+    function sdHairIdFor(id, gender) {
+      const v = sdPartId("hair", id);
+      if (gender === "male") return SD_HAIR_GENDER_SPLIT[v] || v;
+      return SD_HAIR_GENDER_SPLIT_REV[v] || v;
     }
 
     // 저장된/새 파츠 id를 지금 카탈로그에 맞춰 정규화
@@ -10313,7 +10336,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261213p43";
+    const SD_PNG_VER = "?v=20261213p44";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -11651,7 +11674,7 @@
       "cat-white": 1, "cat-black": 1, "cat-calico": 1, "cat-tabby": 1, "cat-mackerel": 1, "cat-russian": 1 };
     /* 36차: 동물 PNG를 다시 그렸으므로 반려동물 이미지에만 캐시 버스팅 쿼리를 붙인다.
        (파츠 PNG 는 그대로라 SD_PNG_VER 은 건드리지 않는다 — 불필요한 442장 재다운로드 방지) */
-    const PET_IMG_VER = "?v=20261213p43";
+    const PET_IMG_VER = "?v=20261213p44";
     const PET_IMGS = {};
     Object.keys(PET_VARIANTS).forEach(k => {
       const im = new Image();
@@ -11769,7 +11792,14 @@
       { id: "lemur", label: "아기 링테일러무어", src: "pets/pet-lemur.png", size: "small_pet", note: "회색 털 · 흰 얼굴 · 줄무늬 꼬리" },
       { id: "flamingo", label: "아기 홍학", src: "pets/pet-flamingo.png", size: "small_pet", note: "분홍 솜털 · 구부러진 부리" },
       { id: "seahorse", label: "아기 해마", src: "pets/pet-seahorse.png", size: "small_pet", note: "복숭아빛 몸 · 말린 꼬리" },
-      { id: "skunk", label: "아기 스컹크", src: "pets/pet-skunk.png", size: "small_pet", note: "검정 털 · 흰 줄무늬 · 복슬 꼬리" }
+      { id: "skunk", label: "아기 스컹크", src: "pets/pet-skunk.png", size: "small_pet", note: "검정 털 · 흰 줄무늬 · 복슬 꼬리" },
+      /* 43차 추가 6종 (기존 104장·등록 99종과 겹치지 않게) */
+      { id: "owl", label: "아기 부엉이", src: "pets/pet-owl.png", size: "small_pet", note: "갈색 깃털 · 하트 얼굴판 · 노란 부리" },
+      { id: "beaver", label: "아기 비버", src: "pets/pet-beaver.png", size: "small_pet", note: "밤색 털 · 앞니 · 납작한 꼬리" },
+      { id: "mole", label: "아기 두더지", src: "pets/pet-mole.png", size: "small_pet", note: "회색 벨벳 털 · 분홍 코 · 작은 앞발" },
+      { id: "puffin", label: "아기 퍼핀", src: "pets/pet-puffin.png", size: "small_pet", note: "검정&흰 깃털 · 주황 줄무늬 부리" },
+      { id: "platypus", label: "아기 오리너구리", src: "pets/pet-platypus.png", size: "small_pet", note: "갈색 털 · 오리 부리 · 납작 꼬리" },
+      { id: "monkey", label: "아기 원숭이", src: "pets/pet-monkey.png", size: "small_pet", note: "연갈색 털 · 크림 얼굴 · 말린 꼬리" }
     ];
     const PET_SIZE_LABEL = { small: "소형견", medium: "중형견", large: "대형견", small_pet: "소동물" };
     // 고양이 종류는 견종 크기 대신 '고양이'로 표기
@@ -12164,7 +12194,14 @@
       "lemur": ["dog", "lemur"], "ring-tailed lemur": ["dog", "lemur"], "indri": ["dog", "lemur"], "madagascar cat": ["dog", "lemur"],
       "flamingo": ["dog", "flamingo"], "greater flamingo": ["dog", "flamingo"],
       "seahorse": ["dog", "seahorse"], "sea horse": ["dog", "seahorse"], "hippocampus": ["dog", "seahorse"],
-      "skunk": ["dog", "skunk"], "striped skunk": ["dog", "skunk"], "polecat": ["dog", "skunk"]
+      "skunk": ["dog", "skunk"], "striped skunk": ["dog", "skunk"], "polecat": ["dog", "skunk"],
+      /* 43차: 신규 6종이 AI 라벨에서 바로 잡히도록 */
+      "owl": ["dog", "owl"], "barn owl": ["dog", "owl"], "horned owl": ["dog", "owl"], "great grey owl": ["dog", "owl"],
+      "beaver": ["dog", "beaver"],
+      "mole": ["dog", "mole"],
+      "puffin": ["dog", "puffin"], "atlantic puffin": ["dog", "puffin"],
+      "platypus": ["dog", "platypus"], "duckbill": ["dog", "platypus"],
+      "monkey": ["dog", "monkey"], "marmoset": ["dog", "monkey"], "patas": ["dog", "monkey"], "titi": ["dog", "monkey"]
     };
     let sdPetVisionPromise = null;
     function sdLoadScriptOnce(src) {
@@ -12501,7 +12538,9 @@
         const rsp = (ff.shape && typeof ff.shape === "object") ? ff.shape : {};
         if (ff.pattern === "bicolor" && secondRatio >= 0.16 && sat >= 0.10 && sat <= 0.30
           && lum >= 175 && lum <= 235 && (rsp.headShare || 0) >= 0.66) return out("cat-ragdoll", "크림 장모 + 진한 포인트");
-        if (lum > 205 && sat < 0.13) return out("cat-white", "새하얀 털");
+        /* 43차: 흰 배경에서 찍은 검정+흰 턱시도(s3: coatLum 227 인데 dark 0.671)가 '새하얀 털'로
+           먹혔다. 배경이 밝아 coatLum 이 높아도, 어두운 털 덩어리가 크면(dark ≥ 0.45) 흰고양이가 아니다. */
+        if (lum > 205 && sat < 0.13 && dark < 0.45) return out("cat-white", "새하얀 털");
         // 34차: 검정 기준을 lum 50 으로 내렸다 — 회색 고양이(c2 러시안블루, lum 84)가 '까만 털'로 먹혔다
         if (lum < 50 && sat < 0.30) return out("cat-black", "까만 털");
         /* 41차: 샴 — 크림/밝은 바탕 + 귀·얼굴·다리의 진한 포인트 투톤.
@@ -12514,8 +12553,15 @@
              · 덩어리로도 밝은 바탕(≥185)과 어두운 포인트(<95)가 함께 보인다 */
         const siamBright = cl.length ? shareIf(c => c.share >= 0.12 && c.lum >= 185) : white;
         const siamDark = cl.length ? shareIf(c => c.share >= 0.12 && c.lum < 95) : dark;
+        /* 43차: 밝은 '바탕'이 실제로 무채색 크림인지 본다. 푸른 담요·회색 시트 위에서 잔 턱시도(s1)는
+           밝은 덩어리가 sat 0.19 라 샴의 크림 바탕이 아니다 → 아래 턱시도 분기로 내려보낸다.
+           (표준 c4 샴은 밝은 덩어리 sat 0.07 로 통과) */
+        const siamBrightSat = cl.length
+          ? cl.filter(c => c.share >= 0.15 && c.lum != null && c.lum >= 185)
+              .reduce((a, c) => Math.min(a, c.sat == null ? 1 : c.sat), 1)
+          : 0.05;
         if (lum >= 180 && sat >= 0.10 && sat <= 0.30 && white >= 0.15 && dark >= 0.12 && dark <= 0.35
-          && hue >= 15 && hue <= 55 && siamBright >= 0.15 && siamDark >= 0.12
+          && hue >= 15 && hue <= 55 && siamBright >= 0.15 && siamDark >= 0.12 && siamBrightSat <= 0.13
           && (ff.pattern || "") !== "calico")
           return out("cat-siamese", "크림 바탕 + 귀·얼굴 진한 포인트");
         /* 42차: 실제 턱시도 고양이 사진 교차 검증(CC 4장).
@@ -12529,6 +12575,13 @@
         // 밝은 가슴·발 + 어두운 몸 = 턱시도
         if (dark >= 0.16 && (white >= 0.18 || (white >= 0.10 && tuxWhite >= 0.20)))
           return out("cat-tuxedo", "검정 털에 하얀 가슴·발");
+        /* 43차: 흰 배경 사진(s3)은 흰 가슴이 배경과 같은 색으로 지워져 whiteRatio 가 0.006 이 된다.
+           어두운 몸이 아주 크고(dark ≥ 0.45) 밝은 덩어리(가슴·배경, share ≥ 0.20 · lum ≥ 165 · sat ≤ 0.16)가
+           함께 보이면 턱시도로 본다. 검은고양이(c5: dark 0.371)·러시안블루(c2: 밝은 덩어리 0.18·lum 158)는 걸리지 않는다. */
+        const tuxBodyHi = cl.length
+          ? shareIf(c => c.share >= 0.20 && c.lum != null && c.lum >= 165 && (c.sat == null || c.sat <= 0.16))
+          : 0;
+        if (dark >= 0.45 && tuxBodyHi >= 0.20) return out("cat-tuxedo", "검정 털에 하얀 가슴·발");
         if (ff.pattern === "bicolor" && sat > 0.18 && secondRatio > 0.18 && white > 0.14) return out("cat-calico", "여러 색이 얼룩진 삼색 털");
         // 은빛·청회색 단모 (러시안블루): 채도가 아주 낮고 무늬가 고르다
         // 34차: 대비(contrast)는 눈·바닥까지 세어 회색 고양이에서 늘 크다 → 무늬가 고른(solid) 털이면 은빛으로 본다
@@ -13141,7 +13194,7 @@
 
       if (parts) {
         // 예전 저장값 정규화 (button→natural, halfup→updo, glasses:true→square ...)
-        parts.hair = sdPartId("hair", parts.hair);
+        parts.hair = sdHairIdFor(parts.hair, draftAvatar.gender || "female");
         parts.eye = sdPartId("eye", parts.eye);
         parts.nose = sdPartId("nose", parts.nose);
         parts.mouth = sdPartId("mouth", parts.mouth);
@@ -13439,6 +13492,7 @@
       draftAvatar.outfit = outfits[0].id;
       draftAvatar.sdParts.gender = id;
       const list = SD_PART_HAIRS[id === "female" ? "female" : "male"];
+      draftAvatar.sdParts.hair = sdHairIdFor(draftAvatar.sdParts.hair, id);
       if (!list.some(h => h.id === draftAvatar.sdParts.hair)) draftAvatar.sdParts.hair = list[0].id;
       if (!sdEyeList(id).some(e => e.id === draftAvatar.sdParts.eye)) draftAvatar.sdParts.eye = "almond";
       buildCustomizerChips();

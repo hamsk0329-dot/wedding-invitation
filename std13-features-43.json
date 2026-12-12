@@ -1,0 +1,1010 @@
+{
+ "note": "함선경 님 표준 실사진 12장(38차 검수 세트) + 43차 13번째 턱시도 실사진 · 43차 petBreedGuess 기준",
+ "photos": {
+  "d1-maltese": {
+   "kind": "dog",
+   "expect": "maltese",
+   "sdAnalyzePet_39": {
+    "coat": "#cac7c1",
+    "coatDark": "#aca9a3",
+    "coatHi": "#e0ddd7",
+    "ear": "#353029",
+    "nose": "#3b2820",
+    "pattern": "bicolor",
+    "secondHex": "#353029",
+    "secondRatio": 0.374,
+    "coatLum": 199.3,
+    "coatSat": 0.048,
+    "coatHue": 41.3,
+    "meanLum": 158.4,
+    "contrast": 207.5,
+    "edge": 11.63,
+    "whiteRatio": 0.615,
+    "darkRatio": 0.374,
+    "midRatio": 0.009,
+    "clusters": [
+     {
+      "hex": "#d8d7d4",
+      "share": 0.32,
+      "lum": 215,
+      "sat": 0.02
+     },
+     {
+      "hex": "#e9eae8",
+      "share": 0.31,
+      "lum": 234,
+      "sat": 0.01
+     },
+     {
+      "hex": "#353029",
+      "share": 0.37,
+      "lum": 49,
+      "sat": 0.22
+     }
+    ],
+    "shape": {
+     "bw": 56,
+     "bh": 58,
+     "headW": 31,
+     "headH": 31,
+     "dip": 9,
+     "sharp": 0.5,
+     "twoEars": false,
+     "earRise": 0.17,
+     "bodyAspect": 0.97,
+     "headShare": 0.55,
+     "cat": 1.6,
+     "dog": 1.5
+    },
+    "detected": true,
+    "kind": "dog"
+   },
+   "guess_40": {
+    "id": "maltese",
+    "why": "하얀 장모 털",
+    "tone": "white"
+   },
+   "guess_39": {
+    "id": "beagle",
+    "why": "삼색 무늬 털",
+    "tone": "white"
+   }
+  },
+  "d2-poodle-apricot": {
+   "kind": "dog",
+   "expect": "poodle",
+   "sdAnalyzePet_39": {
+    "coat": "#bb9778",
+    "coatDark": "#9d795a",
+    "coatHi": "#d1ad8e",
+    "ear": "#cbaf95",
+    "nose": "#3b2820",
+    "pattern": "bicolor",
+    "secondHex": "#cbaf95",
+    "secondRatio": 0.394,
+    "coatLum": 158.5,
+    "coatSat": 0.357,
+    "coatHue": 27.9,
+    "meanLum": 126.3,
+    "contrast": 134.2,
+    "edge": 16.91,
+    "whiteRatio": 0.025,
+    "darkRatio": 0.211,
+    "midRatio": 0.48,
+    "clusters": [
+     {
+      "hex": "#8e5a32",
+      "share": 0.51,
+      "lum": 101,
+      "sat": 0.65
+     },
+     {
+      "hex": "#cbaf95",
+      "share": 0.39,
+      "lum": 180,
+      "sat": 0.27
+     },
+     {
+      "hex": "#391d12",
+      "share": 0.1,
+      "lum": 36,
+      "sat": 0.69
+     }
+    ],
+    "shape": {
+     "bw": 64,
+     "bh": 64,
+     "headW": 34,
+     "headH": 34,
+     "dip": 0,
+     "sharp": 0,
+     "twoEars": false,
+     "earRise": 0,
+     "bodyAspect": 1,
+     "headShare": 0.53,
+     "cat": 0.7,
+     "dog": 2
+    },
+    "detected": true,
+    "kind": "dog"
+   },
+   "guess_40": {
+    "id": "poodle",
+    "why": "살구빛 곱슬 털",
+    "tone": "gold"
+   },
+   "guess_39": {
+    "id": "retriever-golden",
+    "why": "골드빛 털 · 늘어진 귀",
+    "tone": "gold"
+   }
+  },
+  "d3-pomeranian-orange": {
+   "kind": "dog",
+   "expect": "pomeranian",
+   "sdAnalyzePet_39": {
+    "coat": "#b5875f",
+    "coatDark": "#976941",
+    "coatHi": "#cb9d75",
+    "ear": "#a3754d",
+    "nose": "#3b2820",
+    "pattern": "solid",
+    "secondHex": null,
+    "secondRatio": 0,
+    "coatLum": 144.5,
+    "coatSat": 0.475,
+    "coatHue": 27.9,
+    "meanLum": 133.1,
+    "contrast": 86.9,
+    "edge": 12.09,
+    "whiteRatio": 0.004,
+    "darkRatio": 0.102,
+    "midRatio": 0.789,
+    "clusters": [
+     {
+      "hex": "#b17f55",
+      "share": 0.5,
+      "lum": 137,
+      "sat": 0.52
+     },
+     {
+      "hex": "#805432",
+      "share": 0.27,
+      "lum": 93,
+      "sat": 0.61
+     },
+     {
+      "hex": "#cea278",
+      "share": 0.23,
+      "lum": 171,
+      "sat": 0.42
+     }
+    ],
+    "shape": {
+     "bw": 64,
+     "bh": 64,
+     "headW": 34,
+     "headH": 34,
+     "dip": 0,
+     "sharp": 0,
+     "twoEars": false,
+     "earRise": 0.05,
+     "bodyAspect": 1,
+     "headShare": 0.53,
+     "cat": 0.7,
+     "dog": 2
+    },
+    "detected": true,
+    "kind": "dog"
+   },
+   "guess_40": {
+    "id": "pomeranian",
+    "why": "복실복실한 오렌지 털",
+    "tone": "gold"
+   },
+   "guess_39": {
+    "id": "poodle",
+    "why": "살구빛 곱슬 털",
+    "tone": "gold"
+   }
+  },
+  "d4-corgi": {
+   "kind": "dog",
+   "expect": "corgi",
+   "sdAnalyzePet_39": {
+    "coat": "#a8a770",
+    "coatDark": "#8a8952",
+    "coatHi": "#bebd86",
+    "ear": "#96955e",
+    "nose": "#3b2820",
+    "pattern": "solid",
+    "secondHex": null,
+    "secondRatio": 0,
+    "coatLum": 160.9,
+    "coatSat": 0.331,
+    "coatHue": 58.9,
+    "meanLum": 145.2,
+    "contrast": 105.2,
+    "edge": 15.34,
+    "whiteRatio": 0.054,
+    "darkRatio": 0.079,
+    "midRatio": 0.624,
+    "clusters": [
+     {
+      "hex": "#a39f70",
+      "share": 0.53,
+      "lum": 155,
+      "sat": 0.31
+     },
+     {
+      "hex": "#715e41",
+      "share": 0.29,
+      "lum": 96,
+      "sat": 0.42
+     },
+     {
+      "hex": "#d3c4b0",
+      "share": 0.17,
+      "lum": 198,
+      "sat": 0.16
+     }
+    ],
+    "shape": {
+     "bw": 64,
+     "bh": 64,
+     "headW": 34,
+     "headH": 34,
+     "dip": 1,
+     "sharp": 6.5,
+     "twoEars": false,
+     "earRise": 0.02,
+     "bodyAspect": 1,
+     "headShare": 0.53,
+     "cat": 1.4,
+     "dog": 2
+    },
+    "detected": true,
+    "kind": "dog"
+   },
+   "guess_40": {
+    "id": "corgi",
+    "why": "주황빛 털 + 흰 가슴",
+    "tone": "gold"
+   },
+   "guess_39": {
+    "id": "corgi",
+    "why": "주황빛 털 + 흰 가슴",
+    "tone": "gold"
+   }
+  },
+  "d5-golden": {
+   "kind": "dog",
+   "expect": "retriever-golden",
+   "sdAnalyzePet_39": {
+    "coat": "#c2967a",
+    "coatDark": "#a4785c",
+    "coatHi": "#d8ac90",
+    "ear": "#b08468",
+    "nose": "#3b2820",
+    "pattern": "solid",
+    "secondHex": null,
+    "secondRatio": 0,
+    "coatLum": 159.9,
+    "coatSat": 0.37,
+    "coatHue": 23.2,
+    "meanLum": 133.8,
+    "contrast": 130.9,
+    "edge": 24.54,
+    "whiteRatio": 0.029,
+    "darkRatio": 0.168,
+    "midRatio": 0.573,
+    "clusters": [
+     {
+      "hex": "#a27f60",
+      "share": 0.41,
+      "lum": 134,
+      "sat": 0.41
+     },
+     {
+      "hex": "#d9b192",
+      "share": 0.31,
+      "lum": 185,
+      "sat": 0.33
+     },
+     {
+      "hex": "#4e5139",
+      "share": 0.28,
+      "lum": 78,
+      "sat": 0.3
+     }
+    ],
+    "shape": {
+     "bw": 64,
+     "bh": 64,
+     "headW": 34,
+     "headH": 34,
+     "dip": 1,
+     "sharp": 0,
+     "twoEars": false,
+     "earRise": 0,
+     "bodyAspect": 1,
+     "headShare": 0.53,
+     "cat": 0.7,
+     "dog": 2
+    },
+    "detected": true,
+    "kind": "dog"
+   },
+   "guess_40": {
+    "id": "retriever-golden",
+    "why": "골드빛 털 · 늘어진 귀",
+    "tone": "gold"
+   },
+   "guess_39": {
+    "id": "retriever-golden",
+    "why": "골드빛 털 · 늘어진 귀",
+    "tone": "gold"
+   }
+  },
+  "d6-bichon": {
+   "kind": "dog",
+   "expect": "bichon",
+   "sdAnalyzePet_39": {
+    "coat": "#b3a79c",
+    "coatDark": "#95897e",
+    "coatHi": "#c9bdb2",
+    "ear": "#cec7be",
+    "nose": "#3b2820",
+    "pattern": "calico",
+    "secondHex": "#cec7be",
+    "secondRatio": 0.431,
+    "coatLum": 169.3,
+    "coatSat": 0.128,
+    "coatHue": 30.2,
+    "meanLum": 140.3,
+    "contrast": 169.1,
+    "edge": 10.91,
+    "whiteRatio": 0.022,
+    "darkRatio": 0.203,
+    "midRatio": 0.366,
+    "clusters": [
+     {
+      "hex": "#cec7be",
+      "share": 0.43,
+      "lum": 200,
+      "sat": 0.07
+     },
+     {
+      "hex": "#907661",
+      "share": 0.36,
+      "lum": 123,
+      "sat": 0.33
+     },
+     {
+      "hex": "#362b27",
+      "share": 0.21,
+      "lum": 46,
+      "sat": 0.28
+     }
+    ],
+    "shape": {
+     "bw": 64,
+     "bh": 47,
+     "headW": 25,
+     "headH": 25,
+     "dip": 1,
+     "sharp": 0.5,
+     "twoEars": false,
+     "earRise": 0.01,
+     "bodyAspect": 1.36,
+     "headShare": 0.39,
+     "cat": 0.7,
+     "dog": 3.6
+    },
+    "detected": true,
+    "kind": "dog"
+   },
+   "guess_40": {
+    "id": "bichon",
+    "why": "크림빛 도는 흰 털 · 복슬한 결",
+    "tone": "cream"
+   },
+   "guess_39": {
+    "id": "corgi",
+    "why": "따뜻한 갈색 털",
+    "tone": "cream"
+   }
+  },
+  "c1-tabby-orange": {
+   "kind": "cat",
+   "expect": "cat-tabby",
+   "sdAnalyzePet_39": {
+    "coat": "#b8a28c",
+    "coatDark": "#9a846e",
+    "coatHi": "#ceb8a2",
+    "ear": "#a6907a",
+    "nose": "#3b2820",
+    "pattern": "solid",
+    "secondHex": null,
+    "secondRatio": 0,
+    "coatLum": 166.2,
+    "coatSat": 0.239,
+    "coatHue": 30,
+    "meanLum": 129.1,
+    "contrast": 124.1,
+    "edge": 20.17,
+    "whiteRatio": 0.014,
+    "darkRatio": 0.187,
+    "midRatio": 0.659,
+    "clusters": [
+     {
+      "hex": "#9f856b",
+      "share": 0.59,
+      "lum": 138,
+      "sat": 0.33
+     },
+     {
+      "hex": "#573f27",
+      "share": 0.24,
+      "lum": 67,
+      "sat": 0.55
+     },
+     {
+      "hex": "#cab7a3",
+      "share": 0.17,
+      "lum": 186,
+      "sat": 0.19
+     }
+    ],
+    "shape": {
+     "bw": 64,
+     "bh": 64,
+     "headW": 34,
+     "headH": 34,
+     "dip": 0,
+     "sharp": 0,
+     "twoEars": false,
+     "earRise": 0.03,
+     "bodyAspect": 1,
+     "headShare": 0.53,
+     "cat": 0.7,
+     "dog": 2
+    },
+    "detected": true,
+    "kind": "cat"
+   },
+   "guess_40": {
+    "id": "cat-tabby",
+    "why": "주황빛 바탕에 진한 줄무늬",
+    "tone": "cheese"
+   },
+   "guess_39": {
+    "id": "cat-mackerel",
+    "why": "회갈색 바탕에 고른 줄무늬",
+    "tone": "cheese"
+   }
+  },
+  "c2-russianblue": {
+   "kind": "cat",
+   "expect": "cat-russian",
+   "sdAnalyzePet_39": {
+    "coat": "#837b6f",
+    "coatDark": "#655d51",
+    "coatHi": "#999185",
+    "ear": "#71695d",
+    "nose": "#3b2820",
+    "pattern": "solid",
+    "secondHex": null,
+    "secondRatio": 0,
+    "coatLum": 84.4,
+    "coatSat": 0.102,
+    "coatHue": 44.9,
+    "meanLum": 80.9,
+    "contrast": 127.8,
+    "edge": 16.45,
+    "whiteRatio": 0.001,
+    "darkRatio": 0.708,
+    "midRatio": 0.227,
+    "clusters": [
+     {
+      "hex": "#302c25",
+      "share": 0.4,
+      "lum": 44,
+      "sat": 0.23
+     },
+     {
+      "hex": "#56534b",
+      "share": 0.42,
+      "lum": 83,
+      "sat": 0.13
+     },
+     {
+      "hex": "#a79c94",
+      "share": 0.18,
+      "lum": 158,
+      "sat": 0.11
+     }
+    ],
+    "shape": {
+     "bw": 64,
+     "bh": 64,
+     "headW": 34,
+     "headH": 34,
+     "dip": 11,
+     "sharp": 0,
+     "twoEars": false,
+     "earRise": 0,
+     "bodyAspect": 1,
+     "headShare": 0.53,
+     "cat": 0.7,
+     "dog": 2
+    },
+    "detected": true,
+    "kind": "cat"
+   },
+   "guess_40": {
+    "id": "cat-russian",
+    "why": "은빛 청회색 고른 털",
+    "tone": "black"
+   },
+   "guess_39": {
+    "id": "cat-russian",
+    "why": "은빛 청회색 고른 털",
+    "tone": "black"
+   }
+  },
+  "c3-persian-white": {
+   "kind": "cat",
+   "expect": "cat-white",
+   "sdAnalyzePet_39": {
+    "coat": "#d9d6d2",
+    "coatDark": "#bbb8b4",
+    "coatHi": "#efece8",
+    "ear": "#524d45",
+    "nose": "#3b2820",
+    "pattern": "bicolor",
+    "secondHex": "#524d45",
+    "secondRatio": 0.236,
+    "coatLum": 214.7,
+    "coatSat": 0.03,
+    "coatHue": 38.1,
+    "meanLum": 190.4,
+    "contrast": 183.8,
+    "edge": 13.75,
+    "whiteRatio": 0.764,
+    "darkRatio": 0.154,
+    "midRatio": 0.082,
+    "clusters": [
+     {
+      "hex": "#e0dfdb",
+      "share": 0.54,
+      "lum": 223,
+      "sat": 0.02
+     },
+     {
+      "hex": "#524d45",
+      "share": 0.24,
+      "lum": 78,
+      "sat": 0.16
+     },
+     {
+      "hex": "#e8e7e4",
+      "share": 0.22,
+      "lum": 231,
+      "sat": 0.02
+     }
+    ],
+    "shape": {
+     "bw": 43,
+     "bh": 39,
+     "headW": 17,
+     "headH": 21,
+     "dip": 0,
+     "sharp": 1,
+     "twoEars": false,
+     "earRise": 0,
+     "bodyAspect": 1.1,
+     "headShare": 0.4,
+     "cat": 0.7,
+     "dog": 2.6
+    },
+    "detected": true,
+    "kind": "cat"
+   },
+   "guess_40": {
+    "id": "cat-white",
+    "why": "새하얀 털",
+    "tone": "white"
+   },
+   "guess_39": {
+    "id": "cat-white",
+    "why": "새하얀 털",
+    "tone": "white"
+   }
+  },
+  "c4-siamese": {
+   "kind": "cat",
+   "expect": "cat-siamese",
+   "sdAnalyzePet_39": {
+    "coat": "#dbd0be",
+    "coatDark": "#bdb2a0",
+    "coatHi": "#f1e6d4",
+    "ear": "#4d4339",
+    "nose": "#3b2820",
+    "pattern": "bicolor",
+    "secondHex": "#4d4339",
+    "secondRatio": 0.317,
+    "coatLum": 209.3,
+    "coatSat": 0.135,
+    "coatHue": 36.9,
+    "meanLum": 141.8,
+    "contrast": 202.3,
+    "edge": 14.51,
+    "whiteRatio": 0.206,
+    "darkRatio": 0.211,
+    "midRatio": 0.422,
+    "clusters": [
+     {
+      "hex": "#a49480",
+      "share": 0.48,
+      "lum": 150,
+      "sat": 0.22
+     },
+     {
+      "hex": "#eee9de",
+      "share": 0.21,
+      "lum": 233,
+      "sat": 0.07
+     },
+     {
+      "hex": "#4d4339",
+      "share": 0.32,
+      "lum": 69,
+      "sat": 0.27
+     }
+    ],
+    "shape": {
+     "bw": 64,
+     "bh": 64,
+     "headW": 34,
+     "headH": 34,
+     "dip": 26,
+     "sharp": 0.5,
+     "twoEars": false,
+     "earRise": 0.03,
+     "bodyAspect": 1,
+     "headShare": 0.53,
+     "cat": 0.7,
+     "dog": 2
+    },
+    "detected": true,
+    "kind": "cat"
+   },
+   "guess_40": {
+    "id": "cat-tuxedo",
+    "why": "검정 털에 하얀 가슴·발",
+    "tone": "cream"
+   },
+   "guess_39": {
+    "id": "cat-tuxedo",
+    "why": "검정 털에 하얀 가슴·발",
+    "tone": "cream"
+   }
+  },
+  "c5-black": {
+   "kind": "cat",
+   "expect": "cat-black",
+   "sdAnalyzePet_39": {
+    "coat": "#666058",
+    "coatDark": "#767068",
+    "coatHi": "#88827a",
+    "ear": "#1c1c1c",
+    "nose": "#151515",
+    "pattern": "bicolor",
+    "secondHex": "#1c1c1c",
+    "secondRatio": 0.371,
+    "coatLum": 43.1,
+    "coatSat": 0.01,
+    "coatHue": 118.4,
+    "meanLum": 106.5,
+    "contrast": 161.9,
+    "edge": 11.58,
+    "whiteRatio": 0.029,
+    "darkRatio": 0.371,
+    "midRatio": 0.416,
+    "clusters": [
+     {
+      "hex": "#1c1c1c",
+      "share": 0.37,
+      "lum": 28,
+      "sat": 0.01
+     },
+     {
+      "hex": "#89877f",
+      "share": 0.42,
+      "lum": 135,
+      "sat": 0.07
+     },
+     {
+      "hex": "#bdbeb7",
+      "share": 0.21,
+      "lum": 189,
+      "sat": 0.03
+     }
+    ],
+    "shape": {
+     "bw": 64,
+     "bh": 64,
+     "headW": 34,
+     "headH": 34,
+     "dip": 0,
+     "sharp": 0,
+     "twoEars": false,
+     "earRise": 0,
+     "bodyAspect": 1,
+     "headShare": 0.53,
+     "cat": 0.7,
+     "dog": 2
+    },
+    "detected": true,
+    "kind": "cat"
+   },
+   "guess_40": {
+    "id": "cat-black",
+    "why": "까만 털",
+    "tone": "black"
+   },
+   "guess_39": {
+    "id": "cat-black",
+    "why": "까만 털",
+    "tone": "black"
+   }
+  },
+  "c6-calico": {
+   "kind": "cat",
+   "expect": "cat-calico",
+   "sdAnalyzePet_39": {
+    "coat": "#a78058",
+    "coatDark": "#89623a",
+    "coatHi": "#bd966e",
+    "ear": "#2c221a",
+    "nose": "#3b2820",
+    "pattern": "calico",
+    "secondHex": "#2c221a",
+    "secondRatio": 0.457,
+    "coatLum": 134.9,
+    "coatSat": 0.47,
+    "coatHue": 30.4,
+    "meanLum": 99.1,
+    "contrast": 192.3,
+    "edge": 17.4,
+    "whiteRatio": 0.155,
+    "darkRatio": 0.527,
+    "midRatio": 0.256,
+    "clusters": [
+     {
+      "hex": "#2c221a",
+      "share": 0.46,
+      "lum": 36,
+      "sat": 0.42
+     },
+     {
+      "hex": "#8b6948",
+      "share": 0.3,
+      "lum": 111,
+      "sat": 0.48
+     },
+     {
+      "hex": "#d6cabb",
+      "share": 0.24,
+      "lum": 204,
+      "sat": 0.13
+     }
+    ],
+    "shape": {
+     "bw": 64,
+     "bh": 64,
+     "headW": 34,
+     "headH": 34,
+     "dip": 0,
+     "sharp": 0,
+     "twoEars": false,
+     "earRise": 0,
+     "bodyAspect": 1,
+     "headShare": 0.53,
+     "cat": 0.7,
+     "dog": 2
+    },
+    "detected": true,
+    "kind": "cat"
+   },
+   "guess_40": {
+    "id": "cat-calico",
+    "why": "흰·검정·주황이 섞인 삼색 털",
+    "tone": "gold"
+   },
+   "guess_39": {
+    "id": "cat-calico",
+    "why": "흰·검정·주황이 섞인 삼색 털",
+    "tone": "gold"
+   }
+  },
+  "c7-tuxedo": {
+   "kind": "cat",
+   "expect": "cat-tuxedo",
+   "source": "Wikimedia Commons File:Tuxedo-Cat-Kitty-Ryan.JPG (Public Domain)",
+   "sdAnalyzePet_43": {
+    "coat": "#726f5c",
+    "coatDark": "#54513e",
+    "coatHi": "#888572",
+    "ear": "#c9d0c4",
+    "nose": "#3b2820",
+    "pattern": "bicolor",
+    "secondHex": "#c9d0c4",
+    "secondRatio": 0.35,
+    "coatLum": 109.7,
+    "coatSat": 0.186,
+    "coatHue": 52.7,
+    "meanLum": 116.5,
+    "contrast": 204.1,
+    "edge": 25.33,
+    "whiteRatio": 0.14,
+    "darkRatio": 0.499,
+    "midRatio": 0.2,
+    "clusters": [
+     {
+      "hex": "#343226",
+      "share": 0.43,
+      "lum": 49,
+      "sat": 0.28
+     },
+     {
+      "hex": "#c9d0c4",
+      "share": 0.35,
+      "lum": 205,
+      "sat": 0.06
+     },
+     {
+      "hex": "#6e7059",
+      "share": 0.22,
+      "lum": 109,
+      "sat": 0.2
+     }
+    ],
+    "shape": {
+     "bw": 64,
+     "bh": 60,
+     "headW": 32,
+     "headH": 32,
+     "dip": 4,
+     "sharp": 8,
+     "twoEars": true,
+     "earRise": 0.24,
+     "bodyAspect": 1.07,
+     "headShare": 0.5,
+     "cat": 4.5,
+     "dog": 0.6
+    },
+    "detected": true
+   }
+  }
+ },
+ "extras_tuxedo_43": {
+  "s1.jpg": {
+   "expect": "cat-tuxedo",
+   "source": "Wikimedia Commons (CC BY-SA 4.0 / 2.0)",
+   "sdAnalyzePet_43": {
+    "coat": "#ebdabb",
+    "coatDark": "#cdbc9d",
+    "coatHi": "#fff0d1",
+    "ear": "#514b41",
+    "nose": "#3b2820",
+    "pattern": "bicolor",
+    "secondHex": "#514b41",
+    "secondRatio": 0.257,
+    "coatLum": 219.8,
+    "coatSat": 0.201,
+    "coatHue": 39.5,
+    "meanLum": 171.6,
+    "contrast": 182.1,
+    "edge": 20.8,
+    "whiteRatio": 0.433,
+    "darkRatio": 0.165,
+    "midRatio": 0.197,
+    "clusters": [
+     {
+      "hex": "#ecdec0",
+      "share": 0.5,
+      "lum": 223,
+      "sat": 0.19
+     },
+     {
+      "hex": "#514b41",
+      "share": 0.26,
+      "lum": 75,
+      "sat": 0.2
+     },
+     {
+      "hex": "#b4a88f",
+      "share": 0.24,
+      "lum": 169,
+      "sat": 0.21
+     }
+    ],
+    "shape": {
+     "bw": 64,
+     "bh": 64,
+     "headW": 34,
+     "headH": 34,
+     "dip": 0,
+     "sharp": 0,
+     "twoEars": false,
+     "earRise": 0,
+     "bodyAspect": 1,
+     "headShare": 0.53,
+     "cat": 0.7,
+     "dog": 2
+    },
+    "detected": true
+   }
+  },
+  "s3.jpg": {
+   "expect": "cat-tuxedo",
+   "source": "Wikimedia Commons (CC BY-SA 4.0 / 2.0)",
+   "sdAnalyzePet_43": {
+    "coat": "#e3e3e3",
+    "coatDark": "#c5c5c5",
+    "coatHi": "#f9f9f9",
+    "ear": "#272021",
+    "nose": "#3b2820",
+    "pattern": "bicolor",
+    "secondHex": "#272021",
+    "secondRatio": 0.477,
+    "coatLum": 227.2,
+    "coatSat": 0,
+    "coatHue": 0,
+    "meanLum": 80.6,
+    "contrast": 165.1,
+    "edge": 25,
+    "whiteRatio": 0.006,
+    "darkRatio": 0.671,
+    "midRatio": 0.19,
+    "clusters": [
+     {
+      "hex": "#272021",
+      "share": 0.48,
+      "lum": 34,
+      "sat": 0.18
+     },
+     {
+      "hex": "#554f51",
+      "share": 0.28,
+      "lum": 81,
+      "sat": 0.08
+     },
+     {
+      "hex": "#adaaac",
+      "share": 0.24,
+      "lum": 171,
+      "sat": 0.02
+     }
+    ],
+    "shape": {
+     "bw": 28,
+     "bh": 50,
+     "headW": 25,
+     "headH": 27,
+     "dip": 4,
+     "sharp": 1,
+     "twoEars": false,
+     "earRise": 0.11,
+     "bodyAspect": 0.56,
+     "headShare": 0.89,
+     "cat": 1.7,
+     "dog": 2
+    },
+    "detected": true
+   }
+  }
+ }
+}
