@@ -7510,7 +7510,12 @@
         { id: "pageboy", label: "페이지보이" },
         { id: "bubblebraid", label: "버블 브레이드" },
         { id: "pufftop", label: "퍼프 탑" },
-        { id: "featherbob", label: "페더 보브" }
+        { id: "featherbob", label: "페더 보브" },
+        /* 42차 신규: 곱슬 픽시 · 루프 브레이드 · 버섯 보브 · 턱 보브 */
+        { id: "curlypixie", label: "곱슬 픽시" },
+        { id: "loopedbraid", label: "루프 브레이드" },
+        { id: "bowlbob", label: "버섯 보브" },
+        { id: "tuckedbob", label: "턱 보브" }
       ],
       male: [
         { id: "dandy", label: "댄디컷" },
@@ -7607,7 +7612,12 @@
         { id: "ducktail", label: "덕테일" },
         { id: "brushup", label: "브러시 업" },
         { id: "wavycrop", label: "웨이비 크롭" },
-        { id: "asymcurtain", label: "비대칭 커튼" }
+        { id: "asymcurtain", label: "비대칭 커튼" },
+        /* 42차 신규: 타이트 펌 · 땋은 머리 · 헝클어진 퀵 · 높은 포니테일 */
+        { id: "tightperm", label: "타이트 펌" },
+        { id: "manbraid", label: "땋은 머리" },
+        { id: "messyquiff", label: "헝클어진 퀵" },
+        { id: "highpony", label: "높은 포니테일" }
       ]
     };
     // 9차 이전 저장값(헤어 id)을 지금 AI 헤어로 이어 준다
@@ -7649,7 +7659,8 @@
       /* 23차 신규 */ "bixie", "frenchtwist",
       /* 33차 신규: 턱·턱 아래 길이 단발 */ "sleekbob", "straightbob",
       /* 40차 신규: 짧은 컷·올림머리 */ "fingerwave", "shagcurl", "honeycombbun", "csidepixie",
-      /* 41차 신규: 턱 길이·올림머리 (버블 브레이드는 길어서 제외) */ "pageboy", "pufftop", "featherbob"];
+      /* 41차 신규: 턱 길이·올림머리 (버블 브레이드는 길어서 제외) */ "pageboy", "pufftop", "featherbob",
+      /* 42차 신규: 곱슬 픽시·버섯 보브·턱 보브·루프 브레이드(올림) */ "curlypixie", "bowlbob", "tuckedbob", "loopedbraid"];
     const SD_PART_EYES = [
       /* 11차: AI 원화 눈 6종 (여: 윙크·수줍은 눈 / 남: 윙크·시크 눈매)
          12차: +3종 (처진 강아지 눈 · 별빛 눈 · 나른한 눈) — 여·남 각각 */
@@ -10302,7 +10313,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261213p42";
+    const SD_PNG_VER = "?v=20261213p43";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -11640,7 +11651,7 @@
       "cat-white": 1, "cat-black": 1, "cat-calico": 1, "cat-tabby": 1, "cat-mackerel": 1, "cat-russian": 1 };
     /* 36차: 동물 PNG를 다시 그렸으므로 반려동물 이미지에만 캐시 버스팅 쿼리를 붙인다.
        (파츠 PNG 는 그대로라 SD_PNG_VER 은 건드리지 않는다 — 불필요한 442장 재다운로드 방지) */
-    const PET_IMG_VER = "?v=20261213p42";
+    const PET_IMG_VER = "?v=20261213p43";
     const PET_IMGS = {};
     Object.keys(PET_VARIANTS).forEach(k => {
       const im = new Image();
@@ -11751,7 +11762,14 @@
       { id: "sloth", label: "아기 나무늘보", src: "pets/pet-sloth.png", size: "small_pet", note: "회갈색 털 · 크림 얼굴 · 긴 팔" },
       { id: "chick", label: "아기 병아리", src: "pets/pet-chick.png", size: "small_pet", note: "노란 솜털 · 주황 부리" },
       { id: "frog", label: "아기 청개구리", src: "pets/pet-frog.png", size: "small_pet", note: "초록 피부 · 큰 눈 · 크림 배" },
-      { id: "sugarglider", label: "아기 슈가글라이더", src: "pets/pet-sugarglider.png", size: "small_pet", note: "회색 털 · 눈 위 검은 줄 · 크림 배" }
+      { id: "sugarglider", label: "아기 슈가글라이더", src: "pets/pet-sugarglider.png", size: "small_pet", note: "회색 털 · 눈 위 검은 줄 · 크림 배" },
+      /* 42차 추가 6종 (기존 98장·등록 93종과 겹치지 않게) */
+      { id: "prairiedog", label: "아기 프레리도그", src: "pets/pet-prairiedog.png", size: "small_pet", note: "모래빛 털 · 눈가 크림 링 · 앞발 모은 자세" },
+      { id: "badger", label: "아기 오소리", src: "pets/pet-badger.png", size: "small_pet", note: "회색 털 · 눈가 검은 패치 · 흰 줄무늬" },
+      { id: "lemur", label: "아기 링테일러무어", src: "pets/pet-lemur.png", size: "small_pet", note: "회색 털 · 흰 얼굴 · 줄무늬 꼬리" },
+      { id: "flamingo", label: "아기 홍학", src: "pets/pet-flamingo.png", size: "small_pet", note: "분홍 솜털 · 구부러진 부리" },
+      { id: "seahorse", label: "아기 해마", src: "pets/pet-seahorse.png", size: "small_pet", note: "복숭아빛 몸 · 말린 꼬리" },
+      { id: "skunk", label: "아기 스컹크", src: "pets/pet-skunk.png", size: "small_pet", note: "검정 털 · 흰 줄무늬 · 복슬 꼬리" }
     ];
     const PET_SIZE_LABEL = { small: "소형견", medium: "중형견", large: "대형견", small_pet: "소동물" };
     // 고양이 종류는 견종 크기 대신 '고양이'로 표기
@@ -12139,7 +12157,14 @@
       "sloth": ["dog", "sloth"], "three-toed sloth": ["dog", "sloth"],
       "chick": ["dog", "chick"], "baby chick": ["dog", "chick"],
       "frog": ["dog", "frog"], "tree frog": ["dog", "frog"], "bullfrog": ["dog", "frog"], "tailed frog": ["dog", "frog"],
-      "sugar glider": ["dog", "sugarglider"], "sugarglider": ["dog", "sugarglider"], "petaurus": ["dog", "sugarglider"]
+      "sugar glider": ["dog", "sugarglider"], "sugarglider": ["dog", "sugarglider"], "petaurus": ["dog", "sugarglider"],
+      /* 42차: 신규 6종이 AI 라벨에서 바로 잡히도록 */
+      "prairie dog": ["dog", "prairiedog"], "prairie": ["dog", "prairiedog"], "gunnison": ["dog", "prairiedog"],
+      "badger": ["dog", "badger"], "american badger": ["dog", "badger"], "mustelid": ["dog", "badger"],
+      "lemur": ["dog", "lemur"], "ring-tailed lemur": ["dog", "lemur"], "indri": ["dog", "lemur"], "madagascar cat": ["dog", "lemur"],
+      "flamingo": ["dog", "flamingo"], "greater flamingo": ["dog", "flamingo"],
+      "seahorse": ["dog", "seahorse"], "sea horse": ["dog", "seahorse"], "hippocampus": ["dog", "seahorse"],
+      "skunk": ["dog", "skunk"], "striped skunk": ["dog", "skunk"], "polecat": ["dog", "skunk"]
     };
     let sdPetVisionPromise = null;
     function sdLoadScriptOnce(src) {
@@ -12493,8 +12518,17 @@
           && hue >= 15 && hue <= 55 && siamBright >= 0.15 && siamDark >= 0.12
           && (ff.pattern || "") !== "calico")
           return out("cat-siamese", "크림 바탕 + 귀·얼굴 진한 포인트");
+        /* 42차: 실제 턱시도 고양이 사진 교차 검증(CC 4장).
+           검정+흰 털인데 흰 픽셀 비율이 0.18 에 못 미치는 사진(t2: white 0.140 · dark 0.499)이
+           '회갈색 고등어'로 떨어졌다. 어두운 몸 덩어리와 함께 '아주 밝고 무채색인 가슴 덩어리'
+           (share ≥ 0.20 · lum ≥ 190 · sat ≤ 0.18)가 보이면 흰 비율 문턱을 0.12 로 낮춘다.
+           검은고양이(c5: white 0.029 · 밝은 덩어리 lum 189)와 회색 고양이(white ≈ 0)는 이 조건에 들지 않는다. */
+        const tuxWhite = cl.length
+          ? shareIf(c => c.share >= 0.20 && c.lum != null && c.lum >= 190 && (c.sat == null || c.sat <= 0.18))
+          : 0;
         // 밝은 가슴·발 + 어두운 몸 = 턱시도
-        if (dark >= 0.16 && white >= 0.18) return out("cat-tuxedo", "검정 털에 하얀 가슴·발");
+        if (dark >= 0.16 && (white >= 0.18 || (white >= 0.10 && tuxWhite >= 0.20)))
+          return out("cat-tuxedo", "검정 털에 하얀 가슴·발");
         if (ff.pattern === "bicolor" && sat > 0.18 && secondRatio > 0.18 && white > 0.14) return out("cat-calico", "여러 색이 얼룩진 삼색 털");
         // 은빛·청회색 단모 (러시안블루): 채도가 아주 낮고 무늬가 고르다
         // 34차: 대비(contrast)는 눈·바닥까지 세어 회색 고양이에서 늘 크다 → 무늬가 고른(solid) 털이면 은빛으로 본다
