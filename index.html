@@ -7406,7 +7406,15 @@
         { id: "slickbun", label: "깔끔한 로우 번" },
         /* 23차 신규 */
         { id: "bixie", label: "빅시컷" },
-        { id: "frenchtwist", label: "프렌치 트위스트" }
+        { id: "frenchtwist", label: "프렌치 트위스트" },
+        /* 32차 신규: 젤리펌·에그펌·에어리 단발 등 하객용 */
+        { id: "jellyperm", label: "젤리펌" },
+        { id: "lowtwinbun", label: "양갈래 로우번" },
+        { id: "longfullbang", label: "긴 생머리 풀뱅" },
+        { id: "eggperm", label: "에그펌" },
+        { id: "airybob", label: "에어리 단발" },
+        { id: "braidpony", label: "땋은 포니테일" },
+        { id: "waterwave", label: "물결 웨이브 롱" }
       ],
       male: [
         { id: "dandy", label: "댄디컷" },
@@ -7466,7 +7474,19 @@
         { id: "fadebuzz", label: "페이드 숏컷" },
         /* 23차 신규 */
         { id: "undercut", label: "언더컷" },
-        { id: "shagcut", label: "샤기컷" }
+        { id: "shagcut", label: "샤기컷" },
+        /* 32차 신규: 남자 헤어 11종 */
+        { id: "wingpart", label: "윙 가르마" },
+        { id: "twistperm", label: "트위스트 펌" },
+        { id: "sideflow", label: "사이드 플로우" },
+        { id: "highfade", label: "하이 페이드" },
+        { id: "curlymop", label: "컬리 몹" },
+        { id: "gentleman", label: "젠틀맨 가르마" },
+        { id: "comet", label: "혜성컷" },
+        { id: "curltop", label: "컬리 탑" },
+        { id: "flowperm", label: "플로우 펌" },
+        { id: "slickquiff", label: "슬릭 퀴프" },
+        { id: "messyshort", label: "메시 쇼트" }
       ]
     };
     // 9차 이전 저장값(헤어 id)을 지금 AI 헤어로 이어 준다
@@ -7501,6 +7521,7 @@
     const SD_SHORT_HAIRS = ["bob", "hime", "updo", "pony", "twin", "pixie", "wavypony", "cbob", "tassel", "midlayer", "highpony", "lowpony", "ccurl", "lowbun", "doublebun", "boypixie", "bangpony", "wavybob",
       /* 16차 신규 단발 계열 */ "bluntbob", "hushbob", "outcurlbob", "halfbob", "shortbob",
       /* 19차 신규 */ "pincurlbob",
+      /* 32차 신규 */ "airybob", "eggperm", "lowtwinbun",
       /* 20차 신규 */ "highbun", "asymmbob",
       /* 21차 신규 */ "bubblepony", "chignon",
       /* 22차 신규 */ "slickbun",
@@ -10146,7 +10167,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261212p32";
+    const SD_PNG_VER = "?v=20261212p33";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -10877,7 +10898,8 @@
         const skinLum = sdSkinLum(t[0], t[1], t[2]);
         // 피부가 밝을수록 코랄을 진하게, 어두울수록 피부에 맞춰 부드럽게
         const amt = Math.min(0.74, Math.max(0.46, 0.46 + (skinLum - 140) / 250));
-        const rose = [246, 112, 112];
+        // 32차: 순붉은 기 대신 복숭아 코랄로 — 7종 피부톤에서 자연스럽게 (29차 이월 보정)
+        const rose = [250, 138, 116];
         let core = [
           Math.round(t[0] * (1 - amt) + rose[0] * amt),
           Math.round(t[1] * (1 - amt) + rose[1] * amt),
