@@ -7414,7 +7414,22 @@
         { id: "eggperm", label: "에그펌" },
         { id: "airybob", label: "에어리 단발" },
         { id: "braidpony", label: "땋은 포니테일" },
-        { id: "waterwave", label: "물결 웨이브 롱" }
+        { id: "waterwave", label: "물결 웨이브 롱" },
+        /* 33차 신규: 실크 생머리·펌·단발 등 14종 */
+        { id: "silkstraight", label: "실크 생머리" },
+        { id: "buildperm", label: "빌드펌" },
+        { id: "elisabeth", label: "엘리자베스펌" },
+        { id: "graceperm", label: "그레이스펌" },
+        { id: "sleekbob", label: "슬릭 단발" },
+        { id: "leafcut", label: "리프컷" },
+        { id: "wispybang", label: "위스피뱅 롱" },
+        { id: "halfribbon", label: "반묶음 웨이브" },
+        { id: "messybun", label: "내추럴 로우번" },
+        { id: "dutchbraid", label: "더치 양갈래" },
+        { id: "fluffycurl", label: "플러피 컬" },
+        { id: "straightbob", label: "일자 칼단발" },
+        { id: "shaggywave", label: "샤기 웨이브" },
+        { id: "sideponytail", label: "사이드 포니테일" }
       ],
       male: [
         { id: "dandy", label: "댄디컷" },
@@ -7525,7 +7540,8 @@
       /* 20차 신규 */ "highbun", "asymmbob",
       /* 21차 신규 */ "bubblepony", "chignon",
       /* 22차 신규 */ "slickbun",
-      /* 23차 신규 */ "bixie", "frenchtwist"];
+      /* 23차 신규 */ "bixie", "frenchtwist",
+      /* 33차 신규: 턱·턱 아래 길이 단발 */ "sleekbob", "straightbob"];
     const SD_PART_EYES = [
       /* 11차: AI 원화 눈 6종 (여: 윙크·수줍은 눈 / 남: 윙크·시크 눈매)
          12차: +3종 (처진 강아지 눈 · 별빛 눈 · 나른한 눈) — 여·남 각각 */
@@ -10167,7 +10183,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261212p33";
+    const SD_PNG_VER = "?v=20261212p34";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -11487,7 +11503,20 @@
       { id: "cat-cheese", label: "진한 치즈태비", src: "pets/pet-cat-cheese.png", size: "cat", note: "진한 치즈빛 줄무늬 · 흰 앞가슴" },
       { id: "cat-bengal", label: "뱅갈", src: "pets/pet-cat-bengal.png", size: "cat", note: "골든 로제트 점무늬 · 초록 눈" },
       { id: "bunny", label: "토끼", src: "pets/pet-bunny.png", size: "small_pet", note: "하얀 털 · 분홍 긴 귀" },
-      { id: "hamster", label: "햄스터", src: "pets/pet-hamster.png", size: "small_pet", note: "골든 털 · 크림 배 · 해바라기씨" }
+      { id: "hamster", label: "햄스터", src: "pets/pet-hamster.png", size: "small_pet", note: "골든 털 · 크림 배 · 해바라기씨" },
+      /* 33차 추가 12종 */
+      { id: "sheltie", label: "셔틀랜드 쉽독", src: "pets/pet-sheltie.png", size: "medium", note: "모래빛 장모 · 목의 흰 깃털" },
+      { id: "minipin", label: "미니핀", src: "pets/pet-minipin.png", size: "small", note: "검정&탠 털 · 쫑긋 귀" },
+      { id: "italiangrey", label: "이탈리안 그레이하운드", src: "pets/pet-italiangrey.png", size: "small", note: "회색 단모 · 가느다란 몸" },
+      { id: "bedlington", label: "베들링턴 테리어", src: "pets/pet-bedlington.png", size: "small", note: "파란빛 도는 회색 곱슬 · 양 같은 얼굴" },
+      { id: "boston", label: "보스턴 테리어", src: "pets/pet-boston.png", size: "small", note: "턱시도 무늬 · 큰 귀" },
+      { id: "cat-norwegian", label: "노르웨이 숲", src: "pets/pet-cat-norwegian.png", size: "cat", note: "긴 갈색 태비 털 · 풍성한 꼬리" },
+      { id: "cat-angora", label: "터키쉬 앙고라", src: "pets/pet-cat-angora.png", size: "cat", note: "하얀 장모 · 서로 다른 색 눈" },
+      { id: "cat-abyssinian", label: "아비시니안", src: "pets/pet-cat-abyssinian.png", size: "cat", note: "따뜻한 주황 갈색 털 · 큰 귀" },
+      { id: "fox", label: "사막여우", src: "pets/pet-fox.png", size: "small_pet", note: "모래빛 털 · 커다란 귀" },
+      { id: "otter", label: "수달", src: "pets/pet-otter.png", size: "small_pet", note: "갈색 털 · 동글동글 얼굴" },
+      { id: "hedgehog", label: "고슴도치", src: "pets/pet-hedgehog.png", size: "small_pet", note: "가시 등 · 뾰족 코" },
+      { id: "parrot", label: "왕관앵무", src: "pets/pet-parrot.png", size: "small_pet", note: "노란 볏 · 볼의 주황 점" }
     ];
     const PET_SIZE_LABEL = { small: "소형견", medium: "중형견", large: "대형견", small_pet: "소동물" };
     // 고양이 종류는 견종 크기 대신 '고양이'로 표기

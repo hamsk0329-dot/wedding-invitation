@@ -1,6 +1,6 @@
 {
- "name": "wedding-invitation AI illustrated parts (phase 32 · 336x600 4x)",
- "version": 33,
+ "name": "wedding-invitation AI illustrated parts (phase 33 · 336x600 4x)",
+ "version": 34,
  "updated": "2026-12-12",
  "canvas": {
   "width": 336,
@@ -154,7 +154,10 @@
   "32차 헤어 분리: 앞머리(hair-*-front)에는 베이스 몸통·얼굴 앞에 얹히는 머리카락, 뒤머리(hair-*-back)에는 몸통 실루엣 바깥으로 빠지는 머리카락을 담았습니다. 뒤머리는 몸통 테두리에서 3px 바깥부터 시작해 베이스 원화의 크림색 실루엣 테가 드러나지 않습니다.",
   "32차 입 파츠: 29차 원화에서 피부 원판을 걷어내고 입술·치아·입안만 남긴 투명 레이어로 30장을 다시 만들었습니다. 이빨은 근백색(min>196, max-min<=26)으로 복원해 partInk 착색에서도 하얗게 유지되고, 파츠 바깥 알파는 완전히 0으로 정리해 구릿빛에서도 사각 윤곽이 남지 않습니다.",
   "32차 남자 입 4종(soft-m·pout-m·gasp-m·plump-m)은 여성판 원화를 원판 제거 후 남성 입 위치(168,236)에 맞춰 다시 놓았습니다(soft 1.15배·pout 1.30배·plump 1.18배·gasp는 kiss 원화 1.12배). 낮은 대비는 입술 색 대비를 올려 보정했습니다.",
-  "32차 blush-peachblush: 착색 코랄을 (246,112,112)에서 복숭아 코랄 (250,138,116)으로 낮춰 7종 피부톤에서 붉은 기가 덜 돌게 했습니다(29차 이월 항목)."
+  "32차 blush-peachblush: 착색 코랄을 (246,112,112)에서 복숭아 코랄 (250,138,116)으로 낮춰 7종 피부톤에서 붉은 기가 덜 돌게 했습니다(29차 이월 항목).",
+  "33차: 여자 헤어 14종(앞·뒤 28장) 추가 — 실크 생머리·빌드펌·엘리자베스펌·그레이스펌·슬릭 단발·리프컷·위스피뱅 롱·반묶음 웨이브·내추럴 로우번·더치 양갈래·플러피 컬·일자 칼단발·샤기 웨이브·사이드 포니테일. 헤어 여 63→77종. 이마 틈새는 전부 투명(살색 패치 0px)·눈 파츠 겹침 0px.",
+  "33차: 반려동물 12종 스프라이트 추가(pets/pet-sheltie·minipin·italiangrey·bedlington·boston·cat-norwegian·cat-angora·cat-abyssinian·fox·otter·hedgehog·parrot) — PET_BREEDS 51→63종(pets/ 파일 68장). 사막여우·수달·고슴도치·왕관앵무는 크기 라벨 '소동물', cat- 3종은 '고양이'.",
+  "33차: 파츠 442장 · manifest v34 · SD_PNG_VER '?v=20261212p34'."
  ],
  "defaults": {
   "f": {
@@ -7052,6 +7055,482 @@
    "label": "메시 쇼트 뒤",
    "fit": "m",
    "pair": "m-messyshort",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-silkstraight-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-silkstraight-front.png",
+   "label": "실크 생머리 앞머리",
+   "fit": "f",
+   "pair": "f-silkstraight",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-silkstraight-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-silkstraight-back.png",
+   "label": "실크 생머리 뒤",
+   "fit": "f",
+   "pair": "f-silkstraight",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-buildperm-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-buildperm-front.png",
+   "label": "빌드펌 앞머리",
+   "fit": "f",
+   "pair": "f-buildperm",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-buildperm-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-buildperm-back.png",
+   "label": "빌드펌 뒤",
+   "fit": "f",
+   "pair": "f-buildperm",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-elisabeth-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-elisabeth-front.png",
+   "label": "엘리자베스펌 앞머리",
+   "fit": "f",
+   "pair": "f-elisabeth",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-elisabeth-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-elisabeth-back.png",
+   "label": "엘리자베스펌 뒤",
+   "fit": "f",
+   "pair": "f-elisabeth",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-graceperm-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-graceperm-front.png",
+   "label": "그레이스펌 앞머리",
+   "fit": "f",
+   "pair": "f-graceperm",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-graceperm-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-graceperm-back.png",
+   "label": "그레이스펌 뒤",
+   "fit": "f",
+   "pair": "f-graceperm",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-sleekbob-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-sleekbob-front.png",
+   "label": "슬릭 단발 앞머리",
+   "fit": "f",
+   "pair": "f-sleekbob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-sleekbob-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-sleekbob-back.png",
+   "label": "슬릭 단발 뒤",
+   "fit": "f",
+   "pair": "f-sleekbob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-leafcut-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-leafcut-front.png",
+   "label": "리프컷 앞머리",
+   "fit": "f",
+   "pair": "f-leafcut",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-leafcut-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-leafcut-back.png",
+   "label": "리프컷 뒤",
+   "fit": "f",
+   "pair": "f-leafcut",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-wispybang-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-wispybang-front.png",
+   "label": "위스피뱅 롱 앞머리",
+   "fit": "f",
+   "pair": "f-wispybang",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-wispybang-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-wispybang-back.png",
+   "label": "위스피뱅 롱 뒤",
+   "fit": "f",
+   "pair": "f-wispybang",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-halfribbon-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-halfribbon-front.png",
+   "label": "반묶음 웨이브 앞머리",
+   "fit": "f",
+   "pair": "f-halfribbon",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-halfribbon-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-halfribbon-back.png",
+   "label": "반묶음 웨이브 뒤",
+   "fit": "f",
+   "pair": "f-halfribbon",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-messybun-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-messybun-front.png",
+   "label": "내추럴 로우번 앞머리",
+   "fit": "f",
+   "pair": "f-messybun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-messybun-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-messybun-back.png",
+   "label": "내추럴 로우번 뒤",
+   "fit": "f",
+   "pair": "f-messybun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-dutchbraid-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-dutchbraid-front.png",
+   "label": "더치 양갈래 앞머리",
+   "fit": "f",
+   "pair": "f-dutchbraid",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-dutchbraid-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-dutchbraid-back.png",
+   "label": "더치 양갈래 뒤",
+   "fit": "f",
+   "pair": "f-dutchbraid",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-fluffycurl-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-fluffycurl-front.png",
+   "label": "플러피 컬 앞머리",
+   "fit": "f",
+   "pair": "f-fluffycurl",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-fluffycurl-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-fluffycurl-back.png",
+   "label": "플러피 컬 뒤",
+   "fit": "f",
+   "pair": "f-fluffycurl",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-straightbob-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-straightbob-front.png",
+   "label": "일자 칼단발 앞머리",
+   "fit": "f",
+   "pair": "f-straightbob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-straightbob-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-straightbob-back.png",
+   "label": "일자 칼단발 뒤",
+   "fit": "f",
+   "pair": "f-straightbob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-shaggywave-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-shaggywave-front.png",
+   "label": "샤기 웨이브 앞머리",
+   "fit": "f",
+   "pair": "f-shaggywave",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-shaggywave-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-shaggywave-back.png",
+   "label": "샤기 웨이브 뒤",
+   "fit": "f",
+   "pair": "f-shaggywave",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-sideponytail-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-sideponytail-front.png",
+   "label": "사이드 포니테일 앞머리",
+   "fit": "f",
+   "pair": "f-sideponytail",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-sideponytail-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-sideponytail-back.png",
+   "label": "사이드 포니테일 뒤",
+   "fit": "f",
+   "pair": "f-sideponytail",
    "size": [
     336,
     600
