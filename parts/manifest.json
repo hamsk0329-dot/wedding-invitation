@@ -1,6 +1,6 @@
 {
-  "name": "wedding-invitation AI illustrated parts (phase 29 · 336x600 4x)",
-  "version": 29,
+  "name": "wedding-invitation AI illustrated parts (phase 30 · 336x600 4x)",
+  "version": 30,
   "updated": "2026-12-12",
   "canvas": {
     "width": 336,
@@ -127,7 +127,13 @@
     "헤어 뒤통수(hair-*-back)는 완전 투명입니다. 정면 뷰라 모든 머리카락을 앞 레이어에 담았습니다.",
     "헤어 파츠는 HSV 명암비 방식으로 다시 착색합니다(그라데이션 보존).",
     "fit=f 파츠는 guest-base-f-*.png(여), fit=m 파츠(-m 접미사)는 guest-base-m-*.png(남) 기준입니다.",
-    "기본값: 여 eye-big·mouth-smile·hair-f-long·brow-natural / 남 eye-big-m·mouth-smile-m·hair-m-dandy·brow-natural-m."
+    "기본값: 여 eye-big·mouth-smile·hair-f-long·brow-natural / 남 eye-big-m·mouth-smile-m·hair-m-dandy·brow-natural-m.",
+    "30차(29차 델타 선별): 여자 베이스 14장 — 귀 아래 어깨·퍼프 상단을 5~7px 내리고 그 위 반투명 번짐(α<250)을 제거했습니다. 목선·목걸이·옷감은 그대로(y≥290 변경 0px).",
+    "30차(29차 델타 선별): 눈 파츠 34장 — 얼굴 원판 안의 잔여 입 잔재(어두운 적갈색)·볼·턱 그림자·스페클을 정리했습니다. 이중 입이 생기지 않게 베이스 입 위는 피부 단색으로 채웠습니다. eye-calm-m.png는 28차 알파 보강(α<110→1.6배)도 함께 적용됐습니다.",
+    "30차: 눈 파츠에 되살아난 외곽 근백색 테두리를 실루엣 기준 외곽 9px 이내에서 국소 피부색으로 다시 정리했습니다(6장 240px, 눈·속눈썹·홍채 0px 변경).",
+    "30차(29차 델타 선별): acc-partyhat — 콘 아래 공중에 뜬 금색 링을 없애고 콘을 1.22배 키워 정수리에 앉혔습니다. 끈은 콘 바닥 양끝에서 머리 실루엣을 따라 내려가는 가는 금색 선입니다.",
+    "30차(29차 델타 선별): acc-checkberet — 납작한 형태를 세로 1.18배·가로 0.94배로 다듬고 오른쪽으로 7도 기울여 볼륨과 챙 각도를 살렸습니다.",
+    "30차 보류: 29차 델타의 guest-bob-shirt.png 변경은 깃의 점이 아니라 입(적갈색 10px, x40~45·y45~47)을 지운 것이라 이번 배포에서 제외하고 3f17696 파일을 유지했습니다."
   ],
   "defaults": {
     "f": {
