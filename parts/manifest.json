@@ -1,6 +1,6 @@
 {
-  "name": "wedding-invitation AI illustrated parts (phase 35 · 336x600 4x)",
-  "version": 36,
+  "name": "wedding-invitation AI illustrated parts (phase 36 · 336x600 4x)",
+  "version": 37,
   "updated": "2026-12-12",
   "canvas": {
     "width": 336,
@@ -37,6 +37,7 @@
     "scale": 4
   },
   "notes": [
+    "36차: 파츠 PNG 변경 0장(442장 그대로·경로 변화 없음). ① 동물 스프라이트 24종(pets/pet-*.png)을 원화풍으로 전면 재제작 — 31차 신규 12종(maltipoo·spitz·cavalier·papillon·dalmatian·jackrussell·cat-ragdoll·cat-scottish·cat-cheese·cat-bengal·bunny·hamster) + 33차 신규 12종(sheltie·minipin·italiangrey·bedlington·boston·cat-norwegian·cat-angora·cat-abyssinian·fox·otter·hedgehog·parrot). 기존 원화 동물(비숑·시바·푸들·말티즈·고양이 등)을 화풍 레퍼런스로 images --edit 재생성 후 배경 제거·202px 높이 정규화 → 선 굵기·디더 명암·눈 크기·등신 통일, 이미지 폭 92~188px(기존 원화 동물 116~217px 범위)로 크기 비율 정리. ② index.html: PET_IMG_VER '?v=20261212p37' 신규(동물 PNG에만 캐시 버스팅, SD_PNG_VER '?v=20261212p36' 유지) ③ 남자 머리 위 선글라스(headsunglass)만 이동량 0.40배·최대 2.5px(SD_ACC_SHIFT_TUNE) — 나머지 소품 27종·여자 좌표 불변 ④ petBreedGuess 분기 추가(달마시안·토끼·햄스터·래그돌·스코티시폴드·뱅갈·진한 치즈태비·베들링턴·이탈리안그레이하운드) 및 비숑 우선 조건 보완(곱슬 결이면 크림빛이어도 비숑) ⑤ SD_PET_IMAGE_LABELS 확장(달마시안→dalmatian, boston bull→boston, miniature pinscher→minipin, papillon→papillon, shetland→sheltie, italian greyhound→italiangrey, rabbit/hare/angora→bunny, hamster/guinea pig→hamster, fox·hedgehog·cockatiel·ragdoll·scottish fold 등). manifest v37 · phase 36.",
     "35차: 파츠 PNG 교체 41장(경로·장수 442장 그대로), 신규 0장. ① 남자 highfade 앞/뒤 재제작(윗머리 볼륨 하이 페이드, twistperm·curltop과 실루엣 분리) ② 여자 lowtwinbun·longfullbang·eggperm 정수리 빗살 띠 제거(6장) ③ 남자 gentleman·comet·curltop 관자놀이 직각 노치·살색 테 정리(5장) ④ 입 chew·puff·whistle·laugh 여/남 8장 재작성 — 불투명 픽셀이 54~1,110px뿐이라 육안으로 거의 읽히지 않던 입을 24×16~36×24 크기로 다시 그려 윤곽·입안 대비 복구 ⑤ 눈 smile-m·calm-m·sharp-m·wink·wink-m·big 6장의 사각 판·붉은 얼룩 알파 제거 ⑥ 남자 베이스 guest-base-m-* 14장 이마 사각 톤차·눈밑 주황 그늘 제거(얼굴 영역만, y>=290 옷감 변경 0px·알파 변화 0px) ⑦ index.html: SD_PNG_VER '?v=20261212p36' + 남자 소품 28종 동적 좌표 보정(SD_ACC_MALE_HAT·sdPartTopRow·sdAccMaleShiftY, 여자 좌표 불변) ⑧ SPRITE_VER '?v=20261212_outfits27'(남자 베이스 14장 캐시 무효화). manifest v36 · phase 35.",
     "34차: 파츠 PNG 추가·교체 0장(442장 유지). 코드 수정만 — ① 모바일 ◀▶ 1탭에 2칸 넘어가던 터치 버그(pointerup 뒤 click 중복) 수정 ② halfribbon 라벨 '반묶음 웨이브'→'리본 반묶음 웨이브'(16차 halfwave와 중복 해소) ③ PNG 없는 코 슬롯(SD_PART_NOSES 5종, 픽셀 동일) 숨김 ④ 눈 색 착색을 18종 중 1종(큰 눈)만 되던 것에서 홍채가 있는 14~15종으로 확대(양쪽 눈 대칭 보정) ⑤ 사진 인식: 반려동물 털색을 가슴 중심 원의 밝은 쪽 털로 표본(마룻바닥·벽 오염 제거), 검정/은빛 고양이 기준 재조정, 투명 렌즈 안경의 선글라스 오인 수정, 흑발이 애쉬그레이로 튀던 팔레트 보정, 턱 비율로 남성 판정 보정.",
     "31차: 앞머리 파츠 21장의 이마 틈새에 27차가 덧칠한 살색 패치·검은 테두리를 c3f8d9f 상태로 원상 복구했습니다(이마 얼룩 제거, 파츠 378장 수 유지). 액세서리 신규 추가 0종.",

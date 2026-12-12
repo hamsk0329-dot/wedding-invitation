@@ -8,7 +8,9 @@ https://hamsk0329-dot.github.io/wedding-invitation/
 
 ## 2026.12 업데이트
 
-> **최신(35차) 기준**: `1a1c43c`(34차 — 모바일 터치·사진 인식·코 슬롯·`halfribbon` 수정) 위에 **35차 델타**를 얹었습니다 — 아래 0-16) 참고.
+> **최신(36차) 기준**: `7333d4f`(35차 배포본) 위에 **36차 델타**를 얹었습니다 — 아래 0-17) 참고.
+> 파츠 **442장**(변경 0장) · manifest **v37** · `SD_PNG_VER = "?v=20261212p36"`(그대로) · 동물 PNG 24종 재제작 + `PET_IMG_VER = "?v=20261212p37"`.
+> **35차(참고)**: `1a1c43c`(34차 — 모바일 터치·사진 인식·코 슬롯·`halfribbon` 수정) 위에 **35차 델타**를 얹었습니다 — 아래 0-16) 참고.
 > 파츠 **442장**(변경 41장) · manifest **v36** · `SD_PNG_VER = "?v=20261212p36"`. `SPRITE_VER`·하객룩·34차 사진 인식 개선분은 **그대로** 두었습니다.
 > **22차(참고)**: `e8bb63e`(21차 통합본 — 파츠 342장) 위에 22차 델타 — 아래 0-15) 참고.
 > 파츠 **360장** · manifest **v22** · `SD_PNG_VER = "?v=20261211p22"`. `SPRITE_VER`(`?v=20261211_outfits17`)·하객룩 11종·생성창 UI·`SD_TINT_GUARD`·`SD_PART_FACES = []` 는 **그대로** 두었습니다.
@@ -19,6 +21,35 @@ https://hamsk0329-dot.github.io/wedding-invitation/
 > **18차(참고)**: `c31ca98` 위에 16·17·18차 파츠를 얹은 통합본 — 아래 0-11) 참고.
 > **16차(참고)**: 15차 완료본 위에 신규 하객룩 8종 + 생성창 UI 고도화(선경 님 측) — 아래 0-10) 참고.
 > 16차에서 `SPRITE_VER` 를 `?v=20261211_outfits16` 으로 올려 몸통 PNG 캐시를 갱신했고(이후 `c31ca98` 에서 `_outfits17`), 파츠(`parts/`)·`SD_PART_HAIRS`·`parts/manifest.json` 은 18차에서 16·17·18차 파츠로 채웠습니다.
+
+### 0-17) 💌 36차 (신규 동물 24종 원화풍 통일 · 크기 비율 · 사진 인식 분기 · 머리 위 선글라스 좌표)
+
+> 이 델타는 **`7333d4f`(35차 배포본) 위에 36차 변경분만** 얹습니다. 파츠 PNG(`parts/`)는 **1장도 건드리지 않았고**(442장·경로 그대로), 바뀐 것은 동물 스프라이트 `pets/pet-*.png` **24장**과 `index.html`(동물 캐시 버전·`headsunglass` 좌표·`petBreedGuess`·AI 라벨 표)입니다. `parts/manifest.json` 은 **v37 / phase 36** 으로 올렸습니다.
+
+#### ① 동물 24종 원화풍 재제작 (`pets/`)
+
+- 대상: **31차 신규 12종**(`maltipoo`·`spitz`·`cavalier`·`papillon`·`dalmatian`·`jackrussell`·`cat-ragdoll`·`cat-scottish`·`cat-cheese`·`cat-bengal`·`bunny`·`hamster`) + **33차 신규 12종**(`sheltie`·`minipin`·`italiangrey`·`bedlington`·`boston`·`cat-norwegian`·`cat-angora`·`cat-abyssinian`·`fox`·`otter`·`hedgehog`·`parrot`).
+- 문제: 신규 동물들은 검은 테두리·에어브러시 그라데이션·큰 반짝이 눈의 다른 화풍이라 기존 원화 동물(비숑·시바·푸들·말티즈·고양이 등)과 나란히 두면 이질감이 났고, 같은 202px 프레임 안에서 머리 폭이 190~205px까지 커지거나(카발리에·빠삐용·말티푸) 90px까지 작아지는(왕관앵무) **크기 비율** 차이도 있었습니다.
+- 방법: 기존 원화 동물을 **화풍 베이스**로 `images --edit` 재생성(같은 자세·같은 선 굵기·같은 눈 크기를 유지하고 동물만 바꾸는 방식) → 배경 플러드필 제거 → 내용 높이 **202px** 정규화(아래 정렬). 결과 이미지 폭 **92~188px**로 기존 원화 동물 폭 범위(116~217px) 안에 들어왔습니다.
+- `index.html` 에 `PET_IMG_VER = "?v=20261212p37"` 를 새로 두어 **동물 PNG 에만** 캐시 버스팅을 걸었습니다(변형 스프라이트·견종 스프라이트·미리보기 3곳). 파츠 PNG 는 그대로라 `SD_PNG_VER`(`?v=20261212p36`)은 올리지 않았습니다(442장 재다운로드 방지).
+
+#### ② 남자 `headsunglass` 좌표 미세 보정
+
+- 35차에서 남자 소품 28종을 내리면서 `curltop`/`highfade` 등에서 **머리 위 선글라스만** 눈썹 위까지 내려왔습니다.
+- `SD_ACC_SHIFT_TUNE = { headsunglass: { k: 0.40, max: 2.5 } }` 를 추가해 이 소품만 이동량을 **0.72배·4.2px → 0.40배·2.5px** 로 줄였습니다(이마 위 머리 앞쪽 라인에 걸치도록). 나머지 27종 소품과 여자 좌표는 35차 그대로입니다.
+
+#### ③ 사진 인식 (`petBreedGuess` · `SD_PET_IMAGE_LABELS`)
+
+- **분기 추가**: 달마시안(흰 털 + 검은 점박이, 흰 비율 0.38 이상·검 0.10~0.33), 토끼(머리보다 길게 솟은 두 귀 + 밝은 털), 햄스터(귀가 거의 안 보이는 동글동글한 몸 + 진한 골든 털), 래그돌(크림 장모 + 진한 포인트), 스코티시폴드(접힌 귀 + 둥근 회색 태비 얼굴), 뱅갈(골든 바탕 + 로제트 점), 진한 치즈태비, 베들링턴(푸른빛 회색 곱슬), 이탈리안 그레이하운드(가느다란 회색 몸).
+- **`d6` 비숑 우선 조건 보완**: 흰/크림 블록에서 `sat >= 0.13` 이면 무조건 진돗개로 가던 순서를 고쳐, **곱슬한 결(이웃 밝기 차 `edge >= 9`)이면 크림빛이어도 비숑**을 먼저 고르게 했습니다.
+- **AI 라벨 표 확장**: `dalmatian`→`dalmatian`(예전 `bordercollie`), `boston bull`→`boston`, `miniature pinscher`→`minipin`, `papillon`→`papillon`, `shetland sheepdog`→`sheltie`, `italian greyhound`→`italiangrey`, `bedlington terrier`·`blenheim spaniel`·`jack russell`·`maltipoo`·`japanese spitz`·`wood rabbit`/`hare`/`angora`→`bunny`·`hamster`/`guinea pig`·`hedgehog`·`echidna`·`red fox`/`kit fox`/`arctic fox`·`cockatoo`/`lorikeet`/`macaw`·`ragdoll`·`scottish fold`·`bengal cat`·`norwegian forest`·`abyssinian`·`angora cat` 추가.
+- 기존 34차 판정(남녀 성별·반려동물 모색 12/12·품종 11/12)이 깨지지 않도록 새 분기는 **확실한 특징일 때만** 먼저 잡고, 나머지 순서는 그대로 두었습니다.
+
+#### ④ 검증 (Playwright 390×844 · 로컬 `7333d4f`+36차)
+
+- 동물 68장 + 파츠 442장 HTTP 200 · 4xx/5xx 0 · 콘솔·페이지 에러 0.
+- 실제 앱 칩 목록·미리보기·맵에서 동물 24종 렌더 확인, 남자 `curltop`/`highfade` × `headsunglass` 전후 컷 비교.
+- `petBreedGuess` 단위 테스트(신규 9분기 + 기존 대표 12종 회귀) 통과.
 
 ### 0-16) 💌 35차 (highfade 재제작 · 정수리 빗살 띠 · 관자놀이 노치 · 입 대비 · 눈 판 · 남자 베이스 톤 · 남자 소품 좌표)
 

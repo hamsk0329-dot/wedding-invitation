@@ -11038,6 +11038,7 @@
        ============================================================ */
     const SD_ACC_MALE_HAT = new Set(["cap", "beanie", "beret", "bucket", "newsboy",
       "checkberet", "partyhat"]);
+    const SD_ACC_SHIFT_TUNE = { headsunglass: { k: 0.40, max: 2.5 } };  // 36차 미세 보정
     const SD_ACC_TOP_CACHE = new Map();          // path → 머리카락이 처음 나타나는 행(px)
     function sdPartTopRow(path, img) {
       if (!img || !path) return -1;
@@ -11073,7 +11074,9 @@
       const REF = 11.5;                            // 여자 헤어 기준 정수리 높이
       const id = String(accId || "").replace(/-m$/, "");
       const hat = SD_ACC_MALE_HAT.has(id);
-      const prof = hat ? { k: 0.30, max: 2.2 } : { k: 0.72, max: 4.2 };
+      /* 36차: 머리 위 선글라스는 0.72배로 내리면 눈썹 위까지 내려온다 → 0.40배·최대 2.5px 로만 살짝 올린다.
+         (나머지 27종 소품과 여자 좌표는 35차 그대로) */
+      const prof = SD_ACC_SHIFT_TUNE[id] || (hat ? { k: 0.30, max: 2.2 } : { k: 0.72, max: 4.2 });
       const dyNative = Math.max(0, Math.min(prof.max, (topNative - REF) * prof.k));
       return dyNative * k;
     }
@@ -11583,11 +11586,14 @@
        사진에서 읽은 털색을 가장 가까운 스프라이트에 매칭해 그린다. */
     const PET_VARIANTS = { white: 1, brown: 1, black: 1, bicolor: 1, golden: 1, cat: 1,
       "cat-white": 1, "cat-black": 1, "cat-calico": 1, "cat-tabby": 1, "cat-mackerel": 1, "cat-russian": 1 };
+    /* 36차: 동물 PNG를 다시 그렸으므로 반려동물 이미지에만 캐시 버스팅 쿼리를 붙인다.
+       (파츠 PNG 는 그대로라 SD_PNG_VER 은 건드리지 않는다 — 불필요한 442장 재다운로드 방지) */
+    const PET_IMG_VER = "?v=20261212p37";
     const PET_IMGS = {};
     Object.keys(PET_VARIANTS).forEach(k => {
       const im = new Image();
       im.onload = () => { im._loaded = true; try { renderAvatarPreview(); } catch (_) {} };
-      im.src = "pets/pet-" + k + ".png";
+      im.src = "pets/pet-" + k + ".png" + PET_IMG_VER;
       PET_IMGS[k] = im;
     });
 
@@ -11870,7 +11876,7 @@
         if (PET_BREED_IMGS[b.id]) return;
         const im = new Image();
         im.onload = () => { im._loaded = true; try { renderAvatarPreview(); } catch (_) {} };
-        im.src = b.src;
+        im.src = b.src + PET_IMG_VER;
         PET_BREED_IMGS[b.id] = im;
       });
     }
@@ -11971,7 +11977,7 @@
       "french bulldog": ["dog", "frenchie"], "yorkshire terrier": ["dog", "yorkie"],
       "border collie": ["dog", "bordercollie"], "collie": ["dog", "bordercollie"],
       "shiba inu": ["dog", "shiba"], "akita": ["dog", "shiba"],
-      "pug": ["dog", "pug"], "boston bull": ["dog", "frenchie"], "boxer": ["dog", "frenchie"],
+      "pug": ["dog", "pug"], "boston bull": ["dog", "boston"], "boxer": ["dog", "frenchie"],
       "bulldog": ["dog", "frenchie"], "staffordshire bullterrier": ["dog", "frenchie"],
       "miniature schnauzer": ["dog", "schnauzer"], "giant schnauzer": ["dog", "schnauzer"],
       "english cocker spaniel": ["dog", "cocker"], "cocker spaniel": ["dog", "cocker"],
@@ -11984,10 +11990,10 @@
       "pinscher": ["dog", ""], "mastiff": ["dog", ""], "saluki": ["dog", ""], "setter": ["dog", ""],
       "pointer": ["dog", ""], "husky": ["dog", "husky"],
       /* 25차: ImageNet에 있는데 표에 없어 '종류만' 남던 견종들 (한국에서 흔한 순) */
-      "shih-tzu": ["dog", ""], "lhasa": ["dog", ""], "pekinese": ["dog", ""], "papillon": ["dog", "chihuahua"],
-      "toy terrier": ["dog", "chihuahua"], "italian greyhound": ["dog", "chihuahua"], "miniature pinscher": ["dog", "chihuahua"],
+      "shih-tzu": ["dog", ""], "lhasa": ["dog", ""], "pekinese": ["dog", ""], "papillon": ["dog", "papillon"],
+      "toy terrier": ["dog", "chihuahua"], "italian greyhound": ["dog", "italiangrey"], "miniature pinscher": ["dog", "minipin"],
       "west highland white terrier": ["dog", "bichon"], "old english sheepdog": ["dog", "bichon"],
-      "shetland sheepdog": ["dog", "bordercollie"], "dalmatian": ["dog", "bordercollie"],
+      "shetland sheepdog": ["dog", "sheltie"], "dalmatian": ["dog", "dalmatian"],
       "cairn": ["dog", "yorkie"], "norfolk terrier": ["dog", "yorkie"], "norwich terrier": ["dog", "yorkie"],
       "silky terrier": ["dog", "yorkie"], "australian terrier": ["dog", "yorkie"],
       "scotch terrier": ["dog", "schnauzer"], "tibetan terrier": ["dog", "schnauzer"], "affenpinscher": ["dog", "schnauzer"],
@@ -11998,7 +12004,21 @@
       "brittany spaniel": ["dog", "cocker"], "sussex spaniel": ["dog", "cocker"], "clumber": ["dog", "cocker"], "irish water spaniel": ["dog", "cocker"],
       "chow": ["dog", ""], "keeshond": ["dog", "pomeranian"], "basenji": ["dog", "shiba"], "dingo": ["dog", "jindo"],
       "saluki": ["dog", ""], "afghan hound": ["dog", ""], "borzoi": ["dog", ""], "whippet": ["dog", ""],
-      "komondor": ["dog", ""], "briard": ["dog", ""], "bouvier": ["dog", ""], "mexican hairless": ["dog", ""]
+      "komondor": ["dog", ""], "briard": ["dog", ""], "bouvier": ["dog", ""], "mexican hairless": ["dog", ""],
+      /* 36차: 새로 추가한 동물들이 AI 라벨에서 바로 잡히도록 (ImageNet 라벨 → 견종/묘종/소동물) */
+      "bedlington terrier": ["dog", "bedlington"], "blenheim spaniel": ["dog", "cavalier"],
+      "jack russell": ["dog", "jackrussell"], "patterdale": ["dog", "jackrussell"],
+      "maltipoo": ["dog", "maltipoo"], "cavapoo": ["dog", "maltipoo"], "cockapoo": ["dog", "maltipoo"],
+      "japanese spitz": ["dog", "spitz"], "spitz": ["dog", "spitz"],
+      "wood rabbit": ["dog", "bunny"], "hare": ["dog", "bunny"], "angora": ["dog", "bunny"],
+      "hamster": ["dog", "hamster"], "guinea pig": ["dog", "hamster"],
+      "hedgehog": ["dog", "hedgehog"], "echidna": ["dog", "hedgehog"],
+      "red fox": ["dog", "fox"], "kit fox": ["dog", "fox"], "arctic fox": ["dog", "fox"], "grey fox": ["dog", "fox"],
+      "sulphur-crested cockatoo": ["dog", "parrot"], "lorikeet": ["dog", "parrot"], "macaw": ["dog", "parrot"],
+      "angora cat": ["cat", "cat-angora"], "turkish angora": ["cat", "cat-angora"],
+      "ragdoll": ["cat", "cat-ragdoll"], "scottish fold": ["cat", "cat-scottish"],
+      "bengal cat": ["cat", "cat-bengal"], "norwegian forest": ["cat", "cat-norwegian"],
+      "abyssinian": ["cat", "cat-abyssinian"]
     };
     let sdPetVisionPromise = null;
     function sdLoadScriptOnce(src) {
@@ -12313,6 +12333,11 @@
         const edge = ff.edge != null ? ff.edge : 6;
         // 25차: 순서를 '무늬 → 흰/검 → 회색 → 태비'로. 삼색을 턱시도·고등어로 먼저 먹던 문제 수정.
         if (ff.pattern === "calico") return out("cat-calico", "흰·검정·주황이 섞인 삼색 털");
+        /* 36차: 래그돌 — 크림 장모 + 얼굴·귀·포리 진한 포인트(투톤).
+           흰고양이(lum>205)보다 먼저 본다: 래그돌은 바탕이 크림빛이라 흰고양이 분기에 먹힌다. */
+        const rsp = (ff.shape && typeof ff.shape === "object") ? ff.shape : {};
+        if (ff.pattern === "bicolor" && secondRatio >= 0.16 && sat >= 0.10 && sat <= 0.30
+          && lum >= 175 && lum <= 235 && (rsp.headShare || 0) >= 0.66) return out("cat-ragdoll", "크림 장모 + 진한 포인트");
         if (lum > 205 && sat < 0.13) return out("cat-white", "새하얀 털");
         // 34차: 검정 기준을 lum 50 으로 내렸다 — 회색 고양이(c2 러시안블루, lum 84)가 '까만 털'로 먹혔다
         if (lum < 50 && sat < 0.30) return out("cat-black", "까만 털");
@@ -12321,9 +12346,20 @@
         if (ff.pattern === "bicolor" && sat > 0.18 && secondRatio > 0.18 && white > 0.14) return out("cat-calico", "여러 색이 얼룩진 삼색 털");
         // 은빛·청회색 단모 (러시안블루): 채도가 아주 낮고 무늬가 고르다
         // 34차: 대비(contrast)는 눈·바닥까지 세어 회색 고양이에서 늘 크다 → 무늬가 고른(solid) 털이면 은빛으로 본다
+        /* 36차: 스코티시폴드 — 귀가 접혀 솟지 않고(twoEars false·earRise 낮음) 머리가 둥글게 넓은 회색 태비 */
+        const csp = (ff.shape && typeof ff.shape === "object") ? ff.shape : {};
+        if (!csp.twoEars && (csp.earRise != null ? csp.earRise : 1) < 0.12 && (csp.headShare || 0) >= 0.70
+          && ff.pattern !== "solid" && sat < 0.25 && lum >= 70 && lum <= 205 && edge >= 7)
+          return out("cat-scottish", "접힌 귀 · 둥근 회색 태비 얼굴");
         if (sat < 0.14 && lum >= 60 && lum <= 205 && (contrast < 100 || ff.pattern === "solid")) return out("cat-russian", "은빛 청회색 고른 털");
         // 주황·치즈 계열 (치즈태비)
-        if (warm && sat >= 0.26 && lum >= 105) return out("cat-tabby", "치즈빛 바탕에 진한 줄무늬");
+        /* 36차: 뱅갈 — 골든 바탕 + 로제트 점무늬(대비 큰 반점) */
+        if (ff.pattern === "bicolor" && warm && sat >= 0.32 && lum >= 110 && lum <= 195 && edge >= 8)
+          return out("cat-bengal", "골든 바탕 + 로제트 점무늬");
+        if (warm && sat >= 0.26 && lum >= 105) {
+          if (sat >= 0.45 && lum < 160) return out("cat-cheese", "진한 치즈빛 바탕에 짙은 줄무늬");
+          return out("cat-tabby", "치즈빛 바탕에 진한 줄무늬");
+        }
         // 회색·갈색 줄무니 (고등어태비)
         if (sat < 0.34 || contrast > 90 || edge >= 10) return out("cat-mackerel", "회갈색 바탕에 고른 줄무늬");
         return out("cat", "크림빛 고양이 털");
@@ -12337,6 +12373,27 @@
       const sharpEar = sp.sharp != null ? sp.sharp : 0;
       const headShare = sp.headShare != null ? sp.headShare : 0.6;
       const pointy = sharpEar >= 5.0;     // 뾰족하게 솟은 귀 (스피츠·시바 계열)
+      /* ---------- 36차: 신규 동물 분기 ----------
+         기존 견종 판정을 깨지 않도록 '확실한 특징'일 때만 먼저 잡는다. */
+      const dipPx = sp.dip != null ? sp.dip : 0;
+      const headH = sp.headH || 1;
+      const earRiseV = sp.earRise != null ? sp.earRise : 0;
+      const bodyAspectV = sp.bodyAspect || 0;
+      const edgeD = ff.edge != null ? ff.edge : 6;      // 강아지 분기용 털 결(줄·곰슬) 세기
+      // 토끼: 머리보다 훨씬 길게 솟은 두 귀 + 밝은 털
+      if (!!sp.twoEars && earRiseV >= 0.30 && dipPx >= headH * 0.16 && lum > 150 && sat < 0.30)
+        return out("bunny", "머리보다 길게 솟은 두 귀 · 밝은 털");
+      // 햄스터: 귀가 거의 안 보이고 머리가 몸통만큼 넓은 동글동글한 몸 + 진한 골든 털
+      if (!sp.twoEars && earRiseV < 0.08 && bodyAspectV >= 1.0 && (sp.headShare || 0) >= 0.80
+        && warm && sat >= 0.45 && lum >= 130 && lum <= 205) return out("hamster", "동글동글한 몸 · 골든 털");
+      // 달마시안: 흰 털 + 군데군데 검은 반점 (보더콜리보다 흰 비율이 훨씬 높다)
+      if (white >= 0.38 && dark >= 0.10 && dark <= 0.33 && contrast >= 130 && sat < 0.20 && lum >= 150)
+        return out("dalmatian", "흰 털에 검은 점박이");
+      // 베들링턴: 푸른빛 회색 + 곱슬한 결(이웃 밝기 차가 큰) 털
+      if (cool && sat < 0.20 && lum >= 110 && lum < 175 && edgeD >= 9) return out("bedlington", "푸른빛 회색 곱슬 털");
+      // 이탈리안 그레이하운드: 가느다란 옆으로 긴 회색 몸 + 큰 귀
+      if (cool && sat < 0.16 && lum >= 95 && lum < 175 && bodyAspectV >= 1.30 && !!sp.twoEars)
+        return out("italiangrey", "가느다란 회색 몸 · 큰 귀");
       // 청회색 계열: 요크셔테리어(실버블루) / 시바·진돗개의 회색빛
       if (cool && sat < 0.22 && lum < 150) return out("yorkie", "실버블루빛 실키한 털");
       // 검정 + 흰 반점 = 보더콜리
@@ -12352,9 +12409,13 @@
       if (cool && white > 0.14 && contrast > 118) return out("husky", "회색&화이트 마스크 털");
       // 흰 계열 (몰티즈 · 비숑 · 사모예드 · 진돗개)
       if (lum > 196 && sat < 0.22) {
+        /* 36차: 비숑 우선 조건 — 흰·크림 털에 곱슬한 결(이웃 밝기 차 edge 큼)이면
+           크림빛이어서 진돗개로 빠지지 않게 비숑으로 본다. (d6 비숑 묻힘 수정) */
+        const curlyCoat = edgeD >= 9;
+        if (curlyCoat && white >= 0.30 && !pointy) return out("bichon", "곱슬곱슬한 흰·크림 털");
         if (sat >= 0.13) return out("jindo", "살짝 크림빛 도는 흰 털");
         if (pointy && white > 0.35) return out("samoyed", "눈처럼 하얀 복실복실한 털");
-        if (contrast > 185) return out("bichon", "곱슬곱슬한 하얀 털");
+        if (curlyCoat) return out("bichon", "곱슬곱슬한 하얀 털");
         return out("maltese", "하얀 장모 털");
       }
       // 밝은 크림 · 파프라이 (프렌치불독은 얼굴에 검은 마스크가 있다)
@@ -13002,7 +13063,7 @@
       const pickedBreed = PET_BREEDS.find(b => b.id === curBreed);
       if (pvWrap && pvImg && pvDesc) {
         if (pickedBreed) {
-          paintPetPreviewExpression(pvImg, pickedBreed.src, pickedBreed.id, draftAvatar.petExpr, draftAvatar.petTone);
+          paintPetPreviewExpression(pvImg, pickedBreed.src + PET_IMG_VER, pickedBreed.id, draftAvatar.petExpr, draftAvatar.petTone);
           pvImg.style.display = "block";
           pvDesc.innerHTML = "<b>" + escapeHtml(pickedBreed.label) + "</b> <span style='color:#6b7f6d;'>· " + escapeHtml(petSizeLabelOf(pickedBreed)) + "</span><br />" + escapeHtml(pickedBreed.note);
           pvWrap.style.display = "flex";
