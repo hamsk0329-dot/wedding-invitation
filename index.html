@@ -2582,7 +2582,7 @@
       { id: "m-moden", label: "🖤 모던 차콜 셋업", src: "guest-m-moden.png" }
     ];
     // Cache-buster for the guest sprite PNGs (GitHub Pages caches PNGs for 10 min)
-    const SPRITE_VER = "?v=20261212_outfits26";
+    const SPRITE_VER = "?v=20261212_outfits27";
     const GUEST_SPRITES = {};
     [...FEMALE_OUTFITS, ...MALE_OUTFITS].forEach(o => {
       const im = new Image();
@@ -10250,7 +10250,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261212p35";
+    const SD_PNG_VER = "?v=20261212p36";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -11026,6 +11026,58 @@
       return base;
     }
 
+    /* ============================================================
+       35차: 소품(액세서리) 남자 좌표 보정
+       ------------------------------------------------------------
+       parts/acc-*.png 28종은 여자 머리 기준(fit:"f") 좌표로 그려져 있어,
+       남자 캐릭터(숏컷)에 얹으면 고양이귀·리본·파티햇·머리 위 선글라스가
+       머리 위로 뜨고 귀마개가 뺨에 붙는다.
+       → 남자일 때, 지금 쓴 '앞머리' PNG의 실제 정수리 높이를 재서
+         여자 기준 높이(84x150 기준 11.5px)와의 차이만큼 소품을 아래로 내린다.
+         모자류는 챙이 눈을 덮지 않도록 이동 폭을 작게 잡는다.
+       ============================================================ */
+    const SD_ACC_MALE_HAT = new Set(["cap", "beanie", "beret", "bucket", "newsboy",
+      "checkberet", "partyhat"]);
+    const SD_ACC_TOP_CACHE = new Map();          // path → 머리카락이 처음 나타나는 행(px)
+    function sdPartTopRow(path, img) {
+      if (!img || !path) return -1;
+      if (SD_ACC_TOP_CACHE.has(path)) return SD_ACC_TOP_CACHE.get(path);
+      let top = -1;
+      try {
+        const w = img.naturalWidth || img.width || 0;
+        const h = img.naturalHeight || img.height || 0;
+        if (!w || !h) return -1;
+        const probeH = Math.max(1, Math.min(h, Math.round(h * 0.6)));
+        const c = document.createElement("canvas");
+        c.width = w; c.height = probeH;
+        const g2 = c.getContext("2d", { willReadFrequently: true });
+        g2.drawImage(img, 0, 0);
+        const data = g2.getImageData(0, 0, w, probeH).data;
+        for (let y = 0; y < probeH && top < 0; y++) {
+          const row = y * w * 4;
+          for (let x = 0; x < w; x++) {
+            if (data[row + x * 4 + 3] > 40) { top = y; break; }
+          }
+        }
+      } catch (_) { top = -1; }
+      SD_ACC_TOP_CACHE.set(path, top);
+      return top;
+    }
+    // 남자 소품 이동량(캔버스 px). k = 캔버스 배율(336x600 → 4)
+    function sdAccMaleShiftY(gender, accId, hairRec, hairFrontP, k) {
+      if (gender !== "male" || !hairRec || !hairFrontP) return 0;
+      const topPx = sdPartTopRow(hairRec.path, hairFrontP);
+      if (topPx < 0) return 0;
+      const imgW = hairFrontP.naturalWidth || hairFrontP.width || 84;
+      const topNative = topPx * (84 / imgW);       // 84x150 단위
+      const REF = 11.5;                            // 여자 헤어 기준 정수리 높이
+      const id = String(accId || "").replace(/-m$/, "");
+      const hat = SD_ACC_MALE_HAT.has(id);
+      const prof = hat ? { k: 0.30, max: 2.2 } : { k: 0.72, max: 4.2 };
+      const dyNative = Math.max(0, Math.min(prof.max, (topNative - REF) * prof.k));
+      return dyNative * k;
+    }
+
     /* ---------- 레이어 합성 ---------- */
     const SD_PNG_COMPOSITE_CACHE = new Map();
     function sdPngComposite(cfg) {
@@ -11107,7 +11159,14 @@
       // ⑦ 안경 ⑧ 앞머리 ⑨ 액세서리
       if (glassesP) put(glassesP);
       if (hairFrontP) put(tinted(hairFrontP, rec("hairFront")));
-      if (accP) put(accP);
+      if (accP) {
+        // 남자 전용(fit:"m") 소품은 이미 남자 좌표이므로 건드리지 않는다
+        const accRec = rec("acc", parts.accessory);
+        const accDy = (accRec && accRec.fit === "m") ? 0
+          : sdAccMaleShiftY(gender, parts.accessory, rec("hairFront"), hairFrontP, k);
+        if (accDy > 0.01) { g.save(); g.translate(0, accDy); put(accP); g.restore(); }
+        else put(accP);
+      }
 
       cv._pngComposed = true;
       cv._baseBody = true;   // 머리색 틴트를 다시 하지 않게 (이미 위에서 처리)
