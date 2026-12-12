@@ -1,6 +1,6 @@
 {
  "name": "wedding-invitation AI illustrated parts (phase 33 · 336x600 4x)",
- "version": 34,
+ "version": 35,
  "updated": "2026-12-12",
  "canvas": {
   "width": 336,
@@ -37,6 +37,7 @@
   "scale": 4
  },
  "notes": [
+  "34차: 파츠 PNG 추가·교체 0장(442장 유지). 코드 수정만 — ① 모바일 ◀▶ 1탭에 2칸 넘어가던 터치 버그(pointerup 뒤 click 중복) 수정 ② halfribbon 라벨 '반묶음 웨이브'→'리본 반묶음 웨이브'(16차 halfwave와 중복 해소) ③ PNG 없는 코 슬롯(SD_PART_NOSES 5종, 픽셀 동일) 숨김 ④ 눈 색 착색을 18종 중 1종(큰 눈)만 되던 것에서 홍채가 있는 14~15종으로 확대(양쪽 눈 대칭 보정) ⑤ 사진 인식: 반려동물 털색을 가슴 중심 원의 밝은 쪽 털로 표본(마룻바닥·벽 오염 제거), 검정/은빛 고양이 기준 재조정, 투명 렌즈 안경의 선글라스 오인 수정, 흑발이 애쉬그레이로 튀던 팔레트 보정, 턱 비율로 남성 판정 보정.",
   "31차: 앞머리 파츠 21장의 이마 틈새에 27차가 덧칠한 살색 패치·검은 테두리를 c3f8d9f 상태로 원상 복구했습니다(이마 얼룩 제거, 파츠 378장 수 유지). 액세서리 신규 추가 0종.",
   "31차: 반려동물 12종 스프라이트 추가(pets/pet-maltipoo·spitz·cavalier·papillon·dalmatian·jackrussell·cat-ragdoll·cat-scottish·cat-cheese·cat-bengal·bunny·hamster) — PET_BREEDS 52종. 토끼·햄스터는 크기 라벨 '소동물'.",
   "31차: SD_PNG_VER '?v=20261212p32' · manifest v32.",

@@ -5376,6 +5376,12 @@
         return best;
       };
       const topL = bestRow(topWin, eyeL.x), topR = bestRow(topWin, eyeR.x);
+      /* 34차: 캣아이(고양이 테)는 '바깥쪽 모서리'가 안쪽보다 올라간다 —
+         위테가 그냥 높은 뿔테(투명 렌즈)까지 캣아이로 보내던 문제를 막는다. */
+      const outTopL = bestRow(topWin, eyeL.x - eyeHW * 0.55), inTopL = bestRow(topWin, eyeL.x + eyeHW * 0.30);
+      const outTopR = bestRow(topWin, eyeR.x + eyeHW * 0.55), inTopR = bestRow(topWin, eyeR.x - eyeHW * 0.30);
+      const catEyeShape = outTopL != null && inTopL != null && outTopR != null && inTopR != null &&
+        (inTopL - outTopL) >= 2 && (inTopR - outTopR) >= 2;
       const botL = bestRow(botWin, eyeL.x), botR = bestRow(botWin, eyeR.x);
       /* 콧대: 두 눈 '안쪽 모서리 사이'(콧대 폭)만 본다. 눈썹은 콧대 한가운데를 지나지 않으므로
          여기에 가로선이 있으면 안경의 콧대 연결부다. */
@@ -5421,6 +5427,22 @@
         return n ? hit / n : 0;
       };
       const lensDark = Math.max(lensBoxDark(eyeL.x, topL, botL), lensBoxDark(eyeR.x, topR, botR));
+      /* 34차: 렌즈 '밝기'도 잰다 — 투명 렌즈는 얼굴과 비슷하게 밝고, 선글라스는 확실히 어둡다.
+         (눈꺼풀 그늘만 보고 lensDark 만으로 판단해 투명 안경(m2)이 선글라스가 됐다) */
+      const lensMed = (() => {
+        const vals = [];
+        [[eyeL.x, topL], [eyeR.x, topR]].forEach(([cx, top]) => {
+          if (top == null) return;
+          const y0 = top + 1, y1 = Math.max(y0 + 1, Math.round(eyeY - fhPx * 0.020));
+          for (let y = y0; y <= y1; y++) {
+            for (let x = Math.round(cx - eyeHW * 0.85); x <= cx + eyeHW * 0.85; x++) vals.push(lumAt(x, y));
+          }
+        });
+        if (vals.length < 20) return null;
+        vals.sort((a, b2) => a - b2);
+        return vals[Math.floor(vals.length * 0.5)];
+      })();
+      const lensClear = lensMed != null && lensMed >= med * 0.62;   // 얼굴만큼 밝은 렌즈 = 투명 렌즈
       /* 아래테가 눈 밑 그림자와 붙어 '어두운 줄'로는 안 잡히는 안경(두꺼운 검은 테)은
          렌즈 어두운 띠의 '아래 경계'(어둠→밝음 급변)로 찾는다. 두 눈에 같은 높이로 나타나야 한다. */
       const bottomEdge = (cx, top) => {
@@ -5452,15 +5474,16 @@
       let style = "none";
       if (glasses) {
         const lensRoom = topL != null ? Math.min(eyeY - topL, eyeY - (topR != null ? topR : eyeY)) : 0;
-        if (lensDark > 0.55 && lensRoom >= fhPx * 0.045) style = "sun";
-        else if (lensDark > 0.35 && lensRoom >= fhPx * 0.040) style = "tintsug";
-        else if (topL != null && topR != null && topL < eyeY - fhPx * 0.058 && topR < eyeY - fhPx * 0.058) style = "cateye";
+        const lensDim = lensMed != null ? lensMed < med * 0.45 : true;   // 확실히 어두운 렌즈만 색안경
+        if (!lensClear && lensDim && lensDark > 0.55 && lensRoom >= fhPx * 0.045) style = "sun";
+        else if (!lensClear && lensMed != null && lensMed < med * 0.68 && lensDark > 0.35 && lensRoom >= fhPx * 0.040) style = "tintsug";
+        else if (catEyeShape) style = "cateye";
         else if (botL == null && botR == null) style = "rimless";
         else style = "square";
       }
       return { glasses: glasses, style: style, lensDrop: lensDrop, dbg: {
         topL: topL, botL: botYL, topR: topR, botR: botYR, bridge: bridgeRow, bridgeEdge: bridgeEdge, beG: [beL.g, beR.g],
-        templeL: templeL, templeR: templeR, lensDark: +lensDark.toFixed(2), thr: Math.round(thr),
+        templeL: templeL, templeR: templeR, lensDark: +lensDark.toFixed(2), lensMed: lensMed == null ? null : Math.round(lensMed), lensClear: lensClear, med: Math.round(med), thr: Math.round(thr),
         eyeY: Math.round(eyeY), browY: Math.round(browY), eyeHW: Math.round(eyeHW),
         win: [Math.round(topWin[0]), Math.round(topWin[1]), Math.round(botWin[0]), Math.round(botWin[1])],
         crop: [rect.cx, rect.cy, side, G, G / 2 - rect.cx * k, G / 2 - rect.cy * k, k],
@@ -6113,7 +6136,13 @@
       let hairHexRefined = null;
       /* 25차: 정수리와 이어진 머리카락 덩어리에서만 대표색을 낸다 — 옷깃·배경·그림자가 섞이지 않는다 */
       if (hairEnd && hairEnd.hairRgb && hairEnd.hairRgb.n >= 40) {
-        const hg = gain[0] > 1 ? Math.min(1.25, gain[0]) : 1;
+        /* 34차: 검정·무채색 머리는 노출 보정으로 밝히지 않는다 — 어두운 사진의 흑발이 보정으로 회색이 되어
+           '애쉬그레이'로 튀었다(w2). 색기 있는 머리만 피부와 같은 보정을 받는다. */
+        const rawL = sdLuma(hairEnd.hairRgb.r, hairEnd.hairRgb.g, hairEnd.hairRgb.b);
+        const rawMx = Math.max(hairEnd.hairRgb.r, hairEnd.hairRgb.g, hairEnd.hairRgb.b);
+        const rawMn = Math.min(hairEnd.hairRgb.r, hairEnd.hairRgb.g, hairEnd.hairRgb.b);
+        const rawSat = rawMx ? (rawMx - rawMn) / rawMx : 0;
+        const hg = (rawSat < 0.16 && rawL < 110) ? 1 : (gain[0] > 1 ? Math.min(1.25, gain[0]) : 1);
         const hr = Math.min(255, hairEnd.hairRgb.r * hg), hgc = Math.min(255, hairEnd.hairRgb.g * hg), hb = Math.min(255, hairEnd.hairRgb.b * hg);
         hairHexRefined = sdHairPaletteFromRgb(hr, hgc, hb);
         if (_dbgSkin) {
@@ -6230,7 +6259,10 @@
       const flen = feat && feat.faceLen != null ? feat.faceLen : 1.25;
       const eo2 = feat && feat.eyeOpen != null ? feat.eyeOpen : 0.30;
       const lf2 = feat && feat.lipFull != null ? feat.lipFull : 0.10;
-      if (jr >= 0.865) ms += 0.06; else if (jr >= 0.825) ms += 0.02; else if (jr <= 0.79) ms -= 0.07;
+      /* 34차: 턱 비율(jr) 경계를 실측 분포에 맞췄다 — 예전 경계(0.825/0.865)는 남성 사진(0.76~0.80)이
+         닿을 수 없어 모든 남성이 -0.07 을 받았고, 그 탓에 m3·m5가 '여자'로 남았다.
+         여성 0.733~0.753 · 남성 0.759~0.800 분포라 경계를 0.755/0.741 로 내리고 폭을 좁혔다. */
+      if (jr >= 0.755) ms += 0.06; else if (jr >= 0.746) ms += 0.01; else if (jr <= 0.741) ms -= 0.06;
       if (flen >= 1.38) ms += 0.04;
       if (eo2 >= 0.36) ms -= 0.06;
       if (lf2 >= 0.115) ms -= 0.06; else if (lf2 <= 0.082) ms += 0.03;
@@ -6671,10 +6703,34 @@
       const mr = bs.reduce((a, v) => a + v.r, 0) / bs.length;
       const mg = bs.reduce((a, v) => a + v.g, 0) / bs.length;
       const mb = bs.reduce((a, v) => a + v.b, 0) / bs.length;
-      let coatLum = sdLuma(mr, mg, mb);
+      /* 34차: 대표 털색은 '가슴 핵심 원' 안에서 가장 큰 색 덩어리로 잡는다.
+         타원 가장자리로 마룻바닥·벽·그림자가 섞이면 흰 비숑이 초코, 회색 러시안블루가 검정,
+         검은 고양이가 고등어가 됐다. 펫 사진은 아이가 가운데 크게 앉아 있으므로
+         화면 중심(0.5, 0.52) 원이 얼굴·가슴을 담고, 그 안의 최대 색 덩어리가 털색이다.
+         같은 털의 밝은/어두운 띠(중심 거리 110 이내)는 한 덩어리로 합쳐 평균한다. */
+      const coreCol = (() => {
+        const cps = [];
+        for (let y = 0; y < S; y++) {
+          for (let x = 0; x < S; x++) {
+            const ex = (x + 0.5 - S * 0.5) / (S * 0.19), ey = (y + 0.5 - S * 0.47) / (S * 0.22);
+            if (ex * ex + ey * ey > 1) continue;
+            const p = at(x, y);
+            cps.push([p[0], p[1], p[2], sdLuma(p[0], p[1], p[2])]);
+          }
+        }
+        if (cps.length < 120) return null;
+        cps.sort((a, b3) => a[3] - b3[3]);
+        // 50~90퍼센타일의 밝은 쪽 털만 평균한다 — 그늘진 가슴·바닥 그림자에 대표색이 끌려가던 문제
+        const lo = Math.floor(cps.length * 0.50), hi = Math.max(lo + 1, Math.floor(cps.length * 0.90));
+        let r2 = 0, g2 = 0, b2 = 0, n2 = 0;
+        for (let i = lo; i < hi; i++) { const q = cps[i]; r2 += q[0]; g2 += q[1]; b2 += q[2]; n2++; }
+        return { r: r2 / n2, g: g2 / n2, b: b2 / n2, n: n2 };
+      })();
+      const cR = coreCol ? coreCol.r : mr, cG = coreCol ? coreCol.g : mg, cB = coreCol ? coreCol.b : mb;
+      let coatLum = sdLuma(cR, cG, cB);
       let coatHex = coatLum < 95
-        ? sdMixHex(sdToHex(mr, mg, mb), "#d9c6ae", 0.34)   // 검은 반려동물도 형태가 보이게 살짝 밝힘
-        : sdToHex(mr, mg, mb);
+        ? sdMixHex(sdToHex(cR, cG, cB), "#d9c6ae", 0.34)   // 검은 반려동물도 형태가 보이게 살짝 밝힘
+        : sdToHex(cR, cG, cB);
       // 무늬(26차): k-means 덩어리 3개는 단색 털에서도 생긴다(비율 ≈ 1/3씩).
       //   '대표색과 의미 있게 다른 밝기/색' + '충분한 비율'일 때만 투톤으로 본다.
       let second = null, secondRatio = 0, pattern = "solid";
@@ -6697,9 +6753,9 @@
       let sumL = 0;
       let whiteN = 0, darkN = 0, midN = 0;
       lumas.forEach(l => { sumL += l; if (l > 208) whiteN++; else if (l < 92) darkN++; else if (l < 168) midN++; });
-      const mx2 = Math.max(mr, mg, mb), mn2 = Math.min(mr, mg, mb);
+      const mx2 = Math.max(cR, cG, cB), mn2 = Math.min(cR, cG, cB);
       const coatSat = mx2 ? (mx2 - mn2) / mx2 : 0;
-      const coatHue = sdHueOf(mr, mg, mb);
+      const coatHue = sdHueOf(cR, cG, cB);
       const dark = coatLum < 70;
       // 무늬(줄무늬·점) 세기: 이웃 픽셀 밝기 차의 평균. 러시안블루처럼 고른 털은 작고, 태비는 크다.
       const edge = edgeN ? edgeSum / edgeN : 0;
@@ -7423,7 +7479,7 @@
         { id: "sleekbob", label: "슬릭 단발" },
         { id: "leafcut", label: "리프컷" },
         { id: "wispybang", label: "위스피뱅 롱" },
-        { id: "halfribbon", label: "반묶음 웨이브" },
+        { id: "halfribbon", label: "리본 반묶음 웨이브" },
         { id: "messybun", label: "내추럴 로우번" },
         { id: "dutchbraid", label: "더치 양갈래" },
         { id: "fluffycurl", label: "플러피 컬" },
@@ -7572,13 +7628,10 @@
       const g = gender === "male" ? "male" : "female";
       return SD_PART_EYES.filter(e => !e.only || e.only === g);
     }
-    const SD_PART_NOSES = [
-      { id: "high", label: "오똑한 코" },
-      { id: "round", label: "동글 귀여운 코" },
-      { id: "natural", label: "자연스러운 코" },
-      { id: "slim", label: "가느다란 코" },
-      { id: "wide", label: "넓은 콧방울" }
-    ];
+    /* 34차: 코 파츠는 manifest 에 한 장도 없고(0장), 5종이 모두 픽셀 동일해서
+       고를 수 있는 척만 하는 빈 슬롯이었다 → 목록을 비워 슬롯·태그를 감춘다.
+       (코는 베이스 바디 원화에 이미 그려져 있다. 저장된 예전 값은 그대로 읽힌다) */
+    const SD_PART_NOSES = [];
     const SD_PART_MOUTHS = [
       /* 11차: AI 원화 입 8종 (parts/mouth-*.png) */
       { id: "smile", label: "환한 미소" },
@@ -7795,6 +7848,20 @@
       }
       if (sat > 0.34 && (hue >= 340 || hue <= 14)) return L < 112 ? "#6a2536" : "#8c3b28";   // 와인·적갈색
       if (sat < 0.10 && L >= 120) return L >= 185 ? "#dcdcdf" : "#8d8d96";                 // 은발·애쉬그레이
+      /* 34차: 채도가 낮은(검정·회색에 가까운) 머리는 색조가 의미 없다 — 카메라 그늘에서 검정이 푸르게 잡혀
+         '흑발(w2)'이 애쉬그레이로 튀었다. 무채색 머리는 명도로만 고른다. */
+      if (sat < 0.16) {
+        let bestN = SD_PART_HAIR_COLORS[0].hex, bdN = Infinity;
+        SD_PART_HAIR_COLORS.forEach(c => {
+          const q = sdHexRgb(c.hex);
+          const ql = sdLuma(q[0], q[1], q[2]);
+          const qmx = Math.max(q[0], q[1], q[2]), qmn = Math.min(q[0], q[1], q[2]);
+          const qsat = qmx ? (qmx - qmn) / qmx : 0;
+          const dd = Math.abs(ql - L) + Math.abs(qsat - sat) * 40 + qsat * 120;   // 무채색 머리에 색 팔레트가 뽑히지 않게
+          if (dd < bdN) { bdN = dd; bestN = c.hex; }
+        });
+        return bestN;
+      }
       let best = SD_PART_HAIR_COLORS[0].hex, bd = Infinity;
       SD_PART_HAIR_COLORS.forEach(c => {
         const q = sdHexRgb(c.hex);
@@ -10183,7 +10250,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261212p34";
+    const SD_PNG_VER = "?v=20261212p35";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -11084,11 +11151,13 @@
           const r0 = d[idx * 4], g0 = d[idx * 4 + 1], b0 = d[idx * 4 + 2], a0 = d[idx * 4 + 3];
           if (a0 < 200) return 0;
           const sat = sdSkinSat(r0, g0, b0), hue = sdSkinHue(r0, g0, b0), lum = sdSkinLum(r0, g0, b0);
-          if (!(sat >= 0.24 && hue < 66)) return 0;    // 갈색·검은자 계열
+          if (!(sat >= 0.22 && (hue < 70 || hue >= 300))) return 0;    // 갈색·검은자·하트(분홍) 홍채
           return lum <= darkMax ? lum : 0;             // 피부(밝음) 제외
         };
         let sum = 0, cnt = 0;
-        box.forEach(([x0, y0, x1, y1]) => {
+        const boxPick = [];
+        const boxParts = [];
+        box.forEach(([x0, y0, x1, y1], bi) => {
           // 그 눈 상자의 피부 밝기(밝은 픽셀 중앙값)
           const lums = [];
           for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
@@ -11100,7 +11169,8 @@
           }
           lums.sort((a, b) => a - b);
           const skinLum = lums.length ? lums[Math.floor(lums.length / 2)] : 240;
-          const pick = mkPick(Math.max(45, skinLum * 0.72));
+          const pick = mkPick(Math.max(45, skinLum * 0.80));
+          boxPick[bi] = pick;
           const parts = [];
           const flush = (idx) => {
             const q = [idx]; seen[idx] = 1;
@@ -11122,17 +11192,30 @@
             }
             const cw = mxx - mnx + 1, chh = mxy - mny + 1;
             // 홍채 정도 덩어리만 (속눈썹 선은 높이가 낮아 빠진다)
-            if (comp.length >= 160 && chh >= 12 && cw >= 10 && chh / cw >= 0.55) parts.push([mnx, mny, mxx + 1, mxy + 1]);
+            if (comp.length >= 90 && chh >= 8 && cw >= 7 && chh / cw >= 0.45) parts.push([mnx, mny, mxx + 1, mxy + 1]);
           };
           for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
             const idx = y * W + x;
             if (!seen[idx] && pick(idx)) flush(idx);
           }
+          boxParts[bi] = parts;
+        });
+        /* 34차: 한쪽 눈 홍채만 잡히면(고양이 눈매 등) 반대쪽은 얼굴 중심 대칭 자리로 칠한다 —
+           전에는 한쪽만 파랗게 되는 일이 있었다. */
+        const faceCx = (cents[0][0] + cents[1][0]) / 2;
+        const mirrorBox = (b) => [Math.round(faceCx * 2 - b[2] + 1), b[1], Math.round(faceCx * 2 - b[0] + 1), b[3]];
+        if (!(boxParts[0] || []).length && (boxParts[1] || []).length) boxParts[0] = boxParts[1].map(mirrorBox);
+        if (!(boxParts[1] || []).length && (boxParts[0] || []).length) boxParts[1] = boxParts[0].map(mirrorBox);
+        boxParts.forEach((parts, bi) => {
+          const pick = boxPick[bi];
+          if (!pick) return;
           // 채택한 덩어리 상자 안의 후보 픽셀은 모두 칠한다(하이라이트에 갈라진 홍채 조각 포함)
           parts.forEach(([bx0, by0, bx1, by1]) => {
-            for (let y = by0; y < by1; y++) for (let x = bx0; x < bx1; x++) {
-              const idx = y * W + x, L = pick(idx);
-              if (L && !keep[idx]) { keep[idx] = 1; sum += L; cnt++; }
+            for (let y = Math.max(0, by0); y < Math.min(H, by1); y++) {
+              for (let x = Math.max(0, bx0); x < Math.min(W, bx1); x++) {
+                const idx = y * W + x, L = pick(idx);
+                if (L && !keep[idx]) { keep[idx] = 1; sum += L; cnt++; }
+              }
             }
           });
         });
@@ -12172,12 +12255,14 @@
         // 25차: 순서를 '무늬 → 흰/검 → 회색 → 태비'로. 삼색을 턱시도·고등어로 먼저 먹던 문제 수정.
         if (ff.pattern === "calico") return out("cat-calico", "흰·검정·주황이 섞인 삼색 털");
         if (lum > 205 && sat < 0.13) return out("cat-white", "새하얀 털");
-        if (lum < 86 && sat < 0.30) return out("cat-black", "까만 털");
+        // 34차: 검정 기준을 lum 50 으로 내렸다 — 회색 고양이(c2 러시안블루, lum 84)가 '까만 털'로 먹혔다
+        if (lum < 50 && sat < 0.30) return out("cat-black", "까만 털");
         // 밝은 가슴·발 + 어두운 몸 = 턱시도
         if (dark >= 0.16 && white >= 0.18) return out("cat-tuxedo", "검정 털에 하얀 가슴·발");
         if (ff.pattern === "bicolor" && sat > 0.18 && secondRatio > 0.18 && white > 0.14) return out("cat-calico", "여러 색이 얼룩진 삼색 털");
         // 은빛·청회색 단모 (러시안블루): 채도가 아주 낮고 무늬가 고르다
-        if (sat < 0.13 && lum >= 95 && lum <= 205 && contrast < 95) return out("cat-russian", "은빛 청회색 고른 털");
+        // 34차: 대비(contrast)는 눈·바닥까지 세어 회색 고양이에서 늘 크다 → 무늬가 고른(solid) 털이면 은빛으로 본다
+        if (sat < 0.14 && lum >= 60 && lum <= 205 && (contrast < 100 || ff.pattern === "solid")) return out("cat-russian", "은빛 청회색 고른 털");
         // 주황·치즈 계열 (치즈태비)
         if (warm && sat >= 0.26 && lum >= 105) return out("cat-tabby", "치즈빛 바탕에 진한 줄무늬");
         // 회색·갈색 줄무니 (고등어태비)
@@ -12363,6 +12448,11 @@
     const SD_SLOT_OPEN = new Set();      // '전체 보기'를 펼쳐 둔 슬롯
     let sdActiveHold = null;             // 진행 중인 길게 누르기 {key, stop}
     let sdHoldKey = "";                  // 이 슬롯 바의 키
+    /* 34차: 터치 탭 1번에 2칸 넘어가던 버그 —
+       pointerdown 에서 한 칸 넘긴 뒤 pointerup 이 dataset.holding 을 비우면,
+       브라우저가 이어서 보내는 click 이 가드를 통과해 또 한 칸 넘겼다.
+       (바가 다시 그려져 버튼이 새로 생겨도 살아남도록) 누른 시각을 전역으로 기억해 click 을 한 번 삼킨다. */
+    let sdNavDownAt = 0;
 
     function sdStagePop() {
       const st = document.getElementById("sd-stage");
@@ -12449,11 +12539,14 @@
         btn.addEventListener("pointerdown", (ev) => {
           if (ev.button != null && ev.button !== 0) return;
           ev.preventDefault();
+          sdNavDownAt = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
           startHold(d);
         });
         btn.addEventListener("click", (ev) => {
           ev.preventDefault();
           if (host.dataset.holding === "1") return;   // 길게 누르기로 이미 넘겼다
+          const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+          if (now - sdNavDownAt < 700) { sdNavDownAt = 0; return; }   // pointerdown 이 이미 한 칸 넘겼다
           step(d);
         });
       });
