@@ -1994,8 +1994,6 @@
               <div class="slot-wrap" id="nose-chips"></div>
               <div class="slot-wrap" id="mouth-chips"></div>
               <div class="slot-wrap" id="blush-chips"></div>
-              <div class="slot-wrap" id="wrinkle-chips"></div>
-              <div class="slot-wrap" id="facial-chips"></div>
               <div class="color-line">
                 <span class="color-k">피부톤</span><span class="part-picked" id="skin-name"></span>
                 <div class="swatch-row" id="skin-chips"></div>
@@ -5817,26 +5815,11 @@
       }
       cp.sort((a, b2) => a[0] - b2[0]);
       let hh = { r: 0, g: 0, b: 0, n: 0 };
-      let silverFrac = 0, darkFrac = 0, hairLum = 0;
       if (cp.length >= 40) {
         const i0 = Math.floor(cp.length * 0.28), i1 = Math.max(i0 + 1, Math.floor(cp.length * 0.58));
         let r2 = 0, g2 = 0, b2 = 0, n2 = 0;
         for (let i = i0; i < i1; i++) { const q = cp[i]; r2 += q[1]; g2 += q[2]; b2 += q[3]; n2++; }
         hh = { r: r2 / n2, g: g2 / n2, b: b2 / n2, n: n2 };
-        /* 56차: 새치·은발 판별용 — 머리카락 픽셀의 명도 분포와 은발 가닥 비율.
-           평균색만 보면 새치(어두운 바탕+흰 가닥)가 '애쉬그레이'로 뭉개지므로,
-           밝은 무채색 픽셀 비율(silverFrac)과 어두운 픽셀 비율(darkFrac)을 따로 센다. */
-        let sv = 0, dk = 0;
-        for (let i = 0; i < cp.length; i++) {
-          const L = cp[i][0], r3 = cp[i][1], g3 = cp[i][2], b3 = cp[i][3];
-          const mx3 = Math.max(r3, g3, b3), mn3 = Math.min(r3, g3, b3);
-          const sat3 = mx3 ? (mx3 - mn3) / mx3 : 0;
-          if (L >= 148 && sat3 < 0.16) sv++;
-          if (L <= 76) dk++;
-        }
-        silverFrac = sv / cp.length;
-        darkFrac = dk / cp.length;
-        hairLum = cp[Math.floor(cp.length * 0.5)][0];
       }
       /* 목 폭 / 얼굴 폭 — 남녀 판정 보조 (남성은 목이 굵다) */
       let neckW = 0;
@@ -5861,8 +5844,7 @@
         jawR: +fracAt(chinY - fh * 0.16, chinY, 1, 0.40).toFixed(2),
         neckL: +fracAt(chinY + fh * 0.02, chinY + fh * 0.45, -1, 0.50).toFixed(2),
         neckR: +fracAt(chinY + fh * 0.02, chinY + fh * 0.45, 1, 0.50).toFixed(2),
-        compN: best.length, hairRgb: hh,
-        silverFrac: +silverFrac.toFixed(3), darkFrac: +darkFrac.toFixed(3), hairLum: Math.round(hairLum)
+        compN: best.length, hairRgb: hh
       };
     }
 
@@ -6403,60 +6385,7 @@
       const mouthY = fMouthYr;
       const moustacheShadow = shadowFracIn(fl + fw * 0.36, mouthY - fh * 0.085, fl + fw * 0.64, mouthY - fh * 0.025);
       const chinShadow = shadowFracIn(fl + fw * 0.38, mouthY + fh * 0.10, fl + fw * 0.62, mouthY + fh * 0.21);
-      /* 56차: 수염 자체는 '피부 그늘'이 아니라 어두운 털이라 분할 마스크에서 머리카락(1)로 잡힌다.
-         기존 shadowFracIn 은 피부(3) 픽셀만 세서 콧수염을 놓쳤으므로, 같은 구역의 어두운 픽셀 비율을 따로 센다. */
-      const darkFracIn = (x0, y0, x1, y1) => {
-        let n = 0, hit = 0;
-        for (let y = Math.round(y0); y < y1; y++) {
-          for (let x = Math.round(x0); x < x1; x++) {
-            if (x < 0 || y < 0 || x >= S || y >= S) continue;
-            const p = at(x, y);
-            const L = sdLuma(p[0], p[1], p[2]);
-            const mx3 = Math.max(p[0], p[1], p[2]), mn3 = Math.min(p[0], p[1], p[2]);
-            const sat3 = mx3 ? (mx3 - mn3) / mx3 : 0;
-            n++;
-            if (L < skinMedLum - 30 && sat3 < 0.55) hit++;
-          }
-        }
-        return n >= 20 ? hit / n : 0;
-      };
-      const mb1 = darkFracIn(fl + fw * 0.36, mouthY - fh * 0.095, fl + fw * 0.64, mouthY - fh * 0.055);
-      const mb2 = darkFracIn(fl + fw * 0.36, mouthY - fh * 0.075, fl + fw * 0.64, mouthY - fh * 0.035);
-      const mb3 = darkFracIn(fl + fw * 0.36, mouthY - fh * 0.055, fl + fw * 0.64, mouthY - fh * 0.015);
-      const moustacheDark = Math.max(mb1, mb2);   // b3 는 입술선이 섞여 제외
-      const chinDark = darkFracIn(fl + fw * 0.41, mouthY + fh * 0.11, fl + fw * 0.59, mouthY + fh * 0.20);
-      const moustacheFrac = Math.max(moustacheShadow, moustacheDark);
-      const chinFrac = Math.max(chinShadow, chinDark);
-      const beardFrac = Math.max(moustacheFrac, chinFrac);
-      /* ---------- 56차: 중장년 주름 신호 (보수적) ----------
-         팔자·입가·눈밑·이마의 '얇고 주변 피부보다 어두운 선' 비율을 잰다.
-         그늘·화장·안경테를 주름으로 오인하지 않도록, 같은 영역의 피부 중앙값보다
-         18 이상 어두운 픽셀만 세고, 젊은 얼굴에서는 임계값을 넘지 않게 폭을 넓게 잡았다. */
-      const lineFracIn = (x0, y0, x1, y1) => {
-        const vals = [];
-        const box = [];
-        for (let y = Math.round(y0); y < y1; y++) {
-          for (let x = Math.round(x0); x < x1; x++) {
-            if (x < 0 || y < 0 || x >= S || y >= S) continue;
-            const p = at(x, y);
-            if (cls ? (clsAt(x, y) !== 3) : !sdIsSkin(p[0], p[1], p[2])) continue;
-            const l2 = sdLuma(p[0], p[1], p[2]);
-            box.push([l2, Math.max(p[0], p[1], p[2]) ? (Math.max(p[0], p[1], p[2]) - Math.min(p[0], p[1], p[2])) / Math.max(p[0], p[1], p[2]) : 0]);
-          }
-        }
-        if (box.length < 40) return 0;
-        const sorted = box.map(v => v[0]).sort((a, b2) => a - b2);
-        const med2 = sorted[Math.floor(sorted.length * 0.55)];
-        let hit = 0;
-        box.forEach(v => { if (v[0] < med2 - 18 && v[1] < 0.34) hit++; });
-        return hit / box.length;
-      };
-      const nlL = lineFracIn(fl + fw * 0.28, mouthY - fh * 0.06, fl + fw * 0.44, mouthY + fh * 0.12);
-      const nlR = lineFracIn(fl + fw * 0.56, mouthY - fh * 0.06, fl + fw * 0.72, mouthY + fh * 0.12);
-      const ueL = lineFracIn(fl + fw * 0.10, eyeY + fh * 0.035, fl + fw * 0.40, eyeY + fh * 0.085);
-      const ueR = lineFracIn(fl + fw * 0.60, eyeY + fh * 0.035, fl + fw * 0.90, eyeY + fh * 0.085);
-      const foreLine = lineFracIn(fl + fw * 0.24, browY - fh * 0.22, fl + fw * 0.76, browY - fh * 0.10);
-      const wrinkleScore = Math.max(nlL, nlR) * 1.15 + Math.max(ueL, ueR) * 0.85 + foreLine * 0.7;
+      const beardFrac = Math.max(moustacheShadow, chinShadow);
 
       /* ---------- 성별 점수 v3 (25차) ----------
          v2는 '머리카락 길이'가 성별의 가장 큰 축이었는데, 그 길이 판정이 어두운 옷·배경에 속아
@@ -6491,12 +6420,7 @@
       // 다만 '강한 남성 단서'(수염 그늘·짧은 머리·넓은 턱)가 하나도 없으면 여성으로 둔다.
       // (이마·눈썹만으로 남자로 뒤집히던 여성 사진 보호)
       const shortish = style === "short" || (style === "updo" && hairEnd && hairEnd.top != null && hairEnd.top < 0.20);
-      /* 56차: 은발·백발 머리의 어르신은 짧게 묶은 머리(updo/short)가 남성으로 뒤집히기 쉽다.
-         수염 그늘이 거의 없으면 '짧은 머리'를 남성 단서로 세지 않고 여성 쪽으로 살짝 기운다. */
-      const silverHead = !!(hairEnd && hairEnd.silverFrac >= 0.25 && hairEnd.hairLum >= 120);
-      const noBeard = chinFrac < 0.10;
-      if (silverHead && noBeard) ms = pxClamp(ms - 0.14, 0, 1);
-      const strongMale = (chinFrac >= 0.12) || (beardFrac >= 0.35 && chinFrac >= 0.05) || (shortish && !(silverHead && noBeard)) || jr >= 0.825;
+      const strongMale = (beardFrac >= 0.12) || shortish || jr >= 0.825;
       const genderPx = (ms >= 0.40 && strongMale) ? "male" : "female";
       const genderConfPx = pxClamp(Math.abs(ms - 0.40) / 0.09, 0, 1);   // 경계 근처에서 빠르게 포화 (실측 분포 폭이 좁다)
 
@@ -6509,15 +6433,6 @@
         hair: hairHexRefined || hairHex,
         hairDark: sdShade(hairHexRefined || hairHex, -34),
         hairHi: sdShade(hairHexRefined || hairHex, 42),
-        /* 56차: 중장년 인식 신호 — 새치·은발 가닥 비율, 주름 점수, 수염 그늘 */
-        hairSilver: hairEnd ? hairEnd.silverFrac : 0,
-        hairDarkFrac: hairEnd ? hairEnd.darkFrac : 0,
-        hairLum: hairEnd ? hairEnd.hairLum : 0,
-        wrinkleScore: +wrinkleScore.toFixed(2),
-        beardFrac: +beardFrac.toFixed(2),
-        moustacheFrac: +moustacheFrac.toFixed(2),
-        chinFrac: +chinFrac.toFixed(2),
-        dbgBeard: { b1: +mb1.toFixed(2), b2: +mb2.toFixed(2), b3: +mb3.toFixed(2), chin: +chinDark.toFixed(2), mouth: Math.round(mouthY), skin: Math.round(skinMedLum), fh: Math.round(fh) },
         style: style,
         bangs: bangs,
         glasses: glasses,
@@ -7600,21 +7515,14 @@
       { id: "auburn", label: "적갈색", hex: "#8c3b28" },
       { id: "wine", label: "와인", hex: "#6a2536" },
       { id: "ashgray", label: "애쉬그레이", hex: "#8d8d96" },
-      /* 56차: 새치 섞인 짙은 회색 — 어두운 바탕에 은발 가닥이 섞여 보이는 착색 */
-      { id: "pepper", label: "새치 회색", hex: "#4b4744" },
       { id: "pink", label: "핑크브라운", hex: "#b06a78" },
       { id: "milktea", label: "밀크티베이지", hex: "#b9a184" },
       { id: "rosegold", label: "로즈골드", hex: "#c8896f" },
       { id: "cobalt", label: "코발트블루", hex: "#33456e" },
       { id: "mintash", label: "민트애쉬", hex: "#7f9c92" },
-      { id: "silver", label: "은발", hex: "#dcdcdf" },
-      /* 56차: 백발 — 은발보다 한 단계 밝고 살짝 따뜻한 흰색 */
-      { id: "white", label: "백발", hex: "#f4f3f0" },
+      { id: "silver", label: "실버화이트", hex: "#dcdcdf" },
       { id: "lavender", label: "라벤더애쉬", hex: "#9b90ab" }
     ];
-    /* 56차: 새치·백발은 '중장년 인식'에서만 고른다 — 평범한 흑발·갈색 머리가
-       가장 가까운 색으로 새치/백발에 튀지 않도록 기본 팔레트에서 뺀다. */
-    const SD_HAIR_PLAIN_COLORS = SD_PART_HAIR_COLORS.filter(c => c.id !== "pepper" && c.id !== "white");
     const SD_PART_SKINS = [
       { id: "porcelain", label: "우윳빛", hex: "#fdeee4" },
       { id: "light", label: "밝은 살구", hex: "#fbe1cd" },
@@ -7803,10 +7711,7 @@
         { id: "halfuptwin", label: "하프업 트윈테일" },
         { id: "asymlong", label: "비대칭 롱" },
         { id: "bohowave", label: "보헤미안 웨이브" },
-        { id: "tucklong", label: "귀 뒤 롱" },
-        /* 56차 신규(중장년): 어머님 우아한 웨이브 펌 · 단정한 숏 보브 */
-        { id: "gracewave", label: "우아한 웨이브 펌" },
-        { id: "elegantbob", label: "단정한 숏 보브" }
+        { id: "tucklong", label: "귀 뒤 롱" }
       ],male: [
         { id: "dandy", label: "댄디컷" },
         { id: "comma", label: "쉼표머리" },
@@ -7956,10 +7861,7 @@
         { id: "crestfade", label: "크레스트 페이드" },
         { id: "longcurtain", label: "롱 커튼 투블록" },
         { id: "shagmullet", label: "셰그 멀렛" },
-        { id: "pixiefade", label: "픽시 크롭 페이드" },
-        /* 56차 신규(중장년): 아버님 단정 2:8 · 클래식 포마드 */
-        { id: "side28", label: "단정 2:8 가르마" },
-        { id: "classicpomade", label: "클래식 포마드" }
+        { id: "pixiefade", label: "픽시 크롭 페이드" }
       ]
     };
     // 9차 이전 저장값(헤어 id)을 지금 AI 헤어로 이어 준다
@@ -8023,9 +7925,7 @@
       /* 52차 신규: 시나몬 롤 번(뒤 231)·하이 퍼프(223)·컬리 시뇽(246) — 위스피 롭(뒤 271)은 어깨를 덮는 길이라 제외 */
       "cinnamonbuns", "highpuff", "curlychignon",
       /* 53차 신규: 버블 단발(뒤 264)·커튼뱅 단발(264) — 울프 번(278)·하프업 트위스트(341)는 어깨를 덮는 길이라 제외 */
-      "bubblebob", "curtainbob",
-      /* 56차 신규: 어머님 우아한 웨이브 펌(어깨 위 S컬)·단정한 숏 보브(턱 길이) */
-      "gracewave", "elegantbob"];
+      "bubblebob", "curtainbob"];
     const SD_PART_EYES = [
       /* 11차: AI 원화 눈 6종 (여: 윙크·수줍은 눈 / 남: 윙크·시크 눈매)
          12차: +3종 (처진 강아지 눈 · 별빛 눈 · 나른한 눈) — 여·남 각각 */
@@ -8053,10 +7953,7 @@
       { id: "pouty", label: "도도한 반눈" },
       /* 49차 신규: 무쌍 눈 · 실눈 (기본 눈 17% 축소 + 눈매 개성 강화) */
       { id: "monolid", label: "무쌍 눈" },
-      { id: "slit", label: "실눈" },
-      /* 56차 신규(중장년): 인자한 처진 눈매 · 눈가 주름 눈매 */
-      { id: "kind", label: "인자한 눈매" },
-      { id: "crow", label: "눈가 주름 눈매" }
+      { id: "slit", label: "실눈" }
     ];
     function sdEyeList(gender) {
       const g = gender === "male" ? "male" : "female";
@@ -8150,19 +8047,6 @@
       { id: "glittercheek", label: "글리터 치크" },
       { id: "nosebandaid", label: "콧등 반창고" }
     ];
-    /* ---------- 56차: 중장년 표정 — 은은한 주름 · 수염 ----------
-       wrinkle 은 눈·입 위에 얹는 반투명 선 레이어, facial 은 머리색으로 착색되는 수염 레이어.
-       기본값은 둘 다 'none' 이라 젊은 하객과 기존 저장 데이터는 그대로 보인다. */
-    const SD_PART_WRINKLES = [
-      { id: "none", label: "없음" },
-      { id: "smile", label: "은은한 미소 주름" },
-      { id: "full", label: "잔주름(이마·눈가)" }
-    ];
-    const SD_PART_FACIALS = [
-      { id: "none", label: "없음" },
-      { id: "mustache", label: "깔끔한 콧수염" },
-      { id: "beard", label: "짧은 턱수염" }
-    ];
     const SD_PART_ACCESSORIES = [
       /* 11차: AI 원화 액세서리 5종 (parts/acc-*.png) */
       { id: "none", label: "없음" },
@@ -8251,7 +8135,6 @@
       add("eye", SD_PART_EYES); add("nose", SD_PART_NOSES); add("mouth", SD_PART_MOUTHS);
       add("glasses", SD_PART_GLASSES); add("brow", SD_PART_BROWS);
       add("blushStyle", SD_PART_BLUSHES); add("accessory", SD_PART_ACCESSORIES);
-      add("wrinkle", SD_PART_WRINKLES); add("facial", SD_PART_FACIALS);
       add("face", SD_PART_FACES);          /* 13차: 얼굴형 파츠 id 도 '실제 파츠'로 인정 */
       return s;
     })();
@@ -8286,8 +8169,7 @@
       const list = kind === "eye" ? SD_PART_EYES : kind === "nose" ? SD_PART_NOSES : kind === "mouth" ? SD_PART_MOUTHS
         : kind === "glasses" ? SD_PART_GLASSES : kind === "brow" ? SD_PART_BROWS
         : kind === "blushStyle" ? SD_PART_BLUSHES : kind === "accessory" ? SD_PART_ACCESSORIES
-        : kind === "faceShape" ? SD_PART_FACES : kind === "wrinkle" ? SD_PART_WRINKLES
-        : kind === "facial" ? SD_PART_FACIALS : null;
+        : kind === "faceShape" ? SD_PART_FACES : null;
       const v = sdPartId(kind, id);
       const hit = list && list.find(x => x.id === v);
       return hit ? hit.label : "";
@@ -8322,8 +8204,8 @@
       /* 34차: 채도가 낮은(검정·회색에 가까운) 머리는 색조가 의미 없다 — 카메라 그늘에서 검정이 푸르게 잡혀
          '흑발(w2)'이 애쉬그레이로 튀었다. 무채색 머리는 명도로만 고른다. */
       if (sat < 0.16) {
-        let bestN = SD_HAIR_PLAIN_COLORS[0].hex, bdN = Infinity;
-        SD_HAIR_PLAIN_COLORS.forEach(c => {
+        let bestN = SD_PART_HAIR_COLORS[0].hex, bdN = Infinity;
+        SD_PART_HAIR_COLORS.forEach(c => {
           const q = sdHexRgb(c.hex);
           const ql = sdLuma(q[0], q[1], q[2]);
           const qmx = Math.max(q[0], q[1], q[2]), qmn = Math.min(q[0], q[1], q[2]);
@@ -8333,8 +8215,8 @@
         });
         return bestN;
       }
-      let best = SD_HAIR_PLAIN_COLORS[0].hex, bd = Infinity;
-      SD_HAIR_PLAIN_COLORS.forEach(c => {
+      let best = SD_PART_HAIR_COLORS[0].hex, bd = Infinity;
+      SD_PART_HAIR_COLORS.forEach(c => {
         const q = sdHexRgb(c.hex);
         const ql = sdLuma(q[0], q[1], q[2]);
         const qmx = Math.max(q[0], q[1], q[2]), qmn = Math.min(q[0], q[1], q[2]);
@@ -8373,15 +8255,8 @@
 
       // 피부톤: 사진 피부색 → 가장 가까운 단계
       if (src.skin) p.skin = sdNearestPalette(src.skin, SD_PART_SKINS);
-      // 머리색: 새치·은발·백발을 먼저 구분하고, 그 밖에는 팔레트 중 가장 가까운 색
-      const hSilver = src.hairSilver == null ? 0 : src.hairSilver;
-      const hDark = src.hairDarkFrac == null ? 0 : src.hairDarkFrac;
-      const hLum = src.hairLum == null ? 0 : src.hairLum;
-      const grayish = hSilver >= 0.28 && hLum >= 122;
-      const pepperish = !grayish && hSilver >= 0.10 && hDark >= 0.10 && hLum > 0 && hLum < 130;
-      if (grayish) p.hairColor = hLum >= 175 ? "#f4f3f0" : "#dcdcdf";
-      else if (pepperish) p.hairColor = "#4b4744";
-      else if (src.hair) p.hairColor = sdNearestPalette(src.hair, SD_HAIR_PLAIN_COLORS);
+      // 머리색: 사진 머리색 → 팔레트 중 가장 가까운 색
+      if (src.hair) p.hairColor = sdNearestPalette(src.hair, SD_PART_HAIR_COLORS);
 
       /* 머리 길이 · 앞머리 (25차: 남자도 5종 이상으로 나눈다)
          예전에는 남자 49종이 dandy/asperm 둘로만 매핑돼 투블럭·버즈컷·버섯컷이 모두 '댄디컷'이었다.
@@ -8466,21 +8341,6 @@
       // 얼굴형: 랜드마크 윤곽 지표 → 5종 (기본값 계란형)
       p.faceShape = sdPartId("faceShape", src.faceShape || "oval");
       p.accessory = "none";
-      /* 56차: 중장년 얼굴 특징 — 주름·인자한 눈매·수염.
-         젊은 사진에서 오탐하지 않도록 '새치/은발' 또는 '뚜렷한 주름 점수' 가 있을 때만 켜고,
-         수염은 남성 + 인중·턱 그늘이 함께 강할 때만 고른다. */
-      const wrScore = src.wrinkleScore == null ? 0 : src.wrinkleScore;
-      const beardStrong = male && (src.chinFrac || 0) >= 0.22;
-      const stacheStrong = male && (src.moustacheFrac || 0) >= 0.45 && (src.chinFrac || 0) < 0.15;
-      const aged = grayish || pepperish || wrScore >= 0.34 || beardStrong;
-      if (aged) {
-        p.wrinkle = wrScore >= 0.58 ? "full" : "smile";
-        if ((p.eye === "almond" || p.eye === "big") && (grayish || wrScore >= 0.50)) {
-          p.eye = wrScore >= 0.58 ? "crow" : "kind";
-        }
-      }
-      if (beardStrong) p.facial = "beard";
-      else if (stacheStrong) p.facial = "mustache";
       return p;
     }
 
@@ -8499,10 +8359,7 @@
         blush: 0.5,
         blushStyle: "soft",
         accessory: "none",
-        faceShape: "oval",
-        /* 56차: 중장년 레이어 기본값 — 기존 저장 데이터·젊은 하객은 이 두 값이 없어도 'none' 으로 그려진다 */
-        wrinkle: "none",
-        facial: "none"
+        faceShape: "oval"
       };
     }
 
@@ -10751,14 +10608,13 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261213p57";
-    const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face", "wrinkle", "facial"];
+    const SD_PNG_VER = "?v=20261213p56";
+    const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
       "eye": "eye", "brow": "brow", "mouth": "mouth", "blush": "blush", "nose": "nose",
       "glasses": "glasses", "acc": "acc", "accessory": "acc",
-      "face": "face", "faceshape": "face", "face-shape": "face",
-      "wrinkle": "wrinkle", "facial": "facial"
+      "face": "face", "faceshape": "face", "face-shape": "face"
     };
     // manifest.json 이 없을 때 쓰는 인라인 기본값 (구조화 항목 또는 경로 문자열)
     const SD_PNG_BUILTIN = [];
@@ -10784,7 +10640,7 @@
     function sdPngKindFromName(name) {
       if (/^hair-([fm])-.+-(front|back)$/.test(name)) return /-front$/.test(name) ? "hairFront" : "hairBack";
       if (/^hair-(front|back)-/.test(name)) return /^hair-front-/.test(name) ? "hairFront" : "hairBack";
-      let m = /^(eye|brow|mouth|blush|nose|glasses|acc|accessory|face|wrinkle|facial)-/.exec(name);
+      let m = /^(eye|brow|mouth|blush|nose|glasses|acc|accessory|face)-/.exec(name);
       if (m) return SD_PNG_SLOT_KIND[m[1]] || null;
       return null;
     }
@@ -10827,7 +10683,7 @@
         return;
       }
       // 얼굴 파츠: 파일 이름에서 부위 접두사와 성별 접미사를 떼어 키로 쓴다
-      let key = name.replace(/^(eye|brow|mouth|blush|nose|glasses|acc|accessory|face|wrinkle|facial)-/, "");
+      let key = name.replace(/^(eye|brow|mouth|blush|nose|glasses|acc|accessory|face)-/, "");
       key = key.replace(/-m$/, "");
       if (fit === "m") key += "-m";
       if (!SD_PNG_ENTRY[kind][key]) {
@@ -10855,7 +10711,7 @@
         }
         return;
       }
-      let key = name.replace(/^(eye|brow|mouth|blush|nose|glasses|acc|accessory|wrinkle|facial)-/, "").replace(/-m$/, "");
+      let key = name.replace(/^(eye|brow|mouth|blush|nose|glasses|acc|accessory)-/, "").replace(/-m$/, "");
       if (fit === "m") key += "-m";
       if (!SD_PNG_ENTRY[kind][key]) {
         SD_PNG_ENTRY[kind][key] = { path: path, fit: fit, palette: null, id: "" };
@@ -10995,39 +10851,6 @@
        같은 명암 비율의 7단 램프로 바꿔 준다. → 외곽선·광택이 그대로 살아난다. */
     const SD_PNG_TINT_CACHE = new Map();
     const SD_PNG_RAMP_ORDER = ["outline", "deep", "base", "mid", "light", "hi", "glint"];
-    /* 56차: 새치·은발·백발 전용 램프.
-       밝은 회색·흰 머리는 기존 HSV 비율 착색으로는 하이라이트가 전부 흰색으로 날아가
-       결이 사라지고 외곽선도 회색으로 뜬다. 그래서 이 세 색만 '원본 명암 순위 → 고정 7단 램프'로
-       다시 매핑해, 은발 특유의 결(어두운 외곽선·중간 회색·흰 광택)을 살린다. */
-    const SD_LIGHT_TINT_RAMPS = {
-      "#dcdcdf": { mode: "silver", stops: [0, 0.09, 0.30, 0.55, 0.75, 0.90, 1],
-        cols: [[78, 85, 96], [110, 118, 129], [148, 155, 166], [176, 182, 192], [205, 210, 217], [235, 237, 241], [255, 255, 255]] },
-      "#f4f3f0": { mode: "white", stops: [0, 0.08, 0.30, 0.55, 0.75, 0.90, 1],
-        cols: [[112, 115, 120], [146, 149, 154], [193, 195, 198], [216, 217, 219], [236, 236, 238], [249, 249, 249], [255, 255, 255]] },
-      "#4b4744": { mode: "pepper", stops: [0, 0.10, 0.35, 0.60, 0.80, 0.93, 1],
-        cols: [[22, 20, 19], [42, 39, 36], [75, 71, 68], [93, 89, 85], [120, 116, 111], [154, 149, 143], [201, 196, 189]] }
-    };
-    const SD_PEPPER_SILVER = { stops: [0, 0.09, 0.30, 0.55, 0.75, 0.90, 1],
-      cols: [[78, 85, 96], [111, 119, 131], [153, 161, 172], [184, 190, 200], [213, 217, 223], [236, 238, 241], [255, 255, 255]] };
-    function sdRampSample(ramp, t) {
-      const tt = Math.max(0, Math.min(1, t));
-      const st = ramp.stops, cs = ramp.cols;
-      for (let i = 1; i < st.length; i++) {
-        if (tt <= st[i] || i === st.length - 1) {
-          const k = (tt - st[i - 1]) / Math.max(1e-6, st[i] - st[i - 1]);
-          const a = cs[i - 1], b = cs[i];
-          return [Math.round(a[0] + (b[0] - a[0]) * k), Math.round(a[1] + (b[1] - a[1]) * k), Math.round(a[2] + (b[2] - a[2]) * k)];
-        }
-      }
-      return cs[cs.length - 1];
-    }
-    // 머리카락 결을 따라 흐르는 잔 실금 노이즈 (새치 가닥) — 가는 세로 결 + 살짝 흔들림
-    function sdStrandNoise(x, y) {
-      const n1 = Math.sin(x * 2.15 + Math.sin(y * 0.031) * 4.2);
-      const n2 = Math.sin(x * 0.61 + y * 0.071 + 2.1);
-      const n3 = Math.sin(y * 0.17 + x * 0.05);
-      return 0.5 + 0.22 * n1 + 0.16 * n2 + 0.09 * n3;
-    }
     function sdPngHexRgb(hex) {
       const h = String(hex || "").replace("#", "").trim();
       const v = h.length === 3 ? h.split("").map(c => c + c).join("") : h;
@@ -11074,12 +10897,11 @@
       });
       return { src: src, dst: out };
     }
-    function sdPngHairTinted(img, hex, palette, opts) {
+    function sdPngHairTinted(img, hex, palette) {
       if (!img || !img.complete || !img.naturalWidth) return img;
-      const key = (img.src || "png") + "|" + hex + "|" + (palette ? "p" : "h") + ((opts && opts.noStrand) ? "|n" : "") + ((opts && opts.center != null) ? "|c" + opts.center : "");
+      const key = (img.src || "png") + "|" + hex + "|" + (palette ? "p" : "h");
       if (SD_PNG_TINT_CACHE.has(key)) return SD_PNG_TINT_CACHE.get(key);
       const ramp = palette ? sdPngTargetRamp(palette, hex) : null;
-      const lightRamp = SD_LIGHT_TINT_RAMPS[String(hex || "").toLowerCase()] || null;
       let out = img;
       try {
         const W = img.naturalWidth, H = img.naturalHeight;
@@ -11089,40 +10911,7 @@
         g.drawImage(img, 0, 0);
         const id = g.getImageData(0, 0, W, H);
         const d = id.data;
-        if (lightRamp) {
-          /* 56차: 새치·은발·백발 — 원본 픽셀의 명도 순위를 구해 7단 램프에 고르게 펼친다.
-             · 반투명 가장자리(a<255)는 외곽선 쪽으로 어둡게 물들여 실루엣을 살린다.
-             · 새치(pepper)는 같은 램프 위에 세로 실금 노이즈로 은발 가닥을 섞는다. */
-          const lums = [];
-          for (let i = 0; i < d.length; i += 4) {
-            if (d[i + 3] > 200) lums.push(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
-          }
-          lums.sort((a, b2) => a - b2);
-          const q = (p2) => lums.length ? lums[Math.max(0, Math.min(lums.length - 1, Math.floor(lums.length * p2)))] : 0;
-          const lo = q(0.02), hi = Math.max(lo + 6, q(0.94));
-          const pepper = lightRamp.mode === "pepper" && !(opts && opts.noStrand);
-          for (let i = 0, pi = 0; i < d.length; i += 4, pi++) {
-            const a = d[i + 3];
-            if (a < 6) continue;
-            const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-            let t = (opts && opts.center != null) ? (0.5 + (lum - opts.center) / 110) : ((lum - lo) / (hi - lo));
-            if (a < 252) t = Math.min(t, 0.24 * (a / 255));
-            const rgb = sdRampSample(lightRamp, t);
-            let r2 = rgb[0], g2 = rgb[1], b2 = rgb[2];
-            if (pepper && t > 0.10) {
-              const x = pi % W, y = (pi - x) / W;
-              const nz = sdStrandNoise(x, y);
-              if (nz > 0.68) {
-                const k = Math.min(1, (nz - 0.68) / 0.07) * 0.34;
-                const sv = sdRampSample(SD_PEPPER_SILVER, t);
-                r2 = Math.round(r2 + (sv[0] - r2) * k);
-                g2 = Math.round(g2 + (sv[1] - g2) * k);
-                b2 = Math.round(b2 + (sv[2] - b2) * k);
-              }
-            }
-            d[i] = r2; d[i + 1] = g2; d[i + 2] = b2;
-          }
-        } else if (ramp) {
+        if (ramp) {
           // ① 팔레트 단계로 매핑 (가장 가까운 단계)
           const srcR = ramp.src, dstR = ramp.dst;
           for (let i = 0; i < d.length; i += 4) {
@@ -11879,19 +11668,16 @@
       const browP = pick("brow", parts.brow), blushP = pick("blush", parts.blushStyle);
       const glassesP = pick("glasses", parts.glasses), accP = pick("acc", parts.accessory);
       const noseP = pick("nose", parts.nose);
-      const wrinkleP = pick("wrinkle", parts.wrinkle || "none");
-      const facialP = pick("facial", parts.facial || "none");
       // manifest 에 '있다'고 되어 있으면(아직 로딩 중이어도) PNG 모드 — 모드가 깜빡이지 않게
       const has = (kind, id) => !!sdPngEntryFor(kind, id, gender, hairId);
       const anyPng = has("hairBack") || has("hairFront") || has("mouth", parts.mouth) || has("eye", parts.eye)
         || has("brow", parts.brow) || has("blush", parts.blushStyle) || has("glasses", parts.glasses)
-        || has("acc", parts.accessory) || has("nose", parts.nose)
-        || has("wrinkle", parts.wrinkle || "none") || has("facial", parts.facial || "none");
+        || has("acc", parts.accessory) || has("nose", parts.nose);
       if (!anyPng) return null;
 
       const faceShapeId = sdPartId("faceShape", parts.faceShape || "oval");
       const sig = [cfg.outfit, gender, hairId, parts.hairColor, parts.eye, parts.eyeColor, parts.mouth, parts.brow,
-        parts.blushStyle, parts.glasses, parts.accessory, parts.nose, parts.skin, faceShapeId, parts.wrinkle || "none", parts.facial || "none", SD_PNG_REV].join("|");
+        parts.blushStyle, parts.glasses, parts.accessory, parts.nose, parts.skin, faceShapeId, SD_PNG_REV].join("|");
       if (SD_PNG_COMPOSITE_CACHE.has(sig)) return SD_PNG_COMPOSITE_CACHE.get(sig);
 
       // 파츠 PNG 해상도(84x150 · 336x600 · …)에 상관없이 같은 비율로 합성한다.
@@ -11947,12 +11733,6 @@
       if (blushP) {
         const bStyle = sdPartId("blushStyle", parts.blushStyle);
         put((skinHex && SD_BLUSH_ROSY_STYLES[bStyle]) ? sdBlushRosyLayer(blushP, skinHex, eyeSkinRef) : facePart(blushP));
-      }
-      /* 56차: 중장년 주름(반투명 선) → 수염(머리색 착색). 둘 다 기본 'none' 이라 기존 하객은 그대로. */
-      if (wrinkleP) put(wrinkleP);
-      if (facialP) {
-        const fr = rec("facial", parts.facial);
-        put(sdPngHairTinted(facialP, parts.hairColor, fr && fr.palette, { noStrand: true, center: 92 }));
       }
       // ⑦ 안경 ⑧ 앞머리 ⑨ 액세서리
       if (glassesP) put(glassesP);
@@ -14165,8 +13945,6 @@
         parts.mouth = sdPartId("mouth", parts.mouth);
         parts.brow = sdPartId("brow", parts.brow || "natural");
         parts.blushStyle = sdPartId("blushStyle", parts.blushStyle || "soft");
-        parts.wrinkle = sdPartId("wrinkle", parts.wrinkle || "none");
-        parts.facial = sdPartId("facial", parts.facial || "none");
         parts.accessory = sdPartId("accessory", parts.accessory || "none");
         parts.faceShape = sdPartId("faceShape", parts.faceShape || "oval");
         if (typeof parts.glasses === "boolean") parts.glasses = parts.glasses ? "square" : "none";
@@ -14289,29 +14067,6 @@
           current: () => parts.blushStyle,
           onPick: (id) => setPart("blushStyle", id)
         });
-        /* ---------- 56차: 중장년 표정 (주름·수염) ---------- */
-        sdSlotBar(document.getElementById("wrinkle-chips"), {
-          key: "wrinkle", label: "주름",
-          items: SD_PART_WRINKLES.map(w2 => ({ id: w2.id, label: w2.label })),
-          current: () => parts.wrinkle || "none",
-          onPick: (id) => setPart("wrinkle", id)
-        });
-        const facialWrap = document.getElementById("facial-chips");
-        if (facialWrap) {
-          if (isFemale) {
-            facialWrap.innerHTML = "";
-            facialWrap.style.display = "none";
-            if (parts.facial && parts.facial !== "none") parts.facial = "none";
-          } else {
-            facialWrap.style.display = "";
-            sdSlotBar(facialWrap, {
-              key: "facial", label: "수염",
-              items: SD_PART_FACIALS.map(f2 => ({ id: f2.id, label: f2.label })),
-              current: () => parts.facial || "none",
-              onPick: (id) => setPart("facial", id)
-            });
-          }
-        }
         sdSlotBar(document.getElementById("glasses-chips"), {
           key: "glasses", label: "안경",
           items: SD_PART_GLASSES.map(g2 => ({ id: g2.id, label: g2.label })),
@@ -14486,7 +14241,6 @@
       const outfits = id === "female" ? FEMALE_OUTFITS : MALE_OUTFITS;
       draftAvatar.outfit = outfits[0].id;
       draftAvatar.sdParts.gender = id;
-      if (id === "female") draftAvatar.sdParts.facial = "none";
       const list = SD_PART_HAIRS[id === "female" ? "female" : "male"];
       draftAvatar.sdParts.hair = sdHairIdFor(draftAvatar.sdParts.hair, id);
       if (!list.some(h => h.id === draftAvatar.sdParts.hair)) draftAvatar.sdParts.hair = list[0].id;
@@ -14527,10 +14281,8 @@
       draftAvatar.outfit = o.id;
       const hairList = SD_PART_HAIRS[isF ? "female" : "male"];
       parts.hair = sdPickOther(hairList, parts.hair).id;
-      parts.hairColor = sdPickOne(SD_HAIR_PLAIN_COLORS).hex;
-      /* 56차: 랜덤 코디는 젊은 하객 기본값 — 새치/백발·중장년 눈매는 랜덤에 섞지 않는다 */
-      const eyePool = sdEyeList(isF ? "female" : "male").filter(e => e.id !== "kind" && e.id !== "crow");
-      parts.eye = sdPickOther(eyePool, parts.eye).id;
+      parts.hairColor = sdPickOne(SD_PART_HAIR_COLORS).hex;
+      parts.eye = sdPickOther(sdEyeList(isF ? "female" : "male"), parts.eye).id;
       parts.eyeColor = sdPickOne(SD_PART_EYE_COLORS).hex;
       parts.mouth = sdPickOther(SD_PART_MOUTHS, parts.mouth).id;
       parts.brow = sdPickOther(SD_PART_BROWS, parts.brow).id;
@@ -14753,8 +14505,6 @@
       if (hairStyle) items.push(hairStyle);
       if (hairColor) items.push(hairColor);
       items.push(sdPartLabel("eye", p.eye), sdPartLabel("brow", p.brow), sdPartLabel("nose", p.nose), sdPartLabel("mouth", p.mouth));
-      if (p.wrinkle && p.wrinkle !== "none") items.push(sdPartLabel("wrinkle", p.wrinkle));
-      if (p.facial && p.facial !== "none") items.push(sdPartLabel("facial", p.facial));
       if (p.glasses && p.glasses !== "none") items.push(sdPartLabel("glasses", p.glasses));
       if (p.blushStyle && p.blushStyle !== "none") items.push(sdPartLabel("blushStyle", p.blushStyle));
       if (p.accessory && p.accessory !== "none") items.push(sdPartLabel("accessory", p.accessory));
