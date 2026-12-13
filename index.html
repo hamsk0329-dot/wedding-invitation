@@ -10410,7 +10410,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261213p50";
+    const SD_PNG_VER = "?v=20261213p51";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -11305,7 +11305,9 @@
       // ③ 얼굴(피부+눈) ④ 입 — 10차는 AI 파츠만 쓴다(코드로 그리는 얼굴 없음)
       const eyePart = (img) => {
         const f2 = facePart(img);
-        return parts.eyeColor ? sdIrisTinted(f2, parts.eyeColor, gender) : f2;
+        return parts.eyeColor
+          ? sdIrisTinted(f2, parts.eyeColor, gender, { refLum: eyeSkinRef, eyeId: sdPartId("eye", parts.eye) })
+          : f2;
       };
       if (eyeP) put(eyePart(eyeP));
       if (mouthP) put(mouthPart(mouthP));
@@ -11343,11 +11345,15 @@
        그 두 원 안에서 갈색(채도 있는 어두운 픽셀)만 골라 목표색의 명암 비율로 바꾼다.
        눈동자 검은자·속눈썹(채도 낮음)은 건드리지 않는다. */
     const SD_EYE_CENTER = { female: [[132, 198], [212, 198]], male: [[126, 208], [214, 208]] };
+    const SD_EYE_SHUT = { smile: 1, closed: 1 };     // 감은 눈 — 보이는 홍채가 없어 착색하지 않는다
     const SD_IRIS_CACHE = new Map();
-    function sdIrisTinted(img, hex, gender) {
+    function sdIrisTinted(img, hex, gender, opts) {
       if (!img || !(img.naturalWidth || img.width) || !hex) return img;
+      const o = opts || {};
+      const eyeKey = String(o.eyeId || "").replace(/-m$/, "");
+      if (SD_EYE_SHUT[eyeKey]) return img;              // 감은 눈 속눈썹 선 오염 0
       // 캔버스(피부톤 착색본)는 src 가 없어 서로 구분되지 않으므로 캐시하지 않는다
-      const key = img.src ? (img.src + "|" + hex + "|" + gender) : "";
+      const key = img.src ? (img.src + "|" + hex + "|" + gender + "|" + (o.refLum || 0)) : "";
       if (key && SD_IRIS_CACHE.has(key)) return SD_IRIS_CACHE.get(key);
       const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
       const k = W / 336;          // SD_EYE_CENTER 는 336×600 기준 좌표
@@ -11379,6 +11385,7 @@
         let sum = 0, cnt = 0;
         const boxPick = [];
         const boxParts = [];
+        const boxPupil = [];
         box.forEach(([x0, y0, x1, y1], bi) => {
           // 그 눈 상자의 피부 밝기(밝은 픽셀 중앙값)
           const lums = [];
@@ -11390,9 +11397,53 @@
             if (L > 60) lums.push(L);
           }
           lums.sort((a, b) => a - b);
-          const skinLum = lums.length ? lums[Math.floor(lums.length / 2)] : 240;
-          const pick = mkPick(Math.max(45, skinLum * 0.80));
+          const localLum = lums.length ? lums[Math.floor(lums.length / 2)] : 240;
+          /* 50차: 피부 기준 명도를 '이 눈 파츠'가 아니라 베이스 바디(opts.refLum)에서 잡는다.
+             30차부터 눈 파츠가 투명 레이어라 상자 안 alpha≥235 픽셀 대부분이 눈동자·속눈썹이라
+             중앙값이 홍채 밝기와 같아졌고, 그 80%를 어둡기 문턱으로 쓰면 중간 밝기 홍채
+             (고양이·여우·무쌍·실눈 …)가 통째로 빠져 색이 안 바뀌었다. */
+          const skinRef = o.refLum > 0 ? Math.max(localLum, o.refLum) : localLum;
+          const darkMax = o.refLum > 0
+            ? Math.max(110, Math.min(176, skinRef * 0.70))
+            : Math.max(45, skinRef * 0.80);
+          const pick = mkPick(darkMax);
           boxPick[bi] = pick;
+          /* 50차: 칠하는 범위를 '눈동자(가장 어두운 덩어리) 주변'으로 좁혔다 —
+             눈매 파츠의 갈색 아이라인·눈꺼풀 그늘이 홍채와 같은 갈색이라
+             범위를 안 좁히면 속눈썹 선·눈두덩까지 파랗게 물듭니다. */
+          const pupil = (() => {
+            const seenP = new Uint8Array(W * H);
+            const isDark = (idx) => {
+              if (d[idx * 4 + 3] < 200) return 0;
+              return sdSkinLum(d[idx * 4], d[idx * 4 + 1], d[idx * 4 + 2]) <= 52 ? 1 : 0;
+            };
+            let best = null;
+            for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+              const idx = y * W + x;
+              if (seenP[idx] || !isDark(idx)) continue;
+              const q = [idx]; seenP[idx] = 1; let n = 0;
+              let mnx = x, mxx = x, mny = y, mxy = y;
+              while (q.length) {
+                const j = q.pop(); n++;
+                const jx = j % W, jy = (j - jx) / W;
+                if (jx < mnx) mnx = jx; if (jx > mxx) mxx = jx;
+                if (jy < mny) mny = jy; if (jy > mxy) mxy = jy;
+                const nx = [jx - 1, jx + 1, jx, jx], ny = [jy, jy, jy - 1, jy + 1];
+                for (let n2 = 0; n2 < 4; n2++) {
+                  const ax = nx[n2], ay = ny[n2];
+                  if (ax < x0 || ax >= x1 || ay < y0 || ay >= y1) continue;
+                  const kk = ay * W + ax;
+                  if (seenP[kk] || !isDark(kk)) continue;
+                  seenP[kk] = 1; q.push(kk);
+                }
+              }
+              if (n >= 8 && (!best || n > best.n)) best = { n, mnx, mxx, mny, mxy };
+            }
+            if (!best) return null;
+            const pad = Math.max(3, 0.45 * Math.min(best.mxx - best.mnx + 1, best.mxy - best.mny + 1));
+            return [best.mnx - pad, best.mny - pad, best.mxx + 1 + pad, best.mxy + 1 + pad];
+          })();
+          boxPupil[bi] = pupil;
           const parts = [];
           const flush = (idx) => {
             const q = [idx]; seen[idx] = 1;
@@ -11413,8 +11464,10 @@
               }
             }
             const cw = mxx - mnx + 1, chh = mxy - mny + 1;
-            // 홍채 정도 덩어리만 (속눈썹 선은 높이가 낮아 빠진다)
-            if (comp.length >= 90 && chh >= 8 && cw >= 7 && chh / cw >= 0.45) parts.push([mnx, mny, mxx + 1, mxy + 1]);
+            /* 50차: 눈을 17% 축소한 뒤에도 남는 '홍채 정도' 덩어리를 잡도록 기준을 낮췄다
+               (면적 28·높이 4·너비 5·종횡비 0.22). 감은 눈은 SD_EYE_SHUT 에서 이미 빠지고,
+               얇은 속눈썹 선은 종횡비·면적에서 걸린다. */
+            if (comp.length >= 28 && chh >= 4 && cw >= 5 && chh / cw >= 0.22) parts.push([mnx, mny, mxx + 1, mxy + 1]);
           };
           for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
             const idx = y * W + x;
@@ -11431,10 +11484,15 @@
         boxParts.forEach((parts, bi) => {
           const pick = boxPick[bi];
           if (!pick) return;
+          const pb = boxPupil[bi];
           // 채택한 덩어리 상자 안의 후보 픽셀은 모두 칠한다(하이라이트에 갈라진 홍채 조각 포함)
           parts.forEach(([bx0, by0, bx1, by1]) => {
-            for (let y = Math.max(0, by0); y < Math.min(H, by1); y++) {
-              for (let x = Math.max(0, bx0); x < Math.min(W, bx1); x++) {
+            const cx0 = pb ? Math.max(bx0, Math.floor(pb[0])) : bx0;
+            const cy0 = pb ? Math.max(by0, Math.floor(pb[1])) : by0;
+            const cx1 = pb ? Math.min(bx1, Math.ceil(pb[2])) : bx1;
+            const cy1 = pb ? Math.min(by1, Math.ceil(pb[3])) : by1;
+            for (let y = Math.max(0, cy0); y < Math.min(H, cy1); y++) {
+              for (let x = Math.max(0, cx0); x < Math.min(W, cx1); x++) {
                 const idx = y * W + x, L = pick(idx);
                 if (L && !keep[idx]) { keep[idx] = 1; sum += L; cnt++; }
               }
@@ -11748,7 +11806,7 @@
       "cat-white": 1, "cat-black": 1, "cat-calico": 1, "cat-tabby": 1, "cat-mackerel": 1, "cat-russian": 1 };
     /* 36차: 동물 PNG를 다시 그렸으므로 반려동물 이미지에만 캐시 버스팅 쿼리를 붙인다.
        (파츠 PNG 는 그대로라 SD_PNG_VER 은 건드리지 않는다 — 불필요한 442장 재다운로드 방지) */
-    const PET_IMG_VER = "?v=20261213p50";
+    const PET_IMG_VER = "?v=20261213p51";
     const PET_IMGS = {};
     Object.keys(PET_VARIANTS).forEach(k => {
       const im = new Image();
