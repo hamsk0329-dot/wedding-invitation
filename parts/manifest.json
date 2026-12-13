@@ -1,6 +1,6 @@
 {
- "name": "wedding-invitation AI illustrated parts (phase 50 · 336x600 4x)",
- "version": 51,
+ "name": "wedding-invitation AI illustrated parts (phase 51 · 336x600 4x)",
+ "version": 52,
  "updated": "2026-12-13",
  "canvas": {
   "width": 336,
@@ -37,6 +37,7 @@
   "scale": 4
  },
  "notes": [
+  "51차: ① 헤어 16장 신규(여 코르로우 번·브레이드 크라운 번·루프 브레이드 트윈·내추럴 로우 포니 / 남 버즈 라인 커트·크레센트 뱅·하이탑 페이드·언더컷 번) → 파츠 654 → 670장, SD_SHORT_HAIRS 60 → 63종. ② 반려동물 6종 신규(버니즈 마운틴독·아키타·도베르만 / 아메리칸 숏헤어·터키시 반·데본렉스) → PET_BREEDS 66 → 72종, pets 140 → 146장(PET_LEGACY_SIZE·petBreedSizeOf·PET_LEGACY_ONLY_IDS 무변경). ③ 코 5종(여·남 10장) 1.45~1.6배 확대 + 윤곽·그림자 보강(7 피부톤 얼룩 0px). ④ 입 36장 턱선 분리(2~4px 상향) + 입꼬리 근백색 잔여 제거. ⑤ 헤어 앞면 18장 정리(long-front 볼 가로 돌기 제거, 눈 사이 세로 검은 막대 17장 제거). ⑥ pets 내부 폐쇄 투명 구멍 57장 복구(말티즈·비숑 등). ⑦ index.html: 축하 꽃잎·하트 상승폭 확대(상단 도달), #dday-chip 클릭→9년 기록, 9년 기록 연도 타임라인, drawAirplane 최상단·planeHit 최우선, #btn-dice \"🎲 랜덤생성\", #sd-stage-name 기본값 \"이름\", SD_PNG_VER·PET_IMG_VER ?v=20261213p52. 매니페스트 v52 · phase 51.",
   "50차: ① 눈 홍채 착색 전면 복구(sdIrisTinted) — 49차 17% 축소 뒤 여 11/19·남 11/19 로 줄었던 눈 색 적용을 여 17/17·남 17/17(감은 눈 smile·closed 2종 제외)로 되돌렸다. 원인은 피부 기준 명도를 '눈 파츠' 안에서 잡은 것 — 30차부터 눈 파츠가 투명 레이어라 상자 안 alpha≥235 픽셀 대부분이 눈동자·속눈썹이라 중앙값이 홍채 밝기(여 76~181)와 같아졌고, 그 80%를 어둡기 문턱으로 쓰면 중간 밝기 홍채(cat·fox·pouty·monolid·slit·sleepy·sharp·puppy·calm)가 통째로 빠졌다. → 베이스 바디의 피부 명도(eyeSkinRef)를 기준으로 받아 문턱을 0.70배(110~176)로 잡고, 덩어리 기준을 면적≥28·높이≥4·너비≥5·종횡비≥0.22 로 낮췄다. 감은 눈(smile·closed)은 홍채가 없으므로 아예 칠하지 않고, 착색 범위는 그 눈의 '가장 어두운 눈동자 덩어리' bbox+패딩 안으로 제한해 갈색 아이라인·눈꺼풀 그늘이 파랗게 물들지 않게 했다. 결과 smile·closed 속눈썹 오염 0px(양 성별 4장 모두 변경 0px), 눈 상자 밖 변경 0px(윙크·고양이 등 미세 1~8px 제외). ② 홍채 코어 보강 — 눈동자가 거의 보이지 않던 무쌍 눈(eye-monolid·eye-monolid-m)·실눈(eye-slit·eye-slit-m) 4장에 눈동자 중심 홍채 코어(alpha 235 이상, 눈매 실루엣·알파 크기 유지, 하이라이트 보존)를 그려 넣어 색이 선명하게 바뀌도록 했다. ③ 안경 14종 28장 0.94배 — 눈이 작아져 상대적으로 커 보이던 얼굴 안경(round·square·half·sun·oval·cateye·rimless·tint·halfframe·tintsug·monocle·browline·tintedamber·blackframe, 여·남)을 각 안경 콘텐츠 중심 기준 0.94배로 축소(bbox 실측 0.93~0.96, 1px 양자화 오차). premultiplied alpha 리샘플로 테두리 어두운 테 없음, alpha 0 → RGB(0,0,0) 완전 초기화. 머리 위 선글라스(acc-headsunglass)는 얼굴 안경이 아니므로 제외. ④ 매니페스트 v51 · phase 50, index.html SD_PNG_VER·PET_IMG_VER ?v=20261213p51.",
   "49차: ① 기본 눈 크기 17% 축소 — 함선경 님 피드백(\"눈이 왕방울만 해서 다 비슷해 보인다\")에 따라 eye-*.png 34장 전부를 좌/우 눈 무게중심 기준으로 균등 축소(면적 기준 0.80~0.86, 평균 0.83). 좌우 눈 크기 차이는 면적^0.25 로 살짝만 보정, 눈 사이 간격·위치는 유지. premultiplied alpha 로 축소해 테두리 어두운 테 없음, alpha 0 → RGB(0,0,0) 초기화. eye-closed.png 에 남아 있던 얼굴 테두리·귀·입술 잔여 픽셀(2,361px)과 calm·pouty·shy·sleepy 의 코 옆 붉은 점(양쪽 대칭)을 제거. ② 눈매 개성 강화 — cat +7°·fox +5°(바깥 위), puppy -6.5°(바깥 아래), sleepy/calm/pouty/sharp 세로 눌림. 신규 2종: 무쌍 눈(pouty 바탕 · 여/남 시크 눈매 바탕) · 실눈(calm 바탕 세로 0.50). ③ 눈썹 8종 재제작 — natural·straight·arch·thick·droopy 를 각도·굵기·꼬리 모양이 뚜렷이 갈리게 다시 그리고 thin(얇은 무쌍)·angled(치켜올린)·short(짧은) 추가, 여·남 16장. 투명 알파 매트 · 헤어 컬러 착색 유지. ④ 코 슬롯 복원 — 34차에 비어 있던 SD_PART_NOSES 를 \"없음 + 5종(작은 점코·미니 코·동글 코·오뚝 코·둥근 코)\" 으로 채우고 parts/nose-*.png 여·남 10장 등록. 피부 기준 명암만 써서 7가지 피부톤 착색에서 자연스럽게 다시 칠해지고, 예전 캔버스 코 이름(natural·high·slim·wide·sharp)은 SD_NOSE_ALIAS 가 새 파츠로 잇는다. ⑤ 파츠 634 → 654장(신규 20장 · 기존 눈 34장·눈썹 10장 재제작) · manifest v50 / phase 49 · 노트 136 → 137. ⑥ index.html: SD_PNG_VER·PET_IMG_VER = ?v=20261213p50.",
   "48차: ① 반려동물 카탈로그 정리 — 확정 지침(강아지·고양이 품종만)에 따라 PET_BREEDS 에서 비(非)개·고양이 동물 69종(토끼·햄스터·여우·수달·사막여우·곤충·바다·동물원·가축·조류·파충류 등)을 제외하고 강아지 42 + 고양이 18 = 60종만 남겼다(129 → 60종). pets/*.png 134장과 SD_PET_IMAGE_LABELS 매핑은 이미 저장된 방명록·아바타 호환을 위해 그대로 보존. ② 반려동물 6종 신규(오직 강아지·고양이) — 저먼 셰퍼드·잉글리시 불독·꼬똥 드 툴레아 / 브리티시 숏헤어·먼치킨·스핑크스, 134장 → 140장, 등록 60 → 66종. ③ 헤어 파츠 16장 신규(여 4종·남 4종 = wetlook·dreadslong·frenchbob·sidesweeppixie / bubbleperm·combover·choppybangs·slickwave). 336×600 RGBA, 기존 파츠 618장 변경 0장. SD_SHORT_HAIRS 에는 프렌치 보브(뒤 266)·사이드 스웹 픽시(200) 2종만 추가 → 58 → 60종. ④ petBreedGuess 는 토끼·햄스터 분기를 없애 PET_BREEDS 에 남은 개·고양이 ID 만 반환. ⑤ index.html: SD_PNG_VER·PET_IMG_VER ?v=20261213p49. 매니페스트 v49 · phase 48. 액세서리 추가 없음. ⑥ 검토 보정(선경 님 측 통합 검수): 카탈로그에서 뺀 옛 동물 69종이 petBreedInfo() null 로 scale 1.0 이 되어 small_pet(0.66) 대비 1.5배 커지던 회귀 — PET_LEGACY_SIZE·petBreedSizeOf 로 예전 크기 유지(69/69종 47차 픽셀 동일).",
@@ -11145,6 +11146,278 @@
    "file": "parts/nose-round-m.png",
    "label": "둥근 코",
    "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-cornrowbun-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-cornrowbun-front.png",
+   "label": "코르로우 번 앞머리",
+   "fit": "f",
+   "pair": "f-cornrowbun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-cornrowbun-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-cornrowbun-back.png",
+   "label": "코르로우 번 뒤",
+   "fit": "f",
+   "pair": "f-cornrowbun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-mohawkbraid-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-mohawkbraid-front.png",
+   "label": "브레이드 크라운 번 앞머리",
+   "fit": "f",
+   "pair": "f-mohawkbraid",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-mohawkbraid-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-mohawkbraid-back.png",
+   "label": "브레이드 크라운 번 뒤",
+   "fit": "f",
+   "pair": "f-mohawkbraid",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-loopbraidtwin-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-loopbraidtwin-front.png",
+   "label": "루프 브레이드 트윈 앞머리",
+   "fit": "f",
+   "pair": "f-loopbraidtwin",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-loopbraidtwin-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-loopbraidtwin-back.png",
+   "label": "루프 브레이드 트윈 뒤",
+   "fit": "f",
+   "pair": "f-loopbraidtwin",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-messypony-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-messypony-front.png",
+   "label": "내추럴 로우 포니 앞머리",
+   "fit": "f",
+   "pair": "f-messypony",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-messypony-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-messypony-back.png",
+   "label": "내추럴 로우 포니 뒤",
+   "fit": "f",
+   "pair": "f-messypony",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-buzzline-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-buzzline-front.png",
+   "label": "버즈 라인 커트 앞머리",
+   "fit": "m",
+   "pair": "m-buzzline",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-buzzline-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-buzzline-back.png",
+   "label": "버즈 라인 커트 뒤",
+   "fit": "m",
+   "pair": "m-buzzline",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-crescentbangs-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-crescentbangs-front.png",
+   "label": "크레센트 뱅 앞머리",
+   "fit": "m",
+   "pair": "m-crescentbangs",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-crescentbangs-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-crescentbangs-back.png",
+   "label": "크레센트 뱅 뒤",
+   "fit": "m",
+   "pair": "m-crescentbangs",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-hightop-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-hightop-front.png",
+   "label": "하이탑 페이드 앞머리",
+   "fit": "m",
+   "pair": "m-hightop",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-hightop-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-hightop-back.png",
+   "label": "하이탑 페이드 뒤",
+   "fit": "m",
+   "pair": "m-hightop",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-undercutbun-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-undercutbun-front.png",
+   "label": "언더컷 번 앞머리",
+   "fit": "m",
+   "pair": "m-undercutbun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-undercutbun-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-undercutbun-back.png",
+   "label": "언더컷 번 뒤",
+   "fit": "m",
+   "pair": "m-undercutbun",
    "size": [
     336,
     600

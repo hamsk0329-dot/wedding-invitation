@@ -388,6 +388,9 @@
     }
 
     .hud-dday {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform .12s ease, background .12s ease;
       background: #eef3ea;
       border: 1px solid #c5d1be;
       border-radius: 3px;
@@ -399,6 +402,37 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
+    .hud-dday:active, .hud-dday.is-pressed { transform: scale(0.94); background: #dfead8; }
+    .hud-dday:focus-visible { outline: 2px solid #7c9a7f; outline-offset: 2px; }
+
+    /* 51차: 우리의 9년 기록 — 연도 타임라인 카드 */
+    .ny-timeline { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 2px; }
+    .ny-row { display: flex; gap: 9px; align-items: flex-start; }
+    .ny-year {
+      flex: 0 0 auto;
+      min-width: 42px;
+      padding: 3px 6px;
+      border-radius: 999px;
+      background: #e7f0e2;
+      border: 1px solid #bfd2b7;
+      color: #3d5b41;
+      font: 700 10.5px/1.2 "Galmuri11", monospace;
+      text-align: center;
+      letter-spacing: -0.2px;
+    }
+    .ny-card {
+      flex: 1 1 auto;
+      background: #fbfaf6;
+      border: 1px solid #e6e0d2;
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #3d4a3d;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .ny-row:first-child .ny-card { background: #fffdf7; }
 
     .hud-menu {
       /* 버튼 사이의 빈 곳은 지도(괘종시계 등)가 눌리도록 통과시킨다 */
@@ -1834,7 +1868,7 @@
   <div class="hud-top">
     <div class="hud-brand">
       <span class="hud-title">💍 동진♥선경</span>
-      <span class="hud-dday" id="dday-chip">D-DAY</span>
+      <span class="hud-dday" id="dday-chip" role="button" tabindex="0" aria-label="우리의 9년 기록 열기" title="우리의 9년 기록 보기">D-DAY</span>
     </div>
     <div class="hud-menu">
       <button class="hud-btn hud-btn-info" id="btn-info">💌 예식 안내 · 오시는 길</button>
@@ -1892,13 +1926,13 @@
             <div class="sd-stage-floor" aria-hidden="true"></div>
             <div class="sd-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
             <div class="sd-stage-plaque" aria-hidden="true">✧ 하객 캐릭터 ✧</div>
-            <div class="sd-stage-name" id="sd-stage-name">나의 하객 캐릭터</div>
+            <div class="sd-stage-name" id="sd-stage-name">이름</div>
             <div class="sd-gender-pill" role="group" aria-label="성별 바꾸기">
               <button type="button" class="sd-gender-opt active" data-sdgender="female">👗 여자</button>
               <button type="button" class="sd-gender-opt" data-sdgender="male">👔 남자</button>
             </div>
             <div class="sd-stage-actions">
-              <button type="button" class="sd-dice-btn" id="btn-dice" title="주사위를 굴려 랜덤 코디">🎲 주사위</button>
+              <button type="button" class="sd-dice-btn" id="btn-dice" title="주사위를 굴려 랜덤 코디">🎲 랜덤생성</button>
               <label class="sd-cam-btn">📷 내 셀카
                 <input type="file" id="selfie-input" accept="image/*" style="display:none;" />
               </label>
@@ -2525,6 +2559,7 @@
     const PINNED_STORY = {
       id: 0,
       pinned: true,
+      nineYears: true,
       title: "우리의 9️⃣년 요약💌",
       story_date: "2019 – 2027 · 우리의 9년",
       body: NINE_YEARS_BODY,
@@ -2532,6 +2567,31 @@
       image_data: "",
       created_at: ""
     };
+    /* 51차: 9년 기록 본문을 연도 배지 + 카드 타임라인으로 (문장 내용은 그대로) */
+    function nineYearsTimelineHtml(body) {
+      const lines = String(body || "").split("\n");
+      const rows = [];
+      let cur = null;
+      lines.forEach((raw) => {
+        const line = raw.replace(/\s+$/, "");
+        if (!line.trim()) return;
+        const m = line.match(/^(\d{4})년\s*/);
+        if (m) {
+          cur = { year: m[1], text: line.slice(m[0].length) };
+          rows.push(cur);
+        } else if (cur) {
+          cur.text += '<br>' + line;
+        } else {
+          cur = { year: "", text: line };
+          rows.push(cur);
+        }
+      });
+      return '<div class="ny-timeline">' + rows.map(r =>
+        '<div class="ny-row">' +
+        (r.year ? '<span class="ny-year">' + r.year + '</span>' : '<span class="ny-year">·</span>') +
+        '<div class="ny-card">' + r.text + '</div></div>'
+      ).join("") + '</div>';
+    }
     const BAD_WORDS = ["시발","씨발","ㅅㅂ","병신","ㅂㅅ","개새","미친","ㅈㄹ","지랄","존나","꺼져","죽어","닥쳐","fuck","shit","bitch"];
 
     const FEMALE_HAIRS = [
@@ -3933,13 +3993,13 @@
     function burstConfetti() {
       const emojis = ["🤍", "💚", "🌿"];
       for (let i = 0; i < 66; i++) {
-        const life = 220 + Math.floor(Math.random() * 60);
+        const life = 300 + Math.floor(Math.random() * 70);
         confettiParticles.push({
           x: LW * (0.08 + Math.random() * 0.84),
           y: LH * 0.58 + Math.random() * (LH * 0.40),
-          vx: (Math.random() - 0.5) * 2.6,
-          vy: -3.2 - Math.random() * 2.0,
-          g: 0.05 + Math.random() * 0.02,
+          vx: (Math.random() - 0.5) * 2.4,
+          vy: -7.4 - Math.random() * 2.2,
+          g: 0.036 + Math.random() * 0.012,
           rot: Math.random() * Math.PI * 2,
           vr: (Math.random() - 0.5) * 0.34,
           kind: (i % 5 < 2) ? "daisy" : "emoji",
@@ -3951,11 +4011,14 @@
       }
       // 하단에서 위로 솟구치는 느낌을 한 번 더
       for (let k = 0; k < 8; k++) {
+        const hs = tapParticleSpec(k + 1);
+        hs.vy = -(6.4 + Math.random() * 2.4);
+        hs.g = 0.042 + Math.random() * 0.016;
         heartParticles.push(Object.assign({
           x: LW * (0.12 + Math.random() * 0.76),
           y: LH - 40 - Math.random() * 60,
-          life: 55 + Math.floor(Math.random() * 30)
-        }, tapParticleSpec(k + 1)));
+          life: 150 + Math.floor(Math.random() * 45)
+        }, hs));
       }
     }
     function updateAndDrawConfetti() {
@@ -3999,7 +4062,7 @@
       if (bgLoaded) drawCakeProp();
       if (bgLoaded) drawPhotoTableProp();
       drawVintageClockProp();
-      drawAirplane();
+      /* 51차: 비행기·배너는 프레임 맨 마지막(renderLoop 끝)에 그린다 — 캐릭터·버찌·말풍선·폭죽 뒤로 가려지지 않게. */
 
       // Bride & Groom standing on the marble dais centered on the wooden door opening
       const doorCenterX = Math.round(LW * 0.5064);
@@ -4234,7 +4297,13 @@
       // Floating heart particles when petting Beozzi
       for (let i = heartParticles.length - 1; i >= 0; i--) {
         const hp = heartParticles[i];
-        hp.y -= 1.2;
+        // 51차: 축하 버튼에서 띄운 하트는 더 세게 위로 (일반 펫 하트는 예전 그대로)
+        if (typeof hp.vy === "number") {
+          hp.y += hp.vy;
+          hp.vy += (typeof hp.g === "number" ? hp.g : 0.05);
+        } else {
+          hp.y -= 1.2;
+        }
         hp.x += Math.sin((tick + i * 7) * 0.15) * 0.6;
         hp.life--;
         if (hp.kind === "daisy") {
@@ -4263,6 +4332,9 @@
       }
 
       updateAndDrawConfetti();
+
+      // 51차: 비행기와 "We are getting married!" 배너는 항상 맨 위
+      drawAirplane();
 
       requestAnimationFrame(renderLoop);
     }
@@ -4328,7 +4400,7 @@
       const lx = (e.clientX - offX) / scale;
       const ly = (e.clientY - offY) / scale;
 
-      // 0. 창밖 비행기 ✈️ — 작은 동부부의 신혼여행 힌트
+      // 0. 창밖 비행기 ✈️ — 51차: 캐릭터·괘종시계·소품보다 항상 먼저 판정(최상단 우선순위)
       if (planeHit(lx, ly)) {
         coupleTalkTimer = 180;
         coupleBubbleText = "신혼여행은 🇪🇸➕🇵🇹 😁😁";
@@ -7544,7 +7616,12 @@
         { id: "wetlook", label: "젖은 웨이브" },
         { id: "dreadslong", label: "드레드 롱" },
         { id: "frenchbob", label: "프렌치 보브" },
-        { id: "sidesweeppixie", label: "사이드 스웹 픽시" }
+        { id: "sidesweeppixie", label: "사이드 스웹 픽시" },
+        /* 51차 신규: 코르로우 번 · 브레이드 크라운 번 · 루프 브레이드 트윈 · 내추럴 로우 포니 */
+        { id: "cornrowbun", label: "코르로우 번" },
+        { id: "mohawkbraid", label: "브레이드 크라운 번" },
+        { id: "loopbraidtwin", label: "루프 브레이드 트윈" },
+        { id: "messypony", label: "내추럴 로우 포니" }
       ],male: [
         { id: "dandy", label: "댄디컷" },
         { id: "comma", label: "쉼표머리" },
@@ -7674,7 +7751,12 @@
         { id: "bubbleperm", label: "버블 펌" },
         { id: "combover", label: "컴오버" },
         { id: "choppybangs", label: "처피뱅" },
-        { id: "slickwave", label: "슬릭 웨이브" }
+        { id: "slickwave", label: "슬릭 웨이브" },
+        /* 51차 신규: 버즈 라인 커트 · 크레센트 뱅 · 하이탑 페이드 · 언더컷 번 */
+        { id: "buzzline", label: "버즈 라인 커트" },
+        { id: "crescentbangs", label: "크레센트 뱅" },
+        { id: "hightop", label: "하이탑 페이드" },
+        { id: "undercutbun", label: "언더컷 번" }
       ]
     };
     // 9차 이전 저장값(헤어 id)을 지금 AI 헤어로 이어 준다
@@ -7732,7 +7814,9 @@
       /* 47차 신규: 올림머리 beehive(뒤 최하단 228)만 — 박스 브레이드(360)·볼륨 매직(339)·트위스트 아웃(271)은 목·어깨를 덮는 길이라 제외 */
       "beehive",
       /* 48차 신규: 프렌치 보브(뒤 최하단 266·턱 길이)·사이드 스웹 픽시(200)만 — 젖은 웨이브(358)·드레드 롱(357)은 어깨를 덮는 장발이라 제외 */
-      "frenchbob", "sidesweeppixie"];
+      "frenchbob", "sidesweeppixie",
+      /* 51차 신규: 코르로우 번(올림)·브레이드 크라운 번(올림)·루프 브레이드 트윈(턱 길이 고리) — 내추럴 로우 포니는 어깨를 덮는 장발이라 제외 */
+      "cornrowbun", "mohawkbraid", "loopbraidtwin"];
     const SD_PART_EYES = [
       /* 11차: AI 원화 눈 6종 (여: 윙크·수줍은 눈 / 남: 윙크·시크 눈매)
          12차: +3종 (처진 강아지 눈 · 별빛 눈 · 나른한 눈) — 여·남 각각 */
@@ -10410,7 +10494,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261213p51";
+    const SD_PNG_VER = "?v=20261213p52";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -11806,7 +11890,7 @@
       "cat-white": 1, "cat-black": 1, "cat-calico": 1, "cat-tabby": 1, "cat-mackerel": 1, "cat-russian": 1 };
     /* 36차: 동물 PNG를 다시 그렸으므로 반려동물 이미지에만 캐시 버스팅 쿼리를 붙인다.
        (파츠 PNG 는 그대로라 SD_PNG_VER 은 건드리지 않는다 — 불필요한 442장 재다운로드 방지) */
-    const PET_IMG_VER = "?v=20261213p51";
+    const PET_IMG_VER = "?v=20261213p52";
     const PET_IMGS = {};
     Object.keys(PET_VARIANTS).forEach(k => {
       const im = new Image();
@@ -11886,7 +11970,14 @@
       { id: "coton", label: "꼬똥 드 툴레아", src: "pets/pet-coton.png", size: "small", note: "솜사탕 같은 순백 장모" },
       { id: "cat-british", label: "브리티시 숏헤어", src: "pets/pet-cat-british.png", size: "cat", note: "도톰한 블루 그레이 · 동그란 얼굴" },
       { id: "cat-munchkin", label: "먼치킨", src: "pets/pet-cat-munchkin.png", size: "cat", note: "크림 태비 · 아주 짧은 다리" },
-      { id: "cat-sphynx", label: "스핑크스", src: "pets/pet-cat-sphynx.png", size: "cat", note: "핑크빛 무모 피부 · 큰 귀" }
+      { id: "cat-sphynx", label: "스핑크스", src: "pets/pet-cat-sphynx.png", size: "cat", note: "핑크빛 무모 피부 · 큰 귀" },
+      /* 51차 신규 6종 — 오직 강아지 3종(버니즈 마운틴독·아키타·도베르만) + 고양이 3종(아메리칸 숏헤어·터키시 반·데본렉스) */
+      { id: "bernesemountain", label: "버니즈 마운틴독", src: "pets/pet-bernesemountain.png", size: "large", note: "삼색 털 · 하얀 가슴과 블레이즈" },
+      { id: "akita", label: "아키타", src: "pets/pet-akita.png", size: "large", note: "붉은빛 복슬복슬 · 곰 같은 얼굴" },
+      { id: "doberman", label: "도베르만", src: "pets/pet-doberman.png", size: "large", note: "검정 단모 · 탄 포인트 · 쫑긋 귀" },
+      { id: "cat-american", label: "아메리칸 숏헤어", src: "pets/pet-cat-american.png", size: "cat", note: "은빛 클래식 태비 · 흰 앞가슴" },
+      { id: "cat-turkishvan", label: "터키시 반", src: "pets/pet-cat-turkishvan.png", size: "cat", note: "새하얀 반려묘 · 머리와 꼬리 진저 패치" },
+      { id: "cat-devonrex", label: "데본렉스", src: "pets/pet-cat-devonrex.png", size: "cat", note: "초콜릿 곱슬 단모 · 큰 귀" }
     ];
     const PET_SIZE_LABEL = { small: "소형견", medium: "중형견", large: "대형견", small_pet: "소동물" };
     // 고양이 종류는 견종 크기 대신 '고양이'로 표기
@@ -12358,7 +12449,12 @@
       "bee": ["dog", "bee"], "honeybee": ["dog", "bee"], "bumblebee": ["dog", "bee"], "apis": ["dog", "bee"],
       "snail": ["dog", "snail"], "garden snail": ["dog", "snail"], "gastropod": ["dog", "snail"],
       "calf": ["dog", "calf"], "bob veal": ["dog", "calf"], "young cow": ["dog", "calf"],
-      "swan": ["dog", "swan"], "cygnet": ["dog", "swan"], "mute swan": ["dog", "swan"]
+      "swan": ["dog", "swan"], "cygnet": ["dog", "swan"], "mute swan": ["dog", "swan"],
+      /* 51차: 신규 6종이 AI 라벨에서 바로 잡히도록 */
+      "bernese mountain dog": ["dog", "bernesemountain"], "akita": ["dog", "akita"],
+      "doberman": ["dog", "doberman"], "doberman pinscher": ["dog", "doberman"],
+      "american shorthair": ["cat", "cat-american"], "turkish van": ["cat", "cat-turkishvan"],
+      "devon rex": ["cat", "cat-devonrex"]
     };
     let sdPetVisionPromise = null;
     function sdLoadScriptOnce(src) {
@@ -13299,7 +13395,7 @@
       const nmEl = document.getElementById("guest-name");
       if (nameEl) {
         const nm = nmEl ? nmEl.value.trim() : "";
-        nameEl.textContent = nm || "나의 하객 캐릭터";
+        nameEl.textContent = nm || "이름";
         nameEl.classList.toggle("has-name", !!nm);
       }
 
@@ -13699,7 +13795,7 @@
         const nameEl = document.getElementById("sd-stage-name");
         if (!nameEl) return;
         const nm = nmEl.value.trim();
-        nameEl.textContent = nm || "나의 하객 캐릭터";
+        nameEl.textContent = nm || "이름";
         nameEl.classList.toggle("has-name", !!nm);
       });
     })();
@@ -14101,7 +14197,14 @@
       }
 
       document.getElementById("ig-post-title").textContent = storyDisplayTitle(st) || (galleryMode === "beozzi" ? "🐾 버찌의 하루" : "우리의 기록");
-      document.getElementById("ig-post-body").textContent = st.body || "";
+      const bodyEl = document.getElementById("ig-post-body");
+      if (st.nineYears) {
+        bodyEl.innerHTML = nineYearsTimelineHtml(st.body || "");
+        bodyEl.classList.add("ny-body");
+      } else {
+        bodyEl.classList.remove("ny-body");
+        bodyEl.textContent = st.body || "";
+      }
       document.getElementById("ig-post-date").textContent = st.story_date || st.created_at || "";
 
       const delBtn = document.getElementById("btn-ig-delete");
@@ -15509,6 +15612,21 @@
       mapEntered = true;
       if (!eggPlane.active) eggPlane.nextAt = tick + 140;
     });
+
+    /* 51차: 상단 D-DAY 칩을 누르면 우리의 9년 기록이 바로 열린다 (기존 괘종시계 트리거 유지) */
+    (function bindDdayChip() {
+      const chip = document.getElementById("dday-chip");
+      if (!chip) return;
+      const fire = () => {
+        chip.classList.add("is-pressed");
+        setTimeout(() => chip.classList.remove("is-pressed"), 160);
+        openPinned9Years();
+      };
+      chip.addEventListener("click", (ev) => { ev.preventDefault(); fire(); });
+      chip.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " " || ev.key === "Spacebar") { ev.preventDefault(); fire(); }
+      });
+    })();
 
     document.getElementById("btn-celebrate").addEventListener("click", () => {
       burstConfetti();
