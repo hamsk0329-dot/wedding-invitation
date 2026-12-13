@@ -1,7 +1,7 @@
 {
- "name": "wedding-invitation AI illustrated parts (phase 55 · 336x600 4x)",
- "version": 56,
- "phase": 55,
+ "name": "wedding-invitation AI illustrated parts (phase 57 · 336x600 4x)",
+ "version": 58,
+ "phase": 57,
  "updated": "2026-12-13",
  "canvas": {
   "width": 336,
@@ -25,6 +25,8 @@
   "nose",
   "brow",
   "blush",
+  "facial",
+  "wrinkle",
   "glasses",
   "hair-front",
   "acc"
@@ -38,6 +40,8 @@
   "scale": 4
  },
  "notes": [
+  "57차: ① 56차 미술 결함 수정 — facial-beard를 코 옆 세로 막대·입을 덮는 수술용 마스크 형태에서 '아래턱선을 따라 입을 가리지 않는 짧은 턱수염'으로, facial-mustache를 38×12px 철사 호선에서 '인중에 얹히는 입체 콧수염'(가운데 홈·볼 쪽 두툼·끝 처짐·털 결)으로 다시 그렸다. eye-kind·eye-crow(여·남 4장)는 태닝·구릿빛 피부에서 흰 테·복면처럼 뜨던 눈꺼풀·눈가 음영 픽셀을 전부 투명으로 정리하고(eye-big 바탕 + 부드러운 눈꼬리 워프 + 짧은 잔주름 선만) 어떤 피부톤에서도 테두리가 뜨지 않는다. ② 셀카 인식 보완 — 수염 판정에서 입술(립스틱: 높은 채도+빨강 우세) 픽셀과 입술 경계를 제외(명도-34·sat<0.55·붉은 입술 제외), 여성 헤어에서는 인중 신호만으로 남성/수염이 켜지지 않게 했고, 주름 파츠는 새치·은발·백발이거나 주름 점수 0.62 이상일 때만 켠다. 새치 기준 하향(silverFrac≥0.03·darkFrac≥0.08·lum<132), 은발/백발 분리(silver≥0.45 & lum≥152 → 백발), 얇은 금속·반무테 안경은 콧대 경계(soft) + 양쪽 관자 + 양쪽 눈 아래테가 함께 보일 때만 검출. 비숑프리제는 밝고 채도 낮은 겉털 덩어리 조건을 추가해 크림 푸들로 새지 않게 했다. ③ 57차 신규 — 신랑·신부 커플 스프라이트 2장(couple-sprite 396x400 · couple-happy 331x400)을 하객 SD와 같은 2등신(머리 50%)으로 기하 변형해 통일(54차 채플 베일·부케·턱시도·얼굴 디테일 유지, 이름표 발밑 비율 재실측), 스테이지 반려동물 표시 크기를 19.5→16.8유닛으로 한 단계 하향(소·중·대형 체급 비 유지). ④ 이스터에그 별빛 반짝임 가시성 강화(반지름 5~6px·샴페인 골드·최대 0.95 불투명도·외곽 글로우, 이스터에그당 2~3개) + D-DAY 칩 글린트 4.2초 주기, 케이크 촛불 효과음을 성냥 긋는 소리(치익 마찰 + 화륵 + 불씨 툭)로 교체. ⑤ 파츠 734장 유지(PNG 내용만 5장 교체), SD_PNG_VER ?v=20261213p58 · PET_IMG_VER 유지.",
+  "56차: ① 중장년 얼굴 — 인자한 처진 눈매(eye-kind/crow, 여·남 각 2장: 눈꼬리 처짐 워프 + 눈가 실금) · 은은한 미소/잔주름 레이어(wrinkle-smile/full — 팔자·입가·눈밑·이마, 기본 none) · 남성 콧수염·짧은 턱수염(facial-mustache/beard, 머리색으로 착색, 기본 none) ② 새치·은발·백발 — 팔레트에 새치 회색 #4b4744 · 백발 #f4f3f0 추가(은발 #dcdcdf 유지), 밝은 회색·흰 머리는 원본 명도 순위→7단 램프(외곽선·중간 회색·광택 보존)로 다시 매핑하고 새치는 세로 실금 노이즈로 은발 가닥을 섞음 ③ 중장년 헤어 4종(여 gracewave·elegantbob / 남 side28·classicpomade) — SD_PART_HAIRS 여 141→143·남 124→126, SD_SHORT_HAIRS 에 gracewave·elegantbob 추가 ④ 셀카 인식 — 머리카락 은발 가닥 비율(silverFrac)·어두운 비율·명도로 새치/은발/백발 구분, 팔자·눈밑·이마 얇은 선 밀도로 주름 점수, 인중·턱 그늘로 수염 판별(남성 한정). 젊은 사진은 임계값 미달로 none 유지 ⑤ 파츠 718→734장(헤어 8·눈 4·주름 2·수염 2), 기존 파츠 PNG 변경 0, SD_PNG_VER ?v=20261213p57 · PET_IMG_VER 유지",
   "55차: ① 하객 SD 캐릭터를 '큰 얼굴 2등신'으로 — 파츠·베이스 PNG(336×600)는 그대로 두고, 합성된 한 장을 480×600으로 리샘플(머리 구간 가로·세로 1.42배, 목·어깨에서 0.60배, 얼굴 중심 x164 유지). 눈·코·입은 등방 1.42배라 찌그러짐 없고, 모든 레이어를 같은 곡선으로 옮겨 목 틈새·잘림 0. ② 생성창 카메라 자동 전환 — 얼굴·피부/헤어 조작 시 얼굴 클로즈업(z≈1.4), 코디·소품은 전신, 반려동물 동반 시 캐릭터와 나란히. ③ 반려동물 스테이지 배율 18→19.5유닛(대형견 1.2배 상한). ④ 사진 인식: 가르마 단발 → 커튼뱅 보브, 감은/웃는 눈(eyeOpen<0.10) → 감은 눈.",
   "54차: ① 커플 스프라이트 2장(couple-sprite.png 346x400 · couple-happy-sprite.png 312x400) — 신랑 헤어·턱시도·드레스 머메이드라인·부케는 원본 픽셀 그대로 두고, 신부 면사포를 드레스 밑단까지 내려오는 채플 베일(반투명 튤·세로 주름·밝은 림)로 확장. 얼굴은 신랑 눈매 가로 1.14배·눈썹 아래 1px 정리·턱 1.05배, 신부 턱·볼 1.07배(둥근 계란형)·입술 1.16배·눈매 1.06배로 보완. ② 하객 코 위치 아래로(점·미니 +6px, 버튼·업턴·라운드 +4px), 입 위치 위로 4px — 코가 눈 사이에 붙고 입이 턱선에 닿던 문제 완화. ③ 기본 헤어(hair-f-long) 볼·턱선 검은 돌기와 피부색 잔여 테 제거 + 목 옆·귀 아래 배경 비침을 뒷머리로 메움. 헤어 파츠 전체(246장)의 밝은 살색 잔여 테 제거. ④ 남자 헤어 5종(cover·leaf·natshort·twoblockshadow·wolf) 오른쪽 눈 바깥 위 6x7px 사각 구멍(40px) 복구, spiraltwists·sideponytailm 앞머리 이마선 y136/137 → y146~150. ⑤ 헤어 16장 신규(여 하프업 트윈테일·비대칭 롱·보헤미안 웨이브·귀 뒤 롱 / 남 크레스트 페이드·롱 커튼 투블록·셰그 멀렛·픽시 크롭 페이드) → 파츠 702 → 718장. ⑥ 반려동물 6종 신규(강아지 3 + 고양이 3) — 그레이트 데인·웨스티·오스트레일리안 캘틀독 / 라가머핀·오시캣·코니시 렉스. 202px 투명 PNG, 내부 alpha=0 구멍 0px, PET_BREEDS 84 → 90종, 동물 PNG 158 → 164장(PET_LEGACY_SIZE·petBreedSizeOf·PET_LEGACY_ONLY_IDS 변경 없음). ⑦ SD_PNG_VER·PET_IMG_VER ?v=20261213p55, couple-sprite·couple-happy-sprite ?v=20261213p55. 매니페스트 v55 · phase 54.",
   "53차: ① 단발 5종(블런트보브·하프보브·허쉬보브·아웃컬보브·숏보브) 눈 언저리에 남은 검은 C자형 테두리 제거 — 52차 눈 영역 둘레 5px 밴드의 얇은 돌출부만 형태학 열기로 깎아 앞머리 결은 유지, 5/5 제거. ② 기존 헤어 전체(249장) 눈 바깥 모서리·눈꺼풀 윗선을 덮던 픽셀 정리 — eye-big 기준 덮임 142장 합계 10,625px → 0px. ③ 축하 하트 8개 정점을 LH×0.14~0.19(상단 방명록 버튼 바 아래)로 조정 — 버튼 비겹침. ④ alpha 0 픽셀 RGB 전수 초기화. ⑤ 헤어 16장 신규(여 버블 단발·울프 번·하프업 트위스트·커튼뱅 단발 / 남 사이드 포니테일·곱슬 사이드파트·스파이럴 트위스트·뱅 번) → 파츠 686 → 702장, SD_SHORT_HAIRS 66 → 68종(뒤 264 버블 단발·커튼뱅 단발만). ⑥ 반려동물 6종 신규(강아지 3 + 고양이 3) — 그레이트 피레니즈·복서·로트와일러 / 아메리칸 컬·하바나 브라운·싱가푸라. 202px 투명 PNG, 내부 alpha=0 구멍 0px, PET_BREEDS 78 → 84종, 동물 PNG 152 → 158장(PET_LEGACY_SIZE·petBreedSizeOf·PET_LEGACY_ONLY_IDS 변경 없음). ⑦ SD_PNG_VER·PET_IMG_VER ?v=20261213p54. 매니페스트 v54 · phase 53.",
@@ -12239,6 +12243,270 @@
    "label": "픽시 크롭 페이드 뒤",
    "fit": "m",
    "pair": "m-pixiefade",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-gracewave-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-gracewave-front.png",
+   "label": "우아한 웨이브 펌 앞머리",
+   "fit": "f",
+   "pair": "f-gracewave",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-gracewave-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-gracewave-back.png",
+   "label": "우아한 웨이브 펌 뒤",
+   "fit": "f",
+   "pair": "f-gracewave",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-elegantbob-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-elegantbob-front.png",
+   "label": "단정한 숏 보브 앞머리",
+   "fit": "f",
+   "pair": "f-elegantbob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-elegantbob-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-elegantbob-back.png",
+   "label": "단정한 숏 보브 뒤",
+   "fit": "f",
+   "pair": "f-elegantbob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-side28-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-side28-front.png",
+   "label": "2:8 단정 가르마 앞머리",
+   "fit": "m",
+   "pair": "m-side28",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-side28-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-side28-back.png",
+   "label": "2:8 단정 가르마 뒤",
+   "fit": "m",
+   "pair": "m-side28",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-classicpomade-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-classicpomade-front.png",
+   "label": "클래식 포마드 앞머리",
+   "fit": "m",
+   "pair": "m-classicpomade",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-classicpomade-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-classicpomade-back.png",
+   "label": "클래식 포마드 뒤",
+   "fit": "m",
+   "pair": "m-classicpomade",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-kind",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-kind.png",
+   "label": "인자한 눈매",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-crow",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-crow.png",
+   "label": "눈가 주름 눈매",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-kind-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-kind-m.png",
+   "label": "인자한 눈매",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-crow-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-crow-m.png",
+   "label": "눈가 주름 눈매",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "wrinkle-smile",
+   "kind": "wrinkle",
+   "slot": "wrinkle",
+   "file": "parts/wrinkle-smile.png",
+   "label": "은은한 미소 주름",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "wrinkle-full",
+   "kind": "wrinkle",
+   "slot": "wrinkle",
+   "file": "parts/wrinkle-full.png",
+   "label": "잔주름(이마·눈가)",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "facial-mustache",
+   "kind": "facial",
+   "slot": "facial",
+   "file": "parts/facial-mustache.png",
+   "label": "깔끔한 콧수염",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "facial-beard",
+   "kind": "facial",
+   "slot": "facial",
+   "file": "parts/facial-beard.png",
+   "label": "짧은 턱수염",
+   "fit": "m",
    "size": [
     336,
     600
