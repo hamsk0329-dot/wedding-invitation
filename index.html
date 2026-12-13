@@ -4009,15 +4009,19 @@
           maxLife: life
         });
       }
-      // 하단에서 위로 솟구치는 느낌을 한 번 더
+      // 하단에서 위로 솟구치는 느낌을 한 번 더 (52차: 하트 8개도 꽃잎처럼 화면 맨 위까지)
+      // 정점을 화면 6~14% 높이로 직접 잡고, 그 높이에 닿도록 중력을 역산한다.
       for (let k = 0; k < 8; k++) {
         const hs = tapParticleSpec(k + 1);
-        hs.vy = -(6.4 + Math.random() * 2.4);
-        hs.g = 0.042 + Math.random() * 0.016;
+        const startY = LH - 40 - Math.random() * 60;
+        const peakY = LH * (0.06 + Math.random() * 0.08);
+        const vy = 10.0 + Math.random() * 0.6;
+        hs.vy = -vy;
+        hs.g = (vy * vy) / (2 * Math.max(80, startY - peakY));
         heartParticles.push(Object.assign({
           x: LW * (0.12 + Math.random() * 0.76),
-          y: LH - 40 - Math.random() * 60,
-          life: 150 + Math.floor(Math.random() * 45)
+          y: startY,
+          life: 340 + Math.floor(Math.random() * 40)
         }, hs));
       }
     }
@@ -7621,7 +7625,12 @@
         { id: "cornrowbun", label: "코르로우 번" },
         { id: "mohawkbraid", label: "브레이드 크라운 번" },
         { id: "loopbraidtwin", label: "루프 브레이드 트윈" },
-        { id: "messypony", label: "내추럴 로우 포니" }
+        { id: "messypony", label: "내추럴 로우 포니" },
+        /* 52차 신규: 시나몬 롤 번 · 하이 퍼프 · 컬리 시뇽 · 위스피 롭 */
+        { id: "cinnamonbuns", label: "시나몬 롤 번" },
+        { id: "highpuff", label: "하이 퍼프" },
+        { id: "curlychignon", label: "컬리 시뇽" },
+        { id: "wispylob", label: "위스피 롭" }
       ],male: [
         { id: "dandy", label: "댄디컷" },
         { id: "comma", label: "쉼표머리" },
@@ -7756,7 +7765,12 @@
         { id: "buzzline", label: "버즈 라인 커트" },
         { id: "crescentbangs", label: "크레센트 뱅" },
         { id: "hightop", label: "하이탑 페이드" },
-        { id: "undercutbun", label: "언더컷 번" }
+        { id: "undercutbun", label: "언더컷 번" },
+        /* 52차 신규: 메시 탑 · 크루 프린지 · 바이킹 브레이드 · 웻 롱 */
+        { id: "messytop", label: "메시 탑" },
+        { id: "crewfringe", label: "크루 프린지" },
+        { id: "vikingbraids", label: "바이킹 브레이드" },
+        { id: "wetlong", label: "웻 롱" }
       ]
     };
     // 9차 이전 저장값(헤어 id)을 지금 AI 헤어로 이어 준다
@@ -7816,7 +7830,9 @@
       /* 48차 신규: 프렌치 보브(뒤 최하단 266·턱 길이)·사이드 스웹 픽시(200)만 — 젖은 웨이브(358)·드레드 롱(357)은 어깨를 덮는 장발이라 제외 */
       "frenchbob", "sidesweeppixie",
       /* 51차 신규: 코르로우 번(올림)·브레이드 크라운 번(올림)·루프 브레이드 트윈(턱 길이 고리) — 내추럴 로우 포니는 어깨를 덮는 장발이라 제외 */
-      "cornrowbun", "mohawkbraid", "loopbraidtwin"];
+      "cornrowbun", "mohawkbraid", "loopbraidtwin",
+      /* 52차 신규: 시나몬 롤 번(뒤 231)·하이 퍼프(223)·컬리 시뇽(246) — 위스피 롭(뒤 271)은 어깨를 덮는 길이라 제외 */
+      "cinnamonbuns", "highpuff", "curlychignon"];
     const SD_PART_EYES = [
       /* 11차: AI 원화 눈 6종 (여: 윙크·수줍은 눈 / 남: 윙크·시크 눈매)
          12차: +3종 (처진 강아지 눈 · 별빛 눈 · 나른한 눈) — 여·남 각각 */
@@ -10494,7 +10510,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261213p52";
+    const SD_PNG_VER = "?v=20261213p53";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -11890,7 +11906,7 @@
       "cat-white": 1, "cat-black": 1, "cat-calico": 1, "cat-tabby": 1, "cat-mackerel": 1, "cat-russian": 1 };
     /* 36차: 동물 PNG를 다시 그렸으므로 반려동물 이미지에만 캐시 버스팅 쿼리를 붙인다.
        (파츠 PNG 는 그대로라 SD_PNG_VER 은 건드리지 않는다 — 불필요한 442장 재다운로드 방지) */
-    const PET_IMG_VER = "?v=20261213p52";
+    const PET_IMG_VER = "?v=20261213p53";
     const PET_IMGS = {};
     Object.keys(PET_VARIANTS).forEach(k => {
       const im = new Image();
@@ -11977,7 +11993,14 @@
       { id: "doberman", label: "도베르만", src: "pets/pet-doberman.png", size: "large", note: "검정 단모 · 탄 포인트 · 쫑긋 귀" },
       { id: "cat-american", label: "아메리칸 숏헤어", src: "pets/pet-cat-american.png", size: "cat", note: "은빛 클래식 태비 · 흰 앞가슴" },
       { id: "cat-turkishvan", label: "터키시 반", src: "pets/pet-cat-turkishvan.png", size: "cat", note: "새하얀 반려묘 · 머리와 꼬리 진저 패치" },
-      { id: "cat-devonrex", label: "데본렉스", src: "pets/pet-cat-devonrex.png", size: "cat", note: "초콜릿 곱슬 단모 · 큰 귀" }
+      { id: "cat-devonrex", label: "데본렉스", src: "pets/pet-cat-devonrex.png", size: "cat", note: "초콜릿 곱슬 단모 · 큰 귀" },
+      /* 52차 신규 6종 — 오직 강아지 3종(샤페이·세인트버나드·차우차우) + 고양이 3종(사바나·시베리안·소말리) */
+      { id: "sharpei", label: "샤페이", src: "pets/pet-sharpei.png", size: "medium", note: "주름 많은 사포색 털 · 처진 귀" },
+      { id: "saintbernard", label: "세인트버나드", src: "pets/pet-saintbernard.png", size: "large", note: "적갈색&흰 털 · 커다란 머리" },
+      { id: "chowchow", label: "차우차우", src: "pets/pet-chowchow.png", size: "large", note: "시나몬 레드 사자 갈기 · 검푸른 혀" },
+      { id: "cat-savannah", label: "사바나", src: "pets/pet-cat-savannah.png", size: "cat", note: "황갈색 점박이 · 아주 큰 귀" },
+      { id: "cat-siberian", label: "시베리안", src: "pets/pet-cat-siberian.png", size: "cat", note: "황갈 태비 장모 · 흰 앞가슴" },
+      { id: "cat-somali", label: "소말리", src: "pets/pet-cat-somali.png", size: "cat", note: "붉은 소렐 장모 · 여우 꼬리" }
     ];
     const PET_SIZE_LABEL = { small: "소형견", medium: "중형견", large: "대형견", small_pet: "소동물" };
     // 고양이 종류는 견종 크기 대신 '고양이'로 표기
@@ -12452,6 +12475,13 @@
       "swan": ["dog", "swan"], "cygnet": ["dog", "swan"], "mute swan": ["dog", "swan"],
       /* 51차: 신규 6종이 AI 라벨에서 바로 잡히도록 */
       "bernese mountain dog": ["dog", "bernesemountain"], "akita": ["dog", "akita"],
+      /* 52차: 신규 6종(샤페이·세인트버나드·차우차우 / 사바나·시베리안·소말리) */
+      "shar pei": ["dog", "sharpei"], "shar-pei": ["dog", "sharpei"], "sharpei": ["dog", "sharpei"],
+      "saint bernard": ["dog", "saintbernard"], "st bernard": ["dog", "saintbernard"], "st. bernard": ["dog", "saintbernard"],
+      "chow chow": ["dog", "chowchow"], "chowchow": ["dog", "chowchow"], "chow": ["dog", "chowchow"],
+      "savannah cat": ["cat", "cat-savannah"], "savannah": ["cat", "cat-savannah"],
+      "siberian cat": ["cat", "cat-siberian"], "siberian": ["cat", "cat-siberian"],
+      "somali cat": ["cat", "cat-somali"], "somali": ["cat", "cat-somali"],
       "doberman": ["dog", "doberman"], "doberman pinscher": ["dog", "doberman"],
       "american shorthair": ["cat", "cat-american"], "turkish van": ["cat", "cat-turkishvan"],
       "devon rex": ["cat", "cat-devonrex"]
