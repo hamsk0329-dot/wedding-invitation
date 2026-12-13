@@ -404,6 +404,27 @@
     }
     .hud-dday:active, .hud-dday.is-pressed { transform: scale(0.94); background: #dfead8; }
     .hud-dday:focus-visible { outline: 2px solid #7c9a7f; outline-offset: 2px; }
+    /* 54차: 상단 D-day 칩에 은은한 샴페인 빛 글린트 — 5.6초에 한 번 천천히 스친다 */
+    .hud-dday { position: relative; overflow: hidden; }
+    .hud-dday::after {
+      content: "";
+      position: absolute; top: -60%; left: -140%;
+      width: 90%; height: 220%;
+      background: linear-gradient(102deg, rgba(255, 250, 232, 0) 0%, rgba(255, 248, 222, 0.85) 48%, rgba(232, 211, 163, 0.35) 62%, rgba(255, 250, 232, 0) 100%);
+      transform: rotate(8deg);
+      pointer-events: none;
+      animation: ddayGlint 5.6s ease-in-out infinite;
+      opacity: 0;
+    }
+    @keyframes ddayGlint {
+      0%, 72% { left: -140%; opacity: 0; }
+      76% { opacity: 0.9; }
+      92% { left: 130%; opacity: 0.55; }
+      100% { left: 130%; opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hud-dday::after { animation: none; opacity: 0; }
+    }
 
     /* 51차: 우리의 9년 기록 — 연도 타임라인 카드 */
     .ny-timeline { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 2px; }
@@ -1574,7 +1595,8 @@
     .sd-stage {
       position: sticky;
       top: -14px;
-      z-index: 4;
+      /* 54차: 카테고리 탭(.sd-tabs, z-index 6)보다 위에 있어야 스크롤할 때 탭이 캐릭터 얼굴을 가리지 않는다 */
+      z-index: 10;
       margin: -14px -14px 0;
       height: 214px;
       display: flex;
@@ -1762,7 +1784,7 @@
     #custom-avatar-controls { padding-bottom: 8px; }
     /* 저장(입장) 버튼은 늘 손 닿는 곳에 */
     .sd-submit-bar {
-      position: sticky; bottom: -14px; z-index: 7; display: flex; gap: 8px;
+      position: sticky; bottom: -14px; z-index: 11; display: flex; gap: 8px;
       margin: 8px -14px -14px; padding: 6px 14px calc(7px + env(safe-area-inset-bottom));
       background: linear-gradient(180deg, rgba(255, 253, 249, 0), #fffdf9 42%);
       border-top: 1px solid rgba(214, 203, 189, 0.75);
@@ -2082,11 +2104,11 @@
         </div>
 
         <div class="info-card">
-          <div style="font-weight:700; margin-bottom:4px;">🌿 픽셀 하우스 웨딩 안내</div>
+          <div style="font-weight:700; margin-bottom:4px;">💌 웨딩맵 즐기는 법</div>
           <div style="font-size:12px; line-height:1.55;">
             · 맵 안의 캐릭터를 탭하면 축하 메시지를 읽을 수 있어요.<br />
             · 하단 [📸 단체 사진]으로 하객들과 기념사진을 찍어 저장할 수 있어요!<br />
-            · 케이크 · 벽의 사진틀 · 창밖을 지나는 비행기를 콕 눌러보면 작은 선물이 숨어 있어요 ✨
+            · 신랑·신부 · 버찌 · 케이크 · 비행기 · 상단 D-day를 콕 눌러보면 작은 선물이 숨어 있어요 ✨
           </div>
         </div>
 
@@ -2184,7 +2206,7 @@
       </div>
       <div class="modal-body">
         <div class="album-stage">
-          <img src="couple-happy-sprite.png?v=20261211e" alt="동진과 선경" />
+          <img src="couple-happy-sprite.png?v=20261213p55" alt="동진과 선경" />
         </div>
         <div class="album-cover-label">🤍 우리의 가장 빛나는 순간 🤍</div>
         <div class="album-note">추억 사진들이 곧 업데이트될 예정이에요 🤍</div>
@@ -2194,7 +2216,7 @@
             🐾 버찌와 함께
           </div>
           <div class="album-card">
-            <img src="couple-sprite.png?v=20261211e" alt="동진과 선경" />
+            <img src="couple-sprite.png?v=20261213p55" alt="동진과 선경" />
             💍 우리 둘의 하루
           </div>
           <div class="album-card">
@@ -3285,12 +3307,17 @@
     const coupleImg = new Image();
     let coupleLoaded = false;
     coupleImg.onload = () => { coupleLoaded = true; drawPreviewStart(); };
-    coupleImg.src = "couple-sprite.png?v=20261211e";
+    /* 54차: 스프라이트별 '발밑 정중앙' 비율 (실측값) — 이름표 정렬에 쓴다 */
+    const COUPLE_FEET_RATIO = {
+      normal: { groom: 0.1994, bride: 0.6965 },   // couple-sprite.png 346x400
+      happy: { groom: 0.2292, bride: 0.6394 }     // couple-happy-sprite.png 312x400
+    };
+    coupleImg.src = "couple-sprite.png?v=20261213p55";
 
     const coupleHappyImg = new Image();
     let coupleHappyLoaded = false;
     coupleHappyImg.onload = () => { coupleHappyLoaded = true; };
-    coupleHappyImg.src = "couple-happy-sprite.png?v=20261211e";
+    coupleHappyImg.src = "couple-happy-sprite.png?v=20261213p55";
 
     // Load Beozzi 16-bit Papillon sprite (from user's actual photos!)
     const beozziImg = new Image();
@@ -3450,11 +3477,8 @@
     photoTableImg.onload = () => { photoTableLoaded = true; };
     photoTableImg.src = "phototable-sprite.png";
 
-    // 신부·신랑 뒤 문가에 세우는 빈티지 괘종시계 — 누르면 갤러리 '우리의 9년 요약💌'으로!
-    const vintageClockImg = new Image();
-    let vintageClockLoaded = false;
-    vintageClockImg.onload = () => { vintageClockLoaded = true; };
-    vintageClockImg.src = "vintage-clock-sprite.png";
+    /* 54차: 맵의 빈티지 괘종시계는 삭제했다 — '우리의 9년' 타임라인은 상단 D-day 칩에서 열린다.
+       (vintage-clock-sprite.png 파일은 델타 삭제 0 원칙에 따라 그대로 두고 로딩·그리기·터치만 제거) */
 
     /* ================= 결혼식장 이스터에그 (케이크 · 사진틀 · 비행기) ================= */
     // 배경은 cover-fit 으로 그려지므로, 이미지 좌표를 캔버스 좌표로 옮기는
@@ -3863,76 +3887,7 @@
       return Math.abs(lx - p.x) < w * 0.55 && ly > p.y - h * 1.02 && ly < p.y + h * 0.08;
     }
 
-    /* ===== 빈티지 괘종시계 =====
-       신부·신랑 뒤(단상 위, 문가)에 세운다. 신랑·신부보다 높고,
-       나무 문 상단보다는 살짝 낮게 — 커플을 가리지 않게 왼쪽으로 비켜 세운다. */
-    function clockGeom() {
-      const doorCenterX = Math.round(LW * 0.5064);
-      const h = Math.round(LH * 0.228);
-      const w = Math.round(h * (164 / 565));
-      return {
-        h: h,
-        w: w,
-        cx: doorCenterX,
-        baseY: Math.round(LH * 0.256)
-      };
-    }
-
-    function drawVintageClockProp() {
-      if (!vintageClockLoaded) return;
-      const gm = clockGeom();
-      const cx = gm.cx, baseY = gm.baseY, h = gm.h, w = gm.w;
-      mctx.save();
-      // 받침 그림자
-      mctx.fillStyle = "rgba(53,71,54,0.18)";
-      mctx.beginPath();
-      mctx.ellipse(cx, baseY - 2, w * 0.58, Math.max(3, h * 0.016), 0, 0, Math.PI * 2);
-      mctx.fill();
-      const prevSmooth = mctx.imageSmoothingEnabled;
-      mctx.imageSmoothingEnabled = true;
-      mctx.imageSmoothingQuality = "high";
-      mctx.drawImage(vintageClockImg, Math.round(cx - w / 2), Math.round(baseY - h), w, h);
-      mctx.imageSmoothingEnabled = prevSmooth;
-      // 유리문 반짝임
-      const tw = (Math.sin(tick * 0.09) + 1) / 2;
-      mctx.globalAlpha = 0.14 + tw * 0.34;
-      mctx.fillStyle = "#ffffff";
-      mctx.fillRect(cx + Math.round(w * 0.06), baseY - h + Math.round(h * 0.32), 3, 3);
-      mctx.fillRect(cx - Math.round(w * 0.10), baseY - h + Math.round(h * 0.36), 2, 2);
-      mctx.restore();
-    }
-
-    function clockHit(lx, ly) {
-      if (!vintageClockLoaded) return false;
-      const gm = clockGeom();
-      return Math.abs(lx - gm.cx) < gm.w * 0.62 && ly > gm.baseY - gm.h - 8 && ly < gm.baseY + 8;
-    }
-
-    /* 괘종시계의 문자판(상단 원형 얼굴)만 따로 잡는다.
-       4차에서 신랑·신부를 키우면서 캐릭터 히트박스가 문자판까지 덮어
-       시계 얼굴을 눌러도 캐릭터가 먼저 잡혔다. 문자판은 시계가 우선한다. */
-    function clockDialHit(lx, ly) {
-      if (!vintageClockLoaded) return false;
-      const gm = clockGeom();
-      /* 스프라이트(164x565) 안에서 "상단 아치 + 문자판"이 차지하는 사각형:
-         x 34~138 · y 4~236. 손가락으로 정확히 맞추기 어려우므로 원(반지름 40)보다
-         넉넉하게 잡는다 — 모바일 390px 기준 약 ±32px, 꼭대기~문자판 아래까지. */
-      const x0 = gm.cx - gm.w * 0.5;
-      const x1 = gm.cx + gm.w * 0.5;
-      const y0 = gm.baseY - gm.h + gm.h * (2 / 565);
-      const y1 = gm.baseY - gm.h + gm.h * (238 / 565);
-      const padX = Math.max(4, gm.w * 0.03);
-      const padY = Math.max(4, gm.h * 0.012);
-      /* 8차: 문자판 아래끝이 신랑·신부 머리 꼭대기와 겹쳐 캐릭터를 눌러도 시계가 열렸다.
-         캐릭터 히트박스(coupleHitRect)의 y 위쪽에서 시계 판정을 끊어 둘을 깔끔히 분리한다. */
-      let yMax = y1 + padY;
-      if (coupleHitRect) yMax = Math.min(yMax, coupleHitRect.y - 2);
-      if (yMax < y0 - padY) yMax = y0 - padY;   // 겹침이 커도 최소 높이는 남긴다
-      return lx >= x0 - padX && lx <= x1 + padX && ly >= y0 - padY && ly <= yMax;
-    }
-
-    /* 신랑·신부 터치 — 뒤에 걸린 괘종시계보다 항상 우선한다.
-       (예전엔 괘종시계 판정이 먼저라 캐릭터를 눌러도 시계만 열렸다) */
+    /* 신랑·신부 터치 — 단상 위 캐릭터 영역만 정확히 잡는다. */
     function coupleHit(lx, ly) {
       const doorCenterX = Math.round(LW * 0.5064);
       const altarY = Math.round(LH * 0.25);
@@ -3955,6 +3910,56 @@
       const bx1 = eggPlane.x + 34;
       if (lx < bx0 || lx > bx1) return false;
       return ly > eggPlane.y - 26 && ly < eggPlane.y + 34;
+    }
+
+    /* ================= 🕯️ 케이크 초 점화 효과음 (54차) =================
+       외부 오디오 파일 없이 Web Audio API 로 만든다. iOS Safari·Android Chrome 모두
+       '탭(사용자 제스처)' 안에서 AudioContext 를 만들거나 resume 해야 소리가 난다.
+       어떤 이유로든(차단·미지원·생성 실패) 소리만 조용히 건너뛰고 동작에는 영향이 없도록
+       전부 try/catch 로 감싼다. */
+    let candleAudioCtx = null;
+    function playCandleSparkleSound() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!candleAudioCtx) candleAudioCtx = new AC();
+        const ctx = candleAudioCtx;
+        if (ctx.state === "suspended" && typeof ctx.resume === "function") {
+          try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (_e) {}
+        }
+        const now = (ctx.currentTime || 0) + 0.01;
+        // ① '쉬익' — 아주 짧은 노이즈 버스트를 밴드패스로 걸러 성냥/초 점화 느낌
+        const dur = 0.24;
+        const n = Math.max(1, Math.floor(ctx.sampleRate * dur));
+        const buf = ctx.createBuffer(1, n, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < n; i++) {
+          const t = i / n;
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 2.8);
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass"; bp.frequency.value = 1750; bp.Q.value = 0.8;
+        const ng = ctx.createGain();
+        ng.gain.value = 0.13;
+        src.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
+        src.start(now); src.stop(now + dur);
+        // ② 반짝임 — 짧고 경쾌한 사인 벨 3음(높은 도·미·솔)
+        [1046.5, 1318.5, 1568.0].forEach((freq, i) => {
+          const t0 = now + 0.05 + i * 0.06;
+          const osc = ctx.createOscillator();
+          osc.type = "sine"; osc.frequency.value = freq;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(0.085, t0 + 0.014);
+          g.gain.exponentialRampToValueAtTime(0.0006, t0 + 0.38);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(t0); osc.stop(t0 + 0.4);
+        });
+      } catch (err) {
+        /* 모바일 브라우저가 오디오를 막아도 콘솔 에러·동작 방해 없이 넘어간다 */
+      }
     }
 
     /* ================= 축하 꽃잎·하트 폭죽 ================= */
@@ -3994,12 +3999,17 @@
       const emojis = ["🤍", "💚", "🌿"];
       for (let i = 0; i < 66; i++) {
         const life = 300 + Math.floor(Math.random() * 70);
+        /* 54차: 작은 꽃잎·이모지도 큰 하트 8개와 같은 높이(화면 16~23%)까지만 솟게
+           중력을 역산해 상단 버튼 바를 스치지 않게 한다. */
+        const y0 = LH * 0.58 + Math.random() * (LH * 0.40);
+        const peakY = LH * (0.16 + Math.random() * 0.07);
+        const vy = 7.4 + Math.random() * 2.2;
         confettiParticles.push({
           x: LW * (0.08 + Math.random() * 0.84),
-          y: LH * 0.58 + Math.random() * (LH * 0.40),
+          y: y0,
           vx: (Math.random() - 0.5) * 2.4,
-          vy: -7.4 - Math.random() * 2.2,
-          g: 0.036 + Math.random() * 0.012,
+          vy: -vy,
+          g: (vy * vy) / (2 * Math.max(90, y0 - peakY)),
           rot: Math.random() * Math.PI * 2,
           vr: (Math.random() - 0.5) * 0.34,
           kind: (i % 5 < 2) ? "daisy" : "emoji",
@@ -4065,7 +4075,6 @@
       // 이스터에그 소품: 테이블 위 케이크 · 창밖 비행기
       if (bgLoaded) drawCakeProp();
       if (bgLoaded) drawPhotoTableProp();
-      drawVintageClockProp();
       /* 51차: 비행기·배너는 프레임 맨 마지막(renderLoop 끝)에 그린다 — 캐릭터·버찌·말풍선·폭죽 뒤로 가려지지 않게. */
 
       // Bride & Groom standing on the marble dais centered on the wooden door opening
@@ -4085,8 +4094,15 @@
         mctx.fillStyle = "rgba(53,71,54,0.22)";
         mctx.fillRect(doorCenterX - 54, altarY - 4, 108, 8);
         mctx.drawImage(activeCouple, coupleDrawX, coupleTopY, cw, ch);
-        drawCrispLabel(mctx, "김동진", doorCenterX - 34, altarY + 5);
-        drawCrispLabel(mctx, "함선경", doorCenterX + 34, altarY + 5);
+        /* 54차: 이름표를 각 캐릭터의 '발밑 정중앙'에 맞춘다.
+           couple-sprite.png(346x400) 실측 — 신랑 두 신발 24~114px → 중심 69px(0.1994),
+           신부 드레스 밑단 163~319px → 중심 241px(0.6965).
+           couple-happy-sprite.png(312x400) 실측 — 신랑 26~117px → 71.5px(0.2292),
+           신부 128~271px → 199.5px(0.6394). */
+        const isHappySprite = (activeCouple === coupleHappyImg);
+        const feet = isHappySprite ? COUPLE_FEET_RATIO.happy : COUPLE_FEET_RATIO.normal;
+        drawCrispLabel(mctx, "김동진", coupleDrawX + cw * feet.groom, altarY + 5);
+        drawCrispLabel(mctx, "함선경", coupleDrawX + cw * feet.bride, altarY + 5);
       } else {
         draw8BitPerson2x(mctx, doorCenterX - 42, altarY, { hair: "part", hairColor: "#1b1b22" }, Math.floor(tick / 18) % 2, false, true, "김동진");
         draw8BitPerson2x(mctx, doorCenterX + 42, altarY, { hair: "long", hairColor: "#3a261c" }, Math.floor(tick / 18) % 2, true, false, "함선경");
@@ -4162,6 +4178,51 @@
       mctx.fillText(label, bx + tw / 2, by + 12);
     }
 
+    /* ================= ✨ 이스터에그 은은한 반짝임 (54차) =================
+       버찌 · 케이크 · 비행기 · 신랑·신부 주변에 아주 작은 4각 별빛을 시간차로 톡톡 띄운다.
+       아이보리/샴페인 골드 톤, 낮은 불투명도 — 지도 분위기를 해치지 않는 정도만. */
+    function drawGlintStar(cx, cy, r, a, tone) {
+      if (!(a > 0.02)) return;
+      const x = Math.round(cx), y = Math.round(cy);
+      const R = Math.max(1, Math.round(r));
+      mctx.save();
+      mctx.globalAlpha = a;
+      mctx.fillStyle = tone;
+      mctx.fillRect(x, y - R, 1, R * 2 + 1);
+      mctx.fillRect(x - R, y, R * 2 + 1, 1);
+      if (R >= 3) {
+        mctx.globalAlpha = a * 0.55;
+        mctx.fillRect(x - 1, y - 1, 3, 3);
+      }
+      mctx.restore();
+    }
+    function drawEggGlints() {
+      if (!mapEntered) return;
+      const spots = [];
+      // 버찌 (머리 위)
+      if (beozziActor) spots.push({ x: beozziActor.x + 14, y: beozziActor.y - 46, r: 3 });
+      // 웨딩 케이크 (초 위)
+      if (bgLoaded) {
+        const cp = bgPoint(EGG_CAKE.ix, EGG_CAKE.iy);
+        spots.push({ x: cp.x - 12, y: cp.y - Math.round(LH * 0.062), r: 3 });
+        spots.push({ x: cp.x + 16, y: cp.y - Math.round(LH * 0.048), r: 2 });
+      }
+      // 비행기 (창밖, 지나갈 때만)
+      if (eggPlane.active) spots.push({ x: eggPlane.x + 2, y: eggPlane.y - 16, r: 2 });
+      // 신랑·신부 (머리 위 좌우)
+      const ddx = Math.round(LW * 0.5064), aay = Math.round(LH * 0.25);
+      spots.push({ x: ddx - 30, y: aay - 128, r: 3 });
+      spots.push({ x: ddx + 34, y: aay - 120, r: 2 });
+      spots.forEach((sp, i) => {
+        const phase = i * 1.7;
+        const slow = Math.sin(tick * 0.037 + phase);
+        // 0.15~0.6 사이에서 천천히 오갔다가, 별이 작아졌다 커지는 느낌
+        const a = 0.10 + 0.42 * Math.max(0, slow) * Math.max(0, Math.sin(tick * 0.021 + phase * 2));
+        const r = 2 + (Math.sin(tick * 0.05 + phase) > 0.55 ? 1 : 0);
+        drawGlintStar(sp.x - 18 + Math.sin(tick * 0.013 + phase) * 3, sp.y + (i % 2 ? 4 : -3), r, a, i % 2 ? "#fff6dd" : "#efe0b8");
+      });
+    }
+
     function renderLoop() {
       tick++;
       updatePlane();
@@ -4211,8 +4272,11 @@
 
       // Update Beozzi (our beloved Papillon!)
       if (groupPhotoMode) {
-        beozziActor.x += (midX + 68 - beozziActor.x) * 0.2;
-        beozziActor.y += (Math.round(LH * 0.25) + 4 - beozziActor.y) * 0.2;
+        /* 54차: 단체사진에서는 버찌가 신랑·신부 '정가운데(midX)' 발치 앞쪽에 서서
+           두 분보다 앞 레이어(y 가 큼)로 자연스럽게 겹친다. */
+        beozziActor.x += (midX - beozziActor.x) * 0.2;
+        beozziActor.y += (Math.round(LH * 0.25) + 82 - beozziActor.y) * 0.2;
+        beozziActor.dir = 1;
       } else {
         if (beozziActor.happyTimer > 0) {
           beozziActor.happyTimer--;
@@ -4335,6 +4399,9 @@
         });
       }
 
+      // 54차: 이스터에그(버찌·케이크·비행기·신랑신부) 주변 은은한 별빛
+      drawEggGlints();
+
       updateAndDrawConfetti();
 
       // 51차: 비행기와 "We are getting married!" 배너는 항상 맨 위
@@ -4421,6 +4488,7 @@
         coupleTalkTimer = 150;
         if (cakeLit) {
           coupleBubbleText = "🕯️💚 9년의 촛불!";
+          playCandleSparkleSound();   // 54차: 초를 켤 때 경쾌한 반짝임 소리
           burstConfetti();
           showToast("🕯️💚 촛불이 반짝! 축복해 주셔서 감사해요 🤍");
           showCoupleDialog("Wedding Cake 💚", "축복해주셔서 감사해요💚", { cursive: true });
@@ -4437,24 +4505,12 @@
         return;
       }
 
-      // 0-2-0. 괘종시계 문자판(상단 원형 얼굴)은 캐릭터보다 우선한다 → '우리의 9년' 갤러리
-      if (clockDialHit(lx, ly)) {
-        openPinned9Years();
-        return;
-      }
-
       // 0-2-1. 신랑·신부 캐릭터가 괘종시계 앞에 서 있으니 캐릭터 터치를 먼저 본다
       if (coupleHit(lx, ly)) {
         coupleTalkTimer = 150;
         coupleBubbleText = "축하해줘서 고마워요🤍";
         coupleHearts(Math.round(LW * 0.5064), Math.round(LH * 0.25) - 75, 6);
         showCoupleDialog("💍 김동진 ♥ 함선경", "축하해줘서 고마워요🤍");
-        return;
-      }
-
-      // 0-2-2. 신부·신랑 뒤 빈티지 괘종시계 🕰️ → 갤러리 '우리의 9년 요약💌'
-      if (clockHit(lx, ly)) {
-        openPinned9Years();
         return;
       }
 
@@ -10522,7 +10578,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261213p54";
+    const SD_PNG_VER = "?v=20261213p55";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -11918,7 +11974,7 @@
       "cat-white": 1, "cat-black": 1, "cat-calico": 1, "cat-tabby": 1, "cat-mackerel": 1, "cat-russian": 1 };
     /* 36차: 동물 PNG를 다시 그렸으므로 반려동물 이미지에만 캐시 버스팅 쿼리를 붙인다.
        (파츠 PNG 는 그대로라 SD_PNG_VER 은 건드리지 않는다 — 불필요한 442장 재다운로드 방지) */
-    const PET_IMG_VER = "?v=20261213p54";
+    const PET_IMG_VER = "?v=20261213p55";
     const PET_IMGS = {};
     Object.keys(PET_VARIANTS).forEach(k => {
       const im = new Image();
@@ -12019,7 +12075,14 @@
       { id: "rottweiler", label: "로트와일러", src: "pets/pet-rottweiler.png", size: "large", note: "블랙&탄 · 늠름한 대형견" },
       { id: "cat-americancurl", label: "아메리칸 컬", src: "pets/pet-cat-americancurl.png", size: "cat", note: "뒤로 말린 귀끝 · 은빛 크림 털" },
       { id: "cat-havanabrown", label: "하바나 브라운", src: "pets/pet-cat-havanabrown.png", size: "cat", note: "초콜릿빛 윤기 단모 · 초록 눈" },
-      { id: "cat-singapura", label: "싱가푸라", src: "pets/pet-cat-singapura.png", size: "cat", note: "아이보리 세피아 티킹 · 큰 귀" }
+      { id: "cat-singapura", label: "싱가푸라", src: "pets/pet-cat-singapura.png", size: "cat", note: "아이보리 세피아 티킹 · 큰 귀" },
+      /* 54차 신규 6종 — 오직 강아지 3종(그레이트 데인·웨스티·오스트레일리안 캐틀독) + 고양이 3종(라가머핀·오시캣·코니시 렉스) */
+      { id: "greatdane", label: "그레이트 데인", src: "pets/pet-greatdane.png", size: "large", note: "블루 그레이 단모 · 길고 각진 주둥이" },
+      { id: "westie", label: "웨스트 하이랜드 화이트 테리어", src: "pets/pet-westie.png", size: "small", note: "새하얀 국화 얼굴 · 쫑긋 귀" },
+      { id: "cattledog", label: "오스트레일리안 캐틀독", src: "pets/pet-cattledog.png", size: "medium", note: "블루 멀 점무늬 · 탄 포인트" },
+      { id: "cat-ragamuffin", label: "라가머핀", src: "pets/pet-cat-ragamuffin.png", size: "cat", note: "크림&화이트 장모 · 풍성한 목둘레" },
+      { id: "cat-ocicat", label: "오시캣", src: "pets/pet-cat-ocicat.png", size: "cat", note: "황갈색 점박이 · 야생적인 무늬" },
+      { id: "cat-cornishrex", label: "코니시 렉스", src: "pets/pet-cat-cornishrex.png", size: "cat", note: "물결지는 짧은 크림 털 · 큰 귀" }
     ];
     const PET_SIZE_LABEL = { small: "소형견", medium: "중형견", large: "대형견", small_pet: "소동물" };
     // 고양이 종류는 견종 크기 대신 '고양이'로 표기
@@ -15893,7 +15956,7 @@
       "와~ 정답! 🤓 버찌도 신나서 꼬리를 흔들고 있어요 🐾",
       "정답이에요! ❤️‍🔥 이 정도면 신랑·신부 우등생 인정이에요!"
     ];
-    const QUIZ_WRONG_MSG = "아쉬워요! 괘종시계나 비행기를 한번 눌러보세요 😉";
+    const QUIZ_WRONG_MSG = "아쉬워요! 상단 D-day나 비행기를 한번 눌러보세요 😉";
     const QUIZ_SOLVED_KEY = "wedding_quiz_solved";
     let quizIndex = -1;
     let quizSolved = false;

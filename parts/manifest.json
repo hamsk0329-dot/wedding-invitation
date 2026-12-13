@@ -1,6 +1,6 @@
 {
- "name": "wedding-invitation AI illustrated parts (phase 53 · 336x600 4x)",
- "version": 54,
+ "name": "wedding-invitation AI illustrated parts (phase 54 · 336x600 4x)",
+ "version": 55,
  "updated": "2026-12-13",
  "canvas": {
   "width": 336,
@@ -37,6 +37,7 @@
   "scale": 4
  },
  "notes": [
+  "54차: ① 커플 스프라이트 2장(couple-sprite.png 346x400 · couple-happy-sprite.png 312x400) — 신랑 헤어·턱시도·드레스 머메이드라인·부케는 원본 픽셀 그대로 두고, 신부 면사포를 드레스 밑단까지 내려오는 채플 베일(반투명 튤·세로 주름·밝은 림)로 확장. 얼굴은 신랑 눈매 가로 1.14배·눈썹 아래 1px 정리·턱 1.05배, 신부 턱·볼 1.07배(둥근 계란형)·입술 1.16배·눈매 1.06배로 보완. ② 하객 코 위치 아래로(점·미니 +6px, 버튼·업턴·라운드 +4px), 입 위치 위로 4px — 코가 눈 사이에 붙고 입이 턱선에 닿던 문제 완화. ③ 기본 헤어(hair-f-long) 볼·턱선 검은 돌기와 피부색 잔여 테 제거 + 목 옆·귀 아래 배경 비침을 뒷머리로 메움. 헤어 파츠 전체(246장)의 밝은 살색 잔여 테 제거. ④ 남자 헤어 5종(cover·leaf·natshort·twoblockshadow·wolf) 오른쪽 눈 바깥 위 6x7px 사각 구멍(40px) 복구, spiraltwists·sideponytailm 앞머리 이마선 y136/137 → y146~150. ⑤ 헤어 16장 신규(여 하프업 트윈테일·비대칭 롱·보헤미안 웨이브·귀 뒤 롱 / 남 크레스트 페이드·롱 커튼 투블록·셰그 멀렛·픽시 크롭 페이드) → 파츠 702 → 718장. ⑥ 반려동물 6종 신규(강아지 3 + 고양이 3) — 그레이트 데인·웨스티·오스트레일리안 캘틀독 / 라가머핀·오시캣·코니시 렉스. 202px 투명 PNG, 내부 alpha=0 구멍 0px, PET_BREEDS 84 → 90종, 동물 PNG 158 → 164장(PET_LEGACY_SIZE·petBreedSizeOf·PET_LEGACY_ONLY_IDS 변경 없음). ⑦ SD_PNG_VER·PET_IMG_VER ?v=20261213p55, couple-sprite·couple-happy-sprite ?v=20261213p55. 매니페스트 v55 · phase 54.",
   "53차: ① 단발 5종(블런트보브·하프보브·허쉬보브·아웃컬보브·숏보브) 눈 언저리에 남은 검은 C자형 테두리 제거 — 52차 눈 영역 둘레 5px 밴드의 얇은 돌출부만 형태학 열기로 깎아 앞머리 결은 유지, 5/5 제거. ② 기존 헤어 전체(249장) 눈 바깥 모서리·눈꺼풀 윗선을 덮던 픽셀 정리 — eye-big 기준 덮임 142장 합계 10,625px → 0px. ③ 축하 하트 8개 정점을 LH×0.14~0.19(상단 방명록 버튼 바 아래)로 조정 — 버튼 비겹침. ④ alpha 0 픽셀 RGB 전수 초기화. ⑤ 헤어 16장 신규(여 버블 단발·울프 번·하프업 트위스트·커튼뱅 단발 / 남 사이드 포니테일·곱슬 사이드파트·스파이럴 트위스트·뱅 번) → 파츠 686 → 702장, SD_SHORT_HAIRS 66 → 68종(뒤 264 버블 단발·커튼뱅 단발만). ⑥ 반려동물 6종 신규(강아지 3 + 고양이 3) — 그레이트 피레니즈·복서·로트와일러 / 아메리칸 컬·하바나 브라운·싱가푸라. 202px 투명 PNG, 내부 alpha=0 구멍 0px, PET_BREEDS 78 → 84종, 동물 PNG 152 → 158장(PET_LEGACY_SIZE·petBreedSizeOf·PET_LEGACY_ONLY_IDS 변경 없음). ⑦ SD_PNG_VER·PET_IMG_VER ?v=20261213p54. 매니페스트 v54 · phase 53.",
   "52차: ① 축하 하트 8개도 꽃잎처럼 화면 맨 위까지 — 정점을 화면 6~14% 높이로 직접 잡고 중력을 역산(실측 최고점 LH×0.06~0.13, 기준 LH×0.15 이내 8/8). ② 기존 헤어 8종 앞머리가 눈동자를 덮던 부분 정리(사이드포니테일·플러피컬·블런트보브·하프보브·허쉬보브·아웃컬보브·숏보브·메시번) — 눈 영역 가림 8/8 0px, 51차 컷에서 남은 잔재 가닥 정리(17종+8종), alpha 0 픽셀 RGB 전수 초기화. ③ mouth-grin·mouth-grin-m 하단 경계 흰 픽셀(여 19·남 22px)을 입술색으로 덮어 아래 입술선 복원(이빨 내부 흰색 보존). ④ 헤어 16장 신규(여 시나몬 롤 번·하이 퍼프·컬리 시뇽·위스피 롭 / 남 메시 탑·크루 프린지·바이킹 브레이드·웻 롱) → 파츠 670 → 686장, SD_SHORT_HAIRS 63 → 66종(뒤 231·223·246 3종만, 위스피 롭 271은 제외). ⑤ 반려동물 6종 신규(오직 강아지·고양이) — 샤페이·세인트버나드·차우차우 / 사바나·시베리안·소말리. 202px 투명 PNG, 내부 alpha=0 구멍 0px, PET_BREEDS 72 → 78종, 동물 PNG 146 → 152장(PET_LEGACY_SIZE·petBreedSizeOf·PET_LEGACY_ONLY_IDS 변경 없음). ⑥ SD_PNG_VER·PET_IMG_VER ?v=20261213p53. 매니페스트 v53 · phase 52.",
   "51차: ① 헤어 16장 신규(여 코르로우 번·브레이드 크라운 번·루프 브레이드 트윈·내추럴 로우 포니 / 남 버즈 라인 커트·크레센트 뱅·하이탑 페이드·언더컷 번) → 파츠 654 → 670장, SD_SHORT_HAIRS 60 → 63종. ② 반려동물 6종 신규(버니즈 마운틴독·아키타·도베르만 / 아메리칸 숏헤어·터키시 반·데본렉스) → PET_BREEDS 66 → 72종, pets 140 → 146장(PET_LEGACY_SIZE·petBreedSizeOf·PET_LEGACY_ONLY_IDS 무변경). ③ 코 5종(여·남 10장) 1.45~1.6배 확대 + 윤곽·그림자 보강(7 피부톤 얼룩 0px). ④ 입 36장 턱선 분리(2~4px 상향) + 입꼬리 근백색 잔여 제거. ⑤ 헤어 앞면 18장 정리(long-front 볼 가로 돌기 제거, 눈 사이 세로 검은 막대 17장 제거). ⑥ pets 내부 폐쇄 투명 구멍 57장 복구(말티즈·비숑 등). ⑦ index.html: 축하 꽃잎·하트 상승폭 확대(상단 도달), #dday-chip 클릭→9년 기록, 9년 기록 연도 타임라인, drawAirplane 최상단·planeHit 최우선, #btn-dice \"🎲 랜덤생성\", #sd-stage-name 기본값 \"이름\", SD_PNG_VER·PET_IMG_VER ?v=20261213p52. 매니페스트 v52 · phase 51.",
@@ -11964,6 +11965,278 @@
    "label": "뱅 번 뒤",
    "fit": "m",
    "pair": "m-fringebun",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-halfuptwin-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-halfuptwin-front.png",
+   "label": "하프업 트윈테일 앞머리",
+   "fit": "f",
+   "pair": "f-halfuptwin",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-halfuptwin-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-halfuptwin-back.png",
+   "label": "하프업 트윈테일 뒤",
+   "fit": "f",
+   "pair": "f-halfuptwin",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-asymlong-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-asymlong-front.png",
+   "label": "비대칭 롱 앞머리",
+   "fit": "f",
+   "pair": "f-asymlong",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-asymlong-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-asymlong-back.png",
+   "label": "비대칭 롱 뒤",
+   "fit": "f",
+   "pair": "f-asymlong",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-bohowave-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-bohowave-front.png",
+   "label": "보헤미안 웨이브 앞머리",
+   "fit": "f",
+   "pair": "f-bohowave",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-bohowave-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-bohowave-back.png",
+   "label": "보헤미안 웨이브 뒤",
+   "fit": "f",
+   "pair": "f-bohowave",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-tucklong-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-tucklong-front.png",
+   "label": "귀 뒤 롱 앞머리",
+   "fit": "f",
+   "pair": "f-tucklong",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-tucklong-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-tucklong-back.png",
+   "label": "귀 뒤 롱 뒤",
+   "fit": "f",
+   "pair": "f-tucklong",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-crestfade-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-crestfade-front.png",
+   "label": "크레스트 페이드 앞머리",
+   "fit": "m",
+   "pair": "m-crestfade",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-crestfade-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-crestfade-back.png",
+   "label": "크레스트 페이드 뒤",
+   "fit": "m",
+   "pair": "m-crestfade",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-longcurtain-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-longcurtain-front.png",
+   "label": "롱 커튼 투블록 앞머리",
+   "fit": "m",
+   "pair": "m-longcurtain",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-longcurtain-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-longcurtain-back.png",
+   "label": "롱 커튼 투블록 뒤",
+   "fit": "m",
+   "pair": "m-longcurtain",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-shagmullet-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-shagmullet-front.png",
+   "label": "셰그 멀렛 앞머리",
+   "fit": "m",
+   "pair": "m-shagmullet",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-shagmullet-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-shagmullet-back.png",
+   "label": "셰그 멀렛 뒤",
+   "fit": "m",
+   "pair": "m-shagmullet",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-pixiefade-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-pixiefade-front.png",
+   "label": "픽시 크롭 페이드 앞머리",
+   "fit": "m",
+   "pair": "m-pixiefade",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-pixiefade-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-pixiefade-back.png",
+   "label": "픽시 크롭 페이드 뒤",
+   "fit": "m",
+   "pair": "m-pixiefade",
    "size": [
     336,
     600
