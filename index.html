@@ -5709,6 +5709,38 @@
       //       17~21%(굵은 테·큰 렌즈)라 탈락하던 안경을 검출한다.
       const gapOK = (t, b) => t != null && b != null && (b - t) >= fhPx * 0.030 && (b - t) <= fhPx * 0.22;
       const lensShapeOK = topL != null && topR != null && gapOK(topL, botYL) && gapOK(topR, botYR);
+      /* 58차: 얇은 금속테·무테 — 50대 여 f50 처럼 콧대에 '얇은' 가로선만 또렷하고
+         위·아래 테는 1~2px 로 뭉개져 아래테 쌍이 안 잡히는 안경.
+         (실측 f50: 콧대선 세로 두께 3~4px · 양쪽 위테 얇은 선 32/15개 · 렌즈 투명 lensMed/med 0.88)
+         57차 m1 투블럭(콧대선 없음 · 위테 얇은 선 6/2)과 뿔테 m2(콧대선 두께 11px · 이미
+         bridgeRow 경로로 검출)에는 걸리지 않도록 '얇은 콧대선 + 양쪽 위테 얇은 선 + 투명 렌즈'를 모두 요구한다. */
+      const bridgeThinPx = (() => {
+        if (bridgeRow == null) return 99;
+        let c2 = 0;
+        for (let dy = -4; dy <= 4; dy++) {
+          const y = bridgeRow + dy;
+          if (y < 0 || y >= G) continue;
+          if (runFrac(y, bx0, bx1) >= 0.45) c2++;
+        }
+        return c2;
+      })();
+      const thinRimCount = (cx) => {
+        let c2 = 0;
+        for (let y = Math.round(eyeY - fhPx * 0.145); y <= Math.round(eyeY - fhPx * 0.035); y++) {
+          if (y < 1 || y >= G - 1) continue;
+          for (let x = Math.round(cx - eyeHW * 0.90); x <= cx + eyeHW * 0.90; x++) {
+            if (x < 2 || x >= G - 2) continue;
+            const v = lumAt(x, y);
+            const up2 = Math.max(lumAt(x, y - 2), lumAt(x, y - 1));
+            const dn2 = Math.max(lumAt(x, y + 1), lumAt(x, y + 2));
+            if (Math.min(up2, dn2) - v >= 10) c2++;   // 위·아래보다 국소적으로 어두운 얇은 선
+          }
+        }
+        return c2;
+      };
+      const rimThinL = thinRimCount(eyeL.x), rimThinR = thinRimCount(eyeR.x);
+      const wireFrame = bridgeThinPx <= 6 && lensMed != null && lensMed >= med * 0.62
+        && rimThinL >= 15 && rimThinR >= 15;
       const glasses = (bridgeRow != null && lensShapeOK)
         || (bridgeEdge != null && lensShapeOK && templeL >= 1 && templeR >= 1)
         /* 56차 보완: 얇은 테·반무테 — 콧대 경계(soft) + 양쪽 관자 + 양쪽 눈 아래테가 모두 보일 때만. */
@@ -5717,7 +5749,8 @@
             실제 안경 렌즈의 어두움은 med×0.75 미만이어야 한다. 진짜 뿔테 m2 는 55차부터 쓰던
             콧대 선(bridgeRow) 경로에서 그대로 검출되므로 영향 없음) */
         || (bridgeEdgeSoft != null && lensShapeOK && templeL >= 1 && templeR >= 1 && botEdgeBoth
-            && lensMed != null && lensMed < med * 0.75);
+            && lensMed != null && lensMed < med * 0.75)
+        || wireFrame;
       let style = "none";
       if (glasses) {
         const lensRoom = topL != null ? Math.min(eyeY - topL, eyeY - (topR != null ? topR : eyeY)) : 0;
@@ -5725,12 +5758,18 @@
         if (!lensClear && lensDim && lensDark > 0.55 && lensRoom >= fhPx * 0.045) style = "sun";
         else if (!lensClear && lensMed != null && lensMed < med * 0.68 && lensDark > 0.35 && lensRoom >= fhPx * 0.040) style = "tintsug";
         else if (catEyeShape) style = "cateye";
-        else if (botL == null && botR == null) style = "rimless";
+        /* 58차 보정(2줄): 얇은 금속테/무테는 아래테가 한쪽이라도 잡히면(botR 107 등) 예전엔
+           square 로 떨어졌다. wireFrame(얇은 콧대선 + 양쪽 위테 얇은 선 + 투명 렌즈)이면
+           아래테 유무와 무관하게 rimless 로 본다. 다만 뿔테 m2 처럼 콧대선만 얇게 잡히고
+           렌즈 안쪽이 테에 가려 어두운(lensMed/med 0.79) 경우는 square 그대로 둔다
+           (무테/금속테 실측: f50 0.88 · 상대 검증 0.92 / 뿔테 m2 0.79). */
+        else if ((wireFrame && lensMed >= med * 0.85) || (botL == null && botR == null)) style = "rimless";
         else style = "square";
       }
       return { glasses: glasses, style: style, lensDrop: lensDrop, dbg: {
         topL: topL, botL: botYL, topR: topR, botR: botYR, bridge: bridgeRow, bridgeEdge: bridgeEdge, beG: [beL.g, beR.g],
         templeL: templeL, templeR: templeR, lensDark: +lensDark.toFixed(2), lensMed: lensMed == null ? null : Math.round(lensMed), lensClear: lensClear, med: Math.round(med), thr: Math.round(thr),
+        bridgeThinPx: bridgeThinPx, rimThin: [rimThinL, rimThinR], wire: wireFrame,
         eyeY: Math.round(eyeY), browY: Math.round(browY), eyeHW: Math.round(eyeHW),
         win: [Math.round(topWin[0]), Math.round(topWin[1]), Math.round(botWin[0]), Math.round(botWin[1])],
         crop: [rect.cx, rect.cy, side, G, G / 2 - rect.cx * k, G / 2 - rect.cy * k, k],
@@ -6378,6 +6417,14 @@
         else if (hi >= 0.30 && lo <= 0.06) style = (thickMax <= 0.12 ? "pony" : "long");  // 한쪽만 길게: 관자가 얇으면 묶은 머리
         else if (hi >= 0.18 && thickMax >= 0.16) style = "long";           // 반대쪽은 어깨 뒤로 가려짐
         else if (hi >= 0.03 || jawFrac >= 0.45) style = "bob";             // 턱선 근처에서 끝남
+        /* 58차: 턱선 단발(bob) — 안쪽으로 말린 컬이 볼·귀 옆을 덮으며 턱 바로 위에서 끝나는 머리.
+           50대 여 f50(실측 l/r -0.34 · 옆 두께 0.22/0.19)과 30대 여 w3(-0.18 · 0.09/0.17)가
+           '픽시 숏컷(short)'으로 떨어져, 짧은 머리가 남성 단서가 되면서 f50 이 남성으로 뒤집혔다.
+           진짜 픽시(60대 여 f65 0.12/0.10)와 남성 숏컷(0.0~0.01)은 옆 두께가 얇아 여기 들지 않는다. */
+        /* 58차 보정(2줄): 상대 검증 실측 w3 는 옆 두께 0.09/0.13(thickMax 0.13)이라 0.17 문턱에
+           걸려 short(픽시)로 남았다. 문턱을 0.125 로 내려 턱선 단발을 잡고, 픽시 f65(0.11~0.12)와
+           크롭(0.12)·남성 숏컷(0.00~0.01)은 그대로 short 에 남긴다. */
+        else if (hi >= -0.42 && thickMax >= 0.125 && Math.min(hairEnd.tL, hairEnd.tR) >= 0.08) style = "bob";
         else if (hi >= -0.12 && hairEnd.top >= 0.25 && thickMax <= 0.03 && hairEnd.bangs >= 0.06) style = "updo";  // 머리를 죄어 묶어 옆이 납작함
         else if (thickMax <= 0.05 && (hairEnd.topMax || 0) >= 0.60) style = "updo";  // 정수리 위로 솟은 번·묶음머리
         else style = "short";
@@ -13800,6 +13847,55 @@
       return out("shiba", "사진에서 읽은 털색");
     }
 
+    /* ===== 58차: MobileNet 품종 채택 가드 =====
+       휴리스틱(petBreedGuess)은 비숑프리제를 밝은 오프화이트 털 덩어리로 이미 맞히는데,
+       업로드 2단계의 MobileNet 이 'miniature poodle'(0.80)을 신뢰도·털색 게이트 없이 덮어써
+       화면에 푸들로 표시됐다. 아래 두 함수는 털색 근거와 AI 라벨을 함께 보고 채택 여부를 정한다.
+       (살구빛·갈색·크림 푸들은 '밝고 채도 낮은 오프화이트' 덩어리가 없어 그대로 AI 를 따른다) */
+    function petCoatWhiteEvidence(f) {
+      const ff = f || {};
+      const c = sdHexRgb(ff.coat || "#e8c9a0");
+      const lum = ff.coatLum != null ? ff.coatLum : sdLuma(c[0], c[1], c[2]);
+      const mx = Math.max(c[0], c[1], c[2]), mn = Math.min(c[0], c[1], c[2]);
+      const sat = ff.coatSat != null ? ff.coatSat : (mx ? (mx - mn) / mx : 0);
+      const clRaw = ff.clusters;
+      const cl = Array.isArray(clRaw)
+        ? clRaw.filter(x => x && typeof x === "object" && typeof x.share === "number")
+        : [];
+      const shareIf = (fn) => cl.filter(fn).reduce((a, x) => a + x.share, 0);
+      /* 57차 petBreedGuess 의 잣대와 동일한 문턱 */
+      const offWhiteFur = cl.length
+        ? shareIf(x => x.share >= 0.12 && x.lum != null && x.lum >= 180 && (x.sat == null || x.sat <= 0.22))
+        : 0;
+      const brightFur = cl.length
+        ? shareIf(x => x.share >= 0.12 && x.lum >= 185 && (x.sat == null || x.sat <= 0.17))
+        : (ff.whiteRatio != null ? ff.whiteRatio : 0);
+      const tanFur = cl.length
+        ? shareIf(x => x.share >= 0.12 && x.lum >= 95 && x.lum <= 225 && x.sat != null && x.sat >= 0.28)
+        : 0;
+      return {
+        offWhiteFur: +offWhiteFur.toFixed(3), brightFur: +brightFur.toFixed(3), tanFur: +tanFur.toFixed(3),
+        lum: Math.round(lum), sat: +sat.toFixed(2),
+        white: +(ff.whiteRatio != null ? ff.whiteRatio : 0).toFixed(3),
+        dark: +(ff.darkRatio != null ? ff.darkRatio : 0).toFixed(3),
+        clusters: cl.length
+      };
+    }
+    function sdPetAiBreedChoice(guessId, vis, petSd) {
+      const breed = vis && vis.breed ? String(vis.breed) : "";
+      const ev = petCoatWhiteEvidence(petSd);
+      /* 58차: 휴리스틱이 비숑 후보이고 오프화이트(밝고 저채도) 털 근거가 강할 때,
+         ① AI 라벨이 푸들 계열이거나 ② AI 신뢰도가 낮으면(0.35 미만) AI 로 덮지 않는다.
+         (58차 실측: 같은 비숑 사진이 MobileNet 버전·해상도에 따라 'miniature poodle 0.80' 또는
+          'Maltese dog 0.28' 로 나왔다 — 둘 다 비숑의 오프화이트 털 근거보다 약하다) */
+      const poodleLike = /^poodle/.test(breed);
+      const strongCoat = (ev.offWhiteFur >= 0.30 || ev.brightFur >= 0.40)
+        && ev.lum >= 150 && ev.sat <= 0.40 && ev.dark < 0.35 && ev.tanFur <= 0.45;
+      const holdBichon = guessId === "bichon" && vis.kind !== "cat" && strongCoat
+        && (poodleLike || (vis.prob || 0) < 0.35);
+      return { breed: holdBichon ? "bichon" : breed, holdBichon: holdBichon, evidence: ev };
+    }
+
     /* ===== 견종·묘종별 모색(색상) 바리에이션 =====
        같은 견종이라도 크림·골든·초코·블랙·그레이·치즈·삼색 중에서 골라 입힐 수 있다.
        기본(basic)은 스프라이트 원래 색 그대로 → 예전 저장값과 똑같이 보인다. */
@@ -14834,12 +14930,18 @@
                카탈로그(PET_BREEDS)에 없는 품종 ID 는 새로 채택하지 않는다 — 강아지·고양이만 고른다. */
             const breedFitsKind = vis.breed && petBreedInfo(vis.breed)
               && (vis.kind === "cat" ? String(vis.breed).indexOf("cat") === 0 : String(vis.breed).indexOf("cat") !== 0);
+            /* 58차: AI 라벨(푸들 0.80)보다 털색 근거가 강한 비숑프리제는 덮어쓰지 않는다. */
+            const aiPick = sdPetAiBreedChoice(guess.id, vis, draftAvatar.petSd);
             const colorCat = vis.kind === "cat" ? petBreedGuess(Object.assign({}, draftAvatar.petSd, { kind: "cat" })) : null;
             const coatDecisive = colorCat && draftAvatar.petSd && (draftAvatar.petSd.pattern === "calico"
               || (draftAvatar.petSd.darkRatio || 0) > 0.45 || (draftAvatar.petSd.whiteRatio || 0) > 0.55);
             if (vis.kind === "cat" && colorCat && coatDecisive) draftAvatar.petBreed = colorCat.id;
-            else if (breedFitsKind) draftAvatar.petBreed = vis.breed;
-            else {
+            else if (breedFitsKind) {
+              if (aiPick.holdBichon) {
+                draftAvatar.petBreed = "bichon";
+                try { console.info("[pet] AI 푸들 판정 보류 — 오프화이트 털 근거로 비숑프리제 유지", aiPick.evidence); } catch (_) {}
+              } else draftAvatar.petBreed = vis.breed;
+            } else {
               // AI가 '고양이'까지만 알려 주면(예: Egyptian cat) 묘종·견종은 털색·무늬로 고른다
               const re = petBreedGuess(Object.assign({}, draftAvatar.petSd, { kind: vis.kind }));
               draftAvatar.petBreed = re.id;
@@ -14852,7 +14954,9 @@
             const vInfo = petBreedInfo(draftAvatar.petBreed);
             if (noteEl && vInfo) {
               const kindTxt = vis.kind === "cat" ? "🐱 고양이" : "🐶 강아지";
-              noteEl.innerHTML = petDescLine(vInfo.label, kindTxt + " · AI 판별 " + Math.round(vis.prob * 100) + "%", petSizeLabelOf(vInfo));
+              noteEl.innerHTML = petDescLine(vInfo.label, aiPick.holdBichon
+                ? kindTxt + " · AI " + (vis.label || vis.breed) + " " + Math.round(vis.prob * 100) + "% (밝은 무채색 털 근거로 비숑프리제 유지)"
+                : kindTxt + " · AI 판별 " + Math.round(vis.prob * 100) + "%", petSizeLabelOf(vInfo));
             }
           } else {
             // 3) AI를 못 쓸 때만 실루엣으로 강아지/고양이를 보정 (확실할 때만)
