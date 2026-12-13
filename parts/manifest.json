@@ -1,6 +1,6 @@
 {
- "name": "wedding-invitation AI illustrated parts (phase 47 · 336x600 4x)",
- "version": 48,
+ "name": "wedding-invitation AI illustrated parts (phase 48 · 336x600 4x)",
+ "version": 49,
  "updated": "2026-12-13",
  "canvas": {
   "width": 336,
@@ -37,6 +37,7 @@
   "scale": 4
  },
  "notes": [
+  "48차: ① 반려동물 카탈로그 정리 — 확정 지침(강아지·고양이 품종만)에 따라 PET_BREEDS 에서 비(非)개·고양이 동물 69종(토끼·햄스터·여우·수달·사막여우·곤충·바다·동물원·가축·조류·파충류 등)을 제외하고 강아지 42 + 고양이 18 = 60종만 남겼다(129 → 60종). pets/*.png 134장과 SD_PET_IMAGE_LABELS 매핑은 이미 저장된 방명록·아바타 호환을 위해 그대로 보존. ② 반려동물 6종 신규(오직 강아지·고양이) — 저먼 셰퍼드·잉글리시 불독·꼬똥 드 툴레아 / 브리티시 숏헤어·먼치킨·스핑크스, 134장 → 140장, 등록 60 → 66종. ③ 헤어 파츠 16장 신규(여 4종·남 4종 = wetlook·dreadslong·frenchbob·sidesweeppixie / bubbleperm·combover·choppybangs·slickwave). 336×600 RGBA, 기존 파츠 618장 변경 0장. SD_SHORT_HAIRS 에는 프렌치 보브(뒤 266)·사이드 스웹 픽시(200) 2종만 추가 → 58 → 60종. ④ petBreedGuess 는 토끼·햄스터 분기를 없애 PET_BREEDS 에 남은 개·고양이 ID 만 반환. ⑤ index.html: SD_PNG_VER·PET_IMG_VER ?v=20261213p49. 매니페스트 v49 · phase 48. 액세서리 추가 없음. ⑥ 검토 보정(선경 님 측 통합 검수): 카탈로그에서 뺀 옛 동물 69종이 petBreedInfo() null 로 scale 1.0 이 되어 small_pet(0.66) 대비 1.5배 커지던 회귀 — PET_LEGACY_SIZE·petBreedSizeOf 로 예전 크기 유지(69/69종 47차 픽셀 동일).",
   "47차: ① 헤어 파츠 16장 신규(여 4종·남 4종 = boxbraids·volumemagic·beehive·twistout / crewcut·mjellyperm·tuckback·midcurtain). 336×600 RGBA, 기존 파츠 602장 변경 0장. SD_SHORT_HAIRS 에는 올림머리 beehive(뒤 최하단 228) 1종만 추가하고, 박스 브레이드(360)·볼륨 매직(339)·트위스트 아웃(271)은 목·어깨를 덮는 길이라 제외 → 57 → 58종. ② 동물 6종 신규(dolphin·jellyfish·bee·snail·calf·swan) — 128장 → 134장, 등록 123 → 129종. ③ index.html: SD_PNG_VER·PET_IMG_VER ?v=20261213p48. 매니페스트 v48 · phase 47. 액세서리 추가 없음.",
   "46차: ① CHANGELOG-45 의 기존 파츠 수 오기 정정(554 → 570, 2곳). ② 헤어 파츠 16장 신규(여 4종·남 4종 = afropuffs·bantu·crimppony·ringletbob / longshag·bowlfade·afrobun·longcurl). 336×600 RGBA, 기존 파츠 586장 변경 0장. SD_SHORT_HAIRS 에는 뒤 최하단이 짧은 afropuffs(233)·bantu(225)·ringletbob(257) 3종만 추가하고, 크림프 포니테일(crimppony, 뒤 292)은 어깨를 덮는 길이라 제외 → 54 → 57종. ③ 동물 6종 신규(whale·shark·zebra·rhino·camel·goat) — 122장 → 128장, 등록 117 → 123종. ④ index.html: SD_PNG_VER·PET_IMG_VER ?v=20261213p47. 매니페스트 v47 · phase 46.",
   "45차: ① 헤어 파츠 16장 신규(여 4종·남 4종 = ringletlong·puppytail·oneshoulder·braidedbun / lowbunm·frohawk·halfupm·curlypony). 336×600 RGBA, 기존 파츠 570장 변경 0장. SD_SHORT_HAIRS 에는 뒤 최하단 189px(앞 232) 인 braidedbun 만 추가(코르크스크류 장발 347·한쪽 어깨 롱 312·하이 퍼피 테일 296 은 어깨를 덮는 길이라 제외) → 53 → 54종. ② 동물 6종 신규(hippo·giraffe·lion·elephant·polarbear·goldfish) — 116장 → 122장, 등록 111 → 117종. ③ index.html: SD_PNG_VER·PET_IMG_VER ?v=20261213p46. 매니페스트 v46 · phase 45.",
@@ -10538,6 +10539,278 @@
    "label": "미들 커튼 뒤",
    "fit": "m",
    "pair": "m-midcurtain",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-wetlook-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-wetlook-front.png",
+   "label": "젖은 웨이브 앞머리",
+   "fit": "f",
+   "pair": "f-wetlook",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-wetlook-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-wetlook-back.png",
+   "label": "젖은 웨이브 뒤",
+   "fit": "f",
+   "pair": "f-wetlook",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-dreadslong-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-dreadslong-front.png",
+   "label": "드레드 롱 앞머리",
+   "fit": "f",
+   "pair": "f-dreadslong",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-dreadslong-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-dreadslong-back.png",
+   "label": "드레드 롱 뒤",
+   "fit": "f",
+   "pair": "f-dreadslong",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-frenchbob-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-frenchbob-front.png",
+   "label": "프렌치 보브 앞머리",
+   "fit": "f",
+   "pair": "f-frenchbob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-frenchbob-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-frenchbob-back.png",
+   "label": "프렌치 보브 뒤",
+   "fit": "f",
+   "pair": "f-frenchbob",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-sidesweeppixie-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-sidesweeppixie-front.png",
+   "label": "사이드 스웹 픽시 앞머리",
+   "fit": "f",
+   "pair": "f-sidesweeppixie",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-sidesweeppixie-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-sidesweeppixie-back.png",
+   "label": "사이드 스웹 픽시 뒤",
+   "fit": "f",
+   "pair": "f-sidesweeppixie",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-bubbleperm-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-bubbleperm-front.png",
+   "label": "버블 펌 앞머리",
+   "fit": "m",
+   "pair": "m-bubbleperm",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-bubbleperm-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-bubbleperm-back.png",
+   "label": "버블 펌 뒤",
+   "fit": "m",
+   "pair": "m-bubbleperm",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-combover-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-combover-front.png",
+   "label": "컴오버 앞머리",
+   "fit": "m",
+   "pair": "m-combover",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-combover-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-combover-back.png",
+   "label": "컴오버 뒤",
+   "fit": "m",
+   "pair": "m-combover",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-choppybangs-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-choppybangs-front.png",
+   "label": "처피뱅 앞머리",
+   "fit": "m",
+   "pair": "m-choppybangs",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-choppybangs-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-choppybangs-back.png",
+   "label": "처피뱅 뒤",
+   "fit": "m",
+   "pair": "m-choppybangs",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-slickwave-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-slickwave-front.png",
+   "label": "슬릭 웨이브 앞머리",
+   "fit": "m",
+   "pair": "m-slickwave",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-slickwave-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-slickwave-back.png",
+   "label": "슬릭 웨이브 뒤",
+   "fit": "m",
+   "pair": "m-slickwave",
    "size": [
     336,
     600
