@@ -1642,8 +1642,10 @@
     #avatar-preview {
       position: relative;
       z-index: 2;
+      /* 55차: 카메라(얼굴 클로즈업 ↔ 전신)를 담는 정사각 뷰포트 */
       height: 200px;
       width: auto;
+      aspect-ratio: 1 / 1;
       filter: drop-shadow(0 5px 7px rgba(60, 70, 55, 0.2));
       transform-origin: 50% 100%;
     }
@@ -1944,7 +1946,7 @@
             <div class="sd-stage-rays" aria-hidden="true"></div>
             <div class="sd-stage-spot" aria-hidden="true"></div>
             <div class="sd-stage-sparkles" id="sd-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <canvas id="avatar-preview" width="336" height="600" aria-label="내 하객 캐릭터 미리보기"></canvas>
+            <canvas id="avatar-preview" width="600" height="600" aria-label="내 하객 캐릭터 미리보기"></canvas>
             <div class="sd-stage-floor" aria-hidden="true"></div>
             <div class="sd-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
             <div class="sd-stage-plaque" aria-hidden="true">✧ 하객 캐릭터 ✧</div>
@@ -2765,7 +2767,14 @@
       // 🧩 파츠 모드: 민머리 베이스 바디 우선
       if (avatarPartsOn(cfg) && outId) {
         const base = ensureGuestBaseSprite(outId);
-        if (base && base._loaded) return base;
+        // 55차: 옛 '사진 얼굴' 하객은 원화 그대로 (2등신 워프는 PNG 파츠 하객에만)
+        if (base && base._loaded && cfg.faceMode === "orig") return base;
+        if (base && base._loaded) {
+          // 55차: 파츠가 아직 도착하지 않은 첫 프레임도 같은 2등신 비율로 (깜빡임 방지)
+          const warped = sdChibiWarp(base);
+          if (warped && warped !== base) { warped._baseBody = true; warped._pngComposed = true; sdChibiDescribe(warped); return warped; }
+          return base;
+        }
       }
       if (wantShort && outId && GUEST_BOB_SPRITES[outId] && GUEST_BOB_SPRITES[outId]._loaded) {
         return GUEST_BOB_SPRITES[outId];
@@ -4620,14 +4629,20 @@
       if (avatarPartsOn(guest.avatar) && !(sp && sp._baseBody)) sp = sdHairColoredSprite(sp, guest.avatar.sdParts.hairColor);
       const loaded = sp && (sp._pngComposed ? true : (sp.complete && sp.naturalWidth > 0));
       if (sp && sp._pngComposed) {
-        // 🖼️ 6차: PNG 레이어로 합성된 머리 부분(위쪽 80/150)만 크게
+        // 🖼️ 6차: PNG 레이어로 합성된 머리 부분만 크게
         const sw = sp.width || sp.naturalWidth, sh = sp.height || sp.naturalHeight;
-        const srcH = sh * (80 / 150);
-        const sc = Math.min((p.width - 2) / sw, (p.height - 2) / srcH);
-        const dw = sw * sc, dh = srcH * sc;
+        /* 55차: 큰 얼굴 비율에서는 머리(정수리·모자)가 캐릭터 위쪽 0.6을 차지한다.
+           실측 머리 상자(위 ~ 턱)를 그대로 잘라 초상화에 담는다. */
+        const fm = (sp._chibiMeta && sp._chibiMeta.face) ? sp._chibiMeta.face : null;
+        const sx = fm ? Math.max(0, fm.x0 - 4) : 0;
+        const sy = fm ? Math.max(0, fm.y0 - 6) : 0;
+        const srcW = fm ? Math.min(sw - sx, Math.round(fm.x1 + 4 - sx)) : sw;
+        const srcH = fm ? Math.min(sh - sy, Math.round(fm.y1 + 8 - sy)) : sh * (80 / 150);
+        const sc = Math.min((p.width - 2) / srcW, (p.height - 2) / srcH);
+        const dw = srcW * sc, dh = srcH * sc;
         pc.imageSmoothingEnabled = true;
         pc.imageSmoothingQuality = "high";
-        pc.drawImage(sp, 0, 0, sw, srcH, (p.width - dw) / 2, p.height - dh - 1, dw, dh);
+        pc.drawImage(sp, sx, sy, srcW, srcH, (p.width - dw) / 2, p.height - dh - 1, dw, dh);
       } else if (loaded) {
         const sh = Math.round(sp.height * 0.45);
         const scale = Math.min((p.width - 8) / sp.width, (p.height - 8) / sh);
@@ -8262,7 +8277,9 @@
       } else if (src.style === "updo") {
         p.hair = "updo";
       } else if (src.style === "bob") {
-        p.hair = src.bangs === false ? "cbob" : "bob";
+        /* 55차: 앞머리를 덮지 않은(가르마) 단발은 '커튼 뱅 보브'로 — 예전에는 cbob→bob 별칭이라
+           가르마 단발도 앞머리 보브가 됐다. (커튼뱅 보브는 SD_SHORT_HAIRS 에 포함) */
+        p.hair = src.bangs === false ? "curtainbob" : "bob";
       } else if (src.style === "short") {
         p.hair = src.bangs ? "tassel" : "pixie";
       } else {
@@ -8274,7 +8291,10 @@
       const tilt = src.eyeTilt == null ? 0 : src.eyeTilt;
       // 실제 사진의 eyeOpen 은 0.15~0.55, tilt 는 -0.1~0.2 에 몰린다 (그 분포에 맞춘 눈매 판정)
       // 결과는 카달로그에 실제로 있는 id 로만 낸다 (예전의 calm·lash·nap 은 별칭으로만 존재해 칩이 비었다)
-      if (tilt >= 0.165) p.eye = "cat";
+      /* 55차: 눈을 감았거나 웃어서 눈매가 거의 사라진 사진(깜빡임)은 '감은 눈'으로.
+         (예전에는 모두 또렷이 뜬 'almond' 가 되어, 감은 사진이 뜬 눈으로 나왔다) */
+      if (eo < 0.10) p.eye = "smile";
+      else if (tilt >= 0.165) p.eye = "cat";
       else if (eo >= 0.345) p.eye = "big";
       else p.eye = "almond";
 
@@ -10588,7 +10608,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261213p55";
+    const SD_PNG_VER = "?v=20261213p56";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -11419,6 +11439,221 @@
       return dyNative * k;
     }
 
+    /* ============================================================
+       🧸 55차: 하객 SD '큰 얼굴' 2등신 비율 워프
+       ------------------------------------------------------------
+       선경 님: "얼굴이 더 커져야겠다 … 몸이 작아지더라도 얼굴이 더 커져야함"
+       · 파츠 718장 · 베이스 PNG 는 336×600 원본 그대로 둔다.
+       · 합성된 캐릭터 한 장만 아래 곡선으로 리샘플해 480×600 캔버스에 담는다.
+         세로: 머리~턱(y≤250) 1.42배 → 목·어깨(y250~330)에서 0.60배로 → 몸통 0.60배
+         가로: 머리 구간 1.42배(얼굴 중심 x164) → 어깨에서 1.0배
+       · 눈·코·입은 머리 구간 안이라 가로·세로 모두 같은 1.42배(등방) → 찌그러짐 없음.
+       · 모든 레이어를 '합성한 한 장'에 같은 곡선으로 적용하므로
+         파츠끼리 어긋남·목 틈새·잘림이 원리적으로 생기지 않는다.
+       ============================================================ */
+    const SD_CHIBI = {
+      W: 480, H: 600,             // 결과 캔버스 (머리 확대분의 가로 여백 포함)
+      cxSrc: 164, cxDst: 240,     // 336 기준 얼굴 중심 → 캔버스 중심
+      head: 1.42, body: 0.60,     // 머리 / 몸통 배율
+      yHead: 250, yTaper: 330,    // 세로 전환 구간(목·어깨)
+      xHead: 252, xTaper: 322,    // 가로 전환 구간(어깨)
+      chinSrc: 245                // 336 기준 턱선
+    };
+    function sdChibiSmooth(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
+    function sdChibiV(y) {          // 세로 배율 (y 는 336×600 원본 좌표)
+      const C = SD_CHIBI;
+      if (y <= C.yHead) return C.head;
+      if (y >= C.yTaper) return C.body;
+      return C.head + (C.body - C.head) * sdChibiSmooth((y - C.yHead) / (C.yTaper - C.yHead));
+    }
+    function sdChibiK(y) {          // 가로 배율
+      const C = SD_CHIBI;
+      if (y <= C.xHead) return C.head;
+      if (y >= C.xTaper) return 1;
+      return C.head + (1 - C.head) * sdChibiSmooth((y - C.xHead) / (C.xTaper - C.xHead));
+    }
+    const SD_CHIBI_T = (function () {
+      const step = 0.5, N = Math.round(600 / step);
+      const cum = new Float32Array(N + 1);
+      let acc = 0;
+      for (let i = 1; i <= N; i++) {
+        acc += (sdChibiV((i - 1) * step) + sdChibiV(i * step)) * 0.5 * step;
+        cum[i] = acc;
+      }
+      return { step: step, N: N, cum: cum };
+    })();
+    function sdChibiVy(y) {         // 원본 y → 결과 y
+      const T = SD_CHIBI_T;
+      const f = Math.max(0, Math.min(T.N - 1e-6, y / T.step));
+      const i = Math.floor(f), t = f - i;
+      return T.cum[i] * (1 - t) + T.cum[i + 1] * t;
+    }
+    const SD_CHIBI_INV = (function () {   // 결과 y → 원본 y (단조 함수의 역)
+      const T = SD_CHIBI_T, out = new Float32Array(SD_CHIBI.H + 1);
+      let i = 0;
+      for (let d = 0; d <= SD_CHIBI.H; d++) {
+        while (i < T.N - 1 && T.cum[i + 1] < d) i++;
+        const c0 = T.cum[i], c1 = T.cum[Math.min(T.N, i + 1)];
+        const t = (c1 - c0) > 1e-6 ? (d - c0) / (c1 - c0) : 0;
+        out[d] = Math.max(0, Math.min(600, i * T.step + t * T.step));
+      }
+      return out;
+    })();
+    const SD_CHIBI_CACHE = new WeakMap();
+    /* 픽셀 단위 이중선형 리샘플 (알파 프리멀티플라이).
+       줄 단위 drawImage 로 이어 붙이면 반투명한 머리카락에서 1px 가로줄(이음매)이 생겨,
+       합성본을 한 번에 픽셀로 옮긴다. 480×600 ≈ 20ms, 파츠가 바뀔 때 한 번만. */
+    function sdChibiWarp(src) {
+      if (!src) return src;
+      if (SD_CHIBI_CACHE.has(src)) return SD_CHIBI_CACHE.get(src);
+      const sw = src.naturalWidth || src.width, sh = src.naturalHeight || src.height;
+      if (!sw || !sh) return src;
+      const C = SD_CHIBI, W = C.W, H = C.H;
+      let sd = null;
+      try {
+        const tmp = document.createElement("canvas");
+        tmp.width = sw; tmp.height = sh;
+        const tg = tmp.getContext("2d", { willReadFrequently: true });
+        tg.drawImage(src, 0, 0);
+        sd = tg.getImageData(0, 0, sw, sh).data;
+      } catch (_) { sd = null; }
+      const cv = document.createElement("canvas");
+      cv.width = W; cv.height = H;
+      const cg = cv.getContext("2d");
+      if (!sd) {
+        // 픽셀을 읽을 수 없는 환경(테인티드 캔버스 등) — 줄 단위 폴백
+        for (let dy = 0; dy < H; dy++) {
+          const y0 = SD_CHIBI_INV[dy];
+          const y1 = SD_CHIBI_INV[Math.min(H, dy + 1)];
+          if (y1 - y0 < 0.0005) continue;
+          const k = sdChibiK((y0 + y1) * 0.5);
+          const dxL = C.cxDst + (0 - C.cxSrc) * k, dxR = C.cxDst + (sw - C.cxSrc) * k;
+          cg.drawImage(src, 0, y0, sw, (y1 - y0), dxL, dy, (dxR - dxL), 1);
+        }
+        cv._chibi = true;
+        SD_CHIBI_CACHE.set(src, cv);
+        return cv;
+      }
+      const out = cg.createImageData(W, H);
+      const od = out.data;
+      const INV = SD_CHIBI_INV;
+      /* 원본의 줄별 알파 범위 — 투명 여백은 건너뛰어 30ms → 10ms 대로 줄인다 */
+      const sxLo = new Int16Array(sh), sxHi = new Int16Array(sh);
+      for (let y = 0; y < sh; y++) {
+        const base = y * sw * 4;
+        let lo = sw, hi = -1;
+        for (let x = 0; x < sw; x++) {
+          if (sd[base + x * 4 + 3] > 0) { if (x < lo) lo = x; hi = x; }
+        }
+        sxLo[y] = (hi < 0) ? 1 : lo;
+        sxHi[y] = hi;
+      }
+      /* 가로 배율 k 는 머리 구간(1.42)·몸통 구간(1.0)에서 일정하다 →
+         k 값별로 x 표본(xa·xb·fx)을 한 번만 만들어 600줄에서 재사용한다. */
+      const xmapCache = new Map();
+      const xmapFor = (k) => {
+        const key = Math.round(k * 2000);
+        let m = xmapCache.get(key);
+        if (m) return m;
+        const xa = new Int32Array(W), xb = new Int32Array(W), fx = new Float32Array(W);
+        const invK = 1 / k;
+        for (let x = 0; x < W; x++) {
+          const sx = C.cxSrc + (x - C.cxDst) * invK;
+          const i0 = Math.floor(sx);
+          fx[x] = sx - i0;
+          xa[x] = Math.max(0, Math.min(sw - 1, i0)) * 4;
+          xb[x] = Math.max(0, Math.min(sw - 1, i0 + 1)) * 4;
+        }
+        m = { xa: xa, xb: xb, fx: fx };
+        xmapCache.set(key, m);
+        return m;
+      };
+      const chin = Math.round(sdChibiVy(C.chinSrc));
+      let bx0 = W, bx1 = -1, by0 = H, by1 = -1, fx0 = W, fx1 = -1, fy0 = H;
+      for (let dy = 0; dy < H; dy++) {
+        const sy = INV[dy];
+        const ys0 = Math.max(0, Math.min(sh - 1, Math.floor(sy)));
+        const ys1 = Math.max(0, Math.min(sh - 1, Math.floor(sy) + 1));
+        if (sxHi[ys0] < 0 && sxHi[ys1] < 0) continue;
+        const k = sdChibiK(sy);
+        const km = xmapFor(k);
+        const xa = km.xa, xb = km.xb, fx = km.fx;
+        // 결과 x 범위: 원본 알파 범위를 그대로 사상
+        const loSrc = Math.min(sxLo[ys0] <= sxHi[ys0] ? sxLo[ys0] : 1e9, sxLo[ys1] <= sxHi[ys1] ? sxLo[ys1] : 1e9);
+        const hiSrc = Math.max(sxHi[ys0], sxHi[ys1]);
+        let x0 = Math.max(0, Math.floor(C.cxDst + (loSrc - 1 - C.cxSrc) * k));
+        let x1 = Math.min(W - 1, Math.ceil(C.cxDst + (hiSrc + 1 - C.cxSrc) * k));
+        if (!(x1 >= x0)) continue;
+        const y0f = Math.floor(sy), fy = sy - y0f;
+        const ry0 = Math.max(0, Math.min(sh - 1, y0f)) * sw * 4;
+        const ry1 = Math.max(0, Math.min(sh - 1, y0f + 1)) * sw * 4;
+        const ob = dy * W * 4;
+        for (let x = x0; x <= x1; x++) {
+          const A4 = xa[x], B4 = xb[x];
+          const wx0 = 1 - fx[x], wx1 = fx[x];
+          const i00 = ry0 + A4, i10 = ry0 + B4, i01 = ry1 + A4, i11 = ry1 + B4;
+          const w00 = wx0 * (1 - fy), w10 = wx1 * (1 - fy), w01 = wx0 * fy, w11 = wx1 * fy;
+          const a00 = sd[i00 + 3], a10 = sd[i10 + 3], a01 = sd[i01 + 3], a11 = sd[i11 + 3];
+          const A = a00 * w00 + a10 * w10 + a01 * w01 + a11 * w11;
+          if (A < 0.6) continue;
+          const o = ob + x * 4;
+          od[o] = ((sd[i00] * a00) * w00 + (sd[i10] * a10) * w10 + (sd[i01] * a01) * w01 + (sd[i11] * a11) * w11) / A;
+          od[o + 1] = ((sd[i00 + 1] * a00) * w00 + (sd[i10 + 1] * a10) * w10 + (sd[i01 + 1] * a01) * w01 + (sd[i11 + 1] * a11) * w11) / A;
+          od[o + 2] = ((sd[i00 + 2] * a00) * w00 + (sd[i10 + 2] * a10) * w10 + (sd[i01 + 2] * a01) * w01 + (sd[i11 + 2] * a11) * w11) / A;
+          od[o + 3] = A;
+          if (A > 12) {
+            if (x < bx0) bx0 = x; if (x > bx1) bx1 = x;
+            if (dy < by0) by0 = dy; if (dy > by1) by1 = dy;
+            if (dy <= chin && A > 40) { if (x < fx0) fx0 = x; if (x > fx1) fx1 = x; if (dy < fy0) fy0 = dy; }
+          }
+        }
+      }
+      cg.putImageData(out, 0, 0);
+      /* 카메라용 실측 상자 (여기서 한 번에 잰다) */
+      cv._chibiMeta = (bx1 >= 0) ? {
+        body: { x0: bx0, y0: by0, x1: bx1, y1: by1 },
+        face: { x0: (fx1 >= 0 ? fx0 : bx0), y0: (fx1 >= 0 ? fy0 : by0), x1: (fx1 >= 0 ? fx1 : bx1), y1: chin },
+        chin: chin
+      } : null;
+      cv._chibi = true;
+      SD_CHIBI_CACHE.set(src, cv);
+      return cv;
+    }
+    /* 카메라(얼굴 줌·전신)용 실측 상자: 알파를 훑어 몸 전체와 머리(정수리~턱)를 잰다 */
+    function sdChibiDescribe(cv) {
+      if (!cv || cv._chibiMeta) return cv && cv._chibiMeta;
+      const W = cv.width, H = cv.height;
+      const tmp = document.createElement("canvas");
+      tmp.width = W; tmp.height = H;
+      const g = tmp.getContext("2d", { willReadFrequently: true });
+      let d = null;
+      try { g.drawImage(cv, 0, 0); d = g.getImageData(0, 0, W, H).data; } catch (_) { d = null; }
+      if (!d) { cv._chibiMeta = null; return null; }
+      const chin = Math.round(sdChibiVy(SD_CHIBI.chinSrc));
+      let x0 = W, x1 = -1, y0 = H, y1 = -1, fx0 = W, fx1 = -1, fy0 = H;
+      for (let y = 0; y < H; y++) {
+        const row = y * W * 4;
+        for (let x = 0; x < W; x++) {
+          if (d[row + x * 4 + 3] > 12) {
+            if (x < x0) x0 = x; if (x > x1) x1 = x;
+            if (y < y0) y0 = y; if (y > y1) y1 = y;
+            if (y <= chin) {
+              if (d[row + x * 4 + 3] > 40) {
+                if (x < fx0) fx0 = x; if (x > fx1) fx1 = x; if (y < fy0) fy0 = y;
+              }
+            }
+          }
+        }
+      }
+      if (x1 < 0) { cv._chibiMeta = null; return null; }
+      cv._chibiMeta = {
+        body: { x0: x0, y0: y0, x1: x1, y1: y1 },
+        face: { x0: (fx1 >= 0 ? fx0 : x0), y0: (fx1 >= 0 ? fy0 : y0), x1: (fx1 >= 0 ? fx1 : x1), y1: chin },
+        chin: chin
+      };
+      return cv._chibiMeta;
+    }
+
     /* ---------- 레이어 합성 ---------- */
     const SD_PNG_COMPOSITE_CACHE = new Map();
     function sdPngComposite(cfg) {
@@ -11513,9 +11748,18 @@
 
       cv._pngComposed = true;
       cv._baseBody = true;   // 머리색 틴트를 다시 하지 않게 (이미 위에서 처리)
-      if (SD_PNG_COMPOSITE_CACHE.size > 80) SD_PNG_COMPOSITE_CACHE.clear();
-      SD_PNG_COMPOSITE_CACHE.set(sig, cv);
-      return cv;
+      /* 55차: 합성 결과를 '큰 얼굴 2등신' 비율로 리샘플한다.
+         (레이어를 따로 워프하면 파츠 사이에 0.5px 틈이 생길 수 있어, 합성본 한 장만 옮긴다) */
+      const chibi = sdChibiWarp(cv);
+      const out = (chibi && chibi !== cv) ? chibi : cv;
+      if (out !== cv) {
+        out._pngComposed = true;
+        out._baseBody = true;
+        sdChibiDescribe(out);
+      }
+      if (SD_PNG_COMPOSITE_CACHE.size > 48) SD_PNG_COMPOSITE_CACHE.clear();
+      SD_PNG_COMPOSITE_CACHE.set(sig, out);
+      return out;
     }
 
     /* ---------- 눈 색: AI 눈 파츠의 홍채만 다시 칠한다 ----------
@@ -13244,7 +13488,8 @@
       const key = petVariantFor(ff);
       let im = (breedImg && breedImg._loaded && breedImg.naturalWidth) ? breedImg : (PET_IMGS[key] || PET_IMGS.golden);
       const prev = ctx.imageSmoothingEnabled;
-      ctx.imageSmoothingEnabled = false;
+      // 55차: 생성창 카메라는 확대해서 보므로 smooth:true 면 보간한다(지도는 픽셀 그대로)
+      ctx.imageSmoothingEnabled = (ff.smooth === true);
       // 소·중·대형견 크기 차이 (0.72 / 1.00 / 1.34 배)
       const scale = ff.sizeScale || (PET_SIZE_SCALE[petBreedSizeOf(ff.breed)] || 1);
       const h = size * scale;
@@ -13474,36 +13719,193 @@
       }, 450 + sdHealTries * 350);
     }
 
-    function renderAvatarPreview() {
+    /* ============================================================
+       🎥 55차: 생성창 카메라 — 조작 대상에 따라 '얼굴 클로즈업 ↔ 전신' 전환
+       ------------------------------------------------------------
+       · 캔버스는 600×600 정사각 뷰포트. 카메라(z 확대 · 중심점)만 움직인다.
+       · 얼굴·피부 / 헤어 조작 → 머리(정수리·모자 ~ 턱)가 화면을 채우게.
+         정수리·귀걸이·모자가 스테이지 위 버튼에 가리지 않도록 위 16% 여백 확보.
+       · 코디·소품 → 전신, 반려동물 → 캐릭터+반려동물이 나란히.
+       ============================================================ */
+    const SD_VIEW = { W: 600, H: 600, PXR: 600 / 45 };
+    const sdCam = { z: 1, cx: 240, cy: 300 };
+    let sdCamAnim = 0, sdCamInit = false;
+    let sdPreviewState = null;
+    let sdCamSnap = null;
+    let sdCamForce = null;
+    let sdCamModeCur = "full";
+
+    function sdBoxUnion(a, b) {
+      if (!a) return b; if (!b) return a;
+      return { x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), y0: Math.min(a.y0, b.y0), y1: Math.max(a.y1, b.y1) };
+    }
+    function sdCamFrame(box, topFrac, botFrac, cap) {
+      const b = box || { x0: 40, x1: 440, y0: 40, y1: 590 };
+      const bw = Math.max(24, b.x1 - b.x0), bh = Math.max(24, b.y1 - b.y0);
+      const zH = (botFrac - topFrac) * SD_VIEW.H / bh;
+      const zW = 0.94 * SD_VIEW.W / bw;
+      const z = Math.min(cap || 2.8, Math.max(0.55, Math.min(zH, zW)));
+      return { z: z, cx: (b.x0 + b.x1) / 2, cy: b.y1 - SD_VIEW.H * (botFrac - 0.5) / z };
+    }
+    /* 스테이지 반려동물 배치 — 캐릭터 옆 빈 공간에 55차에서 더 크게(19.5유닛) */
+    function sdPetLayoutSprite(petDesc) {
+      if (!petDesc) return null;
+      const base = PET_SIZE_SCALE[petBreedSizeOf(petDesc.breed)] || 1;
+      const scale = Math.max(0.72, Math.min(1.2, base || 1));
+      const units = 19.5;
+      const h = units * scale * SD_VIEW.PXR;
+      let ratio = 0.72;
+      try {
+        const breedImg = petDesc.breed && petDesc.breed !== "default" && petDesc.breed !== "photo" ? PET_BREED_IMGS[petDesc.breed] : null;
+        const key = petVariantFor(petDesc);
+        const im = (breedImg && breedImg._loaded && breedImg.naturalWidth) ? breedImg : (PET_IMGS[key] || PET_IMGS.golden);
+        const iw = im && (im.naturalWidth || im.width), ih = im && (im.naturalHeight || im.height);
+        if (iw && ih) ratio = iw / ih;
+      } catch (_) {}
+      const w = h * ratio;
+      const x = Math.max(10 + w / 2, Math.min(SD_CHIBI.W - 10 - w / 2, 240 + 148));
+      return { x: x, y: 590, w: w, h: h, units: units, scale: scale };
+    }
+    function sdPreviewBoxes(sprite, petLay) {
+      const meta = sprite && sprite._chibiMeta ? sprite._chibiMeta : null;
+      const body = (meta && meta.body) || { x0: 40, x1: 440, y0: 40, y1: 590 };
+      const face = (meta && meta.face) || { x0: 60, x1: 420, y0: 50, y1: 350 };
+      const pet = petLay ? { x0: petLay.x - petLay.w / 2, x1: petLay.x + petLay.w / 2, y0: petLay.y - petLay.h, y1: petLay.y + 8 } : null;
+      return { body: body, face: face, pet: pet, both: pet ? sdBoxUnion(body, pet) : body };
+    }
+    /* 무엇을 바꿨는지 보고 카메라 목표를 고른다 (탭·조작 대상) */
+    function sdCamModeChoose() {
+      const p = draftAvatar.sdParts || {};
+      const cur = {
+        hair: p.hair, hairColor: p.hairColor, eye: p.eye, eyeColor: p.eyeColor, brow: p.brow,
+        nose: p.nose, mouth: p.mouth, blushStyle: p.blushStyle, faceShape: p.faceShape, skin: p.skin,
+        outfit: draftAvatar.outfit, glasses: p.glasses, accessory: p.accessory,
+        petBreed: draftAvatar.petBreed, petTone: draftAvatar.petTone, petExpr: draftAvatar.petExpr, hasPet: draftAvatar.hasPet
+      };
+      const FACE_KEYS = ["hair", "hairColor", "eye", "eyeColor", "brow", "nose", "mouth", "blushStyle", "faceShape", "skin"];
+      const FULL_KEYS = ["outfit", "glasses", "accessory"];
+      const PET_KEYS = ["petBreed", "petTone", "petExpr", "hasPet"];
+      let mode;
+      if (sdCamForce) { mode = sdCamForce; sdCamForce = null; }
+      else if (!sdCamSnap) mode = "full";
+      else {
+        const changed = (keys) => keys.some(k => cur[k] !== sdCamSnap[k]);
+        if (changed(FACE_KEYS)) mode = "face";
+        else if (changed(PET_KEYS)) mode = "pet";
+        else if (changed(FULL_KEYS)) mode = "full";
+        /* 바뀐 게 없으면(파츠가 늦게 도착해 다시 그리는 경우 등) 지금 카메라를 그대로 둔다.
+           → 조작 직후 한 번 더 그려져도 클로즈업이 전신으로 되돌아가지 않는다. */
+        else mode = sdCamModeCur;
+      }
+      sdCamSnap = cur;
+      sdCamModeCur = mode;
+      return mode;
+    }
+    function sdCameraTarget(mode, boxes, petLay) {
+      /* 위 0.11~0.14 = 스테이지 위 버튼(랜덤생성·내 셀카) 여백,
+         아래 0.90~0.84 = 이름표·성별 알약과 발밑이 겹치지 않는 선 */
+      if (mode === "face") return sdCamFrame(boxes.face, 0.14, 0.80, 3.0);
+      if (mode === "pet" && petLay) return sdCamFrame(boxes.both, 0.11, 0.86, 1.45);
+      return sdCamFrame(petLay ? boxes.both : boxes.body, 0.11, 0.86, 1.45);
+    }
+    function sdDrawPreviewFrame() {
       const c = document.getElementById("avatar-preview");
       if (!c) return;
-      const W = 336, H = 600;
+      const W = SD_VIEW.W, H = SD_VIEW.H;
       if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
       const cx = c.getContext("2d");
       cx.imageSmoothingEnabled = true;
       cx.imageSmoothingQuality = "high";
       cx.clearRect(0, 0, W, H);
-      const petDesc = avatarPetDesc(draftAvatar);
-      const hasPet = !!(petDesc || (Array.isArray(draftAvatar.petGrid) && draftAvatar.petGrid.length > 0) ||
-        (draftAvatar.hasPet && draftAvatar.petBreed !== "none"));
-      // 사람은 늘 가운데, 반려동물은 옆에. 반려동물이 있으면 둘 다 담기게 살짝 줄인다.
-      const S = hasPet ? 9.9 : 12.3;        // 1 유닛(캐릭터 키 45유닛) → 캔버스 px
-      const feetY = hasPet ? 556 : 574;
-      const px = hasPet ? 128 : 168;
+      const st = sdPreviewState || {};
       cx.save();
-      cx.translate(px, feetY);
-      cx.scale(S, S);
-      draw64BitGuestSprite(cx, 0, 0, draftAvatar, 0);
-      if (petDesc) {
-        // 스테이지에서는 대형견도 잘리지 않게 크기 차이를 조금 눌러 준다
-        const base = PET_SIZE_SCALE[petBreedSizeOf(petDesc.breed)] || 1;
-        drawSdPuppy(cx, 12.5, 0, 18, Object.assign({}, petDesc, { sizeScale: base * 0.78 }));
-      } else if (Array.isArray(draftAvatar.petGrid) && draftAvatar.petGrid.length > 0) {
-        drawPixelPetGrid(cx, 11, 0, draftAvatar.petGrid, 0);
-      } else if (draftAvatar.hasPet && draftAvatar.petBreed !== "none") {
-        drawDefaultPetSprite(cx, 10, 0, 0);
+      cx.translate(W / 2, H / 2);
+      cx.scale(sdCam.z, sdCam.z);
+      cx.translate(-sdCam.cx, -sdCam.cy);
+      const sprite = st.sprite;
+      if (sprite) {
+        const sw = sprite.naturalWidth || sprite.width || SD_CHIBI.W;
+        const sh = sprite.naturalHeight || sprite.height || SD_CHIBI.H;
+        cx.fillStyle = "rgba(42,36,28,0.20)";
+        cx.beginPath();
+        cx.ellipse(240, 586, 104, 24, 0, 0, Math.PI * 2);
+        cx.fill();
+        cx.drawImage(sprite, 0, 0, sw, sh);
+      } else {
+        cx.save();
+        cx.translate(240, 590);
+        cx.scale(SD_VIEW.PXR, SD_VIEW.PXR);
+        draw64BitGuestSprite(cx, 0, 0, draftAvatar, 0);
+        cx.restore();
+      }
+      if (st.petDesc && st.petLay) {
+        drawSdPuppy(cx, st.petLay.x, st.petLay.y, st.petLay.units * SD_VIEW.PXR,
+          Object.assign({}, st.petDesc, { sizeScale: st.petLay.scale, smooth: true }));
+      } else if (Array.isArray(st.petGrid) && st.petGrid.length) {
+        cx.save(); cx.translate(380, 590); cx.scale(SD_VIEW.PXR, SD_VIEW.PXR);
+        drawPixelPetGrid(cx, 0, 0, st.petGrid, 0);
+        cx.restore();
+      } else if (st.showDefaultPet) {
+        cx.save(); cx.translate(380, 590); cx.scale(SD_VIEW.PXR, SD_VIEW.PXR);
+        drawDefaultPetSprite(cx, 0, 0, 0);
+        cx.restore();
       }
       cx.restore();
+    }
+    function sdCamAnimate(target) {
+      if (!target) return;
+      if (!sdCamInit) {
+        sdCamInit = true;
+        sdCam.z = target.z; sdCam.cx = target.cx; sdCam.cy = target.cy;
+        sdDrawPreviewFrame();
+        return;
+      }
+      const from = { z: sdCam.z, cx: sdCam.cx, cy: sdCam.cy };
+      const still = Math.abs(from.z - target.z) < 0.004 &&
+        Math.abs(from.cx - target.cx) < 0.6 && Math.abs(from.cy - target.cy) < 0.6;
+      if (sdCamAnim) { cancelAnimationFrame(sdCamAnim); sdCamAnim = 0; }
+      if (still) {
+        sdCam.z = target.z; sdCam.cx = target.cx; sdCam.cy = target.cy;
+        sdDrawPreviewFrame();
+        return;
+      }
+      let reduced = false;
+      try { reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) {}
+      if (reduced) {
+        sdCam.z = target.z; sdCam.cx = target.cx; sdCam.cy = target.cy;
+        sdDrawPreviewFrame();
+        return;
+      }
+      const t0 = (performance.now ? performance.now() : Date.now()), dur = 340;
+      const ease = (t) => 1 - Math.pow(1 - t, 3);
+      const step = (now) => {
+        const t = Math.min(1, (now - t0) / dur), e = ease(t);
+        sdCam.z = from.z + (target.z - from.z) * e;
+        sdCam.cx = from.cx + (target.cx - from.cx) * e;
+        sdCam.cy = from.cy + (target.cy - from.cy) * e;
+        sdDrawPreviewFrame();
+        if (t < 1) sdCamAnim = requestAnimationFrame(step); else sdCamAnim = 0;
+      };
+      sdCamAnim = requestAnimationFrame(step);
+    }
+
+    function renderAvatarPreview() {
+      const c = document.getElementById("avatar-preview");
+      if (!c) return;
+      const petDesc = avatarPetDesc(draftAvatar);
+      const sprite = getGuestSpriteImg(draftAvatar);
+      const petLay = petDesc ? sdPetLayoutSprite(petDesc) : null;
+      const grid = Array.isArray(draftAvatar.petGrid) && draftAvatar.petGrid.length > 0 ? draftAvatar.petGrid : null;
+      sdPreviewState = {
+        sprite: sprite,
+        petDesc: petDesc,
+        petLay: petLay,
+        petGrid: grid,
+        showDefaultPet: !petDesc && !grid && !!(draftAvatar.hasPet && draftAvatar.petBreed !== "none")
+      };
+      const boxes = sdPreviewBoxes(sprite, petLay);
+      const mode = sdCamModeChoose();
+      sdCamAnimate(sdCameraTarget(mode, boxes, petLay));
       sdSchedulePreviewHeal();
     }
 
@@ -13825,6 +14227,11 @@
         const tabsTop = tabs.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop;
         body.scrollTo({ top: Math.max(0, tabsTop - stageH + 4), behavior: "smooth" });
       }
+      /* 55차: 탭에 맞춰 카메라를 부드럽게 전환한다
+         (얼굴·피부 / 헤어 → 얼굴 클로즈업 · 코디·소품 → 전신 · 반려동물 → 캐릭터와 나란히) */
+      sdCamForce = (sdActiveTab === "face" || sdActiveTab === "hair") ? "face"
+        : (sdActiveTab === "pet" ? "pet" : "full");
+      try { if (typeof renderAvatarPreview === "function") renderAvatarPreview(); } catch (_) {}
     }
     function sdSetGender(id) {
       if (!id) return;
