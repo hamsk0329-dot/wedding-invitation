@@ -1,6 +1,6 @@
 {
- "name": "wedding-invitation AI illustrated parts (phase 48 · 336x600 4x)",
- "version": 49,
+ "name": "wedding-invitation AI illustrated parts (phase 49 · 336x600 4x)",
+ "version": 50,
  "updated": "2026-12-13",
  "canvas": {
   "width": 336,
@@ -37,6 +37,7 @@
   "scale": 4
  },
  "notes": [
+  "49차: ① 기본 눈 크기 17% 축소 — 함선경 님 피드백(\"눈이 왕방울만 해서 다 비슷해 보인다\")에 따라 eye-*.png 34장 전부를 좌/우 눈 무게중심 기준으로 균등 축소(면적 기준 0.80~0.86, 평균 0.83). 좌우 눈 크기 차이는 면적^0.25 로 살짝만 보정, 눈 사이 간격·위치는 유지. premultiplied alpha 로 축소해 테두리 어두운 테 없음, alpha 0 → RGB(0,0,0) 초기화. eye-closed.png 에 남아 있던 얼굴 테두리·귀·입술 잔여 픽셀(2,361px)과 calm·pouty·shy·sleepy 의 코 옆 붉은 점(양쪽 대칭)을 제거. ② 눈매 개성 강화 — cat +7°·fox +5°(바깥 위), puppy -6.5°(바깥 아래), sleepy/calm/pouty/sharp 세로 눌림. 신규 2종: 무쌍 눈(pouty 바탕 · 여/남 시크 눈매 바탕) · 실눈(calm 바탕 세로 0.50). ③ 눈썹 8종 재제작 — natural·straight·arch·thick·droopy 를 각도·굵기·꼬리 모양이 뚜렷이 갈리게 다시 그리고 thin(얇은 무쌍)·angled(치켜올린)·short(짧은) 추가, 여·남 16장. 투명 알파 매트 · 헤어 컬러 착색 유지. ④ 코 슬롯 복원 — 34차에 비어 있던 SD_PART_NOSES 를 \"없음 + 5종(작은 점코·미니 코·동글 코·오뚝 코·둥근 코)\" 으로 채우고 parts/nose-*.png 여·남 10장 등록. 피부 기준 명암만 써서 7가지 피부톤 착색에서 자연스럽게 다시 칠해지고, 예전 캔버스 코 이름(natural·high·slim·wide·sharp)은 SD_NOSE_ALIAS 가 새 파츠로 잇는다. ⑤ 파츠 634 → 654장(신규 20장 · 기존 눈 34장·눈썹 10장 재제작) · manifest v50 / phase 49 · 노트 136 → 137. ⑥ index.html: SD_PNG_VER·PET_IMG_VER = ?v=20261213p50.",
   "48차: ① 반려동물 카탈로그 정리 — 확정 지침(강아지·고양이 품종만)에 따라 PET_BREEDS 에서 비(非)개·고양이 동물 69종(토끼·햄스터·여우·수달·사막여우·곤충·바다·동물원·가축·조류·파충류 등)을 제외하고 강아지 42 + 고양이 18 = 60종만 남겼다(129 → 60종). pets/*.png 134장과 SD_PET_IMAGE_LABELS 매핑은 이미 저장된 방명록·아바타 호환을 위해 그대로 보존. ② 반려동물 6종 신규(오직 강아지·고양이) — 저먼 셰퍼드·잉글리시 불독·꼬똥 드 툴레아 / 브리티시 숏헤어·먼치킨·스핑크스, 134장 → 140장, 등록 60 → 66종. ③ 헤어 파츠 16장 신규(여 4종·남 4종 = wetlook·dreadslong·frenchbob·sidesweeppixie / bubbleperm·combover·choppybangs·slickwave). 336×600 RGBA, 기존 파츠 618장 변경 0장. SD_SHORT_HAIRS 에는 프렌치 보브(뒤 266)·사이드 스웹 픽시(200) 2종만 추가 → 58 → 60종. ④ petBreedGuess 는 토끼·햄스터 분기를 없애 PET_BREEDS 에 남은 개·고양이 ID 만 반환. ⑤ index.html: SD_PNG_VER·PET_IMG_VER ?v=20261213p49. 매니페스트 v49 · phase 48. 액세서리 추가 없음. ⑥ 검토 보정(선경 님 측 통합 검수): 카탈로그에서 뺀 옛 동물 69종이 petBreedInfo() null 로 scale 1.0 이 되어 small_pet(0.66) 대비 1.5배 커지던 회귀 — PET_LEGACY_SIZE·petBreedSizeOf 로 예전 크기 유지(69/69종 47차 픽셀 동일).",
   "47차: ① 헤어 파츠 16장 신규(여 4종·남 4종 = boxbraids·volumemagic·beehive·twistout / crewcut·mjellyperm·tuckback·midcurtain). 336×600 RGBA, 기존 파츠 602장 변경 0장. SD_SHORT_HAIRS 에는 올림머리 beehive(뒤 최하단 228) 1종만 추가하고, 박스 브레이드(360)·볼륨 매직(339)·트위스트 아웃(271)은 목·어깨를 덮는 길이라 제외 → 57 → 58종. ② 동물 6종 신규(dolphin·jellyfish·bee·snail·calf·swan) — 128장 → 134장, 등록 123 → 129종. ③ index.html: SD_PNG_VER·PET_IMG_VER ?v=20261213p48. 매니페스트 v48 · phase 47. 액세서리 추가 없음.",
   "46차: ① CHANGELOG-45 의 기존 파츠 수 오기 정정(554 → 570, 2곳). ② 헤어 파츠 16장 신규(여 4종·남 4종 = afropuffs·bantu·crimppony·ringletbob / longshag·bowlfade·afrobun·longcurl). 336×600 RGBA, 기존 파츠 586장 변경 0장. SD_SHORT_HAIRS 에는 뒤 최하단이 짧은 afropuffs(233)·bantu(225)·ringletbob(257) 3종만 추가하고, 크림프 포니테일(crimppony, 뒤 292)은 어깨를 덮는 길이라 제외 → 54 → 57종. ③ 동물 6종 신규(whale·shark·zebra·rhino·camel·goat) — 122장 → 128장, 등록 117 → 123종. ④ index.html: SD_PNG_VER·PET_IMG_VER ?v=20261213p47. 매니페스트 v47 · phase 46.",
@@ -10811,6 +10812,338 @@
    "label": "슬릭 웨이브 뒤",
    "fit": "m",
    "pair": "m-slickwave",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-monolid",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-monolid.png",
+   "label": "무쌍 눈",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-monolid-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-monolid-m.png",
+   "label": "무쌍 눈",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-slit",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-slit.png",
+   "label": "실눈",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-slit-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-slit-m.png",
+   "label": "실눈",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "brow-thin",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-thin.png",
+   "label": "얇은 무쌍 눈썹",
+   "fit": "f",
+   "tint": "hair",
+   "alpha": "matte",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "brow-thin-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-thin-m.png",
+   "label": "얇은 무쌍 눈썹",
+   "fit": "m",
+   "tint": "hair",
+   "alpha": "matte",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "brow-angled",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-angled.png",
+   "label": "치켜올린 눈썹",
+   "fit": "f",
+   "tint": "hair",
+   "alpha": "matte",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "brow-angled-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-angled-m.png",
+   "label": "치켜올린 눈썹",
+   "fit": "m",
+   "tint": "hair",
+   "alpha": "matte",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "brow-short",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-short.png",
+   "label": "짧은 눈썹",
+   "fit": "f",
+   "tint": "hair",
+   "alpha": "matte",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "brow-short-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-short-m.png",
+   "label": "짧은 눈썹",
+   "fit": "m",
+   "tint": "hair",
+   "alpha": "matte",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-dot",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-dot.png",
+   "label": "작은 점코",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-dot-m",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-dot-m.png",
+   "label": "작은 점코",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-mini",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-mini.png",
+   "label": "미니 코",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-mini-m",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-mini-m.png",
+   "label": "미니 코",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-button",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-button.png",
+   "label": "동글 코",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-button-m",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-button-m.png",
+   "label": "동글 코",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-upturned",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-upturned.png",
+   "label": "오뚝 코",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-upturned-m",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-upturned-m.png",
+   "label": "오뚝 코",
+   "fit": "m",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-round",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-round.png",
+   "label": "둥근 코",
+   "fit": "f",
+   "size": [
+    336,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-round-m",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-round-m.png",
+   "label": "둥근 코",
+   "fit": "m",
    "size": [
     336,
     600

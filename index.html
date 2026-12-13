@@ -7757,16 +7757,25 @@
       { id: "calm", label: "차분한 반눈" },
       /* 23차 신규: 여우 눈매 · 도도한 반눈 */
       { id: "fox", label: "여우 눈매" },
-      { id: "pouty", label: "도도한 반눈" }
+      { id: "pouty", label: "도도한 반눈" },
+      /* 49차 신규: 무쌍 눈 · 실눈 (기본 눈 17% 축소 + 눈매 개성 강화) */
+      { id: "monolid", label: "무쌍 눈" },
+      { id: "slit", label: "실눈" }
     ];
     function sdEyeList(gender) {
       const g = gender === "male" ? "male" : "female";
       return SD_PART_EYES.filter(e => !e.only || e.only === g);
     }
-    /* 34차: 코 파츠는 manifest 에 한 장도 없고(0장), 5종이 모두 픽셀 동일해서
-       고를 수 있는 척만 하는 빈 슬롯이었다 → 목록을 비워 슬롯·태그를 감춘다.
-       (코는 베이스 바디 원화에 이미 그려져 있다. 저장된 예전 값은 그대로 읽힌다) */
-    const SD_PART_NOSES = [];
+    /* 49차: 코 슬롯 복원 — 34차에 비어 있던 목록을 실제 투명 PNG 파츠 5종 + '없음' 으로 채운다.
+       (parts/nose-*.png · 여/남 각 5장 · 저장된 예전 값은 SD_NOSE_ALIAS 가 새 파츠로 이어 준다) */
+    const SD_PART_NOSES = [
+      { id: "none", label: "없음" },
+      { id: "dot", label: "작은 점코" },
+      { id: "mini", label: "미니 코" },
+      { id: "button", label: "동글 코" },
+      { id: "upturned", label: "오뚝 코" },
+      { id: "round", label: "둥근 코" }
+    ];
     const SD_PART_MOUTHS = [
       /* 11차: AI 원화 입 8종 (parts/mouth-*.png) */
       { id: "smile", label: "환한 미소" },
@@ -7821,7 +7830,11 @@
       { id: "straight", label: "일자 눈썹" },
       { id: "arch", label: "아치 눈썹" },
       { id: "thick", label: "짙은 눈썹" },
-      { id: "droopy", label: "순한 처진 눈썹" }
+      { id: "droopy", label: "순한 처진 눈썹" },
+      /* 49차 신규: 얇은 무쌍 눈썹 · 치켜올린 눈썹 · 짧은 눈썹 */
+      { id: "thin", label: "얇은 무쌍 눈썹" },
+      { id: "angled", label: "치켜올린 눈썹" },
+      { id: "short", label: "짧은 눈썹" }
     ];
     const SD_PART_BLUSHES = [
       /* 11차: AI 원화 볼터치 4종 (parts/blush-*.png). 눈 파츠에 옅은 홍조가 이미 있어 '없음'은 그 자연 홍조만 남긴다. */
@@ -7913,7 +7926,8 @@
       calm: "almond", round: "big", chic: "almond", lash: "big" };
     // 11차: 없어진 안경 테 이름 → 새 AI 안경 파츠
     const SD_GLASSES_ALIAS = { tint: "sun", semi: "half", gold: "round", metal: "round", browline: "half" };
-    const SD_NOSE_ALIAS = { button: "natural", dot: "high", sharp: "slim" };
+    /* 49차: 예전 캔버스 코 이름 → 새 코 파츠. (실제 파츠 id 는 SD_PART_LIVE 가 먼저 잡는다) */
+    const SD_NOSE_ALIAS = { natural: "dot", high: "upturned", slim: "dot", wide: "round", sharp: "dot" };
     const SD_MOUTH_ALIAS = { neutral: "chic", pout: "plump", onecorner: "smile", grin: "smile", open: "laugh", smirk: "smile", moue: "plump", o: "plump" };
     const SD_BROW_ALIAS = { auto: "natural", worried: "droopy", sad: "droopy", thin: "natural", soft: "natural",
       upbrow: "arch", bold: "thick" };
@@ -8139,7 +8153,7 @@
         hairColor: male ? "#1e1a19" : "#3b2a20",
         eye: "big",
         eyeColor: "#5b3a22",
-        nose: "natural",
+        nose: "dot",
         mouth: "smile",
         skin: "#f6d3b9",
         glasses: "none",
@@ -10396,7 +10410,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261213p49";
+    const SD_PNG_VER = "?v=20261213p50";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -11734,7 +11748,7 @@
       "cat-white": 1, "cat-black": 1, "cat-calico": 1, "cat-tabby": 1, "cat-mackerel": 1, "cat-russian": 1 };
     /* 36차: 동물 PNG를 다시 그렸으므로 반려동물 이미지에만 캐시 버스팅 쿼리를 붙인다.
        (파츠 PNG 는 그대로라 SD_PNG_VER 은 건드리지 않는다 — 불필요한 442장 재다운로드 방지) */
-    const PET_IMG_VER = "?v=20261213p49";
+    const PET_IMG_VER = "?v=20261213p50";
     const PET_IMGS = {};
     Object.keys(PET_VARIANTS).forEach(k => {
       const im = new Image();
@@ -13356,7 +13370,7 @@
         sdSlotBar(document.getElementById("nose-chips"), {
           key: "nose", label: "코",
           items: SD_PART_NOSES.map(n => ({ id: n.id, label: n.label })),
-          current: () => parts.nose,
+          current: () => sdPartId("nose", parts.nose),
           onPick: (id) => setPart("nose", id)
         });
         sdSlotBar(document.getElementById("mouth-chips"), {
