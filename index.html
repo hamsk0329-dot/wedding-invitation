@@ -8018,7 +8018,25 @@
         { id: "tucklong", label: "귀 뒤 롱" },
         /* 56차 신규(중장년): 어머님 우아한 웨이브 펌 · 단정한 숏 보브 */
         { id: "gracewave", label: "우아한 웨이브 펌" },
-        { id: "elegantbob", label: "단정한 숏 보브" }
+        { id: "elegantbob", label: "단정한 숏 보브" },
+        /* 64차 신규: 바나나 번 · 스파이럴 컬 · 코쿤 보브 · 셰그 보브 · 브레이드 헤일로 */
+        { id: "bananabun", label: "바나나 번" },
+        { id: "spiralcurls", label: "스파이럴 컬" },
+        { id: "cocoonbob", label: "코쿤 보브" },
+        { id: "shagbob", label: "셰그 보브" },
+        { id: "braidhalo", label: "브레이드 헤일로" },
+        /* 64차 신규: 사이드 웨이브 · 땋은 보브 · 블로우아웃 · 톱노트 · 메시 롭 */
+        { id: "sidewave", label: "사이드 글래머 웨이브" },
+        { id: "braidedbob", label: "사이드 브레이드 보브" },
+        { id: "blowout", label: "볼륨 블로우아웃" },
+        { id: "topbun", label: "톱노트 번" },
+        { id: "messylob", label: "메시 롭" },
+        /* 64차 신규: 머메이드 브레이드 · 플립 보브 · 사이드 트위스트 · 레이어드 보브 · 링클 포니테일 */
+        { id: "mermaidbraid", label: "머메이드 브레이드" },
+        { id: "flipbob", label: "플립 보브" },
+        { id: "sidetwist", label: "사이드 트위스트 업" },
+        { id: "layeredbob", label: "레이어드 보브" },
+        { id: "ringletpony", label: "링클 포니테일" }
       ],male: [
         { id: "dandy", label: "댄디컷" },
         { id: "comma", label: "쉼표머리" },
@@ -8171,7 +8189,25 @@
         { id: "pixiefade", label: "픽시 크롭 페이드" },
         /* 56차 신규(중장년): 아버님 단정 2:8 · 클래식 포마드 */
         { id: "side28", label: "단정 2:8 가르마" },
-        { id: "classicpomade", label: "클래식 포마드" }
+        { id: "classicpomade", label: "클래식 포마드" },
+        /* 64차 신규: 시저 크롭 · 텍스처 크롭 · 스웹트 백 · 언더컷 프린지 · 로우 타이 */
+        { id: "caesar", label: "시저 크롭" },
+        { id: "texturedcrop", label: "텍스처 크롭" },
+        { id: "sweptback", label: "스웹트 백" },
+        { id: "undercutfringe", label: "언더컷 프린지" },
+        { id: "lowtie", label: "로우 타이드" },
+        /* 64차 신규: 폼파두르 페이드 · 곱슬 언더컷 · 슬릭 포니 · 보울 언더컷 · 윈드 블로운 */
+        { id: "pompadourfade", label: "폼파두르 페이드" },
+        { id: "curlyundercut", label: "곱슬 언더컷" },
+        { id: "slickpony", label: "슬릭 포니" },
+        { id: "bowlundercut", label: "보울 언더컷" },
+        { id: "windblown", label: "윈드 블로운" },
+        /* 64차 신규: 모톱 · 크롭 프린지 · 사이드 퀴프 · 텍스처 프린지 · 레이어드 크롭 */
+        { id: "moptop", label: "모톱" },
+        { id: "cropfringe", label: "크롭 프린지" },
+        { id: "sidequiff", label: "사이드 퀴프" },
+        { id: "texturedfringe", label: "텍스처 프린지" },
+        { id: "layeredcrop", label: "레이어드 크롭" }
       ]
     };
     // 9차 이전 저장값(헤어 id)을 지금 AI 헤어로 이어 준다
@@ -8237,7 +8273,12 @@
       /* 53차 신규: 버블 단발(뒤 264)·커튼뱅 단발(264) — 울프 번(278)·하프업 트위스트(341)는 어깨를 덮는 길이라 제외 */
       "bubblebob", "curtainbob",
       /* 56차 신규: 어머님 우아한 웨이브 펌(어깨 위 S컬)·단정한 숏 보브(턱 길이) */
-      "gracewave", "elegantbob"];
+      "gracewave", "elegantbob",
+      /* 64차 신규: 올림·턱 길이만 — 바나나 번(뒤 226)·톱노트(224)·사이드 트위스트(261)·코쿤 보브(257)·
+         셰그 보브(257)·땋은 보브(257)·플립 보브(257)·레이어드 보브(257).
+         스파이럴 컬(343)·브레이드 헤일로(348)·사이드 웨이브(344)·머메이드 브레이드(289)·
+         블로우아웃(324)·링클 포니테일(315)·메시 롭(271)은 어깨를 덮는 길이라 제외 */
+      "bananabun", "topbun", "sidetwist", "cocoonbob", "shagbob", "braidedbob", "flipbob", "layeredbob"];
     const SD_PART_EYES = [
       /* 11차: AI 원화 눈 6종 (여: 윙크·수줍은 눈 / 남: 윙크·시크 눈매)
          12차: +3종 (처진 강아지 눈 · 별빛 눈 · 나른한 눈) — 여·남 각각 */
@@ -10975,7 +11016,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261214p59";
+    const SD_PNG_VER = "?v=20261214p64";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face", "wrinkle", "facial"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -12684,7 +12725,7 @@
       "cat-white": 1, "cat-black": 1, "cat-calico": 1, "cat-tabby": 1, "cat-mackerel": 1, "cat-russian": 1 };
     /* 36차: 동물 PNG를 다시 그렸으므로 반려동물 이미지에만 캐시 버스팅 쿼리를 붙인다.
        (파츠 PNG 는 그대로라 SD_PNG_VER 은 건드리지 않는다 — 불필요한 442장 재다운로드 방지) */
-    const PET_IMG_VER = "?v=20261213p55";
+    const PET_IMG_VER = "?v=20261214p64";
     const PET_IMGS = {};
     Object.keys(PET_VARIANTS).forEach(k => {
       const im = new Image();
@@ -12792,7 +12833,16 @@
       { id: "cattledog", label: "오스트레일리안 캐틀독", src: "pets/pet-cattledog.png", size: "medium", note: "블루 멀 점무늬 · 탄 포인트" },
       { id: "cat-ragamuffin", label: "라가머핀", src: "pets/pet-cat-ragamuffin.png", size: "cat", note: "크림&화이트 장모 · 풍성한 목둘레" },
       { id: "cat-ocicat", label: "오시캣", src: "pets/pet-cat-ocicat.png", size: "cat", note: "황갈색 점박이 · 야생적인 무늬" },
-      { id: "cat-cornishrex", label: "코니시 렉스", src: "pets/pet-cat-cornishrex.png", size: "cat", note: "물결지는 짧은 크림 털 · 큰 귀" }
+      { id: "cat-cornishrex", label: "코니시 렉스", src: "pets/pet-cat-cornishrex.png", size: "cat", note: "물결지는 짧은 크림 털 · 큰 귀" },
+      /* 64차 신규 8종 — 오직 강아지 4종(말라뮤트·말리노이즈·골든두들·라사압소) + 고양이 4종(엑조틱 쇼트헤어·버미즈·맹크스·샤르트뢰) */
+      { id: "malamute", label: "알래스카 말라뮤트", src: "pets/pet-malamute.png", size: "large", note: "회백색 이중모 · 흰 마스크 · 말린 꼬리" },
+      { id: "malinois", label: "벨지안 말리노이즈", src: "pets/pet-malinois.png", size: "large", note: "황갈색 단모 · 검은 마스크와 귀" },
+      { id: "goldendoodle", label: "골든두들", src: "pets/pet-goldendoodle.png", size: "medium", note: "골드 살구 곱슬 · 테디베어 얼굴" },
+      { id: "lhasa", label: "라사압소", src: "pets/pet-lhasa.png", size: "small", note: "크림 장모 · 풍성한 수염과 긴 귀털" },
+      { id: "cat-exotic", label: "엑조틱 쇼트헤어", src: "pets/pet-cat-exotic.png", size: "cat", note: "크림 플러시 단모 · 납작한 얼굴" },
+      { id: "cat-burmese", label: "버미즈", src: "pets/pet-cat-burmese.png", size: "cat", note: "세이블 브라운 비단털 · 황금 눈" },
+      { id: "cat-manx", label: "맹크스", src: "pets/pet-cat-manx.png", size: "cat", note: "회색 태비 · 꼬리 없는 둥근 엉덩이" },
+      { id: "cat-chartreux", label: "샤르트뢰", src: "pets/pet-cat-chartreux.png", size: "cat", note: "블루 그레이 플러시 · 구리빛 눈" }
     ];
     const PET_SIZE_LABEL = { small: "소형견", medium: "중형견", large: "대형견", small_pet: "소동물" };
     // 고양이 종류는 견종 크기 대신 '고양이'로 표기
@@ -13278,7 +13328,15 @@
       "american curl": ["cat", "cat-americancurl"], "havana brown": ["cat", "cat-havanabrown"], "singapura": ["cat", "cat-singapura"],
       "doberman": ["dog", "doberman"], "doberman pinscher": ["dog", "doberman"],
       "american shorthair": ["cat", "cat-american"], "turkish van": ["cat", "cat-turkishvan"],
-      "devon rex": ["cat", "cat-devonrex"]
+      "devon rex": ["cat", "cat-devonrex"],
+      /* 64차 신규 8종이 AI 라벨에서 바로 잡히도록 (말라뮤트·말리노이즈·골든두들·라사압소 / 엑조틱·버미즈·맹크스·샤르트뢰)
+         · 기존 "malamute"→허스키, "lhasa"→종류만 이었던 두 라벨은 이제 전용 스프라이트로 잇는다. */
+      "malamute": ["dog", "malamute"], "alaskan malamute": ["dog", "malamute"],
+      "malinois": ["dog", "malinois"], "belgian malinois": ["dog", "malinois"],
+      "goldendoodle": ["dog", "goldendoodle"], "labradoodle": ["dog", "goldendoodle"],
+      "lhasa": ["dog", "lhasa"], "lhasa apso": ["dog", "lhasa"], "lhasa terrier": ["dog", "lhasa"],
+      "exotic shorthair": ["cat", "cat-exotic"], "burmese cat": ["cat", "cat-burmese"], "burmese": ["cat", "cat-burmese"],
+      "manx": ["cat", "cat-manx"], "manx cat": ["cat", "cat-manx"], "chartreux": ["cat", "cat-chartreux"]
     };
     let sdPetVisionPromise = null;
     function sdLoadScriptOnce(src) {
