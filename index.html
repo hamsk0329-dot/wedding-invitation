@@ -2212,7 +2212,7 @@
       </div>
       <div class="modal-body">
         <div class="album-stage">
-          <img src="couple-happy-sprite.png?v=20261214p60" alt="동진과 선경" />
+          <img src="couple-happy-sprite.png?v=20261214p62" alt="동진과 선경" />
         </div>
         <div class="album-cover-label">🤍 우리의 가장 빛나는 순간 🤍</div>
         <div class="album-note">추억 사진들이 곧 업데이트될 예정이에요 🤍</div>
@@ -2222,7 +2222,7 @@
             🐾 버찌와 함께
           </div>
           <div class="album-card">
-            <img src="couple-sprite.png?v=20261214p60" alt="동진과 선경" />
+            <img src="couple-sprite.png?v=20261214p62" alt="동진과 선경" />
             💍 우리 둘의 하루
           </div>
           <div class="album-card">
@@ -3320,19 +3320,19 @@
     const coupleImg = new Image();
     let coupleLoaded = false;
     coupleImg.onload = () => { coupleLoaded = true; drawPreviewStart(); };
-    /* 57차: 스프라이트별 '발밑 정중앙' 비율 (57차 2등신 스프라이트 실측)
-       couple-sprite.png 396x400 — 신랑 37~128 → 82.5px(0.2083), 신부 드레스 밑단 225~377 → 301px(0.7601)
-       couple-happy-sprite.png 331x400 — 신랑 40~67 → 53.5px(0.1616), 신부 158~312 → 235px(0.7100) */
+    /* 62차: 스프라이트별 '발밑 정중앙' 비율 (62차 신부 백지 재제작 스프라이트 실측)
+       couple-sprite.png 396x400 — 신랑 37~128 → 82.5px(0.2083), 신부 드레스 밑단 235~331 → 283px(0.7146)
+       couple-happy-sprite.png 331x400 — 신랑 40~67 → 53.5px(0.1616), 신부 드레스 밑단 180~264 → 222px(0.6707) */
     const COUPLE_FEET_RATIO = {
-      normal: { groom: 0.2083, bride: 0.7601 },
-      happy: { groom: 0.1616, bride: 0.7100 }
+      normal: { groom: 0.2083, bride: 0.7146 },
+      happy: { groom: 0.1616, bride: 0.6707 }
     };
-    coupleImg.src = "couple-sprite.png?v=20261214p60";
+    coupleImg.src = "couple-sprite.png?v=20261214p62";
 
     const coupleHappyImg = new Image();
     let coupleHappyLoaded = false;
     coupleHappyImg.onload = () => { coupleHappyLoaded = true; };
-    coupleHappyImg.src = "couple-happy-sprite.png?v=20261214p60";
+    coupleHappyImg.src = "couple-happy-sprite.png?v=20261214p62";
 
     // Load Beozzi 16-bit Papillon sprite (from user's actual photos!)
     const beozziImg = new Image();
