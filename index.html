@@ -2212,7 +2212,7 @@
       </div>
       <div class="modal-body">
         <div class="album-stage">
-          <img src="couple-happy-sprite.png?v=20261214p66" alt="동진과 선경" />
+          <img src="couple-happy-sprite.png?v=20261214p69" alt="동진과 선경" />
         </div>
         <div class="album-cover-label">🤍 우리의 가장 빛나는 순간 🤍</div>
         <div class="album-note">추억 사진들이 곧 업데이트될 예정이에요 🤍</div>
@@ -2222,7 +2222,7 @@
             🐾 버찌와 함께
           </div>
           <div class="album-card">
-            <img src="couple-sprite.png?v=20261214p66" alt="동진과 선경" />
+            <img src="couple-sprite.png?v=20261214p69" alt="동진과 선경" />
             💍 우리 둘의 하루
           </div>
           <div class="album-card">
@@ -2670,7 +2670,7 @@
       { id: "m-moden", label: "🖤 모던 차콜 셋업", src: "guest-m-moden.png" }
     ];
     // Cache-buster for the guest sprite PNGs (GitHub Pages caches PNGs for 10 min)
-    const SPRITE_VER = "?v=20261214p66";
+    const SPRITE_VER = "?v=20261214p69";
     const GUEST_SPRITES = {};
     [...FEMALE_OUTFITS, ...MALE_OUTFITS].forEach(o => {
       const im = new Image();
@@ -3325,17 +3325,19 @@
        65차: 신부 헤어·눈매 수정 후 밑단 재실측
          couple-sprite.png 396x400 — 신부 드레스 밑단 264~313 → 288.5px(0.7285)
          couple-happy-sprite.png 331x400 — 신부 드레스 밑단 213~256 → 234.5px(0.7085)
-       66차: 애교머리·눈꼬리 수정 후 재측정 — 밑단·발치 좌표 65차와 완전 동일(변동 없음) */
+       66차: 애교머리·눈꼬리 수정 후 재측정 — 밑단·발치 좌표 65차와 완전 동일(변동 없음)
+       68차: 고양이 눈매 재도색·신랑 상체 확대 후 재실측 — 신랑 신발 67~141(중심 104)·신부 밑단 264~313(288.5),
+             행복 신랑 105·신부 234.5 로 66차와 완전 동일(변동 없음) */
     const COUPLE_FEET_RATIO = {
       normal: { groom: 0.2626, bride: 0.7285 },
       happy: { groom: 0.3172, bride: 0.7085 }
     };
-    coupleImg.src = "couple-sprite.png?v=20261214p66";
+    coupleImg.src = "couple-sprite.png?v=20261214p69";
 
     const coupleHappyImg = new Image();
     let coupleHappyLoaded = false;
     coupleHappyImg.onload = () => { coupleHappyLoaded = true; };
-    coupleHappyImg.src = "couple-happy-sprite.png?v=20261214p66";
+    coupleHappyImg.src = "couple-happy-sprite.png?v=20261214p69";
 
     // Load Beozzi 16-bit Papillon sprite (from user's actual photos!)
     const beozziImg = new Image();
@@ -11019,7 +11021,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261214p64";
+    const SD_PNG_VER = "?v=20261215p70";
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face", "wrinkle", "facial"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
