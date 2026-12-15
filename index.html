@@ -2212,7 +2212,7 @@
       </div>
       <div class="modal-body">
         <div class="album-stage">
-          <img src="couple-happy-sprite.png?v=20261215p76" alt="동진과 선경" />
+          <img src="couple-happy-sprite.png?v=20261215p77c" alt="동진과 선경" />
         </div>
         <div class="album-cover-label">🤍 우리의 가장 빛나는 순간 🤍</div>
         <div class="album-note">추억 사진들이 곧 업데이트될 예정이에요 🤍</div>
@@ -2222,7 +2222,7 @@
             🐾 버찌와 함께
           </div>
           <div class="album-card">
-            <img src="couple-sprite.png?v=20261215p76" alt="동진과 선경" />
+            <img src="couple-sprite.png?v=20261215p77c" alt="동진과 선경" />
             💍 우리 둘의 하루
           </div>
           <div class="album-card">
@@ -2670,7 +2670,7 @@
       { id: "m-moden", label: "🖤 모던 차콜 셋업", src: "guest-m-moden.png" }
     ];
     // Cache-buster for the guest sprite PNGs (GitHub Pages caches PNGs for 10 min)
-    const SPRITE_VER = "?v=20261215p76";
+    const SPRITE_VER = "?v=20261215p77c";
     const GUEST_SPRITES = {};
     [...FEMALE_OUTFITS, ...MALE_OUTFITS].forEach(o => {
       const im = new Image();
@@ -3332,12 +3332,12 @@
       normal: { groom: 0.2626, bride: 0.7285 },
       happy: { groom: 0.3172, bride: 0.7085 }
     };
-    coupleImg.src = "couple-sprite.png?v=20261215p76";
+    coupleImg.src = "couple-sprite.png?v=20261215p77c";
 
     const coupleHappyImg = new Image();
     let coupleHappyLoaded = false;
     coupleHappyImg.onload = () => { coupleHappyLoaded = true; };
-    coupleHappyImg.src = "couple-happy-sprite.png?v=20261215p76";
+    coupleHappyImg.src = "couple-happy-sprite.png?v=20261215p77c";
 
     // Load Beozzi 16-bit Papillon sprite (from user's actual photos!)
     const beozziImg = new Image();
@@ -4194,11 +4194,15 @@
       }
     }
 
-    // Guest sprites stand 45px tall inside the scaled context, with ~8px of transparent
-    // padding above the hair. Lifting the bubble anchor this far above the actor's feet
-    // puts the tail just over the head. (2.55 → 3.25 확대에 맞춰 같이 키움)
+    // Guest sprites stand 45px tall inside the scaled context, with transparent padding
+    // above the hair. Lifting the bubble anchor this far above the actor's feet puts the
+    // tail just over the head. (2.55 → 3.25 확대에 맞춰 같이 키움)
+    /* 77차: 2등신 워프가 머리 1.14배·몸통 0.90배로 바뀌며 하객의 실제 키가
+       약 128px → 133px 로 커졌다(투명 여백이 줄어 머리 꼭대기가 3px 올라감).
+       말풍선 꼬리 끝은 '넘겨준 y - 64' 이므로 67 → 70 으로 함께 올려
+       예전처럼 머리카락 끝에 살짝 닿는 위치를 유지한다. */
     const GUEST_MAP_SCALE = 3.25;
-    const GUEST_BUBBLE_LIFT = 67;
+    const GUEST_BUBBLE_LIFT = 70;
     function guestBubbleY(actorY, bob = 0) {
       return Math.round(actorY + bob - GUEST_BUBBLE_LIFT);
     }
@@ -11021,7 +11025,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261215p76";
+    const SD_PNG_VER = "?v=20261215p77c";
 
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face", "wrinkle", "facial"];
     const SD_PNG_SLOT_KIND = {
@@ -11925,23 +11929,31 @@
     }
 
     /* ============================================================
-       🧸 55차: 하객 SD '큰 얼굴' 2등신 비율 워프
+       🧸 55차: 하객 SD '큰 얼굴' 2등신 비율 워프  →  77차: 신랑·신부 비율로 통일
        ------------------------------------------------------------
-       선경 님: "얼굴이 더 커져야겠다 … 몸이 작아지더라도 얼굴이 더 커져야함"
+       55차 선경 님: "얼굴이 더 커져야겠다 … 몸이 작아지더라도 얼굴이 더 커져야함"
+       77차 선경 님: 하객 머리가 커플보다 크고 몸통·어깨·팔이 가늘어 비율이 다르다
        · 파츠 718장 · 베이스 PNG 는 336×600 원본 그대로 둔다.
        · 합성된 캐릭터 한 장만 아래 곡선으로 리샘플해 480×600 캔버스에 담는다.
-         세로: 머리~턱(y≤250) 1.42배 → 목·어깨(y250~330)에서 0.60배로 → 몸통 0.60배
-         가로: 머리 구간 1.42배(얼굴 중심 x164) → 어깨에서 1.0배
-       · 눈·코·입은 머리 구간 안이라 가로·세로 모두 같은 1.42배(등방) → 찌그러짐 없음.
+         76차 세로: 머리~턱(y≤250) 1.42배 → 목·어깨(y250~330)에서 0.60배 → 몸통 0.60배
+         77차 세로: 머리~턱(y≤250) 1.14배 → 목·어깨(y250~330)에서 0.90배 → 몸통 0.90배
+         가로: 머리 구간 headX(1.02)배(얼굴 중심 x164) → 어깨부터 bodyX(1.22)배
+       · 눈·코·입은 머리 구간 안이라 가로·세로 배율만큼만 늘어나 찌그러지지 않는다
+         (77차는 1.14 대 1.02 — 11% 남짓이라 육안 차이 미미).
        · 모든 레이어를 '합성한 한 장'에 같은 곡선으로 적용하므로
          파츠끼리 어긋남·목 틈새·잘림이 원리적으로 생기지 않는다.
        ============================================================ */
     const SD_CHIBI = {
       W: 480, H: 600,             // 결과 캔버스 (머리 확대분의 가로 여백 포함)
       cxSrc: 164, cxDst: 240,     // 336 기준 얼굴 중심 → 캔버스 중심
-      head: 1.42, body: 0.60,     // 머리 / 몸통 배율
+      /* 77차 — 신랑·신부(couple-sprite.png) 실측 비율로 통일.
+         신랑 실측: 머리 높이/전신 0.436 · 머리 폭/전신 0.449 · 어깨/머리폭 0.657
+         76차(1.42/0.60)는 머리 0.556 · 어깨 0.376 이라 머리만 크고 몸이 빈약했다.
+         77차(1.14/0.90 · 머리 가로 1.02 · 몸통 가로 1.22) → 0.433 / 0.44 / 0.65 */
+      head: 1.14, body: 0.90,     // 머리 / 몸통 세로 배율
+      headX: 1.02, bodyX: 1.22,   // 머리 / 몸통 가로 배율 (머리는 살짝 좁혀 계란형으로)
       yHead: 250, yTaper: 330,    // 세로 전환 구간(목·어깨)
-      xHead: 252, xTaper: 322,    // 가로 전환 구간(어깨)
+      xHead: 252, xTaper: 295,    // 가로 전환 구간(어깨) — 어깨가 일찍 넓어진다
       chinSrc: 245                // 336 기준 턱선
     };
     function sdChibiSmooth(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
@@ -11953,9 +11965,11 @@
     }
     function sdChibiK(y) {          // 가로 배율
       const C = SD_CHIBI;
-      if (y <= C.xHead) return C.head;
-      if (y >= C.xTaper) return 1;
-      return C.head + (1 - C.head) * sdChibiSmooth((y - C.xHead) / (C.xTaper - C.xHead));
+      const hx = (C.headX === undefined) ? C.head : C.headX;
+      const bx = (C.bodyX === undefined) ? 1 : C.bodyX;
+      if (y <= C.xHead) return hx;
+      if (y >= C.xTaper) return bx;
+      return hx + (bx - hx) * sdChibiSmooth((y - C.xHead) / (C.xTaper - C.xHead));
     }
     const SD_CHIBI_T = (function () {
       const step = 0.5, N = Math.round(600 / step);
@@ -14437,7 +14451,9 @@
         const sh = sprite.naturalHeight || sprite.height || SD_CHIBI.H;
         cx.fillStyle = "rgba(42,36,28,0.20)";
         cx.beginPath();
-        cx.ellipse(240, 586, 104, 24, 0, 0, Math.PI * 2);
+        /* 77차: 워프 후 발끝이 캔버스 596px 까지 내려와 그림자(586)보다 10px 아래에 섰다.
+           그림자 중심을 592 로 내려 신발이 그림자 가운데에 서게 한다. */
+        cx.ellipse(240, 592, 104, 24, 0, 0, Math.PI * 2);
         cx.fill();
         cx.drawImage(sprite, 0, 0, sw, sh);
       } else {
