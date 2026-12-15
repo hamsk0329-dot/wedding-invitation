@@ -2212,7 +2212,7 @@
       </div>
       <div class="modal-body">
         <div class="album-stage">
-          <img src="couple-happy-sprite.png?v=20261214p69" alt="동진과 선경" />
+          <img src="couple-happy-sprite.png?v=20261215p76" alt="동진과 선경" />
         </div>
         <div class="album-cover-label">🤍 우리의 가장 빛나는 순간 🤍</div>
         <div class="album-note">추억 사진들이 곧 업데이트될 예정이에요 🤍</div>
@@ -2222,7 +2222,7 @@
             🐾 버찌와 함께
           </div>
           <div class="album-card">
-            <img src="couple-sprite.png?v=20261214p69" alt="동진과 선경" />
+            <img src="couple-sprite.png?v=20261215p76" alt="동진과 선경" />
             💍 우리 둘의 하루
           </div>
           <div class="album-card">
@@ -2647,7 +2647,7 @@
       { id: "f-blackdress", label: "🖤 블랙 미디원피스", src: "guest-f-blackdress.png" },
       { id: "f-cardigan", label: "🧶 가디건·스커트", src: "guest-f-cardigan.png" },
       { id: "f-shirt", label: "👔 셔츠·네이비 슬랙스", src: "guest-f-shirt.png" },
-      { id: "f-charcoal", label: "🩶 차콜 수트 셋업", src: "guest-f-charcoal.png" },
+      { id: "f-charcoal", label: "🩶 차콜 와이드 수트", src: "guest-f-charcoal.png" },
       /* 16차 신규: 하객룩 (세이지·라벤더 — 아이보리/화이트 제외) */
       { id: "f-pleats", label: "🌿 셔링·플리츠", src: "guest-f-pleats.png" },
       { id: "f-longdress", label: "💜 라벤더 롱원피스", src: "guest-f-longdress.png" }
@@ -2670,7 +2670,7 @@
       { id: "m-moden", label: "🖤 모던 차콜 셋업", src: "guest-m-moden.png" }
     ];
     // Cache-buster for the guest sprite PNGs (GitHub Pages caches PNGs for 10 min)
-    const SPRITE_VER = "?v=20261214p69";
+    const SPRITE_VER = "?v=20261215p76";
     const GUEST_SPRITES = {};
     [...FEMALE_OUTFITS, ...MALE_OUTFITS].forEach(o => {
       const im = new Image();
@@ -3332,12 +3332,12 @@
       normal: { groom: 0.2626, bride: 0.7285 },
       happy: { groom: 0.3172, bride: 0.7085 }
     };
-    coupleImg.src = "couple-sprite.png?v=20261214p69";
+    coupleImg.src = "couple-sprite.png?v=20261215p76";
 
     const coupleHappyImg = new Image();
     let coupleHappyLoaded = false;
     coupleHappyImg.onload = () => { coupleHappyLoaded = true; };
-    coupleHappyImg.src = "couple-happy-sprite.png?v=20261214p69";
+    coupleHappyImg.src = "couple-happy-sprite.png?v=20261215p76";
 
     // Load Beozzi 16-bit Papillon sprite (from user's actual photos!)
     const beozziImg = new Image();
@@ -11021,7 +11021,8 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261215p70";
+    const SD_PNG_VER = "?v=20261215p76";
+
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face", "wrinkle", "facial"];
     const SD_PNG_SLOT_KIND = {
       "hair-back": "hairBack", "hair-front": "hairFront", "hair": "hairBack",
@@ -11691,7 +11692,10 @@
             }
           }
           // ② 팔·손 ③ 다리·발 — 실루엣 가장자리에서 시작하는 얇은 피부 줄만
-          const armY0 = Math.round(H * 0.34), armY1 = Math.round(H * 0.875);
+          /* 74차: 시작 높이 0.34H → 0.46H. 예전에는 턱·볼 높이(0.34H≈y204)부터 이 규칙이
+             걸려, 가장자리에서 48px 이내인 턱·볼 피부 줄이 '한 색 평평 칠'(maskFlat)이 됐고
+             그 자리에 밝은 띠가 남았다. 팔은 0.48H 아래에서 시작하므로 팔·다리 보정은 그대로. */
+          const armY0 = Math.round(H * 0.46), armY1 = Math.round(H * 0.875);
           for (let y = armY0; y < armY1; y++) {
             let first = -1, last = -1;
             for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 60) { if (first < 0) first = x; last = x; }
@@ -14907,9 +14911,16 @@
       const isF = (draftAvatar.gender || "female") === "female";
       const parts = draftAvatar.sdParts;
       if (!parts) return;
-      const outfits = isF ? FEMALE_OUTFITS : MALE_OUTFITS;
-      const o = sdPickOther(outfits.map(x => ({ id: x.id, label: x.label })), draftAvatar.outfit);
-      draftAvatar.outfit = o.id;
+      /* 72차: 성별과 의상 접두(f-/m-)가 어긋나면 남성 하객룩이 여성 캐릭터에 입혀진다.
+         현재 성별 접두에 맞는 옷만 뽑고, 뽑힌 결과도 한 번 더 검사한다. */
+      const pre = isF ? "f-" : "m-";
+      const outfits = (isF ? FEMALE_OUTFITS : MALE_OUTFITS).filter(x => String(x.id).startsWith(pre));
+      const pool = (outfits.length ? outfits : (isF ? FEMALE_OUTFITS : MALE_OUTFITS))
+        .map(x => ({ id: x.id, label: x.label }));
+      const o = sdPickOther(pool, draftAvatar.outfit);
+      draftAvatar.outfit = o.id.startsWith(pre) ? o.id
+        : (pool.find(x => x.id.startsWith(pre)) || pool[0]).id;
+      parts.gender = isF ? "female" : "male";
       const hairList = SD_PART_HAIRS[isF ? "female" : "male"];
       parts.hair = sdPickOther(hairList, parts.hair).id;
       parts.hairColor = sdPickOne(SD_HAIR_PLAIN_COLORS).hex;
