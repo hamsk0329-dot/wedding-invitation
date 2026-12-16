@@ -2212,7 +2212,7 @@
       </div>
       <div class="modal-body">
         <div class="album-stage">
-          <img src="couple-happy-sprite.png?v=20261216p78" alt="동진과 선경" />
+          <img src="couple-happy-sprite.png?v=20261216p79" alt="동진과 선경" />
         </div>
         <div class="album-cover-label">🤍 우리의 가장 빛나는 순간 🤍</div>
         <div class="album-note">추억 사진들이 곧 업데이트될 예정이에요 🤍</div>
@@ -2222,7 +2222,7 @@
             🐾 버찌와 함께
           </div>
           <div class="album-card">
-            <img src="couple-sprite.png?v=20261216p78" alt="동진과 선경" />
+            <img src="couple-sprite.png?v=20261216p79" alt="동진과 선경" />
             💍 우리 둘의 하루
           </div>
           <div class="album-card">
@@ -2670,7 +2670,7 @@
       { id: "m-moden", label: "🖤 모던 차콜 셋업", src: "guest-m-moden.png" }
     ];
     // Cache-buster for the guest sprite PNGs (GitHub Pages caches PNGs for 10 min)
-    const SPRITE_VER = "?v=20261216p78";
+    const SPRITE_VER = "?v=20261216p79";
     const GUEST_SPRITES = {};
     [...FEMALE_OUTFITS, ...MALE_OUTFITS].forEach(o => {
       const im = new Image();
@@ -3338,12 +3338,12 @@
     /* 78차 v5.9: 문 중앙에 놓을 스프라이트 x 비율 = 두 사람 발끝 중심의 가운데
        (대기 0.4368 · 행복 0.4454 — 포즈가 바뀌어도 1.5px 이내로 유지된다) */
     const COUPLE_ANCHOR = { normal: 0.4368, happy: 0.4454 };
-    coupleImg.src = "couple-sprite.png?v=20261216p78";
+    coupleImg.src = "couple-sprite.png?v=20261216p79";
 
     const coupleHappyImg = new Image();
     let coupleHappyLoaded = false;
     coupleHappyImg.onload = () => { coupleHappyLoaded = true; };
-    coupleHappyImg.src = "couple-happy-sprite.png?v=20261216p78";
+    coupleHappyImg.src = "couple-happy-sprite.png?v=20261216p79";
 
     // Load Beozzi 16-bit Papillon sprite (from user's actual photos!)
     const beozziImg = new Image();
@@ -4253,47 +4253,50 @@
       mctx.fillText(label, bx + tw / 2, by + 12);
     }
 
-    /* ================= ✨ 이스터에그 반짝임 (54차 → 57차 가시성 강화) =================
+    /* ================= ✨ 이스터에그 반짝임 (79차: 실제 점멸 · 크기 축소 · 캐릭터 바깥 여백) =================
        버찌 · 케이크 · 비행기 · 신랑·신부 주변의 4각 별빛.
-       57차: 밝은 아이보리 배경에서 거의 보이지 않던 문제(반지름 2~3px · 불투명도 0.10~0.52)를
-       반지름 5~6px · 샴페인 골드 · 최대 0.9 불투명도 + 중심 코어·외곽 글로우로 올렸다. */
+       79차 피드백:
+       · alpha 가 0 까지 내려가 '상당 시간 완전히 꺼져 있다가 톡 켜졌다 사라지는' 실제 반짝임으로 변경
+         (기존 0.46 하한 + drawGlintStar 내부 0.55/0.80 하한이 항상 떠 있어 잘못 합성된 것처럼 보였다).
+       · 반지름·광선·글로우 배율 축소.
+       · 좌표를 캐릭터 얼굴·몸·머리를 가리지 않는 바깥쪽 여백(옆/위 배경)으로 이동. */
     function drawGlintStar(cx, cy, r, a, tone) {
-      if (!(a > 0.02)) return;
+      if (!(a > 0)) return;                       // a === 0 이면 아무것도 그리지 않고 완전히 사라진다
       const x = Math.round(cx), y = Math.round(cy);
       const R = Math.max(2, Math.round(r));
       mctx.save();
-      // ① 외곽 글로우 — 배경이 밝아도 형태가 보이게
+      // ① 작은 외곽 글로우 — a 에 정비례
       try {
         if (mctx.createRadialGradient) {
-          const g = mctx.createRadialGradient(x, y, 0, x, y, R * 3.2);
-          g.addColorStop(0, "rgba(255,250,226," + Math.min(1, a * 0.85).toFixed(3) + ")");
-          g.addColorStop(0.40, "rgba(246,214,138," + Math.min(1, a * 0.45).toFixed(3) + ")");
-          g.addColorStop(0.72, "rgba(226,182,92," + Math.min(1, a * 0.22).toFixed(3) + ")");
+          const g = mctx.createRadialGradient(x, y, 0, x, y, R * 2.4);
+          g.addColorStop(0, "rgba(255,250,226," + Math.min(1, a * 0.80).toFixed(3) + ")");
+          g.addColorStop(0.40, "rgba(246,214,138," + Math.min(1, a * 0.40).toFixed(3) + ")");
+          g.addColorStop(0.72, "rgba(226,182,92," + Math.min(1, a * 0.18).toFixed(3) + ")");
           g.addColorStop(1, "rgba(226,182,92,0)");
           mctx.fillStyle = g;
-          mctx.beginPath(); mctx.arc(x, y, R * 3.2, 0, Math.PI * 2); mctx.fill();
+          mctx.beginPath(); mctx.arc(x, y, R * 2.4, 0, Math.PI * 2); mctx.fill();
         }
       } catch (_g) {}
-      // ② 네 갈래 광선 (세로가 길다) — 샴페인 골드
-      mctx.globalAlpha = Math.min(1, 0.55 + a * 0.55);
+      // ② 네 갈래 광선 (세로가 길다) — 샴페인 골드 · globalAlpha 는 a 에 비례
+      mctx.globalAlpha = Math.min(1, a);
       mctx.fillStyle = tone;
-      const vy = Math.round(R * 2.9), hx = Math.round(R * 1.9);
+      const vy = Math.round(R * 2.2), hx = Math.round(R * 1.5);
       mctx.fillRect(x, y - vy, 1, vy * 2 + 1);
       mctx.fillRect(x - hx, y, hx * 2 + 1, 1);
       // ③ 대각 짧은 광선
-      mctx.globalAlpha = Math.min(1, 0.35 + a * 0.6);
-      const diag = Math.max(1, Math.round(R * 0.95));
+      mctx.globalAlpha = Math.min(1, a * 0.78);
+      const diag = Math.max(1, Math.round(R * 0.8));
       for (let k = 1; k <= diag; k++) {
         const o = k;
         mctx.fillRect(x - o, y - o, 1, 1); mctx.fillRect(x + o, y - o, 1, 1);
         mctx.fillRect(x - o, y + o, 1, 1); mctx.fillRect(x + o, y + o, 1, 1);
       }
       // ④ 중심 코어 — 밝은 흰-골드 덩이로 '반짝'을 만든다
-      mctx.globalAlpha = Math.min(1, 0.80 + a * 0.20);
+      mctx.globalAlpha = Math.min(1, a);
       mctx.fillStyle = "#fffaf0";
-      const c = Math.max(3, Math.round(R * 0.62));
+      const c = Math.max(2, Math.round(R * 0.55));
       mctx.fillRect(x - (c >> 1), y - (c >> 1), c, c);
-      mctx.globalAlpha = Math.min(1, 0.55 + a * 0.45);
+      mctx.globalAlpha = Math.min(1, a * 0.9);
       mctx.fillStyle = "#ffe9a8";
       mctx.fillRect(x - 1, y - 1, 2, 2);
       mctx.restore();
@@ -4301,38 +4304,53 @@
     function drawEggGlints() {
       if (!mapEntered) return;
       const spots = [];
-      // 버찌 (머리·꼬리 위) — 3개
+      // 버찌 — 머리 위가 아니라 몸 바깥 왼쪽·오른쪽 여백 (bw=58, bh≈71)
       if (beozziActor) {
-        spots.push({ x: beozziActor.x + 15, y: beozziActor.y - 50, r: 6 });
-        spots.push({ x: beozziActor.x - 16, y: beozziActor.y - 38, r: 5 });
-        spots.push({ x: beozziActor.x + 30, y: beozziActor.y - 24, r: 5 });
+        const bx = Math.round(beozziActor.x), by = Math.round(beozziActor.y);
+        spots.push({ x: bx - 44, y: by - 62, r: 4 });
+        spots.push({ x: bx + 44, y: by - 46, r: 3 });
+        spots.push({ x: bx + 40, y: by - 8, r: 3 });
       }
-      // 웨딩 케이크 (초 위) — 3개
+      // 웨딩 케이크 — 케이크 몸통 바깥 옆·위 여백
       if (bgLoaded) {
         const cp = bgPoint(EGG_CAKE.ix, EGG_CAKE.iy);
-        spots.push({ x: cp.x - 14, y: cp.y - Math.round(LH * 0.064), r: 6 });
-        spots.push({ x: cp.x + 18, y: cp.y - Math.round(LH * 0.050), r: 6 });
-        spots.push({ x: cp.x + 2, y: cp.y - Math.round(LH * 0.078), r: 5 });
+        const ch = Math.round(LH * 0.122), cw = Math.round(ch * (194 / 346));
+        const cx = Math.round(cp.x), baseY = Math.round(cp.y);
+        spots.push({ x: cx - Math.round(cw * 0.66), y: baseY - Math.round(ch * 0.55), r: 4 });
+        spots.push({ x: cx + Math.round(cw * 0.66), y: baseY - Math.round(ch * 0.72), r: 3 });
+        spots.push({ x: cx + 6, y: baseY - ch - 12, r: 3 });
       }
-      // 비행기 (창밖, 지나갈 때만) — 2개
+      // 비행기 (창밖, 지나갈 때만) — 동체 바깥 앞·위 여백
       if (eggPlane.active) {
-        spots.push({ x: eggPlane.x + 2, y: eggPlane.y - 18, r: 6 });
-        spots.push({ x: eggPlane.x - 22, y: eggPlane.y - 6, r: 5 });
+        spots.push({ x: eggPlane.x + 34, y: eggPlane.y - 22, r: 4 });
+        spots.push({ x: eggPlane.x - 36, y: eggPlane.y - 22, r: 3 });
       }
-      // 신랑·신부 (머리 위 좌우) — 3개
+      // 신랑·신부 — 두 사람 실루엣 바깥 좌우·위 여백 (얼굴·몸·머리 위를 가리지 않는다)
       const ddx = Math.round(LW * 0.5064), aay = Math.round(LH * 0.25);
-      spots.push({ x: ddx - 34, y: aay - 136, r: 6 });
-      spots.push({ x: ddx + 56, y: aay - 142, r: 6 });
-      spots.push({ x: ddx + 2, y: aay - 152, r: 6 });
+      const cr = coupleHitRect;
+      if (cr) {
+        spots.push({ x: cr.x - 18, y: cr.y + Math.round(cr.h * 0.30), r: 4 });
+        spots.push({ x: cr.x + cr.w + 18, y: cr.y + Math.round(cr.h * 0.34), r: 3 });
+        spots.push({ x: cr.x + cr.w - 8, y: cr.y - 14, r: 3 });
+      } else {
+        spots.push({ x: ddx - 118, y: aay - 136, r: 4 });
+        spots.push({ x: ddx + 118, y: aay - 132, r: 3 });
+        spots.push({ x: ddx + 82, y: aay - 186, r: 3 });
+      }
+      const CYCLE = 260;            // 프레임(60fps ≈ 4.3초) 중 대부분 완전히 꺼져 있다
       spots.forEach((sp, i) => {
-        const phase = i * 1.31;
-        // 0.25~1.0 사이를 오가며 '켜졌다 꺼지는' 반짝임 (예전 0.10~0.52는 거의 안 보였다)
-        const pulse = 0.5 + 0.5 * Math.sin(tick * 0.055 + phase);
-        const breathe = 0.45 + 0.55 * Math.max(0, Math.sin(tick * 0.021 + phase * 2.3));
-        const a = Math.min(1, 0.46 + 0.54 * pulse * breathe);
-        const r = sp.r + (pulse > 0.72 ? 1 : 0);
+        const phaseOff = (i * 97 + 23) % CYCLE;
+        const ph = ((tick + phaseOff) % CYCLE) / CYCLE;
+        // 0.00~0.11: 톡 켜졌다 사라지는 주 반짝임 / 0.60~0.70: 작은 잔불 / 나머지: alpha 정확히 0
+        let a = 0;
+        if (ph < 0.11) {
+          a = Math.pow(Math.sin((ph / 0.11) * Math.PI), 1.4);
+        } else if (ph > 0.60 && ph < 0.70) {
+          a = 0.5 * Math.pow(Math.sin(((ph - 0.60) / 0.10) * Math.PI), 1.6);
+        }
+        if (!(a > 0)) return;     // 꺼진 동안은 호출하지 않는다 (alpha 0)
         const tone = i % 3 === 0 ? "#fff3cf" : (i % 3 === 1 ? "#f4dca0" : "#ffd98a");
-        drawGlintStar(sp.x - 14 + Math.sin(tick * 0.013 + phase) * 3, sp.y + (i % 2 ? 4 : -3), r, a, tone);
+        drawGlintStar(sp.x, sp.y, sp.r + (a > 0.8 ? 1 : 0), a, tone);
       });
     }
 
@@ -11033,7 +11051,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261216p78";
+    const SD_PNG_VER = "?v=20261216p79";
 
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face", "wrinkle", "facial"];
     const SD_PNG_SLOT_KIND = {
@@ -12296,7 +12314,7 @@
        11차 눈 파츠는 '얼굴 전체'를 담고 있어 홍채 위치가 양안 좌표(정렬 기준)에 고정되어 있다.
        그 두 원 안에서 갈색(채도 있는 어두운 픽셀)만 골라 목표색의 명암 비율로 바꾼다.
        눈동자 검은자·속눈썹(채도 낮음)은 건드리지 않는다. */
-    const SD_EYE_CENTER = { female: [[132, 198], [212, 198]], male: [[126, 208], [214, 208]] };
+    const SD_EYE_CENTER = { female: [[135.6, 206.2], [190.4, 206.2]], male: [[139.3, 197.3], [190.2, 197.4]] };  /* 79차: 새 기본 눈 홍채 중심(480×600 실측) */
     const SD_EYE_SHUT = { smile: 1, closed: 1 };     // 감은 눈 — 보이는 홍채가 없어 착색하지 않는다
     const SD_IRIS_CACHE = new Map();
     function sdIrisTinted(img, hex, gender, opts) {
