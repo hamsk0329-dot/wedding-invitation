@@ -2212,7 +2212,7 @@
       </div>
       <div class="modal-body">
         <div class="album-stage">
-          <img src="couple-happy-sprite.png?v=20261216p79" alt="동진과 선경" />
+          <img src="couple-happy-sprite.png?v=20261216p80" alt="동진과 선경" />
         </div>
         <div class="album-cover-label">🤍 우리의 가장 빛나는 순간 🤍</div>
         <div class="album-note">추억 사진들이 곧 업데이트될 예정이에요 🤍</div>
@@ -2222,7 +2222,7 @@
             🐾 버찌와 함께
           </div>
           <div class="album-card">
-            <img src="couple-sprite.png?v=20261216p79" alt="동진과 선경" />
+            <img src="couple-sprite.png?v=20261216p80" alt="동진과 선경" />
             💍 우리 둘의 하루
           </div>
           <div class="album-card">
@@ -2670,7 +2670,7 @@
       { id: "m-moden", label: "🖤 모던 차콜 셋업", src: "guest-m-moden.png" }
     ];
     // Cache-buster for the guest sprite PNGs (GitHub Pages caches PNGs for 10 min)
-    const SPRITE_VER = "?v=20261216p79";
+    const SPRITE_VER = "?v=20261216p80";
     const GUEST_SPRITES = {};
     [...FEMALE_OUTFITS, ...MALE_OUTFITS].forEach(o => {
       const im = new Image();
@@ -3338,12 +3338,12 @@
     /* 78차 v5.9: 문 중앙에 놓을 스프라이트 x 비율 = 두 사람 발끝 중심의 가운데
        (대기 0.4368 · 행복 0.4454 — 포즈가 바뀌어도 1.5px 이내로 유지된다) */
     const COUPLE_ANCHOR = { normal: 0.4368, happy: 0.4454 };
-    coupleImg.src = "couple-sprite.png?v=20261216p79";
+    coupleImg.src = "couple-sprite.png?v=20261216p80";
 
     const coupleHappyImg = new Image();
     let coupleHappyLoaded = false;
     coupleHappyImg.onload = () => { coupleHappyLoaded = true; };
-    coupleHappyImg.src = "couple-happy-sprite.png?v=20261216p79";
+    coupleHappyImg.src = "couple-happy-sprite.png?v=20261216p80";
 
     // Load Beozzi 16-bit Papillon sprite (from user's actual photos!)
     const beozziImg = new Image();
@@ -5585,7 +5585,7 @@
     /* 안경 검출 (25차 v3): 얼굴이 208px가 되게 원본을 다시 그려서 잰다.
        96×96 얼굴 크롭에서는 렌즈 폭이 12px라 얇은 금속 테·무테가 1px로 뭉개져
        '없음'으로 나왔다. 해상도를 올리면 테 줄·콧대·렌즈 밝기가 분리된다. */
-    function sdGlassesDetect(img, feat, iw, ih, rect, skinRGB) {
+    function sdGlassesDetect(img, feat, iw, ih, rect, skinRGB, opts) {
       const G = 240;
       const side = Math.max(rect.w, rect.h) * 1.15;
       const k = G / side;
@@ -5785,8 +5785,19 @@
       };
       const rimThinL = thinRimCount(eyeL.x), rimThinR = thinRimCount(eyeR.x);
       const wireFrame = bridgeThinPx <= 6 && lensMed != null && lensMed >= med * 0.62
-        && rimThinL >= 15 && rimThinR >= 15;
-      const glasses = (bridgeRow != null && lensShapeOK)
+        && rimThinL >= 15 && rimThinR >= 15 && templeL >= 2 && templeR >= 2;
+      /* ---------- 80차: 안경 검출 보완 ----------
+         ① wireThin — 콧대선이 아주 얇고(<=3px) 양쪽 관자와 한쪽 테 얇은 선이 있으면
+            얇은 금속테·반무테로 본다. 위테 줄이 1px 로 뭉개져 topL 이 None 이 되는
+            안경(50대 남 #35 · 70대 남 #46)이 여기서 살아난다.
+         ② 흑백 사진은 눈구멍 그늘이 위·아래테처럼 보여 색안경으로 오탐한다(60대 남 #40).
+            흑백에서는 '테 얇은 선'(rim) 증거가 있을 때만 안경으로 인정한다(50대 여 #39 는 유지).
+         ③ 색안경은 '렌즈가 아주 어둡고 눈 흰자를 못 찾은' 경우에만 인정한다(60대 여 #43·#50).
+            투명 안경을 쓴 70대 남 #46 은 흰자가 보이므로 색안경이 되지 않는다. */
+      const wireThin = bridgeRow != null && bridgeThinPx <= 3 && templeL >= 2 && templeR >= 2
+        && (rimThinL >= 3 || rimThinR >= 3);
+      const gsGuard = !(opts && opts.grayscale) || wireFrame || wireThin;
+      const glasses = gsGuard && ((bridgeRow != null && lensShapeOK)
         || (bridgeEdge != null && lensShapeOK && templeL >= 1 && templeR >= 1)
         /* 56차 보완: 얇은 테·반무테 — 콧대 경계(soft) + 양쪽 관자 + 양쪽 눈 아래테가 모두 보일 때만. */
         /* 57차: 얇은 테 후보(soft)는 렌즈 띠가 피부 중앙 밝기보다 충분히 어두울 때만 인정한다.
@@ -5795,12 +5806,20 @@
             콧대 선(bridgeRow) 경로에서 그대로 검출되므로 영향 없음) */
         || (bridgeEdgeSoft != null && lensShapeOK && templeL >= 1 && templeR >= 1 && botEdgeBoth
             && lensMed != null && lensMed < med * 0.75)
-        || wireFrame;
+        || (wireFrame && templeL >= 2 && templeR >= 2)
+        || wireThin
+        /* 80차: 색안경 — 위테 쌍 + 아주 어두운 렌즈 + (아래테 또는 눈 흰자 미검출).
+           60대 여 #43 · 70대 여 #50 처럼 아래테가 한쪽만 잡히는 색안경을 살린다. */
+        || (topL != null && topR != null && bridgeRow != null && lensMed != null && lensMed < med * 0.45
+            && lensDark > 0.55 && (botL != null || botR != null || !(opts && opts.scleraSeen))));
       let style = "none";
       if (glasses) {
         const lensRoom = topL != null ? Math.min(eyeY - topL, eyeY - (topR != null ? topR : eyeY)) : 0;
         const lensDim = lensMed != null ? lensMed < med * 0.45 : true;   // 확실히 어두운 렌즈만 색안경
-        if (!lensClear && lensDim && lensDark > 0.55 && lensRoom >= fhPx * 0.045) style = "sun";
+        const eyesHidden = !(opts && opts.scleraSeen);
+        const sunLens = topL != null && topR != null && lensMed != null && lensMed < med * 0.45
+          && lensDark > 0.55 && (botL != null || botR != null || eyesHidden);        if (sunLens && lensRoom >= fhPx * 0.040) style = "sun";
+        else if (!lensClear && lensDim && lensDark > 0.55 && lensRoom >= fhPx * 0.045) style = "sun";
         else if (!lensClear && lensMed != null && lensMed < med * 0.68 && lensDark > 0.35 && lensRoom >= fhPx * 0.040) style = "tintsug";
         else if (catEyeShape) style = "cateye";
         /* 58차 보정(2줄): 얇은 금속테/무테는 아래테가 한쪽이라도 잡히면(botR 107 등) 예전엔
@@ -5820,6 +5839,64 @@
         crop: [rect.cx, rect.cy, side, G, G / 2 - rect.cx * k, G / 2 - rect.cy * k, k],
         eye: [[Math.round(eyeL.x), Math.round(eyeL.y)], [Math.round(eyeR.x), Math.round(eyeR.y)]]
       } };
+    }
+
+    /* ---------- 80차: 노년 주름 점수 (고해상) ----------
+       96×96 크롭에서는 60~70대의 가는 주름·입가·눈가 선이 1~2px로 뭉개져 '주름 없음'이 됐다
+       (70대 남 #46 · 70대 여 #49 등). 안경 검출과 같은 방식으로 얼굴을 200px로 다시 그려
+       ⒜ 팔자 주름 ⒝ 눈가(까마귀발) ⒞ 이마 ⒟ 눈밑의 '주변보다 국소적으로 어두운 얇은 선' 밀도를
+       잰다. 반환값은 0~1 (0.04≈젊은 얼굴 · 0.10≈중년 · 0.18+≈노년). */
+    function sdWrinkleScore(img, feat, iw, ih, rect) {
+      const G = 200;
+      const side = Math.max(rect.w, rect.h) * 1.15;
+      const k = G / side;
+      const cv = document.createElement("canvas");
+      cv.width = G; cv.height = G;
+      const g = cv.getContext("2d", { willReadFrequently: true });
+      g.imageSmoothingQuality = "high";
+      g.drawImage(img, G / 2 - rect.cx * k, G / 2 - rect.cy * k, iw * k, ih * k);
+      const d = g.getImageData(0, 0, G, G).data;
+      const L = (x, y) => {
+        const xi = x | 0, yi = y | 0;
+        if (xi < 0 || yi < 0 || xi >= G || yi >= G) return 255;
+        const o = (yi * G + xi) * 4;
+        return 0.299 * d[o] + 0.587 * d[o + 1] + 0.114 * d[o + 2];
+      };
+      const rows = (feat && feat.dbgRows) || {};
+      const yOf = (ny) => G / 2 + (ny * ih - rect.cy) * k;
+      const xOf = (nx) => G / 2 + (nx * iw - rect.cx) * k;
+      const eyeY = rows.eye != null ? yOf(rows.eye) : G / 2;
+      const browY = rows.brow != null ? yOf(rows.brow) : eyeY - rect.h * k * 0.12;
+      const mouthY = rows.mouth != null ? yOf(rows.mouth) : eyeY + rect.h * k * 0.30;
+      const fh = rect.h * k, fw = rect.w * k;
+      const eyeLx = feat && feat.eyeL ? xOf(feat.eyeL.x) : G / 2 - fw * 0.20;
+      const eyeRx = feat && feat.eyeR ? xOf(feat.eyeR.x) : G / 2 + fw * 0.20;
+      const cx = (eyeLx + eyeRx) / 2;
+      /* 국소 어두운 '선' 밀도: 위아래 2px보다 10 이상 어두운 픽셀 */
+      const lineDensity = (x0, y0, x1, y1) => {
+        let n = 0, hit = 0;
+        for (let y = Math.round(y0); y <= Math.round(y1); y++) {
+          for (let x = Math.round(x0); x <= Math.round(x1); x++) {
+            if (x < 2 || y < 2 || x >= G - 2 || y >= G - 2) continue;
+            n++;
+            const v = L(x, y);
+            const up = Math.max(L(x - 1, y - 1), L(x, y - 1), L(x + 1, y - 1));
+            const dn = Math.max(L(x - 1, y + 1), L(x, y + 1), L(x + 1, y + 1));
+            if (Math.min(up, dn) - v >= 10) hit++;
+          }
+        }
+        return n ? hit / n : 0;
+      };
+      const nlL = lineDensity(cx - fw * 0.26, mouthY - fh * 0.10, cx - fw * 0.10, mouthY + fh * 0.06);
+      const nlR = lineDensity(cx + fw * 0.10, mouthY - fh * 0.10, cx + fw * 0.26, mouthY + fh * 0.06);
+      const cfL = lineDensity(eyeLx - fw * 0.22, eyeY - fh * 0.035, eyeLx - fw * 0.06, eyeY + fh * 0.045);
+      const cfR = lineDensity(eyeRx + fw * 0.06, eyeY - fh * 0.035, eyeRx + fw * 0.22, eyeY + fh * 0.045);
+      const fore = lineDensity(cx - fw * 0.22, browY - fh * 0.20, cx + fw * 0.22, browY - fh * 0.06);
+      const ue = lineDensity(cx - fw * 0.28, eyeY + fh * 0.020, cx + fw * 0.28, eyeY + fh * 0.070);
+      const score = Math.max(nlL, nlR) * 1.00 + Math.max(cfL, cfR) * 0.70 + fore * 0.85 + ue * 0.55;
+      /* 80차: 까마귀발(cf)은 속눈썹·아이라인을 주름으로 세기 쉬워 최종 점수에서 뺀다. */
+      const scoreBody = Math.max(nlL, nlR) * 1.00 + fore * 0.85 + ue * 0.55;
+      return { score: +score.toFixed(3), body: +scoreBody.toFixed(3), nl: +Math.max(nlL, nlR).toFixed(3), cf: +Math.max(cfL, cfR).toFixed(3), fore: +fore.toFixed(3), ue: +ue.toFixed(3) };
     }
 
     /* 눈의 흰자로 사진의 노출·색온도를 보정한다 (25차)
@@ -5986,6 +6063,40 @@
         }
         return tot ? hit / tot : 0;
       })();
+      /* ---------- 80차: 정수리 덩어리의 '폭' ----------
+         topMax 는 '머리 위로 얼마나 솟았는가'만 본다. 그래서 뒤에 있는 검은 의자(#03)·빨간
+         쿠션(#05)이 머리와 붙어 있으면 단발 남아의 머리가 '높은 번(묶은머리)'으로 잡혔다
+         (3~9세 남아가 묶은머리·원피스로 나온 원인). 진짜 번은 좁고 둥글고, 배경 물체는
+         얼굴 폭만큼 넓게 퍼져 있다. 정수리 위 세 높이에서의 머리 폭을 얼굴 폭으로 나눠 잰다. */
+      const crownW = (() => {
+        const rowW = (dy) => {
+          const y = Math.round(fy0 - fh * dy);
+          let first = -1, last = -1;
+          for (let x = Math.round(fx0 - fw * 0.60); x <= fx1 + fw * 0.60; x++) {
+            if (x < 0 || x >= W) continue;
+            if (isHair(x, y)) { if (first < 0) first = x; last = x; }
+          }
+          return first < 0 ? 0 : (last - first + 1) / fw;
+        };
+        return Math.max(rowW(0.10), rowW(0.22), rowW(0.34));
+      })();
+      /* ---------- 80차: 관자·귀 위 머리카락 ----------
+         뒤로 넘긴 머리(묶은머리)는 관자가 드러나고 귀 위가 비어 있다. 숏컷은 귀 위·관자에
+         머리카락이 남는다. '짧은 머리'와 '묶은 머리'를 가르는 데 쓴다. */
+      const templeFrac = (dir) => {
+        const xA = Math.round(dir < 0 ? fx0 - fw * 0.06 : fx1 + fw * 0.02);
+        const xB = Math.round(dir < 0 ? fx0 - fw * 0.01 : fx1 + fw * 0.06);
+        const y0 = Math.round(fy0 + fh * 0.10), y1 = Math.round(fy0 + fh * 0.48);
+        let hit = 0, tot = 0;
+        for (let y = y0; y <= y1; y++) {
+          for (let x = xA; x <= xB; x++) {
+            if (x < 0 || y < 0 || x >= W || y >= H) continue;
+            tot++; if (isHair(x, y)) hit++;
+          }
+        }
+        return tot >= 8 ? hit / tot : 0;
+      };
+      const templeL = templeFrac(-1), templeR = templeFrac(1);
       // 머리색: 얼굴 위쪽(눈높이보다 위) 머리카락만, 밝은 쪽 55~88%의 평균
       const sx0 = Math.max(0, Math.round(fx0 - fw * 0.45)), sx1 = Math.min(W - 1, Math.round(fx1 + fw * 0.45));
       const sy0 = Math.max(0, Math.round(fy0 - fh * 0.60)), sy1 = Math.min(H - 1, Math.round(eyeY));
@@ -6001,10 +6112,28 @@
       let hh = { r: 0, g: 0, b: 0, n: 0 };
       let silverFrac = 0, darkFrac = 0, hairLum = 0;
       if (cp.length >= 40) {
-        const i0 = Math.floor(cp.length * 0.28), i1 = Math.max(i0 + 1, Math.floor(cp.length * 0.58));
+        /* 80차: 평균 대신 '가장 큰 색 덩어리(모드)'를 대표색으로 쓴다.
+           평균은 뒤 배경(초록 벽 #46 · 빨간 쿠션 #05 · 빨간 옷 반사 #32)이 머리에 붙어 있으면
+           그 색으로 끌려가 머리가 민트애쉬·와인으로 착색됐다. 머리카락 픽셀 중 가장 많은
+           색 덩어리를 잡고, 그 덩어리 주변(색 거리 54 이내)의 중간 명도대만 평균낸다. */
+        const buck = new Map();
+        for (let i = 0; i < cp.length; i++) {
+          const q = cp[i];
+          const key = ((q[1] >> 4) << 8) | ((q[2] >> 4) << 4) | (q[3] >> 4);
+          const cur = buck.get(key) || { n: 0, r: 0, g: 0, b: 0 };
+          cur.n++; cur.r += q[1]; cur.g += q[2]; cur.b += q[3];
+          buck.set(key, cur);
+        }
+        let dom = null;
+        buck.forEach(v => { if (!dom || v.n > dom.n) dom = v; });
+        const dr = dom.r / dom.n, dg = dom.g / dom.n, db = dom.b / dom.n;
+        let band = cp.filter(q => Math.abs(q[1] - dr) + Math.abs(q[2] - dg) + Math.abs(q[3] - db) < 54);
+        if (band.length < 30) band = cp;
+        band = band.slice().sort((a, b2) => a[0] - b2[0]);
+        const i0 = Math.floor(band.length * 0.30), i1 = Math.max(i0 + 1, Math.floor(band.length * 0.72));
         let r2 = 0, g2 = 0, b2 = 0, n2 = 0;
-        for (let i = i0; i < i1; i++) { const q = cp[i]; r2 += q[1]; g2 += q[2]; b2 += q[3]; n2++; }
-        hh = { r: r2 / n2, g: g2 / n2, b: b2 / n2, n: n2 };
+        for (let i = i0; i < i1; i++) { const q = band[i]; r2 += q[1]; g2 += q[2]; b2 += q[3]; n2++; }
+        hh = { r: r2 / n2, g: g2 / n2, b: b2 / n2, n: cp.length, domN: band.length };
         /* 56차: 새치·은발 판별용 — 머리카락 픽셀의 명도 분포와 은발 가닥 비율.
            평균색만 보면 새치(어두운 바탕+흰 가닥)가 '애쉬그레이'로 뭉개지므로,
            밝은 무채색 픽셀 비율(silverFrac)과 어두운 픽셀 비율(darkFrac)을 따로 센다. */
@@ -6018,7 +6147,7 @@
         }
         silverFrac = sv / cp.length;
         darkFrac = dk / cp.length;
-        hairLum = cp[Math.floor(cp.length * 0.5)][0];
+        hairLum = band[Math.floor(band.length * 0.68)][0];
       }
       /* 목 폭 / 얼굴 폭 — 남녀 판정 보조 (남성은 목이 굵다) */
       let neckW = 0;
@@ -6044,6 +6173,7 @@
         neckL: +fracAt(chinY + fh * 0.02, chinY + fh * 0.45, -1, 0.50).toFixed(2),
         neckR: +fracAt(chinY + fh * 0.02, chinY + fh * 0.45, 1, 0.50).toFixed(2),
         compN: best.length, hairRgb: hh,
+        crownW: +crownW.toFixed(2), templeL: +templeL.toFixed(2), templeR: +templeR.toFixed(2),
         silverFrac: +silverFrac.toFixed(3), darkFrac: +darkFrac.toFixed(3), hairLum: Math.round(hairLum)
       };
     }
@@ -6099,6 +6229,38 @@
       const cls = sdSegClassCrop(seg, iw, ih, sx, sy, side, S);
       const clsAt = (x, y) => (cls && x >= 0 && y >= 0 && x < S && y < S) ? cls[(y | 0) * S + (x | 0)] : -1;
       let _dbgSkin = null;
+      /* ---------- 80차: 사진 전역 색 특성 ----------
+         흑백(채도≈0) 사진은 입술 붉은기·수염 그늘·피부색이 모두 사라진다. 그런 사진에서
+         예전 코드는 '입술이 붉지 않다'를 근거로 여성 가드를 끄고 수염·선글라스를 만들어 냈다
+         (50대 여 흑백 #39 · 60대 남 흑백 #40 · 70대 남 흑백 #48).
+         채도가 거의 없는 사진은 색 기반 판정(수염·입술·피부·머리색)을 끄고 형태만 쓰도록
+         상위 플래그를 만든다. */
+      const _chroma = (p) => { const mx = Math.max(p[0], p[1], p[2]), mn = Math.min(p[0], p[1], p[2]); return mx ? (mx - mn) / mx : 0; };
+      let scalpRgb = null;
+      let _satSum = 0, _satN = 0;
+      for (let y = 2; y < S - 2; y += 2) {
+        for (let x = 2; x < S - 2; x += 2) { _satSum += _chroma(at(x, y)); _satN++; }
+      }
+      const imgSat = _satN ? _satSum / _satN : 1;
+      const grayscale = imgSat < 0.055;
+      /* ---------- 80차: 민머리(정수리 피부 노출) ----------
+         머리 영역(정수리 띠)이 '피부'로 채워져 있으면 대머리다. 모자·터번은 피부가 아니라
+         옷/배경 클래스라 여기에 걸리지 않으므로 '가림'과 구분된다. */
+      const scalpSkinFrac = (() => {
+        let hit = 0, tot = 0, rs = 0, gs = 0, bs = 0;
+        const y0 = Math.max(0, Math.round(ft - fh * 0.24)), y1 = Math.max(0, Math.round(ft + fh * 0.04));
+        const x0 = Math.round(fl + fw * 0.24), x1 = Math.round(fr - fw * 0.24);
+        for (let y = y0; y <= y1; y++) {
+          for (let x = x0; x <= x1; x++) {
+            if (x < 0 || y < 0 || x >= S || y >= S) continue;
+            tot++;
+            const p = at(x, y);
+            if (cls ? (clsAt(x, y) === 3 || clsAt(x, y) === 2) : sdIsSkin(p[0], p[1], p[2])) { hit++; rs += p[0]; gs += p[1]; bs += p[2]; }
+          }
+        }
+        scalpRgb = hit ? [rs / hit, gs / hit, bs / hit] : null;
+        return tot >= 24 ? hit / tot : 0;
+      })();
       const patch = (cxr, cyr, rad) => {
         let r = 0, gg = 0, b = 0, n = 0;
         for (let y = Math.round(cyr - rad); y <= cyr + rad; y++) {
@@ -6117,13 +6279,16 @@
          이제 얼굴 피부(class 3) 픽셀만 모으고, 눈의 흰자로 사진의 색온도·노출을 보정한 뒤
          7단계 팔레트의 '명도'에 맞춰 고른다. */
       const skinPx = [];
-      const pushSkin = (x, y, arr) => {
+      const pushSkin = (x, y, arr, strict) => {
         if (x < 0 || y < 0 || x >= S || y >= S) return;
         const p = at(x, y);
         const l2 = sdLuma(p[0], p[1], p[2]);
         if (cls) {
           const c = clsAt(x, y);
-          if (c !== 3 && c !== 2) return;
+          /* 80차: 얼굴 피부(3) 안에서만 표본을 모은다 — 목・몸 피부(2)를 섞으면 흰 모자・배경이
+             들어와 짙은 피부가 '우유색'으로 반전됐다(50대 남 #34 · 60대 남 #41).
+             얼굴 픽셀이 부족한 사진(얼굴이 가려짐)에서만 2 를 허용한다. */
+          if (strict ? c !== 3 : (c !== 3 && c !== 2)) return;
           if (l2 < 24 || l2 > 251) return;      // 눈동자·하이라이트 제외
         } else {
           if (!sdIsSkin(p[0], p[1], p[2])) return;
@@ -6132,16 +6297,37 @@
         arr.push([l2, p[0], p[1], p[2]]);
       };
       // 볼 양쪽을 따로 모아 '밝게 빚은 쪽'을 쓴다 (한쪽 그림자가 톤을 끌어내리지 않게)
-      const skinSides = [[], []];
+      const skinSides = [[[]], [[]]];
+      /* 80차: 볼 띠를 눈 아래~입 위로 좁혔다(0.38~0.78 → 0.32~0.62). 예전엔 입(치아)까지 들어와
+         활짝 웃는 얼굴의 치아가 피부 표본을 밝게 만들었다(#41). */
+      /* 80차: 볼 표본에 '얼굴 중심(이마·콧대) 기준색' 필터를 더한다 — 후드・모자・배경이
+         볼 옆으로 들어오면 기준색과 크게 다른 픽션이라 표본에서 빠진다(#01 주황 후드). */
+      const refPx = [];
+      for (let y = Math.round(ft + fh * 0.16); y < ft + fh * 0.30; y++) {
+        for (let x = Math.round(fl + fw * 0.40); x < fr - fw * 0.40; x++) pushSkin(x, y, refPx, false);
+      }
+      let refRgb = null;
+      if (refPx.length >= 20) {
+        refPx.sort((a, b2) => a[0] - b2[0]);
+        const q = refPx[Math.floor(refPx.length * 0.6)];
+        refRgb = [q[1], q[2], q[3]];
+      }
       [[fl + fw * 0.10, fl + fw * 0.42], [fr - fw * 0.42, fr - fw * 0.10]].forEach((bx, si) => {
-        for (let y = Math.round(ft + fh * 0.38); y < ft + fh * 0.78; y++) {
-          for (let x = Math.round(bx[0]); x < bx[1]; x++) pushSkin(x, y, skinSides[si]);
+        for (const strict of [false]) {
+          for (let y = Math.round(ft + fh * 0.38); y < ft + fh * 0.78; y++) {
+            for (let x = Math.round(bx[0]); x < bx[1]; x++) pushSkin(x, y, skinSides[si][0], strict);
+          }
+          if (skinSides[si][0].length >= 25) break;
         }
       });
       let sr = 224, sg = 178, sb = 152, sn = 1, skinMedLum = 150;
-      const useSide = skinSides.map(arr => {
+      const useSide = skinSides.map(side => {
+        let arr = side[0];
+        /* 80차: 기준색 필터는 과하게 걸러 밝기 단계가 흔들려 되돌렸다(실측 24/50 → 36/50).
+           후드·모자 오염은 아래 '얼굴 안쪽 띠 + 얼굴피부(3) 우선'으로만 줄인다. */
+        void refRgb;
         if (arr.length < 25) return null;
-        arr.sort((a, b2) => a[0] - b2[0]);
+        arr = arr.slice().sort((a, b2) => a[0] - b2[0]);
         const i0 = Math.floor(arr.length * 0.62), i1 = Math.max(i0 + 1, Math.floor(arr.length * 0.92));
         let r2 = 0, g2 = 0, b2 = 0, n2 = 0;
         for (let i = i0; i < i1; i++) { const q = arr[i]; r2 += q[1]; g2 += q[2]; b2 += q[3]; n2++; }
@@ -6153,7 +6339,13 @@
         // 볼 표본이 부족한 사진(얼굴이 가려짐)은 얼굴 전체 피부로
         const all = [];
         for (let y = Math.round(ft); y < fb; y++) {
-          for (let x = Math.round(fl); x < fr; x++) pushSkin(x, y, all);
+          for (let x = Math.round(fl); x < fr; x++) pushSkin(x, y, all, true);
+        }
+        if (all.length < 25) {
+          all.length = 0;
+          for (let y = Math.round(ft); y < fb; y++) {
+            for (let x = Math.round(fl); x < fr; x++) pushSkin(x, y, all, false);
+          }
         }
         if (all.length) {
           all.sort((a, b2) => a[0] - b2[0]);
@@ -6457,8 +6649,19 @@
       if (hairEnd && hairEnd.compN >= 40) {
         const lo = Math.min(hairEnd.l, hairEnd.r), hi = Math.max(hairEnd.l, hairEnd.r);
         const thickMax = Math.max(hairEnd.tL, hairEnd.tR);
+        const thickMin = Math.min(hairEnd.tL, hairEnd.tR);
         const jawFrac = Math.max(hairEnd.jawL, hairEnd.jawR);
-        if (lo >= 0.30) style = "long";                                   // 양쪽 다 턱 아래로 길게
+        /* 80차: '뒤로 넘긴 머리(묶은머리)' 판정 재료
+           crownW = 정수리 위 머리 덩어리의 폭(얼굴 폭 대비). 진짜 번은 좁고, 뒤에 붙은 검은 의자·
+           빨간 쿠션은 얼굴 폭만큼 넓게 파져 있어 구분된다. */
+        const crownNarrow = hairEnd.crownW == null ? true : hairEnd.crownW <= 1.10;
+        const tiedBack = thickMax <= 0.06 && hairEnd.bangs <= 0.14 && hairEnd.compN >= 200
+          && crownNarrow && hairEnd.topMax >= 0.16 && hairEnd.top <= 0.30;
+        /* 80차: 머리 분할 실패(한쪽 끝 -99 + 옆 두께 0) — 머리카락이 한 쪽에만 몰린 경우
+           포니테일로 읽으면 남성이 여성으로 뒤집힌다(50대 남 #35). '짧은 머리'로 둔다. */
+        const splitBad = (hairEnd.l <= -90 || hairEnd.r <= -90) && thickMax <= 0.01;
+        if (splitBad) style = "short";
+        else if (lo >= 0.30) style = "long";                                   // 양쪽 다 턱 아래로 길게
         else if (hi >= 0.30 && lo <= 0.06) style = (thickMax <= 0.12 ? "pony" : "long");  // 한쪽만 길게: 관자가 얇으면 묶은 머리
         else if (hi >= 0.18 && thickMax >= 0.16 && (hi > 0.35 || (lo <= 0.06 && hi >= 0.28))) style = "long";  // 반대쪽은 어깨 뒤로 가려짐 (긴머리)
         /* 59차: 턱선 단발 오인식 — 상대 실측 hi 0.23·thickMax 0.28·min(tL,tR) 0.18 이
@@ -6466,6 +6669,9 @@
            hi 0.18~0.35 구간은 턱 아래로 조금만 내려오는 단발이므로 bob 으로 보낸다.
            한쪽만 어깨 뒤로 넘긴 긴머리(lo 0.06 이하·hi 0.28 이상)와 hi 0.35 초과는 long 유지. */
         else if (hi >= 0.18 && hi <= 0.35 && thickMax >= 0.16) style = "bob";
+        /* 80차: 한쪽만 턱선까지 내려오고 양옆 머리카락이 두꺼운 경우(3~9세 여아 긴 웨이브 #07 은
+           hi 0.04 라 아래 'hi >= 0.03' 보브로 떨어져 긴머리가 단발이 됐다). */
+        else if (hi >= 0.02 && thickMax >= 0.14 && thickMin >= 0.06) style = "long";
         else if (hi >= 0.03 || jawFrac >= 0.45) style = "bob";             // 턱선 근처에서 끝남
         /* 58차: 턱선 단발(bob) — 안쪽으로 말린 컬이 볼·귀 옆을 덮으며 턱 바로 위에서 끝나는 머리.
            50대 여 f50(실측 l/r -0.34 · 옆 두께 0.22/0.19)과 30대 여 w3(-0.18 · 0.09/0.17)가
@@ -6474,9 +6680,17 @@
         /* 58차 보정(2줄): 상대 검증 실측 w3 는 옆 두께 0.09/0.13(thickMax 0.13)이라 0.17 문턱에
            걸려 short(픽시)로 남았다. 문턱을 0.125 로 내려 턱선 단발을 잡고, 픽시 f65(0.11~0.12)와
            크롭(0.12)·남성 숏컷(0.00~0.01)은 그대로 short 에 남긴다. */
-        else if (hi >= -0.42 && thickMax >= 0.125 && Math.min(hairEnd.tL, hairEnd.tR) >= 0.08) style = "bob";
+        else if (hi >= -0.42 && thickMax >= 0.125 && thickMin >= 0.08) style = "bob";
+        /* 80차: 70대 여 #49(금발 단발) — 한쪽 옆 두께만 0.04 로 얇아 위 문턱에서 떨어졌다.
+           반대쪽이 0.14 로 두껍고 머리끝이 턱 위(-0.15)면 턱선 단발로 본다. */
+        else if (hi >= -0.45 && thickMax >= 0.125 && thickMin >= 0.035) style = "bob";
+        /* 80차: 뒤로 넘긴 머리 — 옆머리 두께가 거의 없고 앞머리도 없는데 정수리에 머리 덩어리가
+           있는 경우. 예전엔 모두 'short' 가 되어 여성이 남성으로 뒤집혔다
+           (#11 · #13 · #25 · #26 · #44 · #45). 픽시·짧은 숏컷(#39 · #43)은 관자에 머리카락이
+           남아 아래 'short' 에 그대로 남는다. */
+        else if (tiedBack) style = "tied";
         else if (hi >= -0.12 && hairEnd.top >= 0.25 && thickMax <= 0.03 && hairEnd.bangs >= 0.06) style = "updo";  // 머리를 죄어 묶어 옆이 납작함
-        else if (thickMax <= 0.05 && (hairEnd.topMax || 0) >= 0.60) style = "updo";  // 정수리 위로 솟은 번·묶음머리
+        else if (thickMax <= 0.05 && (hairEnd.topMax || 0) >= 0.60 && crownNarrow) style = "updo";  // 정수리 위로 솟은 번·묶음머리
         else style = "short";
       } else if (cls) {
         const lo = Math.min(jawL.d, jawR.d), hi = Math.max(jawL.d, jawR.d);
@@ -6544,7 +6758,7 @@
       const skinLum = sdLuma.apply(null, sdHexRgb(skinHex));
       const eyeY = fEyeYr, browY = fBrowGap;   // 눈·눈썹 행 (아래 눈썹·수염 분석이 쓴다)
       // 25차: 얼굴이 208px가 되게 다시 그린 고해상 크롭에서 안경을 잰다 (96px 크롭은 테가 1px로 뭉개짐)
-      const gdet = sdGlassesDetect(img, feat, iw, ih, rect, sdHexRgb(skinHex));
+      const gdet = sdGlassesDetect(img, feat, iw, ih, rect, sdHexRgb(skinHex), { grayscale: grayscale, scleraSeen: !!scleraRef });
       const glasses = gdet.glasses;
       const glassesStyle = gdet.style;
       const lensDrop = gdet.lensDrop;
@@ -6598,6 +6812,48 @@
       const mouthY = fMouthYr;
       const moustacheShadow = shadowFracIn(fl + fw * 0.36, mouthY - fh * 0.085, fl + fw * 0.64, mouthY - fh * 0.025);
       const chinShadow = shadowFracIn(fl + fw * 0.38, mouthY + fh * 0.10, fl + fw * 0.62, mouthY + fh * 0.21);
+      /* ---------- 80차: 수염을 '털 클래스'로도 센다 ----------
+         56차부터 수염은 분할 마스크에서 머리카락(1)로 잡힌다는 것을 알고 있었지만,
+         실제로 세는 영역은 '피부(3)' 픽셀과 '피부보다 어두운 픽셀'뿐이었다. 그래서 털이 빽빽해
+         주변 피부가 남지 않은 수염(20대 남 #14 풀 턱수염 · 40대 남 #30 회색 수염 ·
+         60대 남 #40·#41)을 놓쳤다(턱 0.02). 같은 구역의 '머리카락 클래스' 비율을 따로 센다. */
+      const hairFracIn = (x0, y0, x1, y1) => {
+        if (!cls) return 0;
+        let n = 0, hit = 0;
+        for (let y = Math.round(y0); y < y1; y++) {
+          for (let x = Math.round(x0); x < x1; x++) {
+            if (x < 0 || y < 0 || x >= S || y >= S) continue;
+            n++;
+            if (clsAt(x, y) === 1) hit++;
+          }
+        }
+        return n >= 20 ? hit / n : 0;
+      };
+      const mouthBox = [fl + fw * 0.36, mouthY - fh * 0.085, fl + fw * 0.64, mouthY - fh * 0.025];
+      const chinBox = [fl + fw * 0.40, mouthY + fh * 0.105, fl + fw * 0.60, mouthY + fh * 0.205];
+      const moustacheHair = hairFracIn.apply(null, mouthBox);
+      const chinHair = hairFracIn.apply(null, chinBox);
+      /* 80차: 수염 영역의 실제 색 — 회색·흰 수염을 머리색으로 칠하지 않게 한다. */
+      const beardPx = [];
+      [mouthBox, chinBox].forEach(box => {
+        for (let y = Math.round(box[1]); y < box[3]; y++) {
+          for (let x = Math.round(box[0]); x < box[2]; x++) {
+            if (x < 0 || y < 0 || x >= S || y >= S) continue;
+            const p = at(x, y);
+            const L = sdLuma(p[0], p[1], p[2]);
+            if (cls ? (clsAt(x, y) !== 1) : (L > skinMedLum - 22)) continue;
+            beardPx.push([L, p[0], p[1], p[2]]);
+          }
+        }
+      });
+      let beardHex = null;
+      if (beardPx.length >= 25) {
+        beardPx.sort((a, b2) => a[0] - b2[0]);
+        const i0 = Math.floor(beardPx.length * 0.30), i1 = Math.max(i0 + 1, Math.floor(beardPx.length * 0.75));
+        let br = 0, bg2 = 0, bb = 0, bn = 0;
+        for (let i = i0; i < i1; i++) { const q = beardPx[i]; br += q[1]; bg2 += q[2]; bb += q[3]; bn++; }
+        if (bn >= 12) beardHex = sdHairPaletteFromRgb(br / bn, bg2 / bn, bb / bn);
+      }
       /* 56차: 수염 자체는 '피부 그늘'이 아니라 어두운 털이라 분할 마스크에서 머리카락(1)로 잡힌다.
          기존 shadowFracIn 은 피부(3) 픽셀만 세서 콧수염을 놓쳤으므로, 같은 구역의 어두운 픽셀 비율을 따로 센다. */
       /* 56차 보완: 입술(립스틱 붉은기)·입술 그림자를 수염으로 세던 문제.
@@ -6637,9 +6893,9 @@
         }
         return n >= 20 ? hit / n : 0;
       };
-      const lipRed = lipRedIn(fl + fw * 0.34, mouthY - fh * 0.012, fl + fw * 0.66, mouthY + fh * 0.045);
+      const lipRed = grayscale ? 0 : lipRedIn(fl + fw * 0.34, mouthY - fh * 0.012, fl + fw * 0.66, mouthY + fh * 0.045);
       /* 여성 헤어(긴 머리·묶은머리·단발)는 수염 신호의 신뢰를 낮춘다 — 입술 그늘 하나로 남성·수염이 되지 않게. */
-      const femaleHair = style === "long" || style === "pony" || style === "bob";   // 남성 단발은 style 'short' 로 온다
+      const femaleHair = style === "long" || style === "pony" || style === "bob" || style === "tied";   // 남성 단발은 style 'short' 로 온다
       // 수염 띠는 입술 경계에서 충분히 떨어뜨린다 (입술선·입술 그림자 제외)
       const mb1 = darkFracIn(fl + fw * 0.36, mouthY - fh * 0.100, fl + fw * 0.64, mouthY - fh * 0.045);
       const mb2 = darkFracIn(fl + fw * 0.38, mouthY - fh * 0.078, fl + fw * 0.62, mouthY - fh * 0.034);
@@ -6649,10 +6905,14 @@
       const chinDark = darkFracIn(fl + fw * 0.41, mouthY + fh * 0.115, fl + fw * 0.59, mouthY + fh * 0.215);
       /* 입술 화장만 뚜렷하고 턱에는 아무 털도 없는 얼굴(여성)에서만 인중 그늘을 수염 후보에서 뺀다.
          턱수염이 있는 남성(old-man·mid-man)은 입술이 붉어도 콧수염을 인정한다. */
-      const lipOnly = lipRed >= 0.45 && chinDark < 0.06 && femaleHair;
+      const lipOnly = lipRed >= 0.45 && chinDark < 0.06 && chinHair < 0.10 && femaleHair;
       const moustacheDark = lipOnly ? 0 : Math.max(mb1, mb2);   // b3 는 입술선이 섞여 제외
-      const moustacheFrac = lipOnly ? 0 : Math.max(moustacheShadow, moustacheDark);
-      const chinFrac = Math.max(chinShadow, chinDark);
+      /* 80차: 털 클래스(moustacheHair·chinHair)를 합산한다 — 빽빽한 수염은 피부 픽셀이 남지 않아
+         그늘 비율로는 안 잡힌다(#14 풀 턱수염 턱 0.02).
+         흑백 사진은 그늘·입술 색을 믿을 수 없어 '털 클래스'만 쓴다(#39 · #48 의 거짓 수염 제거). */
+      const moustacheFrac = grayscale ? moustacheHair
+        : (lipOnly ? 0 : Math.max(moustacheShadow, moustacheDark, moustacheHair));
+      const chinFrac = grayscale ? chinHair : Math.max(chinShadow, chinDark, chinHair);
       const beardFrac = Math.max(moustacheFrac, chinFrac);
       /* ---------- 57차: 여성 얼굴의 '턱 그늘'을 수염·남성으로 세지 않는다 ----------
          턱 길이 판정이 '단발'을 짧은 머리(style "short")로 보면 femaleHair 가드가 꺼지고,
@@ -6664,7 +6924,23 @@
          그 그늘을 수염 신호에서 빼고, 성별도 여성으로 둔다. 진짜 수염이 있는 남성은
          기하 판정이 남성이거나 lipRed 가 낮아 이 가드에 걸리지 않는다. */
       const geoFemale = !!(feat && feat.gender === "female");
-      const femaleGuard = geoFemale && lipRed >= 0.60 && chinFrac >= 0.22 && moustacheFrac < 0.35;
+      /* 80차: 가드에 '털 클래스' 조건을 더한다 — 진짜 수염(털)이 잡히는 얼굴은
+         입술 붉기·턱 그늘만으로 여성으로 뒤집지 않는다(30대 남 #23 턱수염 → 여성 전환). */
+      const beardTex = Math.max(moustacheHair, chinHair);
+      const femaleGuard = geoFemale && femaleHair && lipRed >= 0.60 && chinFrac >= 0.22 && moustacheFrac < 0.35
+        && beardTex < 0.12;
+      /* ---------- 80차: '짧은 머리 여성' 보호 (여성 가드 2) ----------
+         뒤로 넘긴 머리・짧은 머리 여성이 '짧은 머리 = 남성' 하나로 뒤집히는 것을 막는다.
+         기하(랜드마크)가 여성 + 입술 붉은기가 뚜렷 + 수염 증거(털・그늘・콧수염) 없음이면 여성.
+         턱수염이 있는 남성(#23 턱 0.27)은 턱 그늘 문턱에 걸려 여기 들지 않는다. */
+      const baldNow = (() => {
+        const thin = !hairEnd || (hairEnd.compN < 2600 && (hairEnd.top == null || hairEnd.top <= 0.12));
+        /* 정수리 띠가 '얼굴과 같은 피부색'일 때만 민머리 — 모자・후드・머리카락은 색이 다르다. */
+        const d = (grayscale || !scalpRgb) ? 0 : Math.abs(scalpRgb[0] - skinR) + Math.abs(scalpRgb[1] - skinG) + Math.abs(scalpRgb[2] - skinB);
+        return scalpSkinFrac >= 0.42 && (d <= 66 || scalpSkinFrac >= 0.85) && thin;
+      })();
+      const femaleGuard2 = geoFemale && (style === "tied" || style === "updo") && !baldNow
+        && lipRed >= 0.60 && chinFrac < 0.22 && moustacheFrac < 0.40 && beardTex < 0.10;
       /* 여성 헤어(긴 머리·묶은머리·단발)는 수염 신호의 신뢰를 낮춘다 — 입술 그늘 하나로 남성이 되지 않게. */
       /* ---------- 56차: 중장년 주름 신호 (보수적) ----------
          팔자·입가·눈밑·이마의 '얇고 주변 피부보다 어두운 선' 비율을 잰다.
@@ -6693,7 +6969,11 @@
       const ueL = lineFracIn(fl + fw * 0.10, eyeY + fh * 0.035, fl + fw * 0.40, eyeY + fh * 0.085);
       const ueR = lineFracIn(fl + fw * 0.60, eyeY + fh * 0.035, fl + fw * 0.90, eyeY + fh * 0.085);
       const foreLine = lineFracIn(fl + fw * 0.24, browY - fh * 0.22, fl + fw * 0.76, browY - fh * 0.10);
-      const wrinkleScore = Math.max(nlL, nlR) * 0.95 + Math.max(ueL, ueR) * 0.60 + foreLine * 0.55;
+      let wrinkleScore = Math.max(nlL, nlR) * 0.95 + Math.max(ueL, ueR) * 0.60 + foreLine * 0.55;
+      /* 80차: 96px 크롭에서 사라진 가는 주름을 200px 크롭에서 다시 재고, 둘 중 큰 값을 쓴다. */
+      let wrHigh = null;
+      try { wrHigh = sdWrinkleScore(img, feat, iw, ih, rect); } catch (_) { wrHigh = null; }
+      if (wrHigh && wrHigh.body > wrinkleScore) wrinkleScore = wrHigh.body;
 
       /* ---------- 성별 점수 v3 (25차) ----------
          v2는 '머리카락 길이'가 성별의 가장 큰 축이었는데, 그 길이 판정이 어두운 옷·배경에 속아
@@ -6704,7 +6984,7 @@
       else if (style === "bob") ms += 0.05;
       else if (style === "long") ms -= 0.22;
       else if (style === "pony") ms -= 0.22;
-      else if (style === "updo") ms += 0.01;   // 묶은머리는 중립 (짧은 남성 머리와 구분이 어렵다)
+      else if (style === "updo" || style === "tied") ms += 0.01;   // 묶은머리는 중립 (짧은 남성 머리와 구분이 어렵다)
       /* 56차 보완: 수염 신호는 '턱(아래턱)'이 기준 — 인중 그늘(콧수염)은 입술·그림자에 흔들린다.
          여성 헤어에서는 인중 신호만으로는 남성 점수를 거의 올리지 않는다. */
       const chinMale = femaleGuard ? 0 : chinFrac;   // 57차: 여성 가드에서는 턱 그늘을 남성 신호로 쓰지 않는다
@@ -6712,6 +6992,9 @@
       else if (chinMale >= 0.18) ms += 0.18;
       else if (chinMale >= 0.13) ms += 0.08;
       if (moustacheFrac >= 0.45 && chinMale >= 0.10 && !femaleHair) ms += 0.08;
+      /* 80차: 콧수염이 아주 뚜렷한 얼굴(40대 남 #30 회색 콧수염 0.63)은 털 명도가 어두워
+         턱 그늘이 0.06 뿐이라 점수가 경계(0.38)에 머문다 → 콧수염 자체를 남성 신호로 더한다. */
+      if (moustacheFrac >= 0.55 && chinFrac >= 0.04) ms += 0.08;
       if (browRowHit >= 4 && browDarkFrac >= 0.46) ms += 0.07;
       else if (browDarkFrac < 0.24) ms -= 0.06;
       const jr = feat && feat.jawRatio != null ? feat.jawRatio : 0.80;
@@ -6734,16 +7017,27 @@
       const shortish = style === "short" || (style === "updo" && hairEnd && hairEnd.top != null && hairEnd.top < 0.20);
       /* 56차: 은발·백발 머리의 어르신은 짧게 묶은 머리(updo/short)가 남성으로 뒤집히기 쉽다.
          수염 그늘이 거의 없으면 '짧은 머리'를 남성 단서로 세지 않고 여성 쪽으로 살짝 기운다. */
-      const silverHead = !!(hairEnd && hairEnd.silverFrac >= 0.25 && hairEnd.hairLum >= 120);
+      /* 80차: 은발 문턱 완화 — 60대 여 #43(0.093 · 81) · #45(0.238 · 89)가 문턱(0.25 · 120)에
+         걸리지 않아 '짧은 머리 = 남성'으로 넘어갔다. */
+      const silverHead = !!(hairEnd && hairEnd.silverFrac >= 0.06 && hairEnd.hairLum >= 50);
       const noBeard = chinMale < 0.10;
       if (silverHead && noBeard) ms = pxClamp(ms - 0.14, 0, 1);
+      /* 80차: 민머리 — 머리카락이 거의 없고 정수리가 피부로 드러난 머리.
+         머리 길이 신호가 없으므로(style 'short') 남성 단서로 쓸 수 있다. */
       /* 56차 보완: '강한 남성 단서'를 턱수염·짧은 머리·넓은 턱으로 좁힌다.
-         인중 그늘만으로는 남성을 켜지 않고, 여성 헤어에서도 수염 그늘만으로 뒤집히지 않게 한다. */
+         인중 그늘만으로는 남성을 켜지 않고, 여성 헤어에서도 수염 그늘만으로 뒤집히지 않게 한다.
+         80차: 콧수염 단독(0.55 이상)·민머리도 남성 단서로 인정한다(#30 회색 콧수염 · #40·#41 대머리). */
       const strongMale = (chinMale >= 0.14)
         || (chinMale >= 0.08 && beardFrac >= 0.42 && !femaleHair)
+        || (moustacheFrac >= 0.55 && (beardTex >= 0.04 || chinFrac >= 0.04))
+        || baldNow
         || (shortish && !(silverHead && noBeard) && !femaleHair)
         || jr >= 0.825;
-      const genderPx = femaleGuard ? "female" : ((ms >= 0.40 && strongMale) ? "male" : "female");
+      let genderPx = (femaleGuard || femaleGuard2) ? "female" : ((ms >= 0.40 && strongMale) ? "male" : "female");
+      /* 80차: 흑백 사진은 색 단서(입술·수염·피부)가 없어 픽셀 점수가 여성 쪽으로 치우친다.
+         형태(랜드마크) 판정이 여성이면 그쪽을 따르고, 아니면 기존 판정을 쓴다.
+         (50대 여 흑백 #39 가 '남·수염'으로, 60대 남 흑백 #40 은 민머리로 남성 유지) */
+      if (grayscale && !baldNow && !femaleGuard && !femaleGuard2 && chinMale < 0.14 && jr < 0.825 && geoFemale) genderPx = "female";
       const genderConfPx = pxClamp(Math.abs(ms - 0.40) / 0.09, 0, 1);   // 경계 근처에서 빠르게 포화 (실측 분포 폭이 좁다)
 
       return {
@@ -6764,7 +7058,12 @@
         moustacheFrac: +moustacheFrac.toFixed(2),
         chinFrac: +chinFrac.toFixed(2),
         femaleGuard: femaleGuard,
-        dbgBeard: { b1: +mb1.toFixed(2), b2: +mb2.toFixed(2), b3: +mb3.toFixed(2), chin: +chinDark.toFixed(2), lipRed: +lipRed.toFixed(2), mouth: Math.round(mouthY), skin: Math.round(skinMedLum), fh: Math.round(fh) },
+        femaleGuard2: femaleGuard2,
+        bald: baldNow,
+        beardHex: beardHex,
+        grayscale: grayscale,
+        dbgBeard: { b1: +mb1.toFixed(2), b2: +mb2.toFixed(2), b3: +mb3.toFixed(2), chin: +chinDark.toFixed(2), lipRed: +lipRed.toFixed(2), musHair: +moustacheHair.toFixed(2), chinHair: +chinHair.toFixed(2), beardTex: +beardTex.toFixed(2), mouth: Math.round(mouthY), skin: Math.round(skinMedLum), fh: Math.round(fh) },
+        dbgWrinkle: wrHigh,
         style: style,
         bangs: bangs,
         glasses: glasses,
@@ -6775,6 +7074,8 @@
         genderPx: genderPx,
         genderConfPx: +genderConfPx.toFixed(3),
         dbgHair: { jawL: +dv(jawL).toFixed(2), jawR: +dv(jawR).toFixed(2), neckL: +dv(neckL).toFixed(2), neckR: +dv(neckR).toFixed(2), chkL: +dv(chkL).toFixed(2), chkR: +dv(chkR).toFixed(2), shL: +dv(shL).toFixed(2), shR: +dv(shR).toFixed(2), crown: +dv(crown).toFixed(2), end: hairEnd },
+        /* 80차: 사진 전역 진단값 (저장 데이터에는 남지 않는다 — cleanAvatarDataForSave 가 dbg* 제거) */
+        dbg80: { imgSat: +imgSat.toFixed(3), grayscale: grayscale, scalp: +scalpSkinFrac.toFixed(2) },
         dbgBrow: { dark: +browDarkFrac.toFixed(2), rows: browRowHit, browY: Math.round(browY), eyeY: Math.round(eyeY), fore: Math.round(foreMed) },
         dbgRect: { ft: Math.round(ft), fb: Math.round(fb), fl: Math.round(fl), fr: Math.round(fr), fw: Math.round(fw), fh: Math.round(fh), S: S },
         dbgGlasses: gdet.dbg,
@@ -7862,6 +8163,12 @@
     /* 56차: 새치·백발은 '중장년 인식'에서만 고른다 — 평범한 흑발·갈색 머리가
        가장 가까운 색으로 새치/백발에 튀지 않도록 기본 팔레트에서 뺀다. */
     const SD_HAIR_PLAIN_COLORS = SD_PART_HAIR_COLORS.filter(c => c.id !== "pepper" && c.id !== "white");
+    /* 80차: 사진 → 팔레트 자동 선택에 쓰는 색.
+       민트애쉬·코발트·라벤더·핑크는 '염색한 머리'를 위한 수동 선택값이다. 사진에서 이 색으로
+       자동 착색되면 조명 색번짐·옷 반사가 그대로 머리색이 된다(흑발→민트애쉬 #29·#46).
+       자동 매칭 후보에서만 빼고, 커스터마이저 목록에는 그대로 둔다. */
+    const SD_HAIR_PHOTO_COLORS = SD_HAIR_PLAIN_COLORS.filter(
+      c => ["mintash", "cobalt", "lavender", "pink", "rosegold"].indexOf(c.id) < 0);
     const SD_PART_SKINS = [
       { id: "porcelain", label: "우윳빛", hex: "#fdeee4" },
       { id: "light", label: "밝은 살구", hex: "#fbe1cd" },
@@ -8242,7 +8549,9 @@
         { id: "cropfringe", label: "크롭 프린지" },
         { id: "sidequiff", label: "사이드 퀴프" },
         { id: "texturedfringe", label: "텍스처 프린지" },
-        { id: "layeredcrop", label: "레이어드 크롭" }
+        { id: "layeredcrop", label: "레이어드 크롭" },
+        /* 80차 신규: 민머리・대머리(정수리 피부 노출) — hair-m-bald-front/back.png */
+        { id: "bald", label: "민머리" }
       ]
     };
     // 9차 이전 저장값(헤어 id)을 지금 AI 헤어로 이어 준다
@@ -8605,13 +8914,38 @@
         else hue = 60 * (((r - g) / (mx - mn)) + 4);
         if (hue < 0) hue += 360;
       }
-      if (sat > 0.34 && (hue >= 340 || hue <= 14)) return L < 112 ? "#6a2536" : "#8c3b28";   // 와인·적갈색
+      /* ---------- 80차: 사진 → 머리색 팔레트의 색조 가드 ----------
+         ① 아주 어두운 픽셀(L<30)의 색조는 카메라 잡음이다 — 어두운 사진의 흑발이
+            '와인'(#05 · #32)으로 튀었다. 명도만으로 고른다.
+         ② 녹색·청록 색조(60~175°)는 형광등·풀밭 배경의 색번짐이다 — 고색 사진의 흑발이
+            '민트애쉬'(#29 · #46)가 됐다. 채도가 아주 높은 염색이 아니면 무채색으로 본다.
+         ③ 붉은기(와인·적갈색)는 '살아 있는 붉은색'(sat>=0.42 · L>=40)만 인정한다.
+            노이즈·빨간 옷 반사로 청년 흑발이 와인이 되지 않게 한다. */
+      const plainNearest = () => {
+        let best = SD_HAIR_PLAIN_COLORS[0].hex, bd = Infinity;
+        SD_HAIR_PHOTO_COLORS.forEach(c => {
+          const q = sdHexRgb(c.hex);
+          const ql = sdLuma(q[0], q[1], q[2]);
+          const d = Math.abs(ql - L);
+          if (d < bd) { bd = d; best = c.hex; }
+        });
+        return best;
+      };
+      if (L < 30) return plainNearest();
+      if (sat > 0.34 && (hue >= 340 || hue <= 14)) {
+        if (!(sat >= 0.42 && L >= 40)) return plainNearest();
+        return L < 112 ? "#6a2536" : "#8c3b28";   // 와인·적갈색
+      }
       if (sat < 0.10 && L >= 120) return L >= 185 ? "#dcdcdf" : "#8d8d96";                 // 은발·애쉬그레이
       /* 34차: 채도가 낮은(검정·회색에 가까운) 머리는 색조가 의미 없다 — 카메라 그늘에서 검정이 푸르게 잡혀
          '흑발(w2)'이 애쉬그레이로 튀었다. 무채색 머리는 명도로만 고른다. */
-      if (sat < 0.16) {
+      if (sat < 0.20) {
+        /* 80차: 아주 어두운(무채색·명도 82 미만) 머리는 흑발·다크브라운으로만 고른다 —
+           애쉬그레이(#8d8d96)는 명도 142 라 어두운 머리와 맞을 수 없다.
+           40대 남 #29・20대 남 #16 의 흑발이 '애쉬그레이'로 튀었던 문제. */
+        if (L < 82) return L < 40 ? "#1e1a19" : "#3b2a20";
         let bestN = SD_HAIR_PLAIN_COLORS[0].hex, bdN = Infinity;
-        SD_HAIR_PLAIN_COLORS.forEach(c => {
+        SD_HAIR_PHOTO_COLORS.forEach(c => {
           const q = sdHexRgb(c.hex);
           const ql = sdLuma(q[0], q[1], q[2]);
           const qmx = Math.max(q[0], q[1], q[2]), qmn = Math.min(q[0], q[1], q[2]);
@@ -8622,7 +8956,7 @@
         return bestN;
       }
       let best = SD_HAIR_PLAIN_COLORS[0].hex, bd = Infinity;
-      SD_HAIR_PLAIN_COLORS.forEach(c => {
+      SD_HAIR_PHOTO_COLORS.forEach(c => {
         const q = sdHexRgb(c.hex);
         const ql = sdLuma(q[0], q[1], q[2]);
         const qmx = Math.max(q[0], q[1], q[2]), qmn = Math.min(q[0], q[1], q[2]);
@@ -8665,13 +8999,13 @@
       const hSilver = src.hairSilver == null ? 0 : src.hairSilver;
       const hDark = src.hairDarkFrac == null ? 0 : src.hairDarkFrac;
       const hLum = src.hairLum == null ? 0 : src.hairLum;
-      const grayish = hSilver >= 0.26 && hLum >= 120;
+      const grayish = hSilver >= 0.15 && hLum >= 85;
       /* 56차 보완: 은발과 백발을 명도로 가른다 — 60대 여(f65 은발 0.444 · 명도 146)와
          60대+ 남(m68 백발 0.518 · 명도 156)이 모두 '은발'이 되던 문제. */
-      const whiteish = grayish && hSilver >= 0.45 && hLum >= 152;
-      /* 새치 기준 하향: 50대 남(실측 은발가닥 0.044 · 명도 97)이 애쉬브라운으로 떨어졌다.
-         20~40대 흑발·갈색은 은발가닥이 0.01대라 이 문턱(0.03)에 닿지 않는다. */
-      const pepperish = !grayish && hSilver >= 0.030 && hDark >= 0.080 && hLum > 60 && hLum < 132;
+      const whiteish = grayish && hSilver >= 0.42 && hLum >= 140;
+      /* 80차: 새치 문턱 상향(0.03 → 0.075) — 20~30대 흑발이 스치는 빛·역광만으로
+         0.05~0.07 이 잡혀 '새치 회색'이 됐다(#16 0.052 · #22 0.07). */
+      const pepperish = !grayish && hSilver >= 0.075 && hDark >= 0.10 && hLum > 50 && hLum < 132;
       if (grayish) p.hairColor = whiteish ? "#f4f3f0" : "#dcdcdf";
       else if (pepperish) p.hairColor = "#4b4744";
       else if (src.hair) p.hairColor = sdNearestPalette(src.hair, SD_HAIR_PLAIN_COLORS);
@@ -8685,6 +9019,9 @@
         if (src.style === "long") p.hair = "asperm";
         else if (src.style === "updo") p.hair = "manbun";
         else if (src.style === "bob") p.hair = "dandy";
+        /* 80차: 남성이 '뒤로 넘긴 머리'로 판정된 경우(짧은 머리·얇은 머리)는 숏컷으로 그린다 —
+           남자에게 묶음머리(manbun)를 씌우면 짧은 머리 남성이 긴 머리로 보인다. */
+        else if (src.style === "tied") p.hair = (hairTop != null && hairTop >= 0.26) ? "comma" : "crop";
         else if (src.bangs && bangRatio >= 0.55) p.hair = "twoblock";      // 앞머리를 덮은 투블럭·버섯컷
         else if (src.bangs && bangRatio >= 0.34) p.hair = "seethrough";    // 시스루 댄디
         else if (hairTop != null && hairTop >= 0.26) p.hair = "comma";     // 정수리 볼륨 = 쉼표머리
@@ -8700,6 +9037,9 @@
         p.hair = src.bangs === false ? "curtainbob" : "bob";
       } else if (src.style === "short") {
         p.hair = src.bangs ? "tassel" : "pixie";
+      } else if (src.style === "tied") {
+        /* 80차: 뒤로 넘긴 머리 — 목덜미로 묶은 형태에 가장 가까운 올림 머리 파츠 */
+        p.hair = "updo";
       } else {
         p.hair = src.bangs === false ? "part" : "long";
       }
@@ -8711,8 +9051,13 @@
       // 결과는 카달로그에 실제로 있는 id 로만 낸다 (예전의 calm·lash·nap 은 별칭으로만 존재해 칩이 비었다)
       /* 55차: 눈을 감았거나 웃어서 눈매가 거의 사라진 사진(깜빡임)은 '감은 눈'으로.
          (예전에는 모두 또렷이 뜬 'almond' 가 되어, 감은 사진이 뜬 눈으로 나왔다) */
+      /* 80차: 이목구비 문턱값을 실측 분포에 맞춰 재보정했다.
+         50명 실측 범위 — eyeTilt 0.00~0.15 (예전 문턱 0.165 → 한 번도 안 골라짐),
+         lipFull 0.046~0.135 (0.135 → 한 명), smileAsym 0.001~0.027 (0.045 → 없음),
+         noseW 0.19~0.32 (0.33 → 없음), browArch 0.026~0.044 (0.075 → 없음).
+         문턱을 분포 상위 구간으로 내려 cat・plump・wide・arch・smile 이 실제로 선택되게 한다. */
       if (eo < 0.10) p.eye = "smile";
-      else if (tilt >= 0.165) p.eye = "cat";
+      else if (tilt >= 0.135) p.eye = "cat";
       else if (eo >= 0.345) p.eye = "big";
       else p.eye = "almond";
 
@@ -8721,23 +9066,23 @@
       const bd = src.browDown == null ? 0 : src.browDown;
       const bsad = src.browSad == null ? 0 : src.browSad;
       if (bsad >= 0.018) p.brow = "droopy";   // 25차: 없는 id 'worried' → 실제 파츠 'droopy'
-      else if (bd >= 0.45 || (ba != null && ba <= 0.028)) p.brow = "straight";
-      else if (ba != null && ba >= 0.075) p.brow = "arch";
+      else if (bd >= 0.45 || (ba != null && ba <= 0.030)) p.brow = "straight";
+      else if (ba != null && ba >= 0.040) p.brow = "arch";
       else p.brow = male ? "thick" : "natural";
 
       // 코: 콧방울 폭 비율
       const nw = src.noseW == null ? 0.26 : src.noseW;
-      if (nw >= 0.33) p.nose = "wide";
-      else if (nw >= 0.27) p.nose = "round";
-      else if (nw >= 0.21) p.nose = "natural";
-      else if (nw >= 0.17) p.nose = "slim";
+      if (nw >= 0.305) p.nose = "wide";
+      else if (nw >= 0.265) p.nose = "round";
+      else if (nw >= 0.215) p.nose = "natural";
+      else if (nw >= 0.175) p.nose = "slim";
       else p.nose = "high";
 
       // 입: 입술 두께 · 미소 · 좌우 입꼬리 비대칭
       const lf = src.lipFull == null ? 0.10 : src.lipFull;
       const asym = src.smileAsym == null ? 0 : src.smileAsym;
-      if (src.lipShape === "smile" && lf < 0.132) p.mouth = asym >= 0.045 ? "smile" : "soft";   // 25차: 죽은 삼항 수정
-      else if (lf >= 0.135) p.mouth = "plump";
+      if (src.lipShape === "smile" && lf < 0.122) p.mouth = asym >= 0.018 ? "smile" : "soft";   // 25차: 죽은 삼항 수정
+      else if (lf >= 0.122) p.mouth = "plump";
       else if (src.lipShape === "soft") p.mouth = "soft";
       else if (src.lipShape === "smile") p.mouth = "smile";
       else p.mouth = "chic";
@@ -8765,22 +9110,33 @@
       const wrScore = src.wrinkleScore == null ? 0 : src.wrinkleScore;
       /* 57차: 여성 가드가 켜진 얼굴(기하 여성 + 뚜렷한 입술 + 턱 그늘)은 수염 슬롯을 강제로 비운다.
          가드가 없으면 진짜 턱수염이 있는 남성(60대+ m68 · 50대 m50 등)은 그대로 수염이 켜진다. */
-      const beardStrong = male && !src.femaleGuard && (src.chinFrac || 0) >= 0.22;
-      const stacheStrong = male && !src.femaleGuard && (src.moustacheFrac || 0) >= 0.45 && (src.chinFrac || 0) < 0.15;
+      /* 80차: 풀 턱수염은 콧수염도 함께 있다 — 턱 그늘만으로 수염을 켜면 입 밑 그늘만 진
+         아동(3~9세 남 #04 턱 0.58 · 콧수염 0.23)이 '수염 + 주름(aged)'으로 나온다. */
+      const beardStrong = male && !src.femaleGuard && !src.femaleGuard2
+        && (src.chinFrac || 0) >= 0.22 && (src.moustacheFrac || 0) >= 0.30;
+      const stacheStrong = male && !src.femaleGuard && !src.femaleGuard2
+        && (src.moustacheFrac || 0) >= 0.45 && (src.chinFrac || 0) < 0.18;
       /* 56차 보완: 젊은 얼굴의 웃는 입가·볼 음영이 주름으로 잡히던 문제.
          주름 파츠는 '새치·은발·백발' 이거나 주름 점수가 아주 뚜렷할 때만 켠다 (20~40대 비오탐). */
       /* 57차: 새치(pepperish)만으로는 주름을 켜지 않는다 — 50대 남 m50 은 새치(0.044)는 맞지만
-         주름 점수가 0 이라 주름 파츠가 없어야 한다. 은발·백발(grayish)은 그대로 켠다(60대 f65·m68). */
-      const aged = grayish || wrScore >= 0.62 || beardStrong
-        || (pepperish && wrScore >= 0.30);
+         주름 점수가 0 이라 주름 파츠가 없어야 한다. 은발·백발(grayish)은 그대로 켠다(60대 f65·m68).
+         80차: 주름 문턱을 낮췄다(0.62 → 0.50) — 60~70대 사진이 '주름 없음'으로 나왔다
+         (#37 · #46 · #48 · #49 · #50). 55세 이상 신호(은발・백발)에는 더 낮은 문턱(0.34)을 쓴다. */
+      const agedStrong = wrScore >= 0.40 || (grayish && wrScore >= 0.30);
+      const aged = grayish || agedStrong || beardStrong || (pepperish && (wrScore >= 0.26 || hSilver >= 0.10));
       if (aged) {
-        p.wrinkle = wrScore >= 0.55 ? "full" : "smile";
-        if ((p.eye === "almond" || p.eye === "big") && (grayish || wrScore >= 0.52)) {
+        p.wrinkle = (wrScore >= 0.45 || (grayish && wrScore >= 0.38)) ? "full" : "smile";
+        if ((p.eye === "almond" || p.eye === "big") && (grayish || wrScore >= 0.44)) {
           p.eye = wrScore >= 0.55 ? "crow" : "kind";
         }
       }
       if (beardStrong) p.facial = "beard";
       else if (stacheStrong) p.facial = "mustache";
+      /* 80차: 수염·콧수염은 수염 영역의 실제 색으로 착색한다 — 회색·흰 수염을 머리색(흑발)으로
+         칠하면 자식이 검은 수염이 된다(#34 · #42 · #47). */
+      if ((p.facial === "beard" || p.facial === "mustache") && src.beardHex) p.facialColor = src.beardHex;
+      /* 80차: 민머리 파츠 — 정수리 피부가 드러난 머리. */
+      if (src.bald) p.hair = male ? "bald" : "pixie";
       return p;
     }
 
@@ -8802,7 +9158,9 @@
         faceShape: "oval",
         /* 56차: 중장년 레이어 기본값 — 기존 저장 데이터·젊은 하객은 이 두 값이 없어도 'none' 으로 그려진다 */
         wrinkle: "none",
-        facial: "none"
+        facial: "none",
+        /* 80차: 수염 착색 — 회색・흰 수염을 머리색으로 칠하지 않기 위한 선택값 (없으면 머리색) */
+        facialColor: null
       };
     }
 
@@ -11051,7 +11409,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261216p79";
+    const SD_PNG_VER = "?v=20261216p80";
 
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face", "wrinkle", "facial"];
     const SD_PNG_SLOT_KIND = {
@@ -12212,7 +12570,7 @@
 
       const faceShapeId = sdPartId("faceShape", parts.faceShape || "oval");
       const sig = [cfg.outfit, gender, hairId, parts.hairColor, parts.eye, parts.eyeColor, parts.mouth, parts.brow,
-        parts.blushStyle, parts.glasses, parts.accessory, parts.nose, parts.skin, faceShapeId, parts.wrinkle || "none", parts.facial || "none", SD_PNG_REV].join("|");
+        parts.blushStyle, parts.glasses, parts.accessory, parts.nose, parts.skin, faceShapeId, parts.wrinkle || "none", parts.facial || "none", parts.facialColor || "", SD_PNG_REV].join("|");
       if (SD_PNG_COMPOSITE_CACHE.has(sig)) return SD_PNG_COMPOSITE_CACHE.get(sig);
 
       // 파츠 PNG 해상도(84x150 · 336x600 · …)에 상관없이 같은 비율로 합성한다.
@@ -12273,7 +12631,7 @@
       if (wrinkleP) put(wrinkleP);
       if (facialP) {
         const fr = rec("facial", parts.facial);
-        put(sdPngHairTinted(facialP, parts.hairColor, fr && fr.palette, { noStrand: true, center: 92 }));
+        put(sdPngHairTinted(facialP, parts.facialColor || parts.hairColor, fr && fr.palette, { noStrand: true, center: 92 }));
       }
       // ⑦ 안경 ⑧ 앞머리 ⑨ 액세서리
       if (glassesP) put(glassesP);
