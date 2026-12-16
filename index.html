@@ -2212,7 +2212,7 @@
       </div>
       <div class="modal-body">
         <div class="album-stage">
-          <img src="couple-happy-sprite.png?v=20261215p77c" alt="동진과 선경" />
+          <img src="couple-happy-sprite.png?v=20261216p78" alt="동진과 선경" />
         </div>
         <div class="album-cover-label">🤍 우리의 가장 빛나는 순간 🤍</div>
         <div class="album-note">추억 사진들이 곧 업데이트될 예정이에요 🤍</div>
@@ -2222,7 +2222,7 @@
             🐾 버찌와 함께
           </div>
           <div class="album-card">
-            <img src="couple-sprite.png?v=20261215p77c" alt="동진과 선경" />
+            <img src="couple-sprite.png?v=20261216p78" alt="동진과 선경" />
             💍 우리 둘의 하루
           </div>
           <div class="album-card">
@@ -2670,7 +2670,7 @@
       { id: "m-moden", label: "🖤 모던 차콜 셋업", src: "guest-m-moden.png" }
     ];
     // Cache-buster for the guest sprite PNGs (GitHub Pages caches PNGs for 10 min)
-    const SPRITE_VER = "?v=20261215p77c";
+    const SPRITE_VER = "?v=20261216p78";
     const GUEST_SPRITES = {};
     [...FEMALE_OUTFITS, ...MALE_OUTFITS].forEach(o => {
       const im = new Image();
@@ -2775,8 +2775,7 @@
         if (base && base._loaded && cfg.faceMode === "orig") return base;
         if (base && base._loaded) {
           // 55차: 파츠가 아직 도착하지 않은 첫 프레임도 같은 2등신 비율로 (깜빡임 방지)
-          const warped = sdChibiWarp(base);
-          if (warped && warped !== base) { warped._baseBody = true; warped._pngComposed = true; sdChibiDescribe(warped); return warped; }
+          base._baseBody = true; base._pngComposed = true; sdChibiDescribe(base);
           return base;
         }
       }
@@ -3195,7 +3194,7 @@
         return;
       }
       const bob = (frame % 2 === 1) ? -1.5 : 0;
-      const gh = 45;
+      const gh = 58;   // 78차: 신랑·신부와 같은 실제 키(내용 ≈166px) — 45(136px)에서 올림
       const gw = Math.round(gh * (spriteW / spriteH));
       // Fractional (not rounded) position keeps the sprite exactly centred on x:
       // rounding 25/2 to 12 shifted every character +0.5px right.
@@ -3328,16 +3327,23 @@
        66차: 애교머리·눈꼬리 수정 후 재측정 — 밑단·발치 좌표 65차와 완전 동일(변동 없음)
        68차: 고양이 눈매 재도색·신랑 상체 확대 후 재실측 — 신랑 신발 67~141(중심 104)·신부 밑단 264~313(288.5),
              행복 신랑 105·신부 234.5 로 66차와 완전 동일(변동 없음) */
+    /* 78차 v5.9: 커플 스프라이트를 1076×1058 확정본으로 교체하며 **발끝·밑단을 실측**해 다시 잡았다
+       (couple-sprite.png 407×400 = 1076×1058 을 높이 400 으로 면적평균 축소한 것).
+       · 대기: 신랑 신발 94~314px(중심 204)/1076 = 0.1896 · 신부 드레스 밑단 513~959px(중심 736)/1076 = 0.6840
+       · 행복: 신랑 신발 155~398px(중심 276.5)/1076 = 0.2570 · 신부 밑단 488~876px(중심 682)/1076 = 0.6338 */
     const COUPLE_FEET_RATIO = {
-      normal: { groom: 0.2626, bride: 0.7285 },
-      happy: { groom: 0.3172, bride: 0.7085 }
+      normal: { groom: 0.1896, bride: 0.6840 },
+      happy: { groom: 0.2570, bride: 0.6338 }
     };
-    coupleImg.src = "couple-sprite.png?v=20261215p77c";
+    /* 78차 v5.9: 문 중앙에 놓을 스프라이트 x 비율 = 두 사람 발끝 중심의 가운데
+       (대기 0.4368 · 행복 0.4454 — 포즈가 바뀌어도 1.5px 이내로 유지된다) */
+    const COUPLE_ANCHOR = { normal: 0.4368, happy: 0.4454 };
+    coupleImg.src = "couple-sprite.png?v=20261216p78";
 
     const coupleHappyImg = new Image();
     let coupleHappyLoaded = false;
     coupleHappyImg.onload = () => { coupleHappyLoaded = true; };
-    coupleHappyImg.src = "couple-happy-sprite.png?v=20261215p77c";
+    coupleHappyImg.src = "couple-happy-sprite.png?v=20261216p78";
 
     // Load Beozzi 16-bit Papillon sprite (from user's actual photos!)
     const beozziImg = new Image();
@@ -3416,7 +3422,8 @@
       cx.fillRect(46, 8, 5, 3);
       cx.fillRect(69, 8, 5, 3);
       if (coupleLoaded) {
-        cx.drawImage(coupleImg, 25, 11, 50, 52);
+        const pw = Math.round(52 * (coupleImg.width / coupleImg.height));
+        cx.drawImage(coupleImg, Math.round(50 - pw / 2), 11, pw, 52);
         if (beozziLoaded) cx.drawImage(beozziImg, 78, 34, 24, 29);
       } else {
         draw8BitPerson(cx, 46, 56, { hair: "part", hairColor: "#1b1b22" }, 0, false, true);
@@ -4145,7 +4152,8 @@
         const cw = Math.round(ch * (activeCouple.width / activeCouple.height));
         const bob = 0;
         coupleTopY = altarY - ch + bob;
-        const coupleDrawX = Math.round(doorCenterX - cw * 0.5319);
+        const coupleAnchor = (activeCouple === coupleHappyImg) ? COUPLE_ANCHOR.happy : COUPLE_ANCHOR.normal;
+        const coupleDrawX = Math.round(doorCenterX - cw * coupleAnchor);
         // 터치 히트박스: 실제로 그려진 신랑·신부 영역만 (괘종시계 클릭을 빼앗지 않도록)
         coupleHitRect = { x: coupleDrawX, y: coupleTopY, w: cw, h: ch };
         mctx.fillStyle = "rgba(53,71,54,0.22)";
@@ -11025,7 +11033,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261215p77c";
+    const SD_PNG_VER = "?v=20261216p78";
 
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face", "wrinkle", "facial"];
     const SD_PNG_SLOT_KIND = {
@@ -11950,12 +11958,16 @@
          신랑 실측: 머리 높이/전신 0.436 · 머리 폭/전신 0.449 · 어깨/머리폭 0.657
          76차(1.42/0.60)는 머리 0.556 · 어깨 0.376 이라 머리만 크고 몸이 빈약했다.
          77차(1.14/0.90 · 머리 가로 1.02 · 몸통 가로 1.22) → 0.433 / 0.44 / 0.65 */
-      head: 1.14, body: 0.90,     // 머리 / 몸통 세로 배율
-      headX: 1.02, bodyX: 1.22,   // 머리 / 몸통 가로 배율 (머리는 살짝 좁혀 계란형으로)
+      head: 0.91, body: 1.034,    // 78차: 신랑·신부 v2 실측(머리 0.35·어깨 0.47)에 맞춘 파츠 굽기 값
+      headX: 1.00, bodyX: 1.07,   // 78차: 머리·몸통 가로 배율도 커플 실루엣에 맞춤
       yHead: 250, yTaper: 330,    // 세로 전환 구간(목·어깨)
       xHead: 252, xTaper: 295,    // 가로 전환 구간(어깨) — 어깨가 일찍 넓어진다
       chinSrc: 245                // 336 기준 턱선
     };
+    const SD_CHIBI_PASSTHROUGH = true;   // 78차: 파츠가 이미 2등신 480×600 → 워프 비활성
+    function sdChibiPtX(x) {             // 336×600 기준 x → 480×600 파츠 x
+      return SD_CHIBI.cxDst + (x - SD_CHIBI.cxSrc) * SD_CHIBI.headX;
+    }
     function sdChibiSmooth(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
     function sdChibiV(y) {          // 세로 배율 (y 는 336×600 원본 좌표)
       const C = SD_CHIBI;
@@ -12004,6 +12016,9 @@
        합성본을 한 번에 픽셀로 옮긴다. 480×600 ≈ 20ms, 파츠가 바뀔 때 한 번만. */
     function sdChibiWarp(src) {
       if (!src) return src;
+      /* 78차: 파츠 자체를 480×600 2등신 1px 도트로 다시 만들어 두었으므로 워프는 통과만 시킨다.
+         (이중 리샘플로 생기던 번짐·찌그러짐을 원천 차단. _chibiMeta 는 sdChibiDescribe 가 잰다) */
+      if (SD_CHIBI_PASSTHROUGH) return src;
       if (SD_CHIBI_CACHE.has(src)) return SD_CHIBI_CACHE.get(src);
       const sw = src.naturalWidth || src.width, sh = src.naturalHeight || src.height;
       if (!sw || !sh) return src;
@@ -12128,7 +12143,7 @@
       let d = null;
       try { g.drawImage(cv, 0, 0); d = g.getImageData(0, 0, W, H).data; } catch (_) { d = null; }
       if (!d) { cv._chibiMeta = null; return null; }
-      const chin = Math.round(sdChibiVy(SD_CHIBI.chinSrc));
+      const chin = Math.round(sdChibiVy(SD_CHIBI.chinSrc));   // 78차 파츠 기준 턱선(≈279)
       let x0 = W, x1 = -1, y0 = H, y1 = -1, fx0 = W, fx1 = -1, fy0 = H;
       for (let y = 0; y < H; y++) {
         const row = y * W * 4;
@@ -12256,9 +12271,9 @@
         const accScale = (gender === "male" && accId === "headphone") ? 1.10 : 1;
         if (accScale !== 1) {
           g.save();
-          g.translate(164, 200);
+          g.translate(SD_CHIBI.cxDst, sdChibiVy(200));
           g.scale(accScale, accScale);
-          g.translate(-164, -200);
+          g.translate(-SD_CHIBI.cxDst, -sdChibiVy(200));
           g.translate(0, accDy + 2 * k * 0.5);
           put(accP);
           g.restore();
@@ -12268,15 +12283,10 @@
 
       cv._pngComposed = true;
       cv._baseBody = true;   // 머리색 틴트를 다시 하지 않게 (이미 위에서 처리)
-      /* 55차: 합성 결과를 '큰 얼굴 2등신' 비율로 리샘플한다.
-         (레이어를 따로 워프하면 파츠 사이에 0.5px 틈이 생길 수 있어, 합성본 한 장만 옮긴다) */
-      const chibi = sdChibiWarp(cv);
-      const out = (chibi && chibi !== cv) ? chibi : cv;
-      if (out !== cv) {
-        out._pngComposed = true;
-        out._baseBody = true;
-        sdChibiDescribe(out);
-      }
+      /* 78차: 파츠가 480×600 2등신 원본이라 워프 없이 그대로 쓴다.
+         카메라용 실측 상자는 여기서 한 번 잰다. */
+      sdChibiDescribe(cv);
+      const out = cv;
       if (SD_PNG_COMPOSITE_CACHE.size > 48) SD_PNG_COMPOSITE_CACHE.clear();
       SD_PNG_COMPOSITE_CACHE.set(sig, out);
       return out;
@@ -12298,7 +12308,8 @@
       const key = img.src ? (img.src + "|" + hex + "|" + gender + "|" + (o.refLum || 0)) : "";
       if (key && SD_IRIS_CACHE.has(key)) return SD_IRIS_CACHE.get(key);
       const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
-      const k = W / 336;          // SD_EYE_CENTER 는 336×600 기준 좌표
+      /* 78차: 파츠가 480×600 이라 SD_EYE_CENTER(336×600 기준)를 같은 곡선으로 옮겨 쓴다 */
+      const k = (W / SD_CHIBI.W) * SD_CHIBI.headX;
       const t = sdPngHexRgb(hex);
       const cv = document.createElement("canvas");
       cv.width = W; cv.height = H;
@@ -12307,7 +12318,8 @@
         g.drawImage(img, 0, 0);
         const id = g.getImageData(0, 0, W, H);
         const d = id.data;
-        const cents = (SD_EYE_CENTER[gender === "male" ? "male" : "female"]).map(c => [c[0] * k, c[1] * k]);
+        const cents = (SD_EYE_CENTER[gender === "male" ? "male" : "female"])
+          .map(c => [sdChibiPtX(c[0]) * (W / SD_CHIBI.W), sdChibiVy(c[1]) * (H / SD_CHIBI.H)]);
         const R = 26 * k;
         const box = cents.map(c => [Math.max(0, Math.floor(c[0] - R)), Math.max(0, Math.floor(c[1] - R)),
           Math.min(W, Math.ceil(c[0] + R)), Math.min(H, Math.ceil(c[1] + R))]);
@@ -12748,7 +12760,7 @@
       "cat-white": 1, "cat-black": 1, "cat-calico": 1, "cat-tabby": 1, "cat-mackerel": 1, "cat-russian": 1 };
     /* 36차: 동물 PNG를 다시 그렸으므로 반려동물 이미지에만 캐시 버스팅 쿼리를 붙인다.
        (파츠 PNG 는 그대로라 SD_PNG_VER 은 건드리지 않는다 — 불필요한 442장 재다운로드 방지) */
-    const PET_IMG_VER = "?v=20261214p64";
+    const PET_IMG_VER = "?v=20261216p78";
     const PET_IMGS = {};
     Object.keys(PET_VARIANTS).forEach(k => {
       const im = new Image();
