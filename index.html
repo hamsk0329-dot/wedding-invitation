@@ -2212,7 +2212,7 @@
       </div>
       <div class="modal-body">
         <div class="album-stage">
-          <img src="couple-happy-sprite.png?v=20261216p80" alt="동진과 선경" />
+          <img src="couple-happy-sprite.png?v=20261216p81" alt="동진과 선경" />
         </div>
         <div class="album-cover-label">🤍 우리의 가장 빛나는 순간 🤍</div>
         <div class="album-note">추억 사진들이 곧 업데이트될 예정이에요 🤍</div>
@@ -2222,7 +2222,7 @@
             🐾 버찌와 함께
           </div>
           <div class="album-card">
-            <img src="couple-sprite.png?v=20261216p80" alt="동진과 선경" />
+            <img src="couple-sprite.png?v=20261216p81" alt="동진과 선경" />
             💍 우리 둘의 하루
           </div>
           <div class="album-card">
@@ -2670,7 +2670,7 @@
       { id: "m-moden", label: "🖤 모던 차콜 셋업", src: "guest-m-moden.png" }
     ];
     // Cache-buster for the guest sprite PNGs (GitHub Pages caches PNGs for 10 min)
-    const SPRITE_VER = "?v=20261216p80";
+    const SPRITE_VER = "?v=20261216p81";
     const GUEST_SPRITES = {};
     [...FEMALE_OUTFITS, ...MALE_OUTFITS].forEach(o => {
       const im = new Image();
@@ -3338,12 +3338,12 @@
     /* 78차 v5.9: 문 중앙에 놓을 스프라이트 x 비율 = 두 사람 발끝 중심의 가운데
        (대기 0.4368 · 행복 0.4454 — 포즈가 바뀌어도 1.5px 이내로 유지된다) */
     const COUPLE_ANCHOR = { normal: 0.4368, happy: 0.4454 };
-    coupleImg.src = "couple-sprite.png?v=20261216p80";
+    coupleImg.src = "couple-sprite.png?v=20261216p81";
 
     const coupleHappyImg = new Image();
     let coupleHappyLoaded = false;
     coupleHappyImg.onload = () => { coupleHappyLoaded = true; };
-    coupleHappyImg.src = "couple-happy-sprite.png?v=20261216p80";
+    coupleHappyImg.src = "couple-happy-sprite.png?v=20261216p81";
 
     // Load Beozzi 16-bit Papillon sprite (from user's actual photos!)
     const beozziImg = new Image();
@@ -11409,7 +11409,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261216p80";
+    const SD_PNG_VER = "?v=20261216p81";
 
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face", "wrinkle", "facial"];
     const SD_PNG_SLOT_KIND = {
@@ -12191,7 +12191,10 @@
        → 파츠의 알파를 모양(번짐)으로만 쓰고, 피부톤에 맞춘 '화사한 코랄 핑크'를 다시 얹는다.
          · 밝은 피부: 진하고 맑은 코랄 핑크
          · 어두운 피부: 피부 밝기보다 어두워지지 않게 밝기를 끌어올려 탁함 방지 */
-    const SD_BLUSH_ROSY_STYLES = { peachblush: 1 };
+    /* 81차: soft·sunkissed·doll 도 같은 홍조 착색 경로로 보낸다.
+       예전에는 이 셋이 일반 이목구비 착색(partInk)을 타서, 붉은 볼터치 픽셀이
+       "피부"로 분류돼 피부톤×명암비로 덮였고 → 볼에 탁한 회갈색 얼룩이 남았다. */
+    const SD_BLUSH_ROSY_STYLES = { peachblush: 1, soft: 1, sunkissed: 1, doll: 1 };
     const SD_BLUSH_ROSY_CACHE = new WeakMap();
     function sdBlushRosyLayer(img, skinHex, refLum) {
       if (!img || !img.naturalWidth || !skinHex) return img;
