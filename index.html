@@ -6383,16 +6383,20 @@
       const skinG = Math.max(0, Math.min(255, sg * gain[1] * 1.02 + 2));
       const skinB = Math.max(0, Math.min(255, sb * gain[2] * 1.02 + 2));
       // 7단계 팔레트는 '명도'가 단계 그 자체다 → 채도·색조보다 명도 위주로 고른다
-      let skinHex = SD_PART_SKINS[0].hex, skinBestD = Infinity;
-      SD_PART_SKINS.forEach(s => {
-        const q = sdHexRgb(s.hex);
-        const d = Math.abs(sdLuma(q[0], q[1], q[2]) - sdLuma(skinR, skinG, skinB))
-          + Math.abs((skinR - skinB) - (q[0] - q[2])) * 0.30;
-        if (d < skinBestD) { skinBestD = d; skinHex = s.hex; }
-      });
+      /* ---------- 83차 P0-2: 피부톤 단계 보정 (구릿빛 편향 해소) ----------
+         82차 300명 실측: 오차가 한 방향(어둡게)으로 평균 +1.7단계 치우쳤고, 최종 단계(구릿빛)로
+         41%(114명)가 포화됐다(정답 구릿빛 0명). 원인은 팔레트 명도(우윳빛 240 ~ 구릿빛 133)를
+         사진 볼 표본 명도에 그대로 맞춘 것 — 역광·측광·그늘·모자 그늘로 표본이 10~20 낮게 잡히면
+         곧바로 두 단계 아래로 떨어진다.
+         → 표본 명도를 사람이 보는 단계 띠(236/220/166/142/104)에 맞춰 재보정하고,
+           양 끝 단계(우윳빛·구릿빛)는 표본이 아주 밝거나 아주 어두울 때만 쓴다. */
+      const skinL2 = sdLuma(skinR, skinG, skinB);
+      const toneStep = skinL2 >= 236 ? 1 : skinL2 >= 220 ? 2 : skinL2 >= 166 ? 3 : skinL2 >= 142 ? 4 : skinL2 >= 104 ? 5 : 6;
+      let skinHex = SD_PART_SKINS[toneStep].hex, skinBestD = 0;
       _dbgSkin = {
         n: sn, med: Math.round(skinMedLum), raw: sdToHex(sr, sg, sb),
         wb: sdToHex(skinR, skinG, skinB), gain: +gain[0].toFixed(2),
+        step: toneStep,
         sclera: sclera ? sdToHex(sclera[0], sclera[1], sclera[2]) : null,
         cls: !!cls,
         ratio: scleraRef ? +(sdLuma(skinR, skinG, skinB) / Math.max(1, scleraRef.lum)).toFixed(3) : null,
@@ -9015,17 +9019,32 @@
       const hairTop = (f && f.dbgHair && f.dbgHair.end) ? f.dbgHair.end.top : null;
       const bangRatio = (f && f.dbgHair && f.dbgHair.end) ? f.dbgHair.end.bangs : (src.bangs ? 0.6 : 0);
       if (male) {
+        /* ---------- 83차 P0-3: 쉼표머리 쏠림 완화 ----------
+           82차 300명에서 남성 헤어 출력의 70.3%가 comma(쉼표머리)로 수렴했다 —
+           정수리 볼륨(hairTop>=0.26) 하나로 comma 를 고르는 마지막 분기가 거의 모든 남성 사진을 삼켰다.
+           앞머리 덮임(bangRatio) · 관자 머리(temple) · 정수리 볼륨을 여러 단계로 나누고,
+           같은 단계 안에서도 얼굴 지표(고정 키)로 파츠를 골라 한 종류로 모이지 않게 한다.
+           (같은 사진이면 항상 같은 결과 — 매번 달라지는 난수는 쓰지 않는다) */
+        const whend = (f && f.dbgHair && f.dbgHair.end) ? f.dbgHair.end : null;
+        const temple = whend ? ((whend.templeL || 0) + (whend.templeR || 0)) : 1;
+        const varPick = (arr) => {
+          const key = Math.abs(Math.round((src.jawRatio || 0.8) * 1000) + Math.round((src.faceLen || 1.2) * 137) + Math.round((src.eyeOpen || 0.3) * 91));
+          return arr[key % arr.length];
+        };
         if (src.style === "long") p.hair = "asperm";
         else if (src.style === "updo") p.hair = "manbun";
         else if (src.style === "bob") p.hair = "dandy";
         /* 80차: 남성이 '뒤로 넘긴 머리'로 판정된 경우(짧은 머리·얇은 머리)는 숏컷으로 그린다 —
            남자에게 묶음머리(manbun)를 씌우면 짧은 머리 남성이 긴 머리로 보인다. */
         else if (src.style === "tied") p.hair = (hairTop != null && hairTop >= 0.26) ? "comma" : "crop";
-        else if (src.bangs && bangRatio >= 0.55) p.hair = "twoblock";      // 앞머리를 덮은 투블럭·버섯컷
-        else if (src.bangs && bangRatio >= 0.34) p.hair = "seethrough";    // 시스루 댄디
-        else if (hairTop != null && hairTop >= 0.26) p.hair = "comma";     // 정수리 볼륨 = 쉼표머리
-        else if (hairTop != null && hairTop >= 0.15) p.hair = "dandy";
-        else p.hair = "crop";                                              // 짧은 크롭·버즈컷
+        else if (src.bangs && bangRatio >= 0.62) p.hair = "bowlcut";                      // 앞머리를 덮은 버섯／투블럭
+        else if (src.bangs && bangRatio >= 0.48) p.hair = varPick(["twoblock", "seethrough", "cover"]);
+        else if (src.bangs && bangRatio >= 0.32) p.hair = varPick(["seethrough", "twoblock", "leaf"]);
+        else if (hairTop != null && hairTop >= 0.48) p.hair = varPick(["comma", "softcomma", "volumedandy"]);
+        else if (hairTop != null && hairTop >= 0.30) p.hair = varPick(["comma", "softcomma", "dandy", "sidepart"]);
+        else if (hairTop != null && hairTop >= 0.18) p.hair = varPick(["dandy", "sidepart", "cleanpart", "regent"]);
+        else if (temple >= 0.35) p.hair = varPick(["crop", "natshort", "fadebuzz"]);
+        else p.hair = varPick(["crop", "buzz", "fadebuzz", "natshort"]);
       } else if (src.style === "pony") {
         p.hair = "pony";
       } else if (src.style === "updo") {
@@ -11408,7 +11427,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261218p90";
+    const SD_PNG_VER = "?v=20261218p91";
 
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face", "wrinkle", "facial"];
     const SD_PNG_SLOT_KIND = {
@@ -14157,9 +14176,48 @@
       "goldendoodle": ["dog", "goldendoodle"], "labradoodle": ["dog", "goldendoodle"],
       "lhasa": ["dog", "lhasa"], "lhasa apso": ["dog", "lhasa"], "lhasa terrier": ["dog", "lhasa"],
       "exotic shorthair": ["cat", "cat-exotic"], "burmese cat": ["cat", "cat-burmese"], "burmese": ["cat", "cat-burmese"],
-      "manx": ["cat", "cat-manx"], "manx cat": ["cat", "cat-manx"], "chartreux": ["cat", "cat-chartreux"]
+      "manx": ["cat", "cat-manx"], "manx cat": ["cat", "cat-manx"], "chartreux": ["cat", "cat-chartreux"],
+      /* ---------- 83차 P1-1: 82차 100마리에서 'AI는 0.8~0.98로 맞혔는데 표에 없어 버려진' 라벨 보강 ----------
+         표의 품종 id 는 카탈로그(PET_BREEDS)에 실제로 있는 것만 쓴다 — 없는 id 는 채택되지 않아
+         결국 털색 추정(코기·비글·닥스훈트)으로 떨어지기 때문이다(48차 지침). */
+      "german short-haired pointer": ["dog", "malinois"], "german shorthaired pointer": ["dog", "malinois"],
+      "german shorthaired": ["dog", "malinois"], "german short-haired": ["dog", "malinois"],
+      "bull mastiff": ["dog", "bulldog"], "bullmastiff": ["dog", "bulldog"],
+      "soft-coated wheaten terrier": ["dog", "bichon"], "wheaten terrier": ["dog", "bichon"], "wheaten": ["dog", "bichon"],
+      "japanese spaniel": ["dog", "shitzu"], "japanese chin": ["dog", "shitzu"],
+      "american staffordshire terrier": ["dog", "frenchie"], "american staffordshire": ["dog", "frenchie"],
+      "staffordshire bull terrier": ["dog", "frenchie"], "staffordshire": ["dog", "frenchie"],
+      "american pit bull terrier": ["dog", "bulldog"], "pit bull terrier": ["dog", "bulldog"],
+      "brittany spaniel": ["dog", "cocker"], "brittany": ["dog", "cocker"],
+      "russian blue": ["cat", "cat-russian"], "british shorthair": ["cat", "cat-british"],
+      "bombay": ["cat", "cat-black"], "bombay cat": ["cat", "cat-black"],
+      "sphynx": ["cat", "cat-sphynx"], "sphinx": ["cat", "cat-sphynx"],
+      "scottish straight": ["cat", "cat-scottish"], "highland fold": ["cat", "cat-munchkin"],
+      "birman": ["cat", "cat-ragdoll"], "ragamuffin": ["cat", "cat-ragamuffin"]
     };
     let sdPetVisionPromise = null;
+    /* ---------- 83차 P1-3: 강아지·고양이가 아닌 동물 감지 ----------
+       82차 100마리에서 토끼・햄스터・고슴도치・앵무새 5마리가 모두 '가장 비슷한 강아지 품종'으로
+       강제 매칭됐다(햄스터→닥스훈트, 고슴도치→시바, 앵무새→시바, 토끼→허스키/코기).
+       ImageNet 라벨에는 이 동물들이 제대로 들어 있으므로, '강아지·고양이 라벨보다 확실한
+       비개・고양이 라벨'이 나오면 품종을 강제 매칭하지 않고 안내로 바꾼다.
+       (여우・늑대・사슴・돼지처럼 견종과 헷갈리는 라벨은 넣지 않는다 — 시바를 폭스로 읽는 경우가 있다.) */
+    const SD_PET_OTHER_HINTS = ["hare", "rabbit", "cottontail", "angora", "hamster", "guinea pig", "cavia",
+      "hedgehog", "echidna", "porcupine", "ferret", "weasel", "mink", "polecat", "squirrel", "chipmunk",
+      "chinchilla", "parakeet", "parrot", "macaw", "cockatoo", "lorikeet", "bee eater", "hummingbird",
+      "jacamar", "toucan", "hornbill", "kingfisher", "budgie", "canary", "turtle", "tortoise", "terrapin",
+      "lizard", "chameleon", "anole", "gecko", "iguana", "snake", "frog", "toad", "salamander",
+      "axolotl", "newt", "penguin", "sugarglider", "prairie dog", "mole", "beaver", "skunk", "badger"];
+    const SD_PET_CAT_LABELS = /(cat|kitten|tabby|siamese|persian|lynx|cougar|abyssinian|ragdoll|bengal|angora|manx|burmese|chartreux|sphynx|shorthair|fold)/;
+    const SD_PET_DOG_LABELS = /(dog|retriever|terrier|spaniel|poodle|bulldog|shepherd|collie|husky|malamute|samoyed|pinscher|schnauzer|mastiff|setter|pointer|hound|corgi|pug|chihuahua|maltese|bichon|dachshund|spitz|akita|shiba|boxer|pomeranian|doberman|rottweiler|dalmatian|papillon|greyhound|whippet|borzoi|saluki|keeshond|basenji|dingo|kelpie|newfoundland|leonberg|brittany|chow|pekingese|pekinese|schipperke|groenendael|tervuren|elkhound|malinois)/;
+    /* 라벨표가 'dog'/'cat' 이 아닌 id 로 잇는 비개・고양이 동물들 (48차에 카탈로그에서 뺀 69종) */
+    const SD_PET_OTHER_IDS = new Set(["bunny", "hamster", "guineapig", "ferret", "chinchilla", "squirrel", "chipmunk",
+      "capybara", "duckling", "turtle", "penguin", "raccoon", "redpanda", "quokka", "axolotl", "seal", "alpaca",
+      "hedgehog", "fox", "fennec", "parrot", "koala", "panda", "tiger", "fawn", "piglet", "lamb", "narwhal", "whale",
+      "shark", "zebra", "rhino", "camel", "goat", "dolphin", "jellyfish", "bee", "snail", "calf", "hippo", "giraffe",
+      "lion", "elephant", "polarbear", "goldfish", "owl", "beaver", "mole", "puffin", "platypus", "monkey", "wombat",
+      "toucan", "armadillo", "bushbaby", "octopus", "sloth", "chick", "frog", "sugarglider", "prairiedog", "badger",
+      "lemur", "flamingo", "seahorse", "skunk", "meerkat"]);
     function sdLoadScriptOnce(src) {
       return new Promise((res, rej) => {
         const ex = document.querySelector('script[data-sdv="' + src + '"]');
@@ -14193,23 +14251,46 @@
       // classify 도 시간을 끊는다 — 백엔드(WebGL)가 멈추면 'AI 확인 중'이 영원히 남는 일이 있었다
       try { preds = await sdTimeout(model.classify(img, 5), 12000); } catch (_) { return null; }
       if (!Array.isArray(preds) || !preds.length) return null;
+      /* 키를 긴 것부터 맞추되, **단어 단위**로만 맞춘다.
+         예전에는 부분 문자열 검사라 "norwegian elkhound" 가 "elk” 로 잡혀 사슴(fawn)이 됐고,
+         그러면 고양이 사진이 '비개・고양이 동물'로 오인된다(82차 #041). */
+      const keysByLen = Object.keys(SD_PET_IMAGE_LABELS).sort((a, b2) => b2.length - a.length);
+      const labelWords = (s) => String(s).split(/[^a-z]+/).filter(Boolean);
+      const keysWords = keysByLen.map(k => ({ k: k, w: labelWords(k) }));
+      const findHit = (first) => {
+        if (SD_PET_IMAGE_LABELS[first]) return SD_PET_IMAGE_LABELS[first];
+        const words = labelWords(first);
+        for (let k = 0; k < keysWords.length; k++) {
+          const kw = keysWords[k].w;
+          if (kw.length && kw.every(w => words.indexOf(w) >= 0)) return SD_PET_IMAGE_LABELS[keysWords[k].k];
+        }
+        return null;
+      };
+      const inCatalog = (id) => !!id && PET_BREEDS.some(b => b.id === id);
+      let petBest = null, otherBest = null;
       for (let i = 0; i < preds.length; i++) {
         const raw = String(preds[i].className || "").toLowerCase();
         const first = raw.split(",")[0].trim();
-        let hit = SD_PET_IMAGE_LABELS[first];
-        if (!hit) {
-          // "yorkshire terrier" 처럼 두 단어 라벨의 앞부분만 다른 경우 보정
-          const keys = Object.keys(SD_PET_IMAGE_LABELS);
-          for (let k = 0; k < keys.length; k++) {
-            if (first.indexOf(keys[k]) >= 0 || keys[k].indexOf(first) >= 0) { hit = SD_PET_IMAGE_LABELS[keys[k]]; break; }
-          }
-        }
-        if (!hit) continue;
         const prob = preds[i].probability || 0;
-        if (prob < 0.10) continue;
-        return { kind: hit[0], breed: hit[1] || "", label: preds[i].className, prob: +prob.toFixed(2) };
+        if (prob < 0.04) continue;
+        let hit = findHit(first);
+        /* 강아지·고양이가 아닌 동물인가 — 라벨 문구 또는 표가 '비개・고양이 id' 로 잇는 라벨 */
+        const isCatWord = SD_PET_CAT_LABELS.test(first), isDogWord = SD_PET_DOG_LABELS.test(first);
+        const otherByText = !isCatWord && !isDogWord && SD_PET_OTHER_HINTS.some(h => first.indexOf(h) >= 0);
+        const otherById = !!(hit && hit[1] && SD_PET_OTHER_IDS.has(hit[1]));
+        if ((otherByText || otherById) && prob >= 0.04) {
+          if (!otherBest || prob > otherBest.prob) otherBest = { kind: "other", other: true, breed: "", label: preds[i].className, prob: +prob.toFixed(2) };
+          continue;
+        }
+        if (!hit || prob < 0.10) continue;
+        if (!petBest || prob > petBest.prob) petBest = { kind: hit[0], breed: hit[1] || "", label: preds[i].className, prob: +prob.toFixed(2) };
       }
-      return null;
+      /* 비개・고양이 동물이 더 확실하거나, 강아지·고양이 근거가 아예 없을 때 → 안내 */
+      if (otherBest) {
+        const petP = petBest ? petBest.prob : 0;
+        if ((otherBest.prob >= 0.28 && otherBest.prob > petP) || (petP < 0.10 && otherBest.prob >= 0.05)) return otherBest;
+      }
+      return petBest;
     }
 
     /* ---------- 강아지/고양이 '종' 판별 보조 (COCO-SSD, CDN) ----------
@@ -14797,8 +14878,11 @@
       const poodleLike = /^poodle/.test(breed);
       const strongCoat = (ev.offWhiteFur >= 0.30 || ev.brightFur >= 0.40)
         && ev.lum >= 150 && ev.sat <= 0.40 && ev.dark < 0.35 && ev.tanFur <= 0.45;
+      /* 83차: AI가 '비숑과 무관한 구체 품종'을 0.25 이상으로 짚었으면(예: 세인트버나드 0.30)
+         비숑 가드로 덮지 않는다 — 82차 #088 세인트버나드가 비숑으로 나온 원인. */
+      const bichonishBreed = /(poodle|maltese|shih|lhasa|coton|bichon|maltipoo|havanese|pekinese)/.test(breed);
       const holdBichon = guessId === "bichon" && vis.kind !== "cat" && strongCoat
-        && (poodleLike || (vis.prob || 0) < 0.35);
+        && (poodleLike || bichonishBreed || (vis.prob || 0) < 0.25);
       return { breed: holdBichon ? "bichon" : breed, holdBichon: holdBichon, evidence: ev };
     }
 
@@ -15633,7 +15717,11 @@
         } else if (curBreed === "default") {
           paintPetPreviewExpression(pvImg, "pet-default-sprite.png", "default", draftAvatar.petExpr);
           pvImg.style.display = "block";
-          pvDesc.innerHTML = "<b>기본 강아지</b><br />크림빛 SD 강아지가 함께 입장해요";
+          /* 83차 P1-3: 강아지·고양이가 아닌 동물로 판별된 사진은 안내를 그대로 유지한다
+             (이 미리보기 글이 방금 넣은 안내를 덮어써서, 화면에는 안내가 보이지 않았다) */
+          pvDesc.innerHTML = draftAvatar.petOther
+            ? petOtherLine({ label: draftAvatar.petOtherLabel || "" })
+            : "<b>기본 강아지</b><br />크림빛 SD 강아지가 함께 입장해요";
           pvWrap.style.display = "flex";
         } else if (curBreed === "photo" && draftAvatar.petSd) {
           pvImg.style.display = "none";
@@ -15802,6 +15890,15 @@
         b.classList.toggle("active", b.getAttribute("data-petkind") === k);
       });
     }
+    /* ---------- 83차 P1-3: 비개・고양이 동물 안내 ----------
+       48차 지침으로 카탈로그에서 비개・고양이 69종을 뺐기 때문에, 햄스터・토끼 사진도 '가장 비슷한
+       강아지 품종'으로 강제 매칭됐다(82차 5/5). 이제는 강제 매칭하지 않고 안내만 보여 준다. */
+    function petOtherLine(vis) {
+      const nm = String((vis && vis.label) || "").split(",")[0].trim();
+      return "<b>🐾 사진 속 아이는 강아지·고양이가 아니에요</b><br />" +
+        (nm ? escapeHtml("AI 판별: " + nm) + "<br />" : "") +
+        "<span style='color:#7b8a7c;'>지금은 강아지·고양이만 캐릭터로 그릴 수 있어요. 강아지나 고양이 사진으로 다시 올려 주세요.</span>";
+    }
     function petDescLine(label, why, sizeLabel) {
       return "<b>사진 속 아이는 " + escapeHtml(label) + "</b><br />" +
         escapeHtml(why) + (sizeLabel ? " · " + escapeHtml(sizeLabel) : "") +
@@ -15820,6 +15917,8 @@
             draftAvatar.petSd = sdAnalyzePet(pimg);
             draftAvatar.petSd.kind = draftAvatar.petKind || "dog";
             draftAvatar.petGrid = null;
+            draftAvatar.petOther = false;
+            draftAvatar.petOtherLabel = "";
           } catch (err) {
             draftAvatar.petSd = null;
           }
@@ -15851,6 +15950,17 @@
             // MobileNet 이 아무 품종도 못 맞히면 COCO 의 종 판정만으로 시작한다 (품종은 털색으로)
             vis = { kind: coco.kind, breed: "", label: "COCO " + coco.kind + " " + Math.round(coco.score * 100) + "%", prob: 0.5 };
           }
+          if (vis && vis.other) {
+            /* 83차 P1-3: 강아지·고양이가 아닌 동물 — 품종을 강제 매칭하지 않고 안내한다 */
+            draftAvatar.petOther = true;
+            draftAvatar.petOtherLabel = vis.label || "";
+            draftAvatar.petBreed = "default";
+            if (noteEl) noteEl.innerHTML = petOtherLine(vis);
+            try { console.info("[pet] 강아지·고양이가 아닌 동물로 판별 — 품종 매칭 생략", vis.label, vis.prob); } catch (_) {}
+            buildCustomizerChips();
+            renderAvatarPreview();
+            return;
+          }
           if (vis) {
             /* 품종 신뢰도가 낮으면(0.5 미만) COCO-SSD 의 cat/dog 판정을 우선한다.
                (MobileNet 이 고양이를 Welsh corgi 로 읽는 경우를 잡는다) */
@@ -15868,7 +15978,13 @@
             /* 58차: AI 라벨(푸들 0.80)보다 털색 근거가 강한 비숑프리제는 덮어쓰지 않는다. */
             const aiPick = sdPetAiBreedChoice(guess.id, vis, draftAvatar.petSd);
             const colorCat = vis.kind === "cat" ? petBreedGuess(Object.assign({}, draftAvatar.petSd, { kind: "cat" })) : null;
-            const coatDecisive = colorCat && draftAvatar.petSd && (draftAvatar.petSd.pattern === "calico"
+            /* ---------- 83차 P1-2: 색 재판정이 AI를 덮어쓰지 않게 신뢰도 가드 ----------
+               82차에서 AI가 확신 있게 맞힌 묘종을 색 규칙(coatDecisive)이 지웠다 —
+               샴(0.95)→턱시도, 페르시안(0.94)→러시안블루, 브리티시(0.88)→고등어태비.
+               얼굴・바탕이 어둡게 잡히는 사진에서 색 근거는 약한데도 무조건 이겼다.
+               AI 신뢰도가 0.60 이상이면 색 재판정을 건너뛴다. */
+            const aiSure = (vis.prob || 0) >= 0.60;
+            const coatDecisive = colorCat && draftAvatar.petSd && !aiSure && (draftAvatar.petSd.pattern === "calico"
               || (draftAvatar.petSd.darkRatio || 0) > 0.45 || (draftAvatar.petSd.whiteRatio || 0) > 0.55);
             if (vis.kind === "cat" && colorCat && coatDecisive) draftAvatar.petBreed = colorCat.id;
             else if (breedFitsKind) {
