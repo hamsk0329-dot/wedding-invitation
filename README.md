@@ -8,6 +8,7 @@ https://hamsk0329-dot.github.io/wedding-invitation/
 
 ## 2026.12 업데이트
 
+> **최신(82차 3단계 v89 최종 통합)**: 헤어 300종 `H-REBUILD v2`(78차 최종 원본 기준 1회 재정규화 — 눈썹 창·수평 컷 폐기, 승인 6종·`m-bald` 원판 복원, 경계 1px 외곽선·음영) + 베이스 28장 턱 밑 목 음영 45% 완화 + 전체 파츠 794장·베이스 28장·반려동물 172장 전수 재점검(회귀 0) — `CHANGELOG-82.md` 보완7 참고. `?v=20261218p89` · manifest v89 · 파츠 **794장**(헤어 600장·베이스 28장 교체, 추가·삭제 0) · 비교 시트 `phase89-hair-compare.png` · 전수 점검 시트 `phase89-allparts-audit.png`. 델타 `wedding-invitation-phase82-step3-v89-delta.zip`(part1·part2 분할).
 > **최신(81차)**: 볼터치·얼굴 얼룩 긴급 패치 — `CHANGELOG-81.md` 참고.
 > ① 수줍은 볼·햇살 홍조·복숭아 블러셔·인형 볼을 페더 엣지 홍조로 재작도(귀 조각·얼굴 피부 사각 패치·눈가 잔여 픽셀 0), 눈 42장의 눈밑 피부 블록 제거, 눈썹 16장 크림 테두리 제거, 코 mini 2장 재작도.
 > ② 헤어 앞/뒤 360장에서 얼굴·귀·턱 위에 떠 있던 머리 조각 77,957px 제거, 민머리 2장은 깨끗한 민머리로 교체, 크롭컷 옆머리 좌우 대칭 정리.
@@ -1388,7 +1389,7 @@ Wikimedia 공개 CC 사진 4장을 `sdAnalyzePet` 에 그대로 통과시켜 41�
 #### 17차 — 소품·안경·개성 표정 (요약)
 - 일상 소품 3종: `newsboy` 뉴스보이캡 · `ribbonpin` 리본 머리핀 · `headphone` 슬림 헤드폰
 - 안경 2종: `halfframe` 반무테 · `tintsug` 연한 틴트
-- 개성 표정: `mouth-cat` 고양이 입 · `mouth-smirk` 씨익 미소 · `eye-heart` 하트 눈 · `eye-teary` 글썽 눈
+- 개성 표정: `mouth-cat` 고양이 입 · `mouth-smirk` 씨익 미소 · `eye-teary` 글썽 눈  *(82차 3단계: `eye-heart` 하트 눈 제거)*
 - 클래식 베레모 재제작(11차 복슬 털모자 → 갈색 울 베레모)
 
 #### 16차 — 단발·펌·소품 (요약)

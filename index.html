@@ -8636,8 +8636,7 @@
       { id: "puppy", label: "처진 강아지 눈" },
       { id: "sparkle", label: "별빛 눈" },
       { id: "sleepy", label: "나른한 눈" },
-      /* 17차 신규: 하트 눈 · 글썽 눈 */
-      { id: "heart", label: "하트 눈" },
+      /* 17차 신규: 글썽 눈 (82차 3단계: '하트 눈'은 함선경 님 요청으로 완전 제거 — 눈 20종) */
       { id: "teary", label: "글썽 눈" },
       /* 19차 신규: 사슴 눈 · 감은 눈 */
       { id: "fawn", label: "사슴 눈" },
@@ -11409,7 +11408,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261217p82";
+    const SD_PNG_VER = "?v=20261218p89";
 
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face", "wrinkle", "facial"];
     const SD_PNG_SLOT_KIND = {
@@ -11988,7 +11987,12 @@
       if (SD_SKIN_MASK_IMG || SD_SKIN_MASK_FAIL || typeof Image === "undefined") return SD_SKIN_MASK_IMG;
       try {
         const im = new Image();
-        im.onload = () => { SD_SKIN_MASK_IMG = im; };
+        im.onload = () => {
+          SD_SKIN_MASK_IMG = im;
+          /* 82차 3단계: 마스크가 늦게 도착하면 그 전에 만든 합성본은 '마스크 없는 착색'이다
+             → 한 번 비워 다음 합성부터 마스크 경로를 쓰게 한다. */
+          try { if (SD_PNG_COMPOSITE_CACHE) SD_PNG_COMPOSITE_CACHE.clear(); } catch (_) {}
+        };
         im.onerror = () => { SD_SKIN_MASK_FAIL = true; };
         im.src = "parts/skin-mask.png" + SD_PNG_VER;
       } catch (_) { SD_SKIN_MASK_FAIL = true; }
@@ -12044,7 +12048,10 @@
       if (!byImg) { byImg = {}; SD_SKIN_TINT_CACHE.set(img, byImg); }
       const refKey = o.refLum ? Math.round(o.refLum) : 0;
       const ck = targetHex + (o.zones ? "|z" : "|f") + (o.flat ? "|flat" : "") + (o.lipsOnly ? "|lip" : "") + (o.partInk ? "|ink" : "") + "|" + refKey
-        + (o.outfit ? "|" + o.outfit : "");
+        + (o.outfit ? "|" + o.outfit : "")
+        /* 82차 3단계: 피부 마스크 이미지가 늦게 로드되면 첫 렌더가 마스크 없이 계산되어
+           캐시에 남는다 → 그 뒤로도 마스크 없는 착색이 계속 쓰인다. 마스크 유무를 키에 넣는다. */
+        + (o.zones ? (o.skinMask ? "|mk" : "|nm") : "");
       if (byImg[ck]) return byImg[ck];
       // 레이어 자기 기준 vs 얼굴(눈 파츠) 기준 — 얼굴에 얹히는 입·볼 파츠는 얼굴 기준을 쓴다
       const refLum = Math.max(90, o.refLum || st.lum);
@@ -12200,14 +12207,30 @@
           };
           // ① 머리·얼굴·목·윗가슴 — 머리 타원+목 폭으로 좁히고(목걸이·장신구 배제), 색은 팔레트+기존 판정 둘 다
           const mTileZ = o.skinMask || null;
+          /* 82차 3단계: 마스크가 있으면 이 경로도 마스크 안에서만, 피부 계열만 칠한다.
+             (예전에는 sdSkinish() 가 흰 셔츠카라를 피부로 보아 라펠 위에 구릿빛이 떴다) */
+          const maskSkin0 = (i) => {
+            if (d[i + 3] < 60) return 0;
+            const r0 = d[i], g0 = d[i + 1], b0 = d[i + 2];
+            const lum = sdSkinLum(r0, g0, b0);
+            if (lum < 74) return 0;
+            const sat = sdSkinSat(r0, g0, b0), hue = sdSkinHue(r0, g0, b0);
+            if (sat < 0.045) return (d[i + 3] < 250 && lum >= 150) ? 1 : 0;
+            if (sat > 0.90) return 0;
+            if (hue > 50 && hue < 300) return 0;
+            return 1;
+          };
           for (let y = zy0; y < zy1; y++) {
             for (let x = zx0; x < zx1; x++) {
               const idx = y * W + x, i = idx * 4;
               if (d[i + 3] < 60) continue;
               if (bagMask(idx)) continue;
-              // 82차: 얼굴 착색도 마스크(머리 타원+목)로 한정한다 — gold 목걸이가 피부로 오인되지 않게
-              if (mTileZ && !mTileZ[(y >> 1) * SD_SKIN_MASK_TILE.w + (x >> 1)]
-                  && y >= Math.round(H * 0.36)) continue;
+              // 82차: 얼굴 착색도 마스크(머리·귀·목)로 한정한다 — gold 목걸이·셔츠 칼라가 피부로 오인되지 않게
+              if (mTileZ) {
+                if (!mTileZ[(y >> 1) * SD_SKIN_MASK_TILE.w + (x >> 1)]) continue;
+                if (maskSkin0(i) || skinHit(i)) put(idx);
+                continue;
+              }
               if (skinHit(i) || sdSkinish(d[i], d[i + 1], d[i + 2], refLum, 0.11)) put(idx);
             }
           }
@@ -12215,6 +12238,21 @@
                 마스크는 240×300 타일이라 2×2 픽셀 단위로 참조하고, 색 조건으로 가장자리를 다듬는다. */
           const maskTile = o.skinMask || null;
           if (maskTile) {
+            /* 82차 3단계: 마스크가 곧 '피부 영역'이므로 안쪽은 색 계열만 본다.
+               턱선·광대 가장자리의 반투명 AA 픽셀과 고광도 하이라이트, 턱 그늘(채도 0.7↑)이
+               크림 점선·주황 띠로 남던 문제를 여기서 닫는다.
+               단, 마스크가 옷(셔츠·타이·블라우스)을 이미 배제하므로 순백(흰자·치아)은 제외한다. */
+            const maskSkin = (i) => {
+              if (d[i + 3] < 60) return 0;
+              const r0 = d[i], g0 = d[i + 1], b0 = d[i + 2];
+              const lum = sdSkinLum(r0, g0, b0);
+              if (lum < 74) return 0;                 // 외곽선·눈동자·눈썹의 진한 선은 보존
+              const sat = sdSkinSat(r0, g0, b0), hue = sdSkinHue(r0, g0, b0);
+              if (sat < 0.045) return (d[i + 3] < 250 && lum >= 150) ? 1 : 0;  // 순백은 피부가 아니다(반투명 AA만)
+              if (sat > 0.90) return 0;
+              if (hue > 50 && hue < 300) return 0;    // 초록·파랑·보라 옷
+              return 1;
+            };
             const mw = SD_SKIN_MASK_TILE.w, mh = SD_SKIN_MASK_TILE.h;
             for (let y = 0; y < H; y++) {
               const my = Math.min(mh - 1, y >> 1);
@@ -12223,7 +12261,7 @@
                 if (d[i + 3] < 60) continue;
                 if (!maskTile[my * mw + (x >> 1)]) continue;
                 if (bagMask(idx)) continue;
-                if (skinHit(i) || nearPalSkin(d[i], d[i + 1], d[i + 2]) || webSkin(i, y)) put(idx);
+                if (maskSkin(i) || skinHit(i) || nearPalSkin(d[i], d[i + 1], d[i + 2]) || webSkin(i, y)) put(idx);
               }
             }
           } else {
