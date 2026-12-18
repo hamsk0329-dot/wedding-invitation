@@ -5563,6 +5563,26 @@
       return out;
     }
 
+    /* 85차 v2: 1차 얼굴 검출 실패 시 1회 재시도용 캔버스 —
+       사진 중앙(살짝 위)을 정사각으로 잘라 640px로 다시 그린다. 원거리 전신 사진처럼 얼굴이 작은 사진
+       (K396 최영미 1280×1933, 얼굴 346px)에서 피부·대비·해상도가 바뀌어 검출되는 것을 확인했다.
+       재시도 랜드마크는 crop 좌표 → 원본 이미지 정규화 좌표로 되돌려 준다. */
+    function sdRetryCanvas(img) {
+      const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      const side = Math.max(64, Math.round(Math.min(iw, ih) * 0.60));
+      const sx = Math.max(0, Math.min(iw - side, iw * 0.5 - side / 2));
+      const sy = Math.max(0, Math.min(ih - side, ih * 0.42 - side / 2));
+      const G = 640;
+      const cv = document.createElement("canvas");
+      cv.width = G; cv.height = G;
+      const g = cv.getContext("2d");
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+      g.drawImage(img, sx, sy, side, side, 0, 0, G, G);
+      return { cv: cv, sx: sx, sy: sy, side: side };
+    }
+    function sdMapRetryPts(pts, rc, iw, ih) {
+      return pts.map(p => ({ x: (rc.sx + p.x * rc.side) / iw, y: (rc.sy + p.y * rc.side) / ih, z: p.z }));
+    }
     async function sdDetectFace(img) {
       let lm = null;
       try {
@@ -5570,12 +5590,28 @@
       } catch (_) { lm = null; }
       // 모델을 못 받은 경우({failed:true})와 '얼굴이 없음'(null)을 구분한다 — 안내 문구가 달라야 한다
       if (!lm) return { failed: true };
+      const retryOnce = async () => {
+        try {
+          const rc = sdRetryCanvas(img);
+          const res2 = await lm.detect(rc.cv);
+          if (res2 && res2.faceLandmarks && res2.faceLandmarks.length) {
+            const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+            return { pts: sdMapRetryPts(res2.faceLandmarks[0], rc, iw, ih), blend: sdBlendScores(res2.faceBlendshapes), retried: true };
+          }
+        } catch (_r) {}
+        return null;
+      };
       try {
         const res = await lm.detect(img);
-        if (!res || !res.faceLandmarks || !res.faceLandmarks.length) return null;
-        return { pts: res.faceLandmarks[0], blend: sdBlendScores(res.faceBlendshapes) };
+        if (res && res.faceLandmarks && res.faceLandmarks.length) return { pts: res.faceLandmarks[0], blend: sdBlendScores(res.faceBlendshapes) };
+        // 85차 v2: 1차 검출 실패 → 크롭·스케일 보정 캔버스로 1회 재시도
+        const r2 = await retryOnce();
+        if (r2) return r2;
+        return null;
       } catch (err) {
         try { console.warn("[selfie] 랜드마크 검출 실패:", err); } catch (_) {}
+        const r2 = await retryOnce();
+        if (r2) return r2;
         return null;
       }
     }
@@ -5911,90 +5947,98 @@
        ⒜ 팔자 주름 ⒝ 눈가(까마귀발) ⒞ 이마 ⒟ 눈밑의 '주변보다 국소적으로 어두운 얇은 선' 밀도를
        잰다. 반환값은 0~1 (0.04≈젊은 얼굴 · 0.10≈중년 · 0.18+≈노년). */
     function sdWrinkleScore(img, feat, iw, ih, rect) {
-      const G = 200;
-      const side = Math.max(rect.w, rect.h) * 1.15;
-      const k = G / side;
+      /* ---------- 85차: 고해상 320px 주름 '골(valley)' 텍스처 ----------
+         84차(200px·σ2.5 가우시안 대비)의 검출 상한은 50+ 재현율 약 21%(FP≤5%)였다.
+         → 얼굴 높이(rect.h)를 320px로 맞춘 캐노니컬 크롭에서 σ1.2(얇은 선) vs σ4.0(넓은 배경)의
+           차이(Bg−Gs, '어두운 골')를 재고, 영역별 명도 표준편차의 25%(하한 1.2)를 문턱으로
+           골 픽셀 비율(v25)을 잰다.
+         영역: 볼(광대~입 옆) · 팔자(코 옆~입꼬리) · 눈밑 · 눈가(좌우) · 이마(참고용).
+         반환 zTex 는 한국인 500명 실측(평균·표준편차)으로 표준화한 가중합이다(로지스틱 계수).
+         노년 여부는 sdPartsFromFace 에서 (zTex ≥ 0) ∧ (zTex + zShape ≥ 1.55) 두 관문으로 판정한다. */
+      const G = 320;
+      const sc = G / Math.max(1, rect.h);
+      const x0 = rect.cx - 0.85 * rect.w, x1 = rect.cx + 0.85 * rect.w;
+      const y0 = rect.cy - 0.95 * rect.h, y1 = rect.cy + 0.85 * rect.h;
+      const cw = Math.max(16, Math.round((x1 - x0) * sc)), ch = Math.max(16, Math.round((y1 - y0) * sc));
       const cv = document.createElement("canvas");
-      cv.width = G; cv.height = G;
+      cv.width = cw; cv.height = ch;
       const g = cv.getContext("2d", { willReadFrequently: true });
+      g.imageSmoothingEnabled = true;
       g.imageSmoothingQuality = "high";
-      g.drawImage(img, G / 2 - rect.cx * k, G / 2 - rect.cy * k, iw * k, ih * k);
-      const d = g.getImageData(0, 0, G, G).data;
-      const L = (x, y) => {
-        const xi = x | 0, yi = y | 0;
-        if (xi < 0 || yi < 0 || xi >= G || yi >= G) return 255;
-        const o = (yi * G + xi) * 4;
-        return 0.299 * d[o] + 0.587 * d[o + 1] + 0.114 * d[o + 2];
+      g.drawImage(img, x0, y0, (x1 - x0), (y1 - y0), 0, 0, cw, ch);
+      const d = g.getImageData(0, 0, cw, ch).data;
+      const L = new Float32Array(cw * ch);
+      for (let i = 0, j = 0; i < cw * ch; i++, j += 4) L[i] = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
+      const gblur = (src, sigma) => {
+        const r = Math.max(1, Math.ceil(sigma * 3));
+        const k = new Float32Array(2 * r + 1); let ks = 0;
+        for (let i = -r; i <= r; i++) { const wv = Math.exp(-(i * i) / (2 * sigma * sigma)); k[i + r] = wv; ks += wv; }
+        for (let i = 0; i < k.length; i++) k[i] /= ks;
+        const tmp = new Float32Array(cw * ch), out = new Float32Array(cw * ch);
+        for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+          let s = 0;
+          for (let j = -r; j <= r; j++) { let xx = x + j; if (xx < 0) xx = 0; else if (xx >= cw) xx = cw - 1; s += k[j + r] * src[y * cw + xx]; }
+          tmp[y * cw + x] = s;
+        }
+        for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+          let s = 0;
+          for (let j = -r; j <= r; j++) { let yy = y + j; if (yy < 0) yy = 0; else if (yy >= ch) yy = ch - 1; s += k[j + r] * tmp[yy * cw + x]; }
+          out[y * cw + x] = s;
+        }
+        return out;
       };
+      const Gs = gblur(L, 1.2), Bg = gblur(L, 4.0);
+      const valley = new Float32Array(cw * ch);
+      for (let i = 0; i < cw * ch; i++) valley[i] = Bg[i] - Gs[i];
       const rows = (feat && feat.dbgRows) || {};
-      const yOf = (ny) => G / 2 + (ny * ih - rect.cy) * k;
-      const xOf = (nx) => G / 2 + (nx * iw - rect.cx) * k;
-      const eyeY = rows.eye != null ? yOf(rows.eye) : G / 2;
-      const browY = rows.brow != null ? yOf(rows.brow) : eyeY - rect.h * k * 0.12;
-      const mouthY = rows.mouth != null ? yOf(rows.mouth) : eyeY + rect.h * k * 0.30;
-      const fh = rect.h * k, fw = rect.w * k;
-      const eyeLx = feat && feat.eyeL ? xOf(feat.eyeL.x) : G / 2 - fw * 0.20;
-      const eyeRx = feat && feat.eyeR ? xOf(feat.eyeR.x) : G / 2 + fw * 0.20;
-      const cx = (eyeLx + eyeRx) / 2;
-      /* ---------- 84차: 고해상 주름 점수 재설계 ----------
-         · 이마(fore) 가중 0 — 한국인 500명에서 fore 는 연령 상관 ρ=-0.27 로 역방향(젊은 층 오탐 주범)이었다.
-         · 국소 대조 정규화: 절대 명도차 10 대신, 같은 구역 명도 분포의 p90-p10 을 기준으로
-           문턱 = max(2, 0.20 * (p90-p10)) 을 쓴다(노출·해상도에 덜 민감).
-         · 넓은 골(valley) 검출: sigma 2.5 가우시안 블러보다 어두운 픽셀을 센다 —
-           고해상 사진의 2~4px 넓은 팔자·눈밑 골을 잡는다(기존 1px 선 검출은 놓쳤다).
-         · 점수 = max(팔자L,팔자R)*1.0 + 눈밑*0.55 + 눈가*0.40.
-         500명 실측: ρ(나이) +0.25(AUC 0.65) — 기존 -0.16(0.55)에서 방향 반전. */
-      const Lp = new Float32Array(G * G);
-      for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) Lp[y * G + x] = L(x, y);
-      const SIG = 2.5, RAD = 7, GK = [];
-      let gks = 0;
-      for (let i = -RAD; i <= RAD; i++) { const w = Math.exp(-(i * i) / (2 * SIG * SIG)); GK.push(w); gks += w; }
-      for (let i = 0; i < GK.length; i++) GK[i] /= gks;
-      const tmpB = new Float32Array(G * G), Bl = new Float32Array(G * G);
-      for (let y = 0; y < G; y++) {
-        for (let x = 0; x < G; x++) {
-          let s = 0;
-          for (let j = -RAD; j <= RAD; j++) {
-            let xx = x + j; if (xx < 0) xx = 0; else if (xx >= G) xx = G - 1;
-            s += GK[j + RAD] * Lp[y * G + xx];
-          }
-          tmpB[y * G + x] = s;
-        }
-      }
-      for (let y = 0; y < G; y++) {
-        for (let x = 0; x < G; x++) {
-          let s = 0;
-          for (let j = -RAD; j <= RAD; j++) {
-            let yy = y + j; if (yy < 0) yy = 0; else if (yy >= G) yy = G - 1;
-            s += GK[j + RAD] * tmpB[yy * G + x];
-          }
-          Bl[y * G + x] = s;
-        }
-      }
-      const foldDensity = (x0, y0, x1, y1) => {
-        const xa = Math.max(0, Math.round(x0)), xb = Math.min(G - 1, Math.round(x1));
-        const ya = Math.max(0, Math.round(y0)), yb = Math.min(G - 1, Math.round(y1));
-        const vals = [];
-        for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) vals.push(Lp[y * G + x]);
-        if (vals.length < 40) return 0;
-        vals.sort((a, b2) => a - b2);
-        const lo = vals[Math.floor(vals.length * 0.10)], hi = vals[Math.floor(vals.length * 0.90)];
-        const thr = Math.max(2.0, 0.20 * Math.max(4.0, hi - lo));
-        let hit = 0;
-        for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) {
-          const i = y * G + x;
-          if (Bl[i] - Lp[i] >= thr) hit++;
-        }
-        return hit / vals.length;
+      const X = (px) => (px - x0) * sc, Y = (py) => (py - y0) * sc;
+      const cx = X(rect.cx);
+      const eyeY = rows.eye != null ? Y(rows.eye * ih) : Y(rect.cy);
+      const browY = rows.brow != null ? Y(rows.brow * ih) : eyeY - rect.h * sc * 0.07;
+      const mouthY = rows.mouth != null ? Y(rows.mouth * ih) : eyeY + rect.h * sc * 0.24;
+      const noseY = rows.nose != null ? Y(rows.nose * ih) : eyeY + rect.h * sc * 0.10;
+      const eyeLx = feat && feat.eyeL ? X(feat.eyeL.x * iw) : cx - rect.w * sc * 0.2;
+      const eyeRx = feat && feat.eyeR ? X(feat.eyeR.x * iw) : cx + rect.w * sc * 0.2;
+      const fwS = rect.w * sc, fhS = rect.h * sc;
+      const res = {};
+      const stat = (name, xa, ya, xb, yb) => {
+        const xa2 = Math.max(0, Math.round(xa)), xb2 = Math.min(cw, Math.round(xb));
+        const ya2 = Math.max(0, Math.round(ya)), yb2 = Math.min(ch, Math.round(yb));
+        if (xb2 - xa2 < 5 || yb2 - ya2 < 5) { res[name + "_v25"] = 0; res[name + "_p95"] = 0; return; }
+        let n = 0, sum = 0, sum2 = 0;
+        for (let y = ya2; y < yb2; y++) for (let x = xa2; x < xb2; x++) { const v = L[y * cw + x]; sum += v; sum2 += v * v; n++; }
+        const mean = sum / n, sd = Math.sqrt(Math.max(0, sum2 / n - mean * mean));
+        const thr = Math.max(1.2, 0.25 * sd);
+        let hit = 0; const vals = [];
+        for (let y = ya2; y < yb2; y++) for (let x = xa2; x < xb2; x++) { const vv = valley[y * cw + x]; if (vv > thr) hit++; vals.push(vv); }
+        vals.sort((a, b) => a - b);
+        res[name + "_v25"] = +(hit / n).toFixed(4);
+        res[name + "_p95"] = +((vals[Math.floor(vals.length * 0.95)] || 0)).toFixed(2);
       };
-      const nlL = foldDensity(cx - fw * 0.28, mouthY - fh * 0.12, cx - fw * 0.08, mouthY + fh * 0.10);
-      const nlR = foldDensity(cx + fw * 0.08, mouthY - fh * 0.12, cx + fw * 0.28, mouthY + fh * 0.10);
-      const ue = foldDensity(cx - fw * 0.30, eyeY + fh * 0.015, cx + fw * 0.30, eyeY + fh * 0.085);
-      const cfL = foldDensity(eyeLx - fw * 0.24, eyeY - fh * 0.02, eyeLx - fw * 0.04, eyeY + fh * 0.06);
-      const cfR = foldDensity(eyeRx + fw * 0.04, eyeY - fh * 0.02, eyeRx + fw * 0.24, eyeY + fh * 0.06);
-      const fore = 0;   // 84차: 이마 가중 0 (역상관 rho=-0.27)
-      const body = Math.max(nlL, nlR) * 1.00 + ue * 0.55 + Math.max(cfL, cfR) * 0.40;
-      return { score: +body.toFixed(3), body: +body.toFixed(3), nl: +Math.max(nlL, nlR).toFixed(3), cf: +Math.max(cfL, cfR).toFixed(3), fore: +fore.toFixed(3), ue: +ue.toFixed(3) };
+      stat("cheekL", cx - 0.33 * fwS, eyeY + 0.13 * fhS, cx - 0.11 * fwS, mouthY - 0.03 * fhS);
+      stat("cheekR", cx + 0.11 * fwS, eyeY + 0.13 * fhS, cx + 0.33 * fwS, mouthY - 0.03 * fhS);
+      stat("nlL", cx - 0.32 * fwS, noseY + 0.06 * fhS, cx - 0.11 * fwS, mouthY + 0.09 * fhS);
+      stat("nlR", cx + 0.11 * fwS, noseY + 0.06 * fhS, cx + 0.32 * fwS, mouthY + 0.09 * fhS);
+      stat("ue", eyeLx - 0.10 * fwS, eyeY + 0.03 * fhS, eyeRx + 0.10 * fwS, eyeY + 0.105 * fhS);
+      stat("cfL", eyeLx - 0.25 * fwS, eyeY - 0.04 * fhS, eyeLx - 0.05 * fwS, eyeY + 0.06 * fhS);
+      stat("cfR", eyeRx + 0.05 * fwS, eyeY - 0.04 * fhS, eyeRx + 0.25 * fwS, eyeY + 0.06 * fhS);
+      stat("fore", cx - 0.28 * fwS, browY - 0.22 * fhS, cx + 0.28 * fwS, browY - 0.07 * fhS);
+      const z = (v, m, sd) => (v - m) / sd;
+      const zTex = 0.1732 * z(res.cheekL_v25, 0.0614, 0.0323)
+        + 0.2211 * z(res.cheekR_v25, 0.0664, 0.0332)
+        + 0.0134 * z(res.nlL_v25, 0.0779, 0.0386)
+        + 0.1951 * z(res.nlR_v25, 0.0845, 0.0369)
+        + 0.0877 * z(res.ue_v25, 0.0872, 0.0447)
+        + 0.0139 * z(res.cfL_v25, 0.1306, 0.0489)
+        - 0.1822 * z(res.cfR_v25, 0.1243, 0.0500)
+        + 0.1635 * z(res.cheekL_p95, 6.7253, 4.8603)
+        - 0.0279 * z(res.cheekR_p95, 7.1951, 4.7742);
+      return {
+        zTex: +zTex.toFixed(3),
+        cheekL_v25: res.cheekL_v25, cheekR_v25: res.cheekR_v25, nlL_v25: res.nlL_v25, nlR_v25: res.nlR_v25,
+        ue_v25: res.ue_v25, cfL_v25: res.cfL_v25, cfR_v25: res.cfR_v25,
+        cheekL_p95: res.cheekL_p95, cheekR_p95: res.cheekR_p95, fore_v25: res.fore_v25
+      };
     }
 
     /* 눈의 흰자로 사진의 노출·색온도를 보정한다 (25차)
@@ -6247,6 +6291,61 @@
         darkFrac = dk / cp.length;
         hairLum = band[Math.floor(band.length * 0.68)][0];
       }
+      /* ---------- 85차: 분할 마스크 밖의 흰머리 보강 측정 ----------
+         한국인 500명에서 육안 은발 50+ 25명 중 13명이 hairSilver≈0 — 흰머리가 분할 마스크에서
+         배경(0)·피부(3)로 분류되거나 명도 문턱(148)에 걸리지 않았다.
+         → 머리카락 클래스(1) 밖의 '비(非)피부 픽셀'까지 회백색(명도≥130·채도<0.22) 비율을 잰다.
+           정수리(위)·관자(좌우)·옆머리(귀~턱) 구역 + 머리카락 클래스에 인접한 픽셀(팽창 2px)만 따로 센다. */
+      const _silGrid = (() => {
+        const n2 = W * H;
+        const sil = new Uint8Array(n2);
+        for (let i = 0; i < n2; i++) {
+          const o = i * 4, r = rgb[o], gg = rgb[o + 1], b = rgb[o + 2];
+          const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b);
+          const sat = mx ? (mx - mn) / mx : 0;
+          if (sdLuma(r, gg, b) >= 130 && sat < 0.22) sil[i] = 1;
+        }
+        const near = new Uint8Array(n2);
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          if (g[y * W + x] !== 1) continue;
+          for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+            const xx = x + dx, yy = y + dy;
+            if (xx >= 0 && yy >= 0 && xx < W && yy < H) near[yy * W + xx] = 1;
+          }
+        }
+        const stat = (xa, ya, xb, yb) => {
+          const xA2 = Math.max(0, Math.round(xa)), xB2 = Math.min(W - 1, Math.round(xb));
+          const yA2 = Math.max(0, Math.round(ya)), yB2 = Math.min(H - 1, Math.round(yb));
+          let n = 0, sm = 0, nA = 0, sA = 0, n1 = 0, s1 = 0;
+          for (let y = yA2; y <= yB2; y++) for (let x = xA2; x <= xB2; x++) {
+            const i = y * W + x, c = g[i];
+            if (c === 2 || c === 3) continue;
+            n++; if (sil[i]) sm++;
+            if (near[i]) { nA++; if (sil[i]) sA++; }
+            if (c === 1) { n1++; if (sil[i]) s1++; }
+          }
+          return { n: n, sil: n ? +(sm / n).toFixed(3) : 0, nA: nA, silA: nA ? +(sA / nA).toFixed(3) : 0, n1: n1, sil1: n1 ? +(s1 / n1).toFixed(3) : 0 };
+        };
+        const cxG = (fx0 + fx1) / 2;
+        const crown = stat(cxG - fw * 0.55, fy0 - fh * 0.45, cxG + fw * 0.55, fy0 - fh * 0.02);
+        const templeL = stat(fx0 - fw * 0.70, fy0 - fh * 0.05, fx0 - fw * 0.25, fy0 + fh * 0.35);
+        const templeR = stat(fx1 + fw * 0.25, fy0 - fh * 0.05, fx1 + fw * 0.70, fy0 + fh * 0.35);
+        const sideL = stat(fx0 - fw * 0.80, fy0 + fh * 0.35, fx0 - fw * 0.42, fy0 + fh * 0.85);
+        const sideR = stat(fx1 + fw * 0.42, fy0 + fh * 0.35, fx1 + fw * 0.80, fy0 + fh * 0.85);
+        let compSilver = 0;
+        for (let i = 0; i < n2; i++) if (hair[i] && sil[i]) compSilver++;
+        let svLoose = 0;
+        for (let i = 0; i < cp.length; i++) {
+          const q = cp[i]; const mx = Math.max(q[1], q[2], q[3]), mn = Math.min(q[1], q[2], q[3]);
+          const sat = mx ? (mx - mn) / mx : 0;
+          if (q[0] >= 130 && sat < 0.22) svLoose++;
+        }
+        return {
+          silverLoose: cp.length >= 40 ? +(svLoose / cp.length).toFixed(3) : 0,
+          compSilver: +(compSilver / Math.max(1, best.length)).toFixed(3),
+          crown: crown, templeL: templeL, templeR: templeR, sideL: sideL, sideR: sideR
+        };
+      })();
       /* 목 폭 / 얼굴 폭 — 남녀 판정 보조 (남성은 목이 굵다) */
       let neckW = 0;
       {
@@ -6261,9 +6360,59 @@
         }
         neckW = neckW / Math.max(1, fw);
       }
+      /* ---------- 85차 v3: 웨이브/직모 판별용 실측 지표 ----------
+         옆머리(눈높이~턱 아래)의 겉선 굴곡(3행 간격 2차 차분)과 머리카락 명도의 세로 방향 변화량을 잰다.
+         직모는 겉선이 매끄럽고 하이라이트가 세로로 곧게 이어져 세로 변화가 작고,
+         웨이브·컬은 겉선이 굽이치고 하이라이트 띠가 물결쳐 세로 변화가 크다.
+         (매칭에만 쓰는 보조 지표 — 성별·스타일·은발 등 기존 판정에는 관여하지 않는다) */
+      const _waveM = (() => {
+        let bendSum = 0, bendN = 0, vSum = 0, vN = 0, lSum = 0, lN = 0;
+        let agx = 0, agy = 0, gN = 0, strongN = 0;
+        const yA = Math.round(eyeY + fh * 0.06), yB = Math.min(H - 1, Math.round(chinY + fh * 0.50));
+        for (const dir of [-1, 1]) {
+          const series = [];
+          const xa = Math.max(0, Math.min(W - 1, Math.round(dir < 0 ? fx0 - fw * 0.62 : fx1 + fw * 0.02)));
+          const xb = Math.max(0, Math.min(W - 1, Math.round(dir < 0 ? fx0 - fw * 0.02 : fx1 + fw * 0.62)));
+          for (let y = yA; y <= yB; y++) {
+            let edge = -1;
+            if (dir < 0) { for (let x = xa; x <= xb; x++) { if (isHair(x, y)) { edge = x; break; } } }
+            else { for (let x = xb; x >= xa; x--) { if (isHair(x, y)) { edge = x; break; } } }
+            series.push(edge);
+          }
+          for (let i = 3; i + 3 < series.length; i++) {
+            if (series[i - 3] < 0 || series[i] < 0 || series[i + 3] < 0) continue;
+            bendSum += Math.abs(series[i + 3] - 2 * series[i] + series[i - 3]); bendN++;
+          }
+          for (let y = yA + 2; y <= yB; y++) {
+            for (let x = xa + 1; x < xb; x++) {
+              if (!isHair(x, y) || !isHair(x, y - 2)) continue;
+              const o1 = (y * W + x) * 4, o0 = ((y - 2) * W + x) * 4;
+              const l1 = sdLuma(rgb[o1], rgb[o1 + 1], rgb[o1 + 2]);
+              const l0 = sdLuma(rgb[o0], rgb[o0 + 1], rgb[o0 + 2]);
+              vSum += Math.abs(l1 - l0); lSum += l1; vN++; lN++;
+              /* 결 방향: 직모는 가닥이 세로라 밝기 기울기가 가로(gx)에 쏠리고,
+                 웨이브는 가닥이 굽어 세로 기울기(gy) 성분이 함께 커진다. */
+              if (!isHair(x - 1, y) || !isHair(x + 1, y) || !isHair(x, y - 1) || !isHair(x, y + 1)) continue;
+              const gx = lOf(x + 1, y) - lOf(x - 1, y), gy = lOf(x, y + 1) - lOf(x, y - 1);
+              const gm = Math.abs(gx) + Math.abs(gy);
+              if (gm < 10) continue;
+              strongN++;
+              if (gm >= 24) { agx += Math.abs(gx); agy += Math.abs(gy); gN++; }
+            }
+          }
+        }
+        function lOf(x, y) {
+          const o = (y * W + x) * 4;
+          return sdLuma(rgb[o], rgb[o + 1], rgb[o + 2]);
+        }
+        const bend = bendN >= 6 ? bendSum / bendN / Math.max(1, fw) : 0;
+        const vtex = vN >= 40 ? (vSum / vN) / Math.max(8, lSum / vN) : 0;
+        const aniso = gN >= 20 ? agy / Math.max(1e-6, agx + agy) : 0;
+        return { bend: +bend.toFixed(4), vtex: +vtex.toFixed(4), aniso: +aniso.toFixed(3), n: bendN, vn: vN, gn: gN };
+      })();
       const endL = endAt(-1), endR = endAt(1);
       return {
-        l: +endL.toFixed(2), r: +endR.toFixed(2),
+        l: +endL.toFixed(2), r: +endR.toFixed(2), waveBend: _waveM.bend, waveVtex: _waveM.vtex, waveAniso: _waveM.aniso, waveGN: _waveM.gn, wave: +((_waveM.bend * 2.2 + _waveM.vtex * 1.0)).toFixed(4),
         tL: +sideThick(-1).toFixed(2), tR: +sideThick(1).toFixed(2),
         top: +topVol.toFixed(2), topMax: +topMax.toFixed(2), bangs: +bangBox.toFixed(2), neckW: +neckW.toFixed(2),
         jawL: +fracAt(chinY - fh * 0.16, chinY, -1, 0.40).toFixed(2),
@@ -6272,7 +6421,13 @@
         neckR: +fracAt(chinY + fh * 0.02, chinY + fh * 0.45, 1, 0.50).toFixed(2),
         compN: best.length, hairRgb: hh,
         crownW: +crownW.toFixed(2), templeL: +templeL.toFixed(2), templeR: +templeR.toFixed(2),
-        silverFrac: +silverFrac.toFixed(3), darkFrac: +darkFrac.toFixed(3), hairLum: Math.round(hairLum)
+        silverFrac: +silverFrac.toFixed(3), darkFrac: +darkFrac.toFixed(3), hairLum: Math.round(hairLum),
+        silverLoose: _silGrid.silverLoose, compSilver: _silGrid.compSilver,
+        silCrown: _silGrid.crown.sil, silCrownAdj: _silGrid.crown.silA, silCrown1: _silGrid.crown.sil1, silCrownN: _silGrid.crown.n, silCrownAdjN: _silGrid.crown.nA,
+        silTempleL: _silGrid.templeL.sil, silTempleLAdj: _silGrid.templeL.silA, silTempleL1: _silGrid.templeL.sil1,
+        silTempleR: _silGrid.templeR.sil, silTempleRAdj: _silGrid.templeR.silA, silTempleR1: _silGrid.templeR.sil1,
+        silSideL: _silGrid.sideL.sil, silSideLAdj: _silGrid.sideL.silA,
+        silSideR: _silGrid.sideR.sil, silSideRAdj: _silGrid.sideR.silA
       };
     }
 
@@ -6294,6 +6449,354 @@
 
     // 얼굴 사각형(이마~턱, 이미지 px) → 정사각 크롭에서 피부·머리·입술·볼 색 표본
     // feat: sdGeometry 가 돌려준 랜드마커 지표(있으면 눈·눈썹·입 위치를 사진에 정확히 맞춘다)
+    /* ---------- 85차 v2: 성별 로지스틱 모델 (한국인 500명 · 5-fold Stratified CV OOF 92.40% · 반복 5×5 92.29%) ----------
+       기존 sdFace 기하·헤어·수염·가드 특징 85개(파생 비율 8개 포함) + 새 픽셀 특징 8개
+       (눈매 상·하안검 밝기차 ey_d_ul · 위 속눈썹선 어두운 픽셀 비율 ey_updf2 · 귀 ROI 스페큘러/색채 블롭
+       er_aspec_sum·er_acolr_sum · 볼 고주파 텍스처 sk_texR · 눈썹 직선성 br_straight·진하기 br_dark ·
+       목 폭 jw_neck)를 표준화 후 로지스틱 회귀(L2, C=0.3)로 결합한다.
+       평균·표준편차·계수는 한국인 500명 브라우저 실측의 StandardScaler 와 LogisticRegression 계수다.
+       최종 성별은 여성 가드3/4(짧은머리·긴머리)와의 강충돌(p≥0.85) 시 가드를 유지한다(sdAnalyzeSelfie). */
+    const SD_GENDER_MODEL = {
+      features: ["ageScore", "bald", "bangs", "bd_b1", "bd_b2", "bd_beardTex", "bd_chin", "bd_chinHair", "bd_lipRed", "bd_musHair", "beardFrac", "browArch", "browDark96", "browDown", "browGap", "browRows96", "browSad", "chinFrac", "chinWide", "chkMax", "d_brow_eye", "d_eye_aspect", "d_eye_pos", "d_eye_spacing", "d_lower_face", "d_mid_face", "d_mouth_chin", "d_mouth_nose", "eyeGap", "eyeOpen", "eyeTilt", "eyeWr", "eyeYr", "faceLen", "femaleGuard", "femaleGuard2", "femaleGuard3", "femaleGuard4", "femaleGuard5", "femaleGuardAll", "geo_female", "geo_male", "grayscale", "hairDarkFrac", "hairLum", "hairSilver", "he_bangs", "he_crownW", "he_darkFrac", "he_hairLum", "he_jawL", "he_jawR", "he_l", "he_neckL", "he_neckR", "he_neckW", "he_r", "he_silCrown", "he_silCrownAdj", "he_silverFrac", "he_tL", "he_tR", "he_templeL", "he_templeR", "he_top", "he_topMax", "jawDropY", "jawRatio", "jawTaper", "lipFull", "lowCheekW", "maleScore", "moustacheFrac", "mouthW", "ms", "noseW", "rule_male", "smileAsym", "style_bob", "style_long", "style_pony", "style_short", "style_tied", "style_updo", "wrinkleScore", "m_er_aspec_sum", "m_er_acolr_sum", "m_ey_d_ul", "m_sk_texR", "m_ey_updf2", "m_br_straight", "m_br_dark", "m_jw_neck"],
+      mean: [-0.05224, 0.014, 0.292, 0.08612, 0.09836, 0.00094, 0.0767, 0.00078, 0.717, 0.00082, 0.1511, 0.034836, 0.43354, 0.043183, 0.123726, 1.404, -0.038124, 0.10454, 0.553005, 0.312, 0.229447, 1.642117, 0.186379, 1.343582, 2.436468, 1.304893, 1.47809, 1.459159, 0.247337, 0.304188, 0.106937, 0.184569, 0.252343, 1.192621, 0.014, 0.016, 0.162, 0.34, 0.024, 0.47, 0.808, 0.002, 0.008, 0.807968, 40.682, 0.015896, 0.25134, 1.2451, 0.807968, 40.682, 0.18968, 0.21108, -1.37502, 0.12878, 0.13344, 0.66482, -1.20376, 0.1124, 0.061586, 0.015896, 0.0551, 0.05924, 0.66838, 0.6881, 0.35876, 0.45396, 0.203954, 0.796266, 0.05, 0.097365, 0.954424, -0.1206, 0.11324, 0.381315, 0.49988, 0.260974, 0.522, 0.02765, 0.108, 0.222, 0.01, 0.594, 0.054, 0.012, -0.05178, 0.062488, 0.039418, 47.308105, 7.180342, 0.591337, 2.319083, 60.314408, 0.653956],
+      std: [1.446821, 0.11749, 0.454682, 0.155541, 0.161578, 0.015392, 0.172982, 0.01498, 0.280242, 0.015163, 0.216854, 0.00325, 0.269131, 0.086617, 0.026005, 1.16995, 0.016068, 0.187946, 0.022754, 0.364908, 0.021414, 0.395087, 0.014214, 0.092142, 0.483747, 0.2252, 0.244746, 0.143857, 0.013787, 0.07789, 0.04544, 0.011188, 0.049655, 0.064511, 0.11749, 0.125475, 0.368451, 0.473709, 0.153049, 0.499099, 0.393873, 0.044677, 0.089084, 0.234789, 33.17416, 0.070295, 0.286922, 0.186811, 0.234789, 33.17416, 0.335974, 0.355652, 10.778503, 0.274636, 0.26973, 0.252467, 9.846789, 0.166755, 0.122622, 0.070295, 0.087376, 0.092444, 0.293504, 0.286387, 0.112154, 0.12356, 0.025764, 0.021056, 1.0, 0.014764, 0.014974, 0.428854, 0.181464, 0.048315, 0.204268, 0.015898, 0.499516, 0.024637, 0.31038, 0.415591, 0.099499, 0.491085, 0.226018, 0.108885, 0.525009, 0.070472, 0.05629, 22.500237, 5.049426, 0.227391, 2.245601, 49.821147, 0.310847],
+      coef: [0.083856, 0.205472, 0.184901, -0.013105, 0.098746, -0.132599, -0.031179, -0.104553, -0.422373, -0.032863, -0.07009, -0.014645, 0.635726, -0.056315, 0.055329, -0.230912, 0.207791, -0.319117, 0.200062, -0.849086, -0.450309, 0.194737, -0.483123, -0.378254, 0.381523, 0.128041, -0.062931, -0.589313, -0.40639, 0.246442, -0.3095, -0.090058, 0.041231, -0.350007, -0.116509, -0.005533, -0.419404, -0.339931, -0.549766, -0.423568, 0.303278, -0.014913, -0.117532, 0.143475, 0.05946, 0.111267, 0.479865, 0.658108, 0.143475, 0.05946, 0.092295, -0.074677, -0.070897, -0.356056, -0.320773, -0.341728, -0.159158, 0.136397, 0.026043, 0.111267, -0.005882, -0.007778, -0.411519, 0.062856, -0.472276, -0.266418, -0.39983, 0.025776, 0.0, -0.237383, 0.078039, 0.312346, 0.193319, -0.314498, -0.232133, 0.380168, 0.293888, -0.141188, 0.110113, -0.425067, -0.186446, 0.389606, -0.064498, -0.144408, -0.208505, -0.066788, 0.441617, -0.614785, 0.25887, -0.424293, 0.069044, 0.146522, -0.018173],
+      intercept: -0.502957
+    };
+
+    /* ---------- 85차 v2: 성별용 새 픽셀 특징 (192×192 얼굴 정규화 크롭) ----------
+       기존 96px 크롭 특징 외에, 성별 변별력이 높은 고해상 픽셀 단서를 잰다:
+         · 눈매/속눈썹/아이라인: 상안검 띠의 어두운 픽셀 비율·밝기(skinRef 대비), 하안검 대비(ey_d_ul),
+           눈꼬리 윙(ey_wing), 눈꺼풀 명도
+         · 눈썹: 두께·진하기(정규화)·직선성·아치·눈과의 간격 (앞머리로 가려진 열은 제외)
+         · 귀/귀걸이: 양쪽 귀 ROI의 작고 둥근 스페큘러(광택)·유색(보석) 블롭 면적/개수
+         · 입술: 입술 붉은기(R-G)·채도(볼 대비 상대값), 광택
+         · 피부: 고주파 텍스처(메이크업 매끈도), 색 균일도
+         · 턱선·목: 피부 마스크 행 폭으로 잰 턱/입/볼 비율과 목 폭
+         · 이마 헤어라인: 중앙 vs 관자 머리선 높이차(M자 vs 둥근)
+       96px 크롭(sdSampleFace)과 같은 정사각 크롭을 192px로 다시 그려 잰다. */
+    function sdGPct(arr, q) {
+      if (!arr || !arr.length) return 0;
+      const a = arr.slice().sort((x, y) => x - y);
+      const pos = (a.length - 1) * q, lo = Math.floor(pos), hi = Math.ceil(pos);
+      return a[lo] + (a[hi] - a[lo]) * (pos - lo);
+    }
+    function sdGBlur2D(sub, w, h, sigma) {
+      const r = Math.max(1, Math.round(sigma * 3));
+      const k = new Float64Array(2 * r + 1); let ks = 0;
+      for (let i = -r; i <= r; i++) { const v = Math.exp(-(i * i) / (2 * sigma * sigma)); k[i + r] = v; ks += v; }
+      for (let i = 0; i < k.length; i++) k[i] /= ks;
+      const refl = (i, n) => { while (i < 0 || i >= n) { if (i < 0) i = -i; if (i >= n) i = 2 * n - 2 - i; } return i; };
+      const tmp = new Float64Array(w * h), out = new Float64Array(w * h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        let s = 0; for (let j = -r; j <= r; j++) s += k[j + r] * sub[y * w + refl(x + j, w)];
+        tmp[y * w + x] = s;
+      }
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        let s = 0; for (let j = -r; j <= r; j++) s += k[j + r] * tmp[refl(y + j, h) * w + x];
+        out[y * w + x] = s;
+      }
+      return out;
+    }
+    function sdGenderPixelFeat(img, rect, feat) {
+      if (!feat || !feat.dbgRows || !feat.eyeL || !feat.eyeR) return null;
+      const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      const S = 192;
+      const side = Math.max(rect.w, rect.h) * 1.75;
+      const sx = pxClamp(rect.cx - side / 2, 0, Math.max(0, iw - side));
+      const sy = pxClamp(rect.cy - side * 0.58, 0, Math.max(0, ih - side));
+      const cv = document.createElement("canvas"); cv.width = S; cv.height = S;
+      const cx2 = cv.getContext("2d", { willReadFrequently: true });
+      cx2.imageSmoothingEnabled = true; cx2.imageSmoothingQuality = "high";
+      cx2.drawImage(img, sx, sy, side, side, 0, 0, S, S);
+      const d = cx2.getImageData(0, 0, S, S).data;
+      const N = S * S;
+      const RR = new Float32Array(N), GG = new Float32Array(N), BB = new Float32Array(N), LL = new Float32Array(N), SS = new Float32Array(N);
+      for (let i = 0; i < N; i++) {
+        const r = d[i * 4], g2 = d[i * 4 + 1], b = d[i * 4 + 2];
+        RR[i] = r; GG[i] = g2; BB[i] = b; LL[i] = 0.299 * r + 0.587 * g2 + 0.114 * b;
+        const mx = Math.max(r, g2, b), mn = Math.min(r, g2, b);
+        SS[i] = mx > 0 ? (mx - mn) / mx : 0;
+      }
+      const fl = (rect.cx - rect.w / 2 - sx) / side * S, fr = (rect.cx + rect.w / 2 - sx) / side * S;
+      const ft = (rect.cy - rect.h / 2 - sy) / side * S, fb = (rect.cy + rect.h / 2 - sy) / side * S;
+      const fw = fr - fl, fh = fb - ft;
+      const rows = feat.dbgRows;
+      const rowOf = (ny) => (ny * ih - sy) / side * S;
+      const eyeY = rowOf(rows.eye), browY = rowOf(rows.brow), mouthY = rowOf(rows.mouth);
+      const noseY = rowOf(rows.nose), chinY = rowOf(rows.chin);
+      const eyeL = [(feat.eyeL.x * iw - sx) / side * S, (feat.eyeL.y * ih - sy) / side * S];
+      const eyeR = [(feat.eyeR.x * iw - sx) / side * S, (feat.eyeR.y * ih - sy) / side * S];
+      const cxm = (fl + fr) / 2;
+      const B = (x0, y0, x1, y1) => {
+        const xa = Math.floor(Math.max(0, x0)), xb = Math.ceil(Math.min(S, x1));
+        const ya = Math.floor(Math.max(0, y0)), yb = Math.ceil(Math.min(S, y1));
+        if (xb <= xa || yb <= ya) return null;
+        return { xa: xa, xb: xb, ya: ya, yb: yb, w: xb - xa, h: yb - ya, n: (xb - xa) * (yb - ya) };
+      };
+      const out = {};
+      // skin reference bands
+      const bb = B(fl + fw * 0.30, browY - fh * 0.30, fl + fw * 0.70, browY - fh * 0.10);
+      let foreVals = [];
+      if (bb) for (let y = bb.ya; y < bb.yb; y++) for (let x = bb.xa; x < bb.xb; x++) foreVals.push(LL[y * S + x]);
+      const foreMed = foreVals.length ? sdGPct(foreVals, 0.60) : 128.0;
+      const cb = B(fl + fw * 0.12, eyeY + 0.16 * fh, fl + fw * 0.38, eyeY + 0.30 * fh);
+      const rb = B(fr - fw * 0.38, eyeY + 0.16 * fh, fr - fw * 0.12, eyeY + 0.30 * fh);
+      let chL = [], chRed = [];
+      if (cb && rb) {
+        for (let y = cb.ya; y < cb.yb; y++) for (let x = cb.xa; x < cb.xb; x++) { const i = y * S + x; chL.push(LL[i]); chRed.push(RR[i] - GG[i]); }
+        for (let y = rb.ya; y < rb.yb; y++) for (let x = rb.xa; x < rb.xb; x++) { const i = y * S + x; chL.push(LL[i]); chRed.push(RR[i] - GG[i]); }
+      }
+      const cheekMed = chL.length ? sdGPct(chL, 0.5) : foreMed;
+      const skinRef = 0.5 * (foreMed + cheekMed);
+      const cheekRed = chRed.length ? chRed.reduce((a, b) => a + b, 0) / chRed.length : 0.0;
+      out.cheekRed = cheekRed; out.skinRef = skinRef;
+      const fb2 = B(fl + fw * 0.15, ft, fr - fw * 0.15, mouthY + 0.12 * fh);
+      let faceLstd = 20.0;
+      if (fb2 && fb2.n > 20) {
+        let s1 = 0, s2 = 0;
+        for (let y = fb2.ya; y < fb2.yb; y++) for (let x = fb2.xa; x < fb2.xb; x++) { const v = LL[y * S + x]; s1 += v; s2 += v * v; }
+        const mn2 = s1 / fb2.n; faceLstd = Math.sqrt(Math.max(0, s2 / fb2.n - mn2 * mn2));
+      }
+      out.faceLstd = faceLstd;
+
+      // ---- brows ----
+      const brow2 = (x0, x1) => {
+        const b = B(x0, browY - 0.14 * fh, x1, browY + 0.08 * fh);
+        if (!b) return null;
+        const hh = b.h, ww = b.w, ya = b.ya;
+        const thick = [], dark = [], ybest = []; let occ = 0;
+        for (let c = 0; c < ww; c++) {
+          let imin = 0, vmin = 1e9;
+          for (let r = 0; r < hh; r++) { const v = LL[(b.ya + r) * S + (b.xa + c)]; if (v < vmin) { vmin = v; imin = r; } }
+          const dd = foreMed - vmin;
+          if (dd < 14) continue;
+          const thr = foreMed - 16;
+          let a = imin, b2 = imin;
+          while (a > 0 && LL[(b.ya + a - 1) * S + (b.xa + c)] < thr) a--;
+          while (b2 < hh - 1 && LL[(b.ya + b2 + 1) * S + (b.xa + c)] < thr) b2++;
+          const run = b2 - a + 1;
+          if (run >= hh - 1) { occ++; continue; }
+          thick.push(run); dark.push(dd); ybest.push(imin);
+        }
+        if (thick.length < Math.max(4, ww * 0.35)) return null;
+        const ybMean = ybest.reduce((a2, v) => a2 + v, 0) / ybest.length;
+        let ybVar = 0; for (const v of ybest) ybVar += (v - ybMean) * (v - ybMean);
+        ybVar = Math.sqrt(ybVar / ybest.length);
+        const dMed = sdGPct(dark, 0.5);
+        return { thick: sdGPct(thick, 0.5) / fh * 100, dark: dMed, darkn: dMed / Math.max(1.0, faceLstd),
+                 row: sdGPct(ybest, 0.5) + ya, occ: occ / ww, ncol: thick.length / ww, straight: ybVar / fh * 100 };
+      };
+      const bL = brow2(fl + fw * 0.16, fl + fw * 0.40), bR = brow2(fr - fw * 0.40, fr - fw * 0.16);
+      if (bL && bR) {
+        out.br_thick = Math.max(bL.thick, bR.thick);
+        out.br_darkn = Math.max(bL.darkn, bR.darkn);
+        out.br_dark = Math.max(bL.dark, bR.dark);
+        out.br_gap = Math.min((eyeY - bL.row) / fh * 100, (eyeY - bR.row) / fh * 100);
+        out.br_occ = 0.5 * (bL.occ + bR.occ);
+        out.br_vis = 0.5 * (bL.ncol + bR.ncol);
+        out.br_straight = 0.5 * (bL.straight + bR.straight);
+      } else {
+        out.br_thick = 0; out.br_darkn = 0; out.br_dark = 0; out.br_gap = 0; out.br_occ = 0; out.br_vis = 0; out.br_straight = 0;
+      }
+
+      // ---- eyes: lash line / eyeliner / under-eye ----
+      const eye2 = (e, dirn) => {
+        const ex = e[0], ey = e[1];
+        const b1 = B(ex - 0.085 * fw, ey - 0.050 * fh, ex + 0.085 * fw, ey - 0.012 * fh);
+        const b3 = B(ex - 0.085 * fw, ey + 0.012 * fh, ex + 0.085 * fw, ey + 0.05 * fh);
+        const b4 = B(ex - 0.085 * fw, ey - 0.10 * fh, ex + 0.085 * fw, ey - 0.050 * fh);
+        if (!b1) return null;
+        let upSum = 0, upD = 0, upD2 = 0;
+        for (let y = b1.ya; y < b1.yb; y++) for (let x = b1.xa; x < b1.xb; x++) {
+          const v = LL[y * S + x]; upSum += skinRef - v;
+          if (v < skinRef - 30) upD++; if (v < skinRef - 45) upD2++;
+        }
+        const updark = upSum / b1.n, updf = upD / b1.n, updf2 = upD2 / b1.n;
+        let loSum = 0, loD = 0, lon = 0;
+        if (b3) for (let y = b3.ya; y < b3.yb; y++) for (let x = b3.xa; x < b3.xb; x++) {
+          const v = LL[y * S + x]; loSum += skinRef - v; lon++; if (v < skinRef - 30) loD++;
+        }
+        const lodark = lon ? loSum / lon : updark, lo_darkfrac = lon ? loD / lon : updf;
+        let lid_mean = 0, lid_sat = 0;
+        if (b4) { let a = 0, s = 0; for (let y = b4.ya; y < b4.yb; y++) for (let x = b4.xa; x < b4.xb; x++) { const i = y * S + x; a += LL[i]; s += SS[i]; } lid_mean = a / b4.n; lid_sat = s / b4.n; }
+        const xo = ex + dirn * 0.085 * fw;
+        const bx = Math.min(xo, xo + dirn * 0.055 * fw), bX = Math.max(xo, xo + dirn * 0.055 * fw);
+        const bw = B(bx, ey - 0.035 * fh, bX, ey + 0.02 * fh);
+        let wing = 0;
+        if (bw) { let h = 0; for (let y = bw.ya; y < bw.yb; y++) for (let x = bw.xa; x < bw.xb; x++) if (LL[y * S + x] < skinRef - 30) h++; wing = h / bw.n; }
+        return { updark: updark, updf: updf, updf2: updf2, lo_darkfrac: lo_darkfrac, lodark: lodark, lid_mean: lid_mean, lid_sat: lid_sat, wing: wing,
+                 d_ul: updark - lodark, df_ul: updf - lo_darkfrac };
+      };
+      const eL = eye2(eyeL, -1), eR = eye2(eyeR, 1);
+      if (eL && eR) {
+        ["updark", "updf", "updf2", "lo_darkfrac", "lodark", "lid_mean", "lid_sat", "wing", "d_ul", "df_ul"].forEach(kk => { out["ey_" + kk] = 0.5 * (eL[kk] + eR[kk]); });
+        out.ey_wingmax = Math.max(eL.wing, eR.wing);
+      } else {
+        ["updark", "updf", "updf2", "lo_darkfrac", "lodark", "lid_mean", "lid_sat", "wing", "d_ul", "df_ul", "wingmax"].forEach(kk => { out["ey_" + kk] = 0; });
+      }
+
+      // ---- lips (relative redness) ----
+      {
+        const b = B(cxm - 0.17 * fw, mouthY - 0.055 * fh, cxm + 0.17 * fw, mouthY + 0.055 * fh);
+        if (b) {
+          const reds = [], sats = [], dl = [], gl = []; let glAll = 0;
+          for (let y = b.ya; y < b.yb; y++) for (let x = b.xa; x < b.xb; x++) {
+            const i = y * S + x; const rr = RR[i], gg = GG[i], bb2 = BB[i], ll = LL[i];
+            const red = rr - gg;
+            if (ll > cheekMed + 25) glAll++;
+            if (red > 8 && rr > bb2 + 3 && ll > 35 && ll < Math.min(235, skinRef + 20)) { reds.push(red); sats.push(SS[i]); dl.push(ll < cheekMed - 22 ? 1 : 0); gl.push(ll > cheekMed + 10 ? 1 : 0); }
+          }
+          const nlip = reds.length, Nt = b.n;
+          if (nlip >= 8) {
+            const lr = sdGPct(reds, 0.80);
+            out.lp_red = lr; out.lp_red_rel = lr - cheekRed;
+            out.lp_sat = sdGPct(sats, 0.80); out.lp_dark = dl.reduce((a, v) => a + v, 0) / nlip;
+            out.lp_frac = nlip / Nt; out.lp_gloss = gl.reduce((a, v) => a + v, 0) / nlip;
+            out.lp_med_rel = sdGPct(reds, 0.5) - cheekRed;
+          } else { out.lp_red = 0; out.lp_red_rel = 0; out.lp_sat = 0; out.lp_dark = 0; out.lp_frac = 0; out.lp_gloss = 0; out.lp_med_rel = 0; }
+          out.lp_gloss_all = glAll / b.n;
+        } else { out.lp_red = 0; out.lp_red_rel = 0; out.lp_sat = 0; out.lp_dark = 0; out.lp_frac = 0; out.lp_gloss = 0; out.lp_med_rel = 0; out.lp_gloss_all = 0; }
+      }
+
+      // ---- ears / earrings: compact specular & colorful blobs ----
+      const ear2 = (sgn) => {
+        const x0 = sgn < 0 ? fl - 0.12 * fw : fr - 0.01 * fw, x1 = sgn < 0 ? fl + 0.01 * fw : fr + 0.12 * fw;
+        const y0 = eyeY + 0.03 * fh, y1 = mouthY + 0.21 * fh;
+        const b = B(x0, y0, x1, y1);
+        if (!b) return null;
+        const w = b.w, h = b.h, n = b.n;
+        const sub = new Float64Array(n), sr = new Float64Array(n);
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (b.ya + y) * S + (b.xa + x); sub[y * w + x] = LL[i]; sr[y * w + x] = SS[i]; }
+        const bl = sdGBlur2D(sub, w, h, 3.0);
+        const maskSpec = new Uint8Array(n), maskCol = new Uint8Array(n);
+        for (let i = 0; i < n; i++) {
+          const hp = sub[i] - bl[i];
+          if (hp > 22 && sub[i] > skinRef + 15 && sub[i] > 110) maskSpec[i] = 1;
+          if (sr[i] > 0.42 && sub[i] > 90 && hp > 6 && sub[i] < 245) maskCol[i] = 1;
+        }
+        const blobscore = (mask) => {
+          let any = 0; for (let i = 0; i < n; i++) if (mask[i]) { any = 1; break; }
+          if (!any) return [0, 0, 0];
+          const seen = new Uint8Array(n); let good = 0, area = 0, best = 0;
+          for (let i0 = 0; i0 < n; i0++) {
+            if (!mask[i0] || seen[i0]) continue;
+            const stack = [i0]; seen[i0] = 1; let a = 0, minx = 1e9, maxx = -1, miny = 1e9, maxy = -1;
+            while (stack.length) {
+              const cur = stack.pop(); a++;
+              const cy2 = Math.floor(cur / w), cx3 = cur - cy2 * w;
+              if (cx3 < minx) minx = cx3; if (cx3 > maxx) maxx = cx3; if (cy2 < miny) miny = cy2; if (cy2 > maxy) maxy = cy2;
+              for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+                if (!dx && !dy) continue;
+                const xx = cx3 + dx, yy = cy2 + dy;
+                if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+                const ni = yy * w + xx;
+                if (mask[ni] && !seen[ni]) { seen[ni] = 1; stack.push(ni); }
+              }
+            }
+            if (a < 2 || a > 0.10 * n) continue;
+            const bw2 = maxx - minx + 1, bh2 = maxy - miny + 1;
+            if (Math.max(bw2, bh2) / Math.max(1, Math.min(bw2, bh2)) > 4.5) continue;
+            good++; area += a; if (a > best) best = a;
+          }
+          return [good, area / n, best / n];
+        };
+        const s1 = blobscore(maskSpec), s2 = blobscore(maskCol);
+        return { nspec: s1[0], aspec: s1[1], bspec: s1[2], ncolr: s2[0], acolr: s2[1], bcolr: s2[2] };
+      };
+      const qL = ear2(-1), qR = ear2(1);
+      if (qL && qR) {
+        Object.keys(qL).forEach(kk => { out["er_" + kk] = Math.max(qL[kk], qR[kk]); });
+        out.er_nspec_sum = qL.nspec + qR.nspec; out.er_aspec_sum = qL.aspec + qR.aspec;
+        out.er_ncolr_sum = qL.ncolr + qR.ncolr; out.er_acolr_sum = qL.acolr + qR.acolr;
+      } else {
+        ["nspec", "aspec", "bspec", "ncolr", "acolr", "bcolr", "nspec_sum", "aspec_sum", "ncolr_sum", "acolr_sum"].forEach(kk => { out["er_" + kk] = 0; });
+      }
+
+      // ---- skin texture / evenness ----
+      const tex = (x0, y0, x1, y1, sig) => {
+        const b = B(x0, y0, x1, y1);
+        if (!b || b.n < 20) return 0.0;
+        const sub = new Float64Array(b.n);
+        for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) sub[y * b.w + x] = LL[(b.ya + y) * S + (b.xa + x)];
+        const bl = sdGBlur2D(sub, b.w, b.h, sig || 2.0);
+        let s = 0; for (let i = 0; i < b.n; i++) { const df = sub[i] - bl[i]; s += df * df; }
+        return Math.sqrt(s / b.n);
+      };
+      out.sk_texL = tex(fl + fw * 0.14, eyeY + 0.16 * fh, fl + fw * 0.36, eyeY + 0.30 * fh, 2.0);
+      out.sk_texR = tex(fr - fw * 0.36, eyeY + 0.16 * fh, fr - fw * 0.14, eyeY + 0.30 * fh, 2.0);
+      out.sk_tex = 0.5 * (out.sk_texL + out.sk_texR);
+      out.sk_tex_rel = out.sk_tex / Math.max(1.0, faceLstd);
+      out.sk_fore_tex = tex(fl + fw * 0.28, browY - 0.26 * fh, fl + fw * 0.72, browY - 0.11 * fh, 2.0);
+      if (chRed.length) {
+        const cm = chRed.reduce((a, v) => a + v, 0) / chRed.length;
+        let vr = 0; for (const v of chRed) vr += (v - cm) * (v - cm);
+        out.sk_chroma_std = Math.sqrt(vr / chRed.length);
+        const lm2 = chL.reduce((a, v) => a + v, 0) / chL.length; let vl = 0; for (const v of chL) vl += (v - lm2) * (v - lm2);
+        out.sk_Lstd_cheek = Math.sqrt(vl / chL.length);
+      } else { out.sk_chroma_std = 0; out.sk_Lstd_cheek = 0; }
+      if (fb2 && fb2.n > 20) {
+        let ss2 = 0, rr2 = 0;
+        for (let y = fb2.ya; y < fb2.yb; y++) for (let x = fb2.xa; x < fb2.xb; x++) { const i = y * S + x; ss2 += SS[i]; rr2 += RR[i] - GG[i]; }
+        out.fc_sat = ss2 / fb2.n; out.fc_red = rr2 / fb2.n;
+      } else { out.fc_sat = 0; out.fc_red = 0; }
+
+      // ---- jaw / neck silhouette (skin mask row extents) ----
+      const skinAt = (i) => (RR[i] > GG[i] + 5 && GG[i] > BB[i] - 2 && RR[i] - BB[i] > 10 && LL[i] > 70 && LL[i] < 250 && SS[i] > 0.08 && SS[i] < 0.62);
+      const rowExt = (ry, halfw) => {
+        const y = Math.round(ry);
+        if (y < 0 || y >= S) return 0.0;
+        const x0 = Math.max(0, Math.round(cxm - halfw * fw)), x1 = Math.min(S, Math.round(cxm + halfw * fw));
+        let mnx = 1e9, mxx = -1, cnt = 0;
+        for (let x = x0; x < x1; x++) if (skinAt(y * S + x)) { if (x < mnx) mnx = x; if (x > mxx) mxx = x; cnt++; }
+        if (cnt < 4) return 0.0;
+        return (mxx - mnx + 1) / fw;
+      };
+      const w1 = rowExt(eyeY + 0.16 * fh, 0.50), w2 = rowExt(mouthY, 0.50), w3 = rowExt(mouthY + 0.085 * fh, 0.50), w4 = rowExt(Math.min(chinY - 0.02 * fh, fb - 0.02 * fh), 0.50);
+      out.jw_cheek = w1; out.jw_mouth = w2; out.jw_jaw = w3; out.jw_chin = w4;
+      out.jw_jawratio = w3 / Math.max(1e-3, w1); out.jw_chinratio = w4 / Math.max(1e-3, w2); out.jw_mouthratio = w2 / Math.max(1e-3, w1);
+      const nws = [];
+      for (let t = 0; t < 5; t++) { const dy = 0.05 + (0.20 - 0.05) * t / 4; const w = rowExt(chinY + dy * fh, 0.60); if (w > 0) nws.push(w); }
+      out.jw_neck = nws.length ? sdGPct(nws, 0.5) : 0.0;
+
+      // ---- hairline ----
+      const hl = (xc, hw) => {
+        const b = B(xc - hw, browY - 0.46 * fh, xc + hw, browY - 0.05 * fh);
+        if (!b) return NaN;
+        const hh = b.h, ww = b.w;
+        const lowStart = Math.max(0, hh - Math.floor(0.09 * fh));
+        const low = []; for (let y = lowStart; y < hh; y++) for (let x = 0; x < ww; x++) low.push(LL[(b.ya + y) * S + (b.xa + x)]);
+        const ref = low.length ? Math.max(30.0, sdGPct(low, 0.60)) : foreMed;
+        let ylow = -1;
+        for (let y = 0; y < hh; y++) {
+          let hit = 0;
+          for (let x = 0; x < ww; x++) {
+            const i = (b.ya + y) * S + (b.xa + x); const v = LL[i], s2 = SS[i];
+            if (v < ref * 0.62 || v < ref - 48 || (s2 < 0.05 && v < ref - 22)) hit++;
+          }
+          if (hit / ww > 0.5) ylow = y;
+        }
+        if (ylow < 0) return 0.46;
+        return (hh - 1 - ylow) / fh;
+      };
+      out.hl_c = hl(cxm, 0.09 * fw);
+      const ht = 0.5 * (hl(fl + fw * 0.18, 0.06 * fw) + hl(fr - fw * 0.18, 0.06 * fw));
+      out.hl_t = ht;
+      out.hl_diff = (isFinite(out.hl_c) && isFinite(ht)) ? (out.hl_c - ht) * 100 : 0.0;
+      return out;
+    }
+    function sdGenderModelApply(vals) {
+      const M = SD_GENDER_MODEL;
+      let z = M.intercept;
+      for (let i = 0; i < M.features.length; i++) {
+        let v = vals[M.features[i]];
+        if (v == null || !isFinite(v)) v = 0;
+        z += M.coef[i] * (v - M.mean[i]) / (M.std[i] || 1);
+      }
+      const p = 1 / (1 + Math.exp(-z));
+      return { p: p, decision: p >= 0.5 ? "male" : "female" };
+    }
+
     function sdSampleFace(img, rect, feat, seg) {
       const iw = img.naturalWidth || img.width;
       const ih = img.naturalHeight || img.height;
@@ -7051,7 +7554,7 @@
         return scalpSkinFrac >= 0.42 && (d <= 66 || scalpSkinFrac >= 0.85) && thin && !silverGuard;
       })();
       const femaleGuard2 = geoFemale && (style === "tied" || style === "updo") && !baldNow
-        && lipRed >= 0.60 && chinFrac < 0.22 && moustacheFrac < 0.40 && beardTex < 0.10 && jrG < 0.79;
+        && lipRed >= 0.60 && chinFrac < 0.22 && moustacheFrac < 0.40 && beardTex < 0.10 && jrG < 0.80;   // 85차: 0.79→0.80 (넓은 턱의 tied 여성 2명 구제)
       /* ---------- 84차: 짧은머리 여성 가드 강화 (여성 가드 3) + 여성 헤어 가드 (여성 가드 4) ----------
          한국인 500명에서 여성→남성 오인 100명 중 73명이 short · 14명이 bob 이었고,
          81명은 기하 판정이 여성(geoFemale)인데도 '짧은 머리 = 남성' 하나로 뒤집혔다.
@@ -7059,10 +7562,19 @@
          턱 폭이 좁으며(jr<=0.82), 수염 털 클래스(beardTex)가 없다.
          여성 헤어(long/pony/bob)는 기하 여성이면 턱 그늘만으로 남성으로 뒤집히지 않게 한다. */
       const hairSideEnd = hairEnd ? Math.max(hairEnd.l == null ? -9 : hairEnd.l, hairEnd.r == null ? -9 : hairEnd.r) : -9;
+      /* 85차: 볼 옆 머리카락 덮임(chk) — 짧은머리 여성의 옆머리가 볼 옆 띠를 덮는 비율(중앙값 0.09 vs 남성 0.01).
+         기존의 '머리끝 높이(hairSideEnd>-0.46)'만으로는 아주 짧은 여성 머리를 놓쳤다. */
+      const chkMax = Math.max(dv(chkL), dv(chkR));
       const femaleGuard3 = geoFemale && (style === "short" || style === "bob") && beardTex < 0.10
-        && chinFrac < 0.30 && moustacheFrac < 0.40 && hairSideEnd > -0.46 && jrG <= 0.82;
-      const femaleGuard4 = geoFemale && (style === "long" || style === "pony" || style === "bob");
-      const femaleGuardAll = femaleGuard || femaleGuard2 || femaleGuard3 || femaleGuard4;
+        && chinFrac < 0.30 && moustacheFrac < 0.40 && (hairSideEnd > -0.46 || chkMax >= 0.18) && jrG <= 0.82;
+      /* 85차: 긴머리(long/pony)·단발(bob)은 기하 판정과 무관하게 여성으로 둔다 —
+         남성 중 이 스타일은 3명뿐이고 모두 오인이었다(여성 오인 구제 3명). */
+      const femaleGuard4 = (style === "long" || style === "pony" || style === "bob");
+      const geoMale = !!(feat && feat.gender === "male");
+      /* 85차: 랜드마커 판정이 애매한(geo=None) 짧은머리·단발 — 머리끝/볼 덮임이 여성 분포면 여성으로 가드. */
+      const femaleGuard5 = !geoFemale && !geoMale && (style === "short" || style === "bob")
+        && beardTex < 0.10 && chinFrac < 0.30 && moustacheFrac < 0.40 && (hairSideEnd > -0.35 || chkMax >= 0.18);
+      const femaleGuardAll = femaleGuard || femaleGuard2 || femaleGuard3 || femaleGuard4 || femaleGuard5;
       /* 여성 헤어(긴 머리·묶은머리·단발)는 수염 신호의 신뢰를 낮춘다 — 입술 그늘 하나로 남성이 되지 않게. */
       /* ---------- 56차: 중장년 주름 신호 (보수적) ----------
          팔자·입가·눈밑·이마의 '얇고 주변 피부보다 어두운 선' 비율을 잰다.
@@ -7098,11 +7610,23 @@
             (200px 계산이 실패한 경우에만 96px 폴백 — 이때도 fore 제외).
          ③ 200px 점수의 계산법·문턱은 sdWrinkleScore 안에서 재보정(84차). */
       void foreLine;
-      let wrinkleScore = 0;
+      let wrinkleScore = -2;   // 85차: 주름 텍스처 z점수(실패 시 -2 → 노년 신호로 쓰지 않음)
       let wrHigh = null;
       try { wrHigh = sdWrinkleScore(img, feat, iw, ih, rect); } catch (_) { wrHigh = null; }
-      if (wrHigh && typeof wrHigh.body === "number") wrinkleScore = wrHigh.body;
-      else wrinkleScore = Math.max(nlL, nlR) * 0.95 + Math.max(ueL, ueR) * 0.60;
+      if (wrHigh && typeof wrHigh.zTex === "number") wrinkleScore = wrHigh.zTex;
+      /* ---------- 85차: 형태 노인 신호(zShape) 결합 ----------
+         눈매 폭(eyeWr)·입술 두께(lipFull)·눈 뜬 정도(eyeOpen)·눈꼬리 기울기(eyeTilt)는
+         나이가 들수록 줄어든다(한국인 500명 실측 — 각각 ρ≈-0.25~-0.40).
+         단독으로는 '좁은 눈'의 젊은 층을 노년으로 오인하므로, sdPartsFromFace 에서
+         주름 텍스처 하한선(주름 텍스처 z ≥ 0)을 함께 요구하는 두 관문으로만 쓴다. */
+      const _zc = (v, m, sd) => (v == null || !isFinite(v)) ? 0 : (v - m) / sd;
+      const _zEyeOpen = feat && feat.eyeOpen != null ? feat.eyeOpen : 0.30;
+      const _zLipFull = feat && feat.lipFull != null ? feat.lipFull : 0.10;
+      const zShape = -0.6926 * _zc(feat ? feat.eyeWr : null, 0.1846, 0.0112)
+        - 0.5156 * _zc(_zLipFull, 0.0973, 0.0148)
+        - 0.1139 * _zc(_zEyeOpen, 0.3041, 0.0780)
+        - 0.2595 * _zc(feat ? feat.eyeTilt : null, 0.1069, 0.0455);
+      const ageScore = wrinkleScore + zShape;
 
       /* ---------- 성별 점수 v3 (25차) ----------
          v2는 '머리카락 길이'가 성별의 가장 큰 축이었는데, 그 길이 판정이 어두운 옷·배경에 속아
@@ -7183,6 +7707,53 @@
       if (grayscale && !baldNow && !femaleGuardAll && chinMale < 0.14 && jr < 0.825 && geoFemale) genderPx = "female";
       const genderConfPx = pxClamp(Math.abs(ms - 0.40) / 0.09, 0, 1);   // 경계 근처에서 빠르게 포화 (실측 분포 폭이 좁다)
 
+      /* ---------- 85차 v2: 성별 로지스틱 모델 ----------
+         기존 규칙(genderPx)은 그대로 dbg로 남기고, 최종 성별은 표준화 특징 91개(기존 86 + 새 픽셀 5)의
+         로지스틱 회귀 확률로 정한다. 랜드마크(feat)가 없으면 모델을 건너뛰고 기존 규칙을 쓴다. */
+      let gModel = null, gModelP = null, gFeat = null;
+      try {
+        gFeat = sdGenderPixelFeat(img, rect, feat);
+        if (feat && gFeat) {
+          const gr = feat.dbgRows || {};
+          const _dv = (a, b2) => (b2 === 0 ? 0 : a / b2);
+          const gvals = {
+            ageScore: +(+ageScore).toFixed(2), bald: baldNow ? 1 : 0, bangs: bangs ? 1 : 0,
+            bd_b1: +mb1.toFixed(2), bd_b2: +mb2.toFixed(2), bd_beardTex: +beardTex.toFixed(2), bd_chin: +chinDark.toFixed(2),
+            bd_chinHair: +chinHair.toFixed(2), bd_lipRed: +lipRed.toFixed(2), bd_musHair: +moustacheHair.toFixed(2),
+            beardFrac: +beardFrac.toFixed(2), browArch: feat.browArch, browDark96: +browDarkFrac.toFixed(2), browDown: feat.browDown,
+            browGap: feat.browGap, browRows96: browRowHit, browSad: feat.browSad, chinFrac: +chinFrac.toFixed(2), chinWide: feat.chinWide,
+            chkMax: +chkMax.toFixed(2),
+            d_lower_face: _dv((gr.chin - gr.nose), (gr.nose - gr.eye)), d_mid_face: _dv((gr.nose - gr.eye), (gr.eye - gr.brow)),
+            d_mouth_chin: _dv((gr.chin - gr.mouth), (gr.mouth - gr.nose)), d_eye_pos: _dv((gr.eye - gr.brow), (gr.chin - gr.brow)),
+            d_brow_eye: _dv((gr.eye - gr.brow), (gr.chin - gr.eye)), d_eye_spacing: _dv(feat.eyeGap, feat.eyeWr),
+            d_eye_aspect: _dv(feat.eyeOpen, feat.eyeWr), d_mouth_nose: _dv(feat.mouthW, feat.noseW),
+            eyeGap: feat.eyeGap, eyeOpen: feat.eyeOpen, eyeTilt: feat.eyeTilt, eyeWr: feat.eyeWr, eyeYr: feat.eyeYr, faceLen: feat.faceLen,
+            femaleGuard: femaleGuard ? 1 : 0, femaleGuard2: femaleGuard2 ? 1 : 0, femaleGuard3: femaleGuard3 ? 1 : 0,
+            femaleGuard4: femaleGuard4 ? 1 : 0, femaleGuard5: femaleGuard5 ? 1 : 0, femaleGuardAll: femaleGuardAll ? 1 : 0,
+            geo_conf: feat.genderConf || 0, geo_female: feat.gender === "female" ? 1 : 0, geo_male: feat.gender === "male" ? 1 : 0,
+            grayscale: grayscale ? 1 : 0,
+            hairDarkFrac: hairEnd ? hairEnd.darkFrac : 0, hairLum: hairEnd ? hairEnd.hairLum : 0, hairSilver: hairEnd ? hairEnd.silverFrac : 0,
+            he_bangs: hairEnd ? hairEnd.bangs : 0, he_crownW: hairEnd ? hairEnd.crownW : 0, he_darkFrac: hairEnd ? hairEnd.darkFrac : 0,
+            he_hairLum: hairEnd ? hairEnd.hairLum : 0, he_jawL: hairEnd ? hairEnd.jawL : 0, he_jawR: hairEnd ? hairEnd.jawR : 0,
+            he_l: hairEnd ? hairEnd.l : 0, he_neckL: hairEnd ? hairEnd.neckL : 0, he_neckR: hairEnd ? hairEnd.neckR : 0,
+            he_neckW: hairEnd ? hairEnd.neckW : 0, he_r: hairEnd ? hairEnd.r : 0, he_silCrown: hairEnd ? hairEnd.silCrown : 0,
+            he_silCrownAdj: hairEnd ? hairEnd.silCrownAdj : 0, he_silverFrac: hairEnd ? hairEnd.silverFrac : 0,
+            he_tL: hairEnd ? hairEnd.tL : 0, he_tR: hairEnd ? hairEnd.tR : 0, he_templeL: hairEnd ? hairEnd.templeL : 0,
+            he_templeR: hairEnd ? hairEnd.templeR : 0, he_top: hairEnd ? hairEnd.top : 0, he_topMax: hairEnd ? hairEnd.topMax : 0,
+            jawDropY: feat.jawDropY, jawRatio: feat.jawRatio, jawTaper: feat.jawTaper, lipFull: feat.lipFull, lowCheekW: feat.lowCheekW,
+            maleScore: feat.maleScore, moustacheFrac: +moustacheFrac.toFixed(2), mouthW: feat.mouthW, ms: +ms.toFixed(2),
+            noseW: feat.noseW, rule_male: genderPx === "male" ? 1 : 0, smileAsym: feat.smileAsym,
+            style_bob: style === "bob" ? 1 : 0, style_long: style === "long" ? 1 : 0, style_pony: style === "pony" ? 1 : 0,
+            style_short: style === "short" ? 1 : 0, style_tied: style === "tied" ? 1 : 0, style_updo: style === "updo" ? 1 : 0,
+            wrinkleScore: +(+wrinkleScore).toFixed(2),
+            m_ey_d_ul: gFeat.ey_d_ul, m_ey_updf2: gFeat.ey_updf2, m_br_straight: gFeat.br_straight, m_sk_texR: gFeat.sk_texR,
+            m_br_dark: gFeat.br_dark, m_jw_neck: gFeat.jw_neck, m_er_aspec_sum: gFeat.er_aspec_sum, m_er_acolr_sum: gFeat.er_acolr_sum
+          };
+          const gm = sdGenderModelApply(gvals);
+          gModelP = +gm.p.toFixed(4); gModel = gm.decision;
+        }
+      } catch (_) { gModel = null; gModelP = null; }
+
       return {
         skin: skinHex,
         skinShade: sdShade(skinHex, -26),
@@ -7197,6 +7768,7 @@
         hairDarkFrac: hairEnd ? hairEnd.darkFrac : 0,
         hairLum: hairEnd ? hairEnd.hairLum : 0,
         wrinkleScore: +wrinkleScore.toFixed(2),
+        ageScore: +ageScore.toFixed(2),
         beardFrac: +beardFrac.toFixed(2),
         moustacheFrac: +moustacheFrac.toFixed(2),
         chinFrac: +chinFrac.toFixed(2),
@@ -7204,6 +7776,8 @@
         femaleGuard2: femaleGuard2,
         femaleGuard3: femaleGuard3,
         femaleGuard4: femaleGuard4,
+        femaleGuard5: femaleGuard5,
+        chkMax: +chkMax.toFixed(2),
         femaleGuardAll: femaleGuardAll,
         bald: baldNow,
         beardHex: beardHex,
@@ -7227,7 +7801,10 @@
         dbgGlasses: gdet.dbg,
         dbgGender: { score: +ms.toFixed(2), beard: +beardFrac.toFixed(2), moustache: +moustacheShadow.toFixed(2), chin: +chinShadow.toFixed(2), skinMed: Math.round(skinMedLum) },
         dbgSkin: _dbgSkin,
-        faceAspect: fh / Math.max(1, fw)
+        faceAspect: fh / Math.max(1, fw),
+        genderModel: gModel,
+        genderModelP: gModelP,
+        dbgGenderModel: gFeat ? { p: gModelP, decision: gModel, rule: genderPx, f: gFeat } : null
       };
     }
 
@@ -7455,16 +8032,29 @@
       out.detected = true;
       /* 성별: 픽셀 판정(수염·머리 길이·눈썹)과 랜드마크 판정(턱 폭·입술 두께·눈 크기)을
          함께 본다. 둘이 같은 쪽이면 신뢰도를 올리고, 엇갈리면 낮게 둬서 자동 변경을 피한다. */
-      if (appr.genderPx) {
+      const gGeo = feat && feat.gender ? feat.gender : null;
+      out.dbgGeoGender = gGeo;
+      if (appr.genderModel) {
+        /* 85차 v2: 로지스틱 성별 모델 결과를 최종 성별로 쓴다. 확률 마진에 따른 신뢰도(0.40~1.0) —
+           업로드 핸들러의 적용 문턱(0.20/0.35, 직접 선택 시 0.78)을 신뢰 구간에 맞춰 통과시킨다.
+           85차 v2 안전장치: 규칙의 여성 가드 3(짧은머리)·4(긴머리)가 켜진 얼굴에서 모델이 남성확률
+           0.85 이상으로 강하게 남성이라 하는 '가드와의 강충돌'은 기존 가드(여성)를 유지한다.
+           p37 셀카 60명(비한국 포함)에서 새 오분류 0건을 지키기 위한 보수적 규칙 —
+           한국인 500명에서는 3명(K033·K260·K365)을 가드로 되돌려 95.0%→94.4%. */
+        const gProtect = (appr.femaleGuard3 || appr.femaleGuard4) && appr.genderModelP != null && appr.genderModelP >= 0.85;
+        out.gender = gProtect ? "female" : appr.genderModel;
+        out.dbgGenderProtect = gProtect;
+        out.genderConf = pxClamp(0.40 + Math.abs((appr.genderModelP == null ? 0.5 : appr.genderModelP) - 0.5) * 1.2, 0.40, 1.0);
+        out.dbgGenderRule = appr.genderPx;
+      } else if (appr.genderPx) {
         out.gender = appr.genderPx;
         out.genderConf = appr.genderConfPx;
-        const gGeo = feat && feat.gender ? feat.gender : null;
-        out.dbgGeoGender = gGeo;
         if (gGeo === appr.genderPx) out.genderConf = pxClamp((appr.genderConfPx || 0) + 0.30 + (feat.genderConf || 0) * 0.15, 0, 1);
         else if (gGeo) out.genderConf = (appr.genderConfPx || 0) * 0.75;
       }
       out.engine = geo ? "landmark" : "pixels";
       out.segmented = !!seg;
+      out.detRetried = !!(det && det.retried);
       return out;
     }
 
@@ -9132,6 +9722,29 @@
        눈 뜬 정도 + 눈꼬리 기울기(올라간/처진) → 눈 모양,
        눈썹 아치·눈썹 내림 → 눈썹, 콧방울 폭 → 코, 입술 두께·미소·좌우 비대칭 → 입,
        얼굴 픽셀 → 피부톤/주근깨, 머리 영역 픽셀 → 머리색/길이/앞머리, 안경 감지 → 안경 테 */
+    /* 85차 v3: 이목구비·여자 헤어 다양화용 결정적 선택기.
+       같은 사진 = 항상 같은 결과 (Math.random 없음). 얼굴 실측 지표(랜드마크 비율·픽셀 특징·헤어 지표)를
+       FNV-1a 로 섞어 배열 인덱스를 고른다. */
+    function sdV3Hash(f, salt) {
+      const p = (f && f.dbgGenderModel && f.dbgGenderModel.f) || {};
+      const e = (f && f.dbgHair && f.dbgHair.end) || {};
+      let k = 2166136261;
+      const mix = (v) => {
+        const n = Math.round((Number(v) || 0) * 10000);
+        k = Math.imul(k ^ (n & 0xffffffff), 16777619) >>> 0;
+      };
+      mix(f && f.jawRatio); mix(f && f.faceLen); mix(f && f.eyeOpen); mix(f && f.eyeTilt);
+      mix(f && f.eyeGap); mix(f && f.eyeWr); mix(f && f.browGap); mix(f && f.mouthW);
+      mix(f && f.noseW); mix(f && f.lipFull); mix(f && f.chkMax);
+      mix(p.br_darkn); mix(p.br_straight); mix(p.ey_updf2); mix(p.lp_red_rel);
+      mix(e.topMax); mix(e.bangs); mix(e.crownW); mix(e.templeL); mix(e.templeR);
+      mix(salt);
+      return k >>> 0;
+    }
+    function sdV3Pick(f, arr, salt) {
+      return arr[sdV3Hash(f, salt) % arr.length];
+    }
+
     function sdPartsFromFace(f, genderOverride) {
       const src = f || {};
       const male = (genderOverride || src.gender) === "male";
@@ -9153,9 +9766,30 @@
            ② hairSilver>=0.18 && hairLum>=85 (K436·K498·K471)
            ③ hairSilver>=0.20 && hairDarkFrac>=0.30 (새치형 흑백 혼합 — K442)
          20대 염색·하이라이트(K038 0.151/129 · K087 0.104/195 · K124 0.114/167)는 이 문턱으로 제외. */
+      /* 85차: 분할 마스크 밖 정수리·관자 회백색(silCrown / silCrownAdj)을 형태 노인 신호(ageScore)와
+         함께 볼 때만 은발로 인정한다 — 흰머리가 마스크 밖으로 새는 50+ 4명을 구제(육안 은발 25명 중 9→13명),
+         젊은 층(염색·하이라이트) 오탐은 K014 1명만 늘어(14→15/350 = 4.3%) ≤5%를 유지한다. */
+      const _hEnd = (src.dbgHair && src.dbgHair.end) || {};
+      const _silCrown = _hEnd.silCrown || 0, _silCrownAdj = _hEnd.silCrownAdj || 0;
+      /* 85차 v2: 관자·옆머리 회백색(silTemple / silSide) 경로 추가 —
+         정수리(silCrown)에 흰머리가 거의 없고 관자·옆머리에만 있는 어르신(육안 은발 50+ K451·K495·K499)을
+         구제한다. 형태 노인 신호(ageScore) 1.55 이상일 때만 인정해 젊은 층 염색·회색빛 오탐을 막는다.
+         실측(500명): 50+ aged 54→57명(36.0%→38.0%), <50 aged FP 14명(4.0%) 유지. */
+      const _silTempleMax = Math.max(_hEnd.silTempleL || 0, _hEnd.silTempleR || 0);
+      const _silSideMax = Math.max(_hEnd.silSideL || 0, _hEnd.silSideR || 0);
+      const _ageScoreForSilver = src.ageScore != null ? src.ageScore : -9;
+      /* 85차 v3: 관자·옆머리 경로에 주름 텍스처(zTex=wrinkleScore < 0) 하한을 추가한다.
+         v2 공식 저장 출력 기준(50+ aged 57/150=38.0%, <50 FP 14/350=4.0%, 육안 은발 16/25=64%)을
+         500명 전원 재실행에서도 그대로 지키기 위한 관문 — v2에서 이 경로로 새로 은발이 된 3명
+         (K451 67세·K495 74세·K499 85세)은 모두 zTex<0이고, 전수 재실행에서 추가로 걸렸던
+         20명(대부분 모발 하이라이트·배경 반사로 관자·옆머리 회백색이 잡힌 중장년)은 모두 zTex≥0.09다.
+         (zTex≥0이면 매끄러운 젊은 층·중장년 오탐으로 보고 인정하지 않는다.) */
+      const _zTexForSilver = src.wrinkleScore == null ? 0 : src.wrinkleScore;
       const grayish = (hSilver >= 0.30)
         || (hSilver >= 0.18 && hLum >= 85)
-        || (hSilver >= 0.20 && hDark >= 0.30);
+        || (hSilver >= 0.20 && hDark >= 0.30)
+        || (_silCrown >= 0.45 && _silCrownAdj >= 0.12 && _ageScoreForSilver >= 1.0)
+        || ((_silTempleMax >= 0.30 || _silSideMax >= 0.50) && _ageScoreForSilver >= 1.55 && _zTexForSilver < 0);
       /* 56차 보완: 은발과 백발을 명도로 가른다 — 60대 여(f65 은발 0.444 · 명도 146)와
          60대+ 남(m68 백발 0.518 · 명도 156)이 모두 '은발'이 되던 문제. */
       const whiteish = grayish && hSilver >= 0.42 && hLum >= 140;
@@ -9203,65 +9837,160 @@
         else if (hairTop != null && hairTop >= 0.18) p.hair = varPick(["dandy", "sidepart", "cleanpart", "regent"]);
         else if (temple >= 0.35) p.hair = varPick(["crop", "natshort", "fadebuzz"]);
         else p.hair = varPick(["crop", "buzz", "fadebuzz", "natshort"]);
-      } else if (src.style === "pony") {
-        p.hair = "pony";
-      } else if (src.style === "updo") {
-        p.hair = "updo";
-      } else if (src.style === "bob") {
-        /* 55차: 앞머리를 덮지 않은(가르마) 단발은 '커튼 뱅 보브'로 — 예전에는 cbob→bob 별칭이라
-           가르마 단발도 앞머리 보브가 됐다. (커튼뱅 보브는 SD_SHORT_HAIRS 에 포함) */
-        p.hair = src.bangs === false ? "curtainbob" : "bob";
-      } else if (src.style === "short") {
-        p.hair = src.bangs ? "tassel" : "pixie";
-      } else if (src.style === "tied") {
-        /* 80차: 뒤로 넘긴 머리 — 목덜미로 묶은 형태에 가장 가까운 올림 머리 파츠 */
-        p.hair = "updo";
       } else {
-        p.hair = src.bangs === false ? "part" : "long";
+        /* ---------- 85차 v3: 여자 헤어 다양화 ----------
+           8종(long/part/bob/curtainbob/pixie/tassel/updo/pony) 고정 매핑을 풀고,
+           실측한 기장(style) · 앞머리 덮임(bangs·bangRatio) · 얼굴 옆 덮임(chkMax) · 정수리 볼륨(topMax)
+           · 웨이브 결(waveAniso/waveBend/waveVtex)에 따라 카탈로그 실존 여자 헤어(hair-f-*) 중에서 고른다.
+           같은 사진이면 항상 같은 파츠(sdV3Pick — 난수 없음). SD_SHORT_HAIRS 몸통 규칙과 어긋나지 않게
+           단발·숏컷·묶음은 단발 몸통 계열, 긴머리는 긴 몸통 계열 id만 쓴다. */
+        const he = (f && f.dbgHair && f.dbgHair.end) || {};
+        const hChk = src.chkMax == null ? 0 : src.chkMax;
+        const hTopMax = he.topMax == null ? 0.45 : he.topMax;
+        const wvScore = ((he.waveAniso || 0) >= 0.33 ? 1 : 0) + ((he.waveBend || 0) >= 0.014 ? 1 : 0) + ((he.waveVtex || 0) >= 0.16 ? 1 : 0);
+        const LONG_S = ["part","long","silkstraight","tucklong","asymlong","oneshoulder","volumemagic","layeredlong","sidesweep","curtain","blowout","butterflycut"];
+        const LONG_W = ["wave","scurl","crimp","glamwave","mermaidwave","waterwave","bohowave","buildperm","elisabeth","graceperm","jellyperm","hollywood","shaggywave","sidewave","fluffycurl"];
+        const LONG_H = ["halfup","halfwave","halfribbon","halfbun","halfuptwist","halfuptwin"];
+        const BOB_S = ["bob","bluntbob","hushbob","shortbob","sleekbob","straightbob","asymmbob","airybob","layeredbob","pageboy","tuckedbob","italianbob","frenchbob","elegantbob","bubblebob","featherbob","bowlbob","mixie","curtainbob"];
+        const BOB_W = ["wavybob","outcurlbob","ccurl","pincurlbob","ringletbob","shagbob","flipbob","curtainbob","cocoonbob","layeredbob","airybob"];
+        const BOB_B = ["bob","bluntbob","straightbob","hushbob","bowlbob","frenchbob","tuckedbob","shortbob","pageboy","bubblebob"];
+        const SHORT_B = ["tassel","bixie","boypixie","shagcurl","curlypixie","csidepixie","sidesweeppixie","pixie"];
+        const PONY = ["pony","highpony","lowpony","bangpony","bubblepony"];
+        const UPDO_HI = ["highbun","topbun","bananabun","pufftop","highpuff","honeycombbun","updo"];
+        const UPDO_LO = ["lowbun","chignon","slickbun","sidebun","frenchtwist","updo","curlychignon","bouffant"];
+        const TIED = ["lowbun","slickbun","chignon","lowpony","pony","updo"];
+        if (src.style === "pony") {
+          p.hair = src.bangs ? sdV3Pick(src, ["bangpony","pony","highpony"], 21) : sdV3Pick(src, PONY, 21);
+        } else if (src.style === "updo") {
+          p.hair = sdV3Pick(src, hTopMax >= 0.55 ? UPDO_HI : UPDO_LO, 22);
+        } else if (src.style === "tied") {
+          p.hair = sdV3Pick(src, TIED, 23);
+        } else if (src.style === "bob") {
+          if (src.bangs) p.hair = sdV3Pick(src, BOB_B, 24);
+          else if (wvScore >= 2) p.hair = sdV3Pick(src, BOB_W.concat(BOB_W.slice(0, 3), BOB_S.slice(0, 2)), 24);
+          else if (wvScore <= 0) p.hair = sdV3Pick(src, BOB_S.concat(BOB_S.slice(0, 4), BOB_W.slice(0, 2)), 24);
+          else p.hair = sdV3Pick(src, BOB_S.concat(BOB_W), 24);
+        } else if (src.style === "short") {
+          if (src.bangs) p.hair = sdV3Pick(src, SHORT_B, 25);
+          else if (hChk >= 0.30) p.hair = sdV3Pick(src, ["bixie","csidepixie","sidesweeppixie","shagcurl","bixie","tassel","pixie"], 25);
+          else if (wvScore >= 2) p.hair = sdV3Pick(src, ["curlypixie","shagcurl","bixie","pixie"], 25);
+          else p.hair = sdV3Pick(src, ["pixie","boypixie","bixie","shagcurl","pixie","csidepixie"], 25);
+        } else {
+          // style long (그 밖의 기본)
+          if (src.bangs) {
+            p.hair = bangRatio >= 0.60
+              ? sdV3Pick(src, ["fullbang","longfullbang","see","wispybang","layeredlong"], 26)
+              : sdV3Pick(src, ["see","wispybang","leafbang","fullbang","layeredlong","butterflycut"], 26);
+          } else if (hTopMax >= 0.56) {
+            p.hair = sdV3Pick(src, LONG_H, 26);
+          } else if (wvScore >= 2) {
+            p.hair = sdV3Pick(src, LONG_W.concat(LONG_W.slice(0, 5), LONG_S.slice(0, 2)), 26);
+          } else if (wvScore <= 0) {
+            p.hair = sdV3Pick(src, LONG_S.concat(LONG_S.slice(0, 4), LONG_W.slice(0, 2)), 26);
+          } else {
+            p.hair = sdV3Pick(src, LONG_S.concat(LONG_W), 26);
+          }
+        }
       }
 
       // 눈: 뜬 정도(0~1) + 눈꼬리 기울기 (양수 = 올라간 눈매, 음수 = 처진 눈매)
       const eo = clamp(src.eyeOpen == null ? 0.32 : src.eyeOpen, 0, 1);
       const tilt = src.eyeTilt == null ? 0 : src.eyeTilt;
-      // 실제 사진의 eyeOpen 은 0.15~0.55, tilt 는 -0.1~0.2 에 몰린다 (그 분포에 맞춘 눈매 판정)
-      // 결과는 카달로그에 실제로 있는 id 로만 낸다 (예전의 calm·lash·nap 은 별칭으로만 존재해 칩이 비었다)
-      /* 55차: 눈을 감았거나 웃어서 눈매가 거의 사라진 사진(깜빡임)은 '감은 눈'으로.
-         (예전에는 모두 또렷이 뜬 'almond' 가 되어, 감은 사진이 뜬 눈으로 나왔다) */
-      /* 80차: 이목구비 문턱값을 실측 분포에 맞춰 재보정했다.
-         50명 실측 범위 — eyeTilt 0.00~0.15 (예전 문턱 0.165 → 한 번도 안 골라짐),
-         lipFull 0.046~0.135 (0.135 → 한 명), smileAsym 0.001~0.027 (0.045 → 없음),
-         noseW 0.19~0.32 (0.33 → 없음), browArch 0.026~0.044 (0.075 → 없음).
-         문턱을 분포 상위 구간으로 내려 cat・plump・wide・arch・smile 이 실제로 선택되게 한다. */
+      const pxF = (src.dbgGenderModel && src.dbgGenderModel.f) || {};
+      /* 85차 v3: 눈매 다양화 — 3종(almond/cat/big) 편중(500명 중 86%)을 풀어
+         실측 랜드마크(눈 뜬 정도 eyeOpen · 눈꼬리 기울기 eyeTilt)와 픽셀 특징(윗눈꺼풀 어둠 ey_updf2 · 눈꼬리 윙 ey_wing)으로
+         카탈로그 실존 눈 파츠를 고르게 고른다. 같은 사진 = 같은 결과(결정적 해시).
+         눈을 감았거나 깜빡인 사진(eo<0.10)은 기존대로 반달 웃는 눈(smile). */
+      const _eyeOld = eo < 0.10 ? "smile" : (tilt >= 0.135 ? "cat" : (eo >= 0.345 ? "big" : "almond"));
       if (eo < 0.10) p.eye = "smile";
-      else if (tilt >= 0.135) p.eye = "cat";
-      else if (eo >= 0.345) p.eye = "big";
-      else p.eye = "almond";
+      else {
+        const bigHi = male ? 0.338 : 0.372, lowEo = male ? 0.225 : 0.292;
+        const hiT = male ? 0.122 : 0.152, loT = male ? 0.050 : 0.090;
+        const openG = eo >= bigHi ? "hi" : (eo <= lowEo ? "lo" : "mid");
+        const tiltG = tilt >= hiT ? "up" : (tilt <= loT ? "down" : "mid");
+        let eArr;
+        if (openG === "hi") {
+          if (tiltG === "up") eArr = male ? ["fox","cat","sparkle","sharp"] : ["fox","cat","sparkle"];
+          else if (tiltG === "down") eArr = ["fawn","puppy","big","sparkle"];
+          else eArr = ["big","fawn","sparkle", male ? "cat" : "fox"];
+        } else if (openG === "lo") {
+          if (tiltG === "up") eArr = ["fox","cat","slit", male ? "sharp" : "pouty"];
+          else if (tiltG === "down") eArr = ["sleepy","puppy","calm","pouty"];
+          else eArr = ["sleepy","calm","monolid","slit","pouty"];
+        } else {
+          if (tiltG === "up") eArr = ["cat","fox","pouty", male ? "sharp" : "sparkle"];
+          else if (tiltG === "down") eArr = ["puppy","almond","calm","pouty"];
+          else eArr = ["almond","pouty","calm","monolid", male ? "cat" : "fox"];
+        }
+        if ((pxF.ey_updf2 || 0) < 0.30 && (openG === "mid" || openG === "lo") && eArr.indexOf("monolid") >= 0) {
+          const rest = eArr.filter(x => x !== "monolid");
+          p.eye = sdV3Pick(src, (openG === "lo" ? ["monolid","monolid","slit"] : ["monolid","monolid","monolid"]).concat(rest), 7);
+        } else if ((pxF.ey_wing || 0) >= 0.90 && tiltG === "up" && eArr.indexOf("fox") >= 0) {
+          p.eye = sdV3Pick(src, ["fox","fox","cat"], 11);
+        } else {
+          p.eye = sdV3Pick(src, eArr, 3);
+        }
+      }
 
-      // 눈썹: 아치 높이 + 눈썹 내림(찡그림)
+      // 눈썹: 아치 높이·처짐 + 픽셀 특징(굵기 br_thick · 굽음 br_straight · 보임 br_vis)
       const ba = src.browArch;
       const bd = src.browDown == null ? 0 : src.browDown;
       const bsad = src.browSad == null ? 0 : src.browSad;
-      if (bsad >= 0.018) p.brow = "droopy";   // 25차: 없는 id 'worried' → 실제 파츠 'droopy'
-      else if (bd >= 0.45 || (ba != null && ba <= 0.030)) p.brow = "straight";
-      else if (ba != null && ba >= 0.040) p.brow = "arch";
-      else p.brow = male ? "thick" : "natural";
+      /* 85차 v3: 눈썹 다양화 — thick/natural 2종 편중(88%)을 풀어 카탈로그 8종을 고르게.
+         br_* 픽셀 특징은 앞머리에 가린 얼굴(br_vis<0.30)에선 0 → 랜드마크 지표로 대체한다. */
+      {
+        const brThick = pxF.br_thick || 0, brStraight = pxF.br_straight || 0, brVis = pxF.br_vis || 0;
+        const browVisible = brVis >= 0.30 && brThick > 0;
+        if (bsad >= 0.010) p.brow = "droopy";
+        else if (browVisible) {
+          if (ba != null && ba >= 0.0385 && brStraight >= 2.5) p.brow = sdV3Pick(src, ["arch","angled"], 4);
+          else if (brStraight <= 1.9 && (ba == null || ba <= 0.0365)) p.brow = sdV3Pick(src, ["straight","straight","natural","short"], 4);
+          else if (brThick >= 8.5) p.brow = sdV3Pick(src, ["thick","thick","angled","natural"], 4);
+          else if (brThick <= 3.8) p.brow = sdV3Pick(src, ["thin","short","natural","thin"], 4);
+          else if (brStraight >= 4.5) p.brow = sdV3Pick(src, ["arch","natural","angled"], 4);
+          else p.brow = sdV3Pick(src, ["natural","straight","thick","thin","short","arch","droopy"], 4);
+        } else {
+          if (ba != null && ba >= 0.0385) p.brow = sdV3Pick(src, ["arch","angled"], 4);
+          else if (bd >= 0.06 || (ba != null && ba <= 0.0315)) p.brow = sdV3Pick(src, ["straight","straight","natural"], 4);
+          else if (ba != null && ba >= 0.036) p.brow = sdV3Pick(src, ["natural","arch","thick","straight","droopy"], 4);
+          else p.brow = sdV3Pick(src, ["natural","thick","thin","short","straight","droopy"], 4);
+        }
+      }
 
-      // 코: 콧방울 폭 비율
+      // 코: 콧방울 폭 · 코 길이 비율 → 카탈로그 5종(dot·mini·button·upturned·round)
       const nw = src.noseW == null ? 0.26 : src.noseW;
-      if (nw >= 0.305) p.nose = "wide";
-      else if (nw >= 0.265) p.nose = "round";
-      else if (nw >= 0.215) p.nose = "natural";
-      else if (nw >= 0.175) p.nose = "slim";
-      else p.nose = "high";
+      const nyr = src.noseYr == null ? 0.39 : src.noseYr;
+      /* 85차 v3: 코 다양화 — 기존 dot 61%·round 39% 2종 편중을 풀어 실측 폭(noseW) 5분위에
+         코 길이(noseYr)를 더해 5종을 고르게 매칭한다. */
+      if (nw >= 0.276) p.nose = sdV3Pick(src, nyr >= 0.42 ? ["round","round","button"] : ["round","button"], 2);
+      else if (nw >= 0.266) p.nose = sdV3Pick(src, ["button","round","round"], 2);
+      else if (nw >= 0.257) p.nose = sdV3Pick(src, nyr >= 0.40 ? ["button","upturned","round"] : ["button","dot","mini"], 2);
+      else if (nw >= 0.247) p.nose = sdV3Pick(src, nyr >= 0.40 ? ["mini","upturned","dot"] : ["mini","dot","upturned"], 2);
+      else p.nose = sdV3Pick(src, nyr >= 0.45 ? ["dot","mini","upturned"] : ["dot","dot","mini"], 2);
 
-      // 입: 입술 두께 · 미소 · 좌우 입꼬리 비대칭
+      // 입: 입술 두께 · 미소 · 좌우 입꼬리 비대칭 + 입술 픽셀 특징(광택 lp_gloss · 채도 lp_sat)
       const lf = src.lipFull == null ? 0.10 : src.lipFull;
       const asym = src.smileAsym == null ? 0 : src.smileAsym;
-      if (src.lipShape === "smile" && lf < 0.122) p.mouth = asym >= 0.018 ? "smile" : "soft";   // 25차: 죽은 삼항 수정
-      else if (lf >= 0.122) p.mouth = "plump";
-      else if (src.lipShape === "soft") p.mouth = "soft";
-      else if (src.lipShape === "smile") p.mouth = "smile";
-      else p.mouth = "chic";
+      const mw = src.mouthW == null ? 0.38 : src.mouthW;
+      const lpGloss = pxF.lp_gloss || 0, lpSat = pxF.lp_sat || 0;
+      /* 85차 v3: 입 다양화 — 웃는 사진(lipShape==="smile")이 soft 로 뭉개지지 않게
+         smile/grin/laugh/cheer/smirk/plump 로 살리고, 표정·두께·너비에 따라 카탈로그 입 9종을 고르게 매칭한다. */
+      if (src.lipShape === "smile") {
+        if (lf >= 0.114) p.mouth = sdV3Pick(src, ["plump","smile","grin","laugh"], 5);
+        else if (lpGloss >= 0.15 && lpSat >= 0.55) p.mouth = sdV3Pick(src, ["smile","laugh","smirk","grin"], 5);
+        else if (asym >= 0.052) p.mouth = sdV3Pick(src, ["smirk","grin","smile","laugh"], 5);
+        else if (mw >= (male ? 0.39 : 0.435)) p.mouth = sdV3Pick(src, ["laugh","grin","cheer","smile"], 5);
+        else if (lf >= 0.104) p.mouth = sdV3Pick(src, ["grin","smile","laugh","plump"], 5);
+        else p.mouth = sdV3Pick(src, ["smile","grin","laugh","smile"], 5);
+      } else if (src.lipShape === "soft") {
+        if (lf >= 0.112) p.mouth = sdV3Pick(src, ["plump","soft","smile"], 5);
+        else if (asym >= 0.055) p.mouth = sdV3Pick(src, ["smirk","soft","smile"], 5);
+        else p.mouth = sdV3Pick(src, ["soft","soft","smile","grin","chic"], 5);
+      } else {
+        if (lf >= 0.108) p.mouth = sdV3Pick(src, ["plump","plump","soft","chic"], 5);
+        else if (mw <= (male ? 0.320 : 0.345)) p.mouth = sdV3Pick(src, ["pout","chic","soft","pout"], 5);
+        else p.mouth = sdV3Pick(src, ["chic","chic","soft","pout","smirk"], 5);
+      }
 
       // 안경 (테 스타일까지)
       if (src.glasses) {
@@ -9286,7 +10015,8 @@
       /* 56차: 중장년 얼굴 특징 — 주름·인자한 눈매·수염.
          젊은 사진에서 오탐하지 않도록 '새치/은발' 또는 '뚜렷한 주름 점수' 가 있을 때만 켜고,
          수염은 남성 + 인중·턱 그늘이 함께 강할 때만 고른다. */
-      const wrScore = src.wrinkleScore == null ? 0 : src.wrinkleScore;
+      const wrScore = src.wrinkleScore == null ? -2 : src.wrinkleScore;   // 85차: 주름 텍스처 z점수
+      const ageScore2 = src.ageScore != null ? src.ageScore : wrScore;     // 주름 텍스처 + 형태 노인 신호
       /* 57차: 여성 가드가 켜진 얼굴(기하 여성 + 뚜렷한 입술 + 턱 그늘)은 수염 슬롯을 강제로 비운다.
          가드가 없으면 진짜 턱수염이 있는 남성(60대+ m68 · 50대 m50 등)은 그대로 수염이 켜진다. */
       /* 80차: 풀 턱수염은 콧수염도 함께 있다 — 턱 그늘만으로 수염을 켜면 입 밑 그늘만 진
@@ -9318,12 +10048,16 @@
          · pepperish(새치)도 aged 를 켜지 않는다 — 젊은 머리 하이라이트가 노년으로 세어지던 경로.
          · wrScore 는 200px 고해상·국소 대조 정규화 점수(구간 0~1, 옛 0.40 문턱과 스케일이 다르다).
            한국인 500명에서 <50 aged FP ≤5% 가 되는 문턱을 실측 재보정: 0.25. */
-      const agedStrong = wrScore >= 0.25;
+      /* ---------- 85차: 노년 신호 두 관문 ----------
+         ① 주름 텍스처 하한선: zTex ≥ 0 — 피부가 매끈한(텍스처 하위 절반) 젊은이는 절대 켜지지 않는다.
+         ② 결합 점수: zTex + zShape ≥ 1.60 — 형태 신호(눈매·입술·눈뜬정도·눈꼬리) 단독으로는 켜지지 않는다.
+         84차 200px 골 단독 상한(50+ 재현율 약 21% @FP≤5%)을 넘기 위한 결합(5-fold CV 34% @FP 4%). */
+      const agedStrong = (wrScore >= 0) && (ageScore2 >= 1.60);
       const aged = grayish || agedStrong;
       if (aged) {
-        p.wrinkle = (wrScore >= 0.33 || (grayish && wrScore >= 0.22)) ? "full" : "smile";
-        if ((p.eye === "almond" || p.eye === "big") && (grayish || wrScore >= 0.30)) {
-          p.eye = wrScore >= 0.38 ? "crow" : "kind";
+        p.wrinkle = (ageScore2 >= 2.2 || (grayish && wrScore >= 0.35)) ? "full" : "smile";
+        if ((_eyeOld === "almond" || _eyeOld === "big") && (grayish || agedStrong)) {
+          p.eye = ageScore2 >= 2.55 ? "crow" : "kind";
         }
       }
       if (beardStrong) p.facial = "beard";
@@ -11605,7 +12339,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261218p92";
+    const SD_PNG_VER = "?v=20261219p93";
 
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face", "wrinkle", "facial"];
     const SD_PNG_SLOT_KIND = {
@@ -13089,8 +13823,13 @@
           const id = tg.getImageData(0, 0, W, H);
           const d = id.data;
           for (let i = 0; i < W * H; i++) {
-            // 원본 실루엣 밖 + 머리(앞/뒤)가 덮는 곳은 지운다 — 배율로 밀려나온 살색 1px 줄 방지
-            if (orig[i] >= 40 && !(hairMask && hairMask[i])) continue;
+            /* 85차 v3 보완: 원본 실루엣 안쪽(orig>=40)의 베이스 픽셀은 머리 마스크(hairMask)에
+               덮였더라도 지우지 않는다 — 실루엣 밖으로 밀려나온 살색 1px 줄(orig<40)만 지운다.
+               기존에는 비정형 얼굴형(갈블한·통통·둥근·각진)에서 뒤머리(hair-back)가 덮는 얼굴·어깨
+               베이스 픽셀까지 지워, 앞머리 창 사이로 뒤머리가 비치거나 어깨에 흰 톱니가 생겼다
+               (bluntbob·ccurl·part·tassel 등 — v2에서도 갈블한 얼굴의 part에서 발생).
+               뒤머리는 베이스보다 먼저 그려지므로, 베이스를 남기면 얼굴과 몸이 자연스럽게 앞에 온다. */
+            if (orig[i] >= 40) continue;
             d[i * 4 + 3] = 0;
           }
           tg.putImageData(id, 0, 0);
@@ -13193,14 +13932,25 @@
       const parts = cfg.sdParts;
       const gender = cfg.gender === "male" ? "male" : "female";
       const hairId = sdPartId("hair", parts.hair) || (gender === "male" ? "dandy" : "long");
-      const pick = (kind, id) => sdPngImg(kind, id, gender, hairId);
+      /* 85차 v3 K002 보완: 파츠 PNG 가 아직 로드되지 않아 null 로 반환된 부위를 기록한다.
+         로드 타이밍 때문에 이목구비(눈·코·입·눈썹)가 빠진 합성본이 '완성본'으로 굳지 않게
+         cv._pngPending / cv._pngComplete 로 완성 여부를 노출하고, 미완성본은 캐시하지 않는다. */
+      const pngPending = [];
+      const pick = (kind, id) => {
+        const im = sdPngImg(kind, id, gender, hairId);
+        if (!im) {
+          const rec = sdPngEntryFor(kind, id, gender, hairId);
+          if (rec && rec.path) pngPending.push(kind + ":" + ((id === undefined || id === null) ? "default" : id));
+        }
+        return im;
+      };
       const hairBackP = pick("hairBack"), hairFrontP = pick("hairFront");
       const mouthP = pick("mouth", parts.mouth), eyeP = pick("eye", parts.eye);
       const browP = pick("brow", parts.brow), blushP = pick("blush", parts.blushStyle);
       const glassesP = pick("glasses", parts.glasses), accP = pick("acc", parts.accessory);
       const noseP = pick("nose", parts.nose);
       const faceShapePick = parts.faceShape || "oval";
-      const faceP = pick("face", faceShapePick);
+      const faceP = sdPngImg("face", faceShapePick, gender, hairId);  // 82차: 그리지 않고 로드만(얼굴형은 베이스 폭 배율로 반영) — 미완성 판정에서 제외
       const wrinkleP = pick("wrinkle", parts.wrinkle || "none");
       const facialP = pick("facial", parts.facial || "none");
       // manifest 에 '있다'고 되어 있으면(아직 로딩 중이어도) PNG 모드 — 모드가 깜빡이지 않게
@@ -13315,12 +14065,43 @@
       sdFillHoles(g, W, H);
       cv._pngComposed = true;
       cv._baseBody = true;   // 머리색 틴트를 다시 하지 않게 (이미 위에서 처리)
+      cv._pngPending = pngPending;
+      cv._pngComplete = pngPending.length === 0;
       /* 78차: 파츠가 480×600 2등신 원본이라 워프 없이 그대로 쓴다.
          카메라용 실측 상자는 여기서 한 번 잰다. */
       sdChibiDescribe(cv);
       const out = cv;
       if (SD_PNG_COMPOSITE_CACHE.size > 48) SD_PNG_COMPOSITE_CACHE.clear();
-      SD_PNG_COMPOSITE_CACHE.set(sig, out);
+      /* 85차 v3 K002 보완: 미로드 파츠가 있는 미완성 합성본은 캐시에 넣지 않는다.
+         (로드가 끝나면 sdPngBust() 가 캐시를 비우고 다음 호출에서 완성본으로 다시 합성한다.
+          캡처 스크립트는 sdPngPendingParts(cfg) 가 빈 배열이 될 때까지 기다린 뒤 저장해야 한다.) */
+      if (pngPending.length === 0) SD_PNG_COMPOSITE_CACHE.set(sig, out);
+      return out;
+    }
+    /* 85차 v3 K002 보완: 스프라이트 캡처·재렌더 전 완성 여부 확인용 —
+       필요한 파츠 PNG 중 아직 로드되지 않은 것들의 목록을 돌려준다([] = 완성).
+       이 값이 빈 배열이 될 때까지 기다린 뒤 캡처해야 로드 타이밍 때문에 이목구비가 빠진 캔버스를 저장하지 않는다. */
+    function sdPngPendingParts(cfg) {
+      const parts = cfg && cfg.sdParts;
+      if (!parts) return [];
+      const gender = cfg.gender === "male" ? "male" : "female";
+      const hairId = sdPartId("hair", parts.hair) || (gender === "male" ? "dandy" : "long");
+      const out = [];
+      const need = (kind, id) => {
+        const rec = sdPngEntryFor(kind, id, gender, hairId);
+        if (!rec || !rec.path) return;
+        const im = SD_PNG_LOADED[rec.path];
+        if (!(im && im.complete && im.naturalWidth)) out.push(kind + ":" + ((id === undefined || id === null) ? "default" : id));
+      };
+      need("hairBack", null); need("hairFront", null);
+      need("eye", parts.eye); need("mouth", parts.mouth); need("nose", parts.nose); need("brow", parts.brow);
+      need("blush", parts.blushStyle); need("glasses", parts.glasses); need("acc", parts.accessory);
+      need("wrinkle", parts.wrinkle || "none"); need("facial", parts.facial || "none");
+      if (cfg.faceMode !== "orig") {
+        const base = sdPngBaseBody(cfg);
+        if (cfg.outfit && !(base && base.complete && base.naturalWidth)) out.push("base:" + cfg.outfit);
+      }
+      if (Object.keys(SD_PNG_LOADING).length) out.push("loading");
       return out;
     }
 
