@@ -8181,6 +8181,32 @@
       const browDown = ((blend.browDownLeft || 0) + (blend.browDownRight || 0)) / 2;
       const browSad = ((meanY([107, 336]) - meanY([70, 300])) * ar) / faceH;
       const smileAsym = Math.abs((meanY([61]) - P(13).y) - (meanY([291]) - P(13).y)) * ar / faceW;
+      /* ---------- 89차 통합: 자세(roll/yaw/pitch) 실측 — sdPoseNorm 의 각도 보정용 ----------
+         기존 지표(eyeTilt·eyeWr·smileAsym·browSad)는 원본 좌표 그대로의 값을 유지한다(이전 차수·저장 sdFace 와 비교 가능).
+         여기서는 정면 기준 보정에 쓰는 자세 값만 추가로 잰다. 랜드마크 y 는 ar(세로/가로)을 곱해 x 와 같은 등방 스케일로 두고,
+         roll(양안 외곽 33↔263 연결선의 기울기)만큼 랜드마크를 역회전한 좌표(Xd,Yd)에서 yaw 와 보정 지표를 계산한다. */
+      const _Xi = i => P(i).x, _Yi = i => P(i).y * ar;
+      const rollRad = Math.atan2(_Yi(263) - _Yi(33), _Xi(263) - _Xi(33));
+      const _cR = Math.cos(rollRad), _sR = Math.sin(rollRad);
+      const _ecx = (_Xi(33) + _Xi(133) + _Xi(362) + _Xi(263)) / 4;
+      const _ecy = (_Yi(33) + _Yi(133) + _Yi(362) + _Yi(263)) / 4;
+      const Xd = i => _ecx + (_Xi(i) - _ecx) * _cR + (_Yi(i) - _ecy) * _sR;
+      const Yd = i => _ecy - (_Xi(i) - _ecx) * _sR + (_Yi(i) - _ecy) * _cR;
+      const _meanXd = ids => ids.reduce((s2, i) => s2 + Xd(i), 0) / ids.length;
+      const _meanYd = ids => ids.reduce((s2, i) => s2 + Yd(i), 0) / ids.length;
+      const eyeAsymP = (eyeWL - eyeWR) / Math.max(1e-4, eyeWL + eyeWR);
+      /* yaw: 역회전 좌표에서 코끝(P1)이 얼굴 중심(234↔454 중점)에서 가로로 치우친 정도(얼굴 반폭 대비).
+         3D 랜드마크 z 기반 yaw 와 24명 대조 결과 rad ≈ 0.6·yawN 로 맞아 ±43° 로 클램프한다. */
+      const yawNPose = pxClamp((Xd(1) - (Xd(234) + Xd(454)) / 2) / Math.max(1e-4, faceW / 2), -1.2, 1.2);
+      const yawDegPose = pxClamp(yawNPose * 0.6, -0.75, 0.75) * 180 / Math.PI;
+      /* pitch: 3D 랜드마크 z 로 잰 끄덕임(이마 P10→턱 P152 의 z 기울기, 도). */
+      const pitchDegPose = Math.atan2((P(152).z || 0) - (P(10).z || 0), Math.max(1e-4, _Yi(152) - _Yi(10))) * 180 / Math.PI;
+      /* roll 역회전 좌표 기준 보정 지표 */
+      const eyeTiltD = (((Yd(133) - Yd(33)) + (Yd(362) - Yd(263))) / 2) / Math.max(1e-4, (eyeWL + eyeWR) / 2);
+      const browSadD = (_meanYd([107, 336]) - _meanYd([70, 300])) / faceH;
+      const browArchD = ((_meanYd([70, 300]) + _meanYd([107, 336])) / 2 - _meanYd([105, 334])) / faceH;
+      const smileAsymD = Math.abs((Yd(61) - Yd(13)) - (Yd(291) - Yd(13))) / faceW;
+      const smileDiffD = ((Yd(61) - Yd(13)) - (Yd(291) - Yd(13))) / faceW;
 
       const faceShape = sdFaceShapeFromMetrics({ aspect: faceLen, lowCheek: lowCheekW, jaw: jawRatio, chin: chinWide });
 
@@ -8238,6 +8264,16 @@
           browDown: browDown,
           browSad: browSad,
           smileAsym: smileAsym,
+          poseRollDeg: rollRad * 180 / Math.PI,
+          poseYawN: yawNPose,
+          poseYawDeg: yawDegPose,
+          posePitchDeg: pitchDegPose,
+          poseEyeAsym: eyeAsymP,
+          poseEyeTiltD: eyeTiltD,
+          poseBrowSadD: browSadD,
+          poseBrowArchD: browArchD,
+          poseSmileAsymD: smileAsymD,
+          poseSmileDiffD: smileDiffD,
           noseW: alarW,
           noseYr: noseYr,
           mouthW: mouthW,
@@ -10035,6 +10071,65 @@
       return arr[sdV3Hash(f, salt) % arr.length];
     }
 
+    /* ---------- 89차 트랙 A: 실측 특징 1순위 선택 + 구도·각도 보정 ----------
+       선경 님 셀카 오분류(물결 웨이브 롱·별빛 눈·처진 눈썹·삐죽 입)의 공통 원인은
+       ① sdV3Pick 이 후보 풀 안에서 특징과 무관하게 해시로 균등 추첨을 한 점,
+       ② 고개 롤(기울기)이 browSad 에 섞여 들어가 droopy 로, 좁게 재진 입이 pout 로 튄 점,
+       ③ waveAniso(가닥 기울기 비등방)가 생머리에서도 0.33~0.46 으로 높게 나와 단독 웨이브 신호로 쓰인 점이다.
+       89차는 후보마다 실측 특징 점수를 매겨 '최고점 후보군'만 남기고 해시는 근접 동점의 타이브레이크로만 쓴다. */
+    function sdTraitPick(f, cands, salt, margin) {
+      if (!cands || !cands.length) return null;
+      const m = margin == null ? 0.10 : margin;
+      let best = -Infinity;
+      for (let i = 0; i < cands.length; i++) if (cands[i][1] > best) best = cands[i][1];
+      const near = cands.filter(c => c[1] >= best - m).sort((a, b) => b[1] - a[1]);
+      if (near.length === 1) return near[0][0];
+      return near[sdV3Hash(f, salt) % near.length][0];
+    }
+    function sdPoseNorm(f) {
+      const s = f || {};
+      /* ---------- 89차 통합: 자세(roll/yaw/pitch) 보정 ----------
+         측정부(sdGeometry)가 pose* 필드를 채운 새 sdFace 에서만 보정이 켜진다. pose 필드가 없는 저장 sdFace
+         (한국인 500명 고정 세트)와 픽셀 폴백은 보정 0 → 트랙 A 결과와 완전히 같다.
+         · roll : 눈썹·눈꼬리·입꼬리 높이차 지표에서 고개 기울기 성분 제거(측정부가 역회전 좌표로 잰 pose*D 값).
+         · yaw  : 눈꼬리 기울기·눈 가로폭의 원근 단축, 입꼬리 높이차의 좌우 원근 비대칭 보정(과보정 방지 클램프).
+           실측(합성 yaw ±15~22°)에서 역회전 eyeTilt 는 0.132~0.148 로 이미 안정적이라 yaw 몫은 1-0.25·(1-cos yaw) 로 줄여(과보정 방지).
+         · pitch: browSad·droop 경계 안정성 확인용으로 posePitchDeg 를 함께 돌려준다. */
+      const hasPose = s.poseRollDeg != null;
+      const yawDeg = hasPose && s.poseYawDeg != null ? s.poseYawDeg : 0;
+      const yawRad = yawDeg * Math.PI / 180;
+      const sinY = Math.abs(Math.sin(yawRad));
+      const cosY = Math.max(0.80, Math.min(1, Math.cos(yawRad)));   // 과보정 방지 클램프(±37° 이상 고정)
+      const tilt = hasPose && s.poseEyeTiltD != null ? (s.poseEyeTiltD * (1 - 0.25 * (1 - cosY))) : (s.eyeTilt == null ? 0 : s.eyeTilt);
+      const sad = hasPose && s.poseBrowSadD != null ? s.poseBrowSadD : (s.browSad == null ? 0 : s.browSad);
+      const arch = hasPose && s.poseBrowArchD != null ? s.poseBrowArchD : (s.browArch == null ? 0.0347 : s.browArch);
+      const _ewIn = s.eyeWr == null ? 0.184 : s.eyeWr;
+      /* 눈 가로폭: yaw 로 한쪽 눈이 좁아 보이는 단축 효과 — 양안 평균/얼굴폭(eyeWr)은 yaw 에서 (1/cos+1)/2 로 커지므로
+         2·cos/(1+cos) 로 되돌린다(cosY 클램프 0.80 → 최대 −11%). */
+      const ew = hasPose ? _ewIn * (2 * cosY / (1 + cosY)) : _ewIn;
+      /* 입꼬리 비대칭: roll 역회전 값(poseSmileAsymD) − yaw 원근분(0.12·입폭·|sin yaw|, 하한 0) */
+      const _mW = s.mouthW == null ? 0.38 : s.mouthW;
+      const _asymIn = hasPose && s.poseSmileAsymD != null ? s.poseSmileAsymD : (s.smileAsym == null ? 0 : s.smileAsym);
+      const asym = hasPose ? Math.max(0, _asymIn - 0.12 * _mW * sinY) : _asymIn;
+      /* ① 처진 눈썹: 한국인 500명 실측에서 browSad 는 eyeTilt 와 r=0.75 — 고개를 기울이면 두 눈·눈썹의
+         상대 높이가 함께 뒤틀려 '처진 눈썹'으로 잘못 읽힌다(기존 droopy 19명 중 18명이 해시 풀에서,
+         랜드마크 경로 1명 K181 은 고개 롤 0.372 의 왜곡). 기울기로 설명되는 성분(회귀
+         browSad ≈ -0.0665 + 0.266·eyeTilt)을 빼고 잔차가 뚜렷하며, 눈썹 아치가 낮고, 눈을 뜨고 있고,
+         기울기가 극단(0.25 초과)이 아닐 때만 처진 눈썹으로 본다. */
+      const sadResid = sad - (0.266 * tilt - 0.0665);
+      const eo0 = s.eyeOpen == null ? 0.32 : s.eyeOpen;
+      const droopGate = (Math.abs(tilt) <= 0.25 ? 1 : 0) * (eo0 >= 0.22 ? 1 : 0) * (arch <= 0.0345 ? 1 : 0);
+      const droop = droopGate > 0 ? Math.min(1, Math.max(0, (sadResid - 0.020) / 0.012)) : 0;
+      /* ② 웨이브: waveAniso 는 생머리도 0.33~0.46(K091 0.331·K204 0.281·첨부 셀카 0.461)이라 단독 신호로 못 쓴다.
+         굽힘(waveBend)·내부결(waveVtex) 위주의 연속 점수 — 0.35 미만 생머리 / 1.0 이상 웨이브. */
+      const he = (s.dbgHair && s.dbgHair.end) || {};
+      const wvS = Math.min(2, Math.max(0, ((he.waveBend || 0) - 0.014) / 0.012))
+        + Math.min(2, Math.max(0, ((he.waveVtex || 0) - 0.17) / 0.12))
+        + 0.5 * Math.min(1, Math.max(0, ((he.waveAniso || 0) - 0.42) / 0.10));
+      return { tilt: tilt, ew: ew, asym: asym, arch: arch, sadResid: sadResid, droop: droop, wvS: wvS,
+               yawDeg: yawDeg, pitchDeg: hasPose && s.posePitchDeg != null ? s.posePitchDeg : 0 };
+    }
+
     function sdPartsFromFace(f, genderOverride) {
       const src = f || {};
       const male = (genderOverride || src.gender) === "male";
@@ -10112,7 +10207,8 @@
         const heM = (f && f.dbgHair && f.dbgHair.end) || {};
         const hTop = hairTop == null ? 0.30 : hairTop;
         const chkM = src.chkMax == null ? 0 : src.chkMax;
-        const mWv = ((heM.waveAniso || 0) >= 0.30 ? 1 : 0) + ((heM.waveBend || 0) >= 0.012 ? 1 : 0) + ((heM.waveVtex || 0) >= 0.18 ? 1 : 0);
+        /* 89차: waveAniso 단독 트리거 방지(0.30→0.42) — 생머리의 aniso 0.34~0.40 이 웨이브 풀로 새던 것 차단 */
+        const mWv = ((heM.waveAniso || 0) >= 0.42 ? 1 : 0) + ((heM.waveBend || 0) >= 0.012 ? 1 : 0) + ((heM.waveVtex || 0) >= 0.18 ? 1 : 0);
         const mWr = src.wrinkleScore == null ? -2 : src.wrinkleScore;
         const mAge2 = src.ageScore != null ? src.ageScore : mWr;
         const mAged = grayish || (mWr >= 0 && mAge2 >= 1.60);   // 아래 aged 와 같은 노년 관문
@@ -10171,7 +10267,9 @@
         const he = (f && f.dbgHair && f.dbgHair.end) || {};
         const hChk = src.chkMax == null ? 0 : src.chkMax;
         const hTopMax = he.topMax == null ? 0.45 : he.topMax;
-        const wvScore = ((he.waveAniso || 0) >= 0.33 ? 1 : 0) + ((he.waveBend || 0) >= 0.014 ? 1 : 0) + ((he.waveVtex || 0) >= 0.16 ? 1 : 0);
+        /* 89차: waveAniso 단독 트리거 제거 — 굽힘·내부결 위주 연속 점수(sdPoseNorm.wvS)로 0/1/2 버킷 */
+        const _poseH = sdPoseNorm(src);
+        const wvScore = _poseH.wvS >= 1.0 ? 2 : (_poseH.wvS >= 0.5 ? 1 : 0);
         const LONG_S = ["part","long","silkstraight","tucklong","asymlong","oneshoulder","volumemagic","layeredlong","sidesweep","curtain","blowout","butterflycut"];
         const LONG_W = ["wave","scurl","crimp","glamwave","mermaidwave","waterwave","bohowave","buildperm","elisabeth","graceperm","jellyperm","hollywood","shaggywave","sidewave","fluffycurl"];
         /* 88차: 데일리 장발 보강 — 웨이브 중간 구간(wvScore===1)은 기존 풀 그대로 유지해
@@ -10214,7 +10312,9 @@
           } else if (wvScore >= 2) {
             p.hair = sdV3Pick(src, LONG_W88.concat(LONG_W88.slice(0, 5), LONG_S88.slice(0, 2)), 26);
           } else if (wvScore <= 0) {
-            p.hair = sdV3Pick(src, LONG_S88.concat(LONG_S88.slice(0, 4), LONG_W88.slice(0, 2)), 26);
+            /* 89차: 생머리 풀 — 웨이브 스타일을 섞지 않고 직모 16종(기본 11종 2배 가중)만 고른다.
+               기존에는 중간(aniso 단독) 버킷이 직모+웨이브 27종을 섞어 K091·K204·셀카가 웨이브 롱으로 튀었다. */
+            p.hair = sdV3Pick(src, LONG_S88.concat(LONG_S88.slice(0, 11)), 26);
           } else {
             p.hair = sdV3Pick(src, LONG_S.concat(LONG_W), 26);
           }
@@ -10223,7 +10323,8 @@
 
       // 눈: 뜬 정도(0~1) + 눈꼬리 기울기 (양수 = 올라간 눈매, 음수 = 처진 눈매)
       const eo = clamp(src.eyeOpen == null ? 0.32 : src.eyeOpen, 0, 1);
-      const tilt = src.eyeTilt == null ? 0 : src.eyeTilt;
+      const _pn = sdPoseNorm(src);
+      const tilt = _pn.tilt;
       const pxF = (src.dbgGenderModel && src.dbgGenderModel.f) || {};
       /* 85차 v3: 눈매 다양화 — 3종(almond/cat/big) 편중(500명 중 86%)을 풀어
          실측 랜드마크(눈 뜬 정도 eyeOpen · 눈꼬리 기울기 eyeTilt)와 픽셀 특징(윗눈꺼풀 어둠 ey_updf2 · 눈꼬리 윙 ey_wing)으로
@@ -10236,32 +10337,46 @@
         const hiT = male ? 0.122 : 0.152, loT = male ? 0.050 : 0.090;
         const openG = eo >= bigHi ? "hi" : (eo <= lowEo ? "lo" : "mid");
         const tiltG = tilt >= hiT ? "up" : (tilt <= loT ? "down" : "mid");
-        let eArr;
-        if (openG === "hi") {
-          if (tiltG === "up") eArr = male ? ["fox","cat","sparkle","sharp"] : ["fox","cat","sparkle"];
-          else if (tiltG === "down") eArr = ["fawn","puppy","big","sparkle"];
-          else eArr = ["big","fawn","sparkle", male ? "cat" : "fox"];
-        } else if (openG === "lo") {
-          if (tiltG === "up") eArr = ["fox","cat","slit", male ? "sharp" : "pouty"];
-          else if (tiltG === "down") eArr = ["sleepy","puppy","calm","pouty"];
-          else eArr = ["sleepy","calm","monolid","slit","pouty"];
-        } else {
-          if (tiltG === "up") eArr = ["cat","fox","pouty", male ? "sharp" : "sparkle"];
-          else if (tiltG === "down") eArr = ["puppy","almond","calm","pouty"];
-          else eArr = ["almond","pouty","calm","monolid", male ? "cat" : "fox"];
-        }
-        if ((pxF.ey_updf2 || 0) < 0.30 && (openG === "mid" || openG === "lo") && eArr.indexOf("monolid") >= 0) {
-          const rest = eArr.filter(x => x !== "monolid");
-          p.eye = sdV3Pick(src, (openG === "lo" ? ["monolid","monolid","slit"] : ["monolid","monolid","monolid"]).concat(rest), 7);
-        } else if ((pxF.ey_wing || 0) >= 0.90 && tiltG === "up" && eArr.indexOf("fox") >= 0) {
-          p.eye = sdV3Pick(src, ["fox","fox","cat"], 11);
-        } else {
-          p.eye = sdV3Pick(src, eArr, 3);
-        }
+        /* 89차: 눈매 실측 '원형(prototype) 매칭' — 후보별 이상 위치를 실측 정규화 좌표로 비교한다.
+           축: 눈꼬리 기울기 위치(tPos: -1 처짐 ~ +1 올라감) · 뜬 정도(oPos: -1 좁음 ~ +1 큼) ·
+               눈 가로폭(ewZ) · 윗눈꺼풀 얇음(hood) · 눈꼬리 윙(wing).
+           거리가 가장 가까운 후보만 남기고, 0.9 이내 근접 후보는 해시로 타이브레이크한다.
+           예전처럼 후보 풀을 해시로 균등 추첨하지 않아 고양이상 실측 얼굴에 별빛 눈이 끼어들지 않는다. */
+        const _ew = _pn.ew;
+        const tPos = clamp((tilt - (loT + hiT) / 2) / Math.max(1e-4, (hiT - loT) / 2), -1.5, 1.5);
+        const oPos = clamp((eo - (lowEo + bigHi) / 2) / Math.max(1e-4, (bigHi - lowEo) / 2), -1.5, 1.5);
+        const ewZ = clamp((_ew - 0.184) / 0.014, -1.5, 1.5);
+        const hood = clamp((0.42 - (pxF.ey_updf2 || 0)) / 0.30, 0, 1.5);
+        const wing = clamp((pxF.ey_wing || 0) / 0.85, 0, 1.3);
+        const E_PROTO = {
+          big:     [-0.45, 1.2,  0.3, 0.2, 0.0],
+          almond:  [ 0.0, -0.1,  0.0, 0.2, 0.2],
+          cat:     [ 1.05, 0.7,  0.8, 0.7, 0.0],
+          fox:     [ 1.1,  0.1, -0.4, 0.9, 0.1],
+          sharp:   [ 1.0, -0.2, -0.5, 0.6, 0.2],
+          sparkle: [-0.6,  1.3,  0.6, 0.3, 0.0],
+          fawn:    [-0.9,  1.0,  0.2, 0.1, 0.0],
+          puppy:   [-0.9,  0.4,  0.1, 0.1, 0.2],
+          sleepy:  [-0.2, -1.0, -0.2, 0.1, 0.5],
+          calm:    [ 0.0, -0.8,  0.0, 0.2, 0.4],
+          pouty:   [ 0.5, -1.0, -0.2, 0.3, 0.5],
+          monolid: [ 0.0, -0.2, -0.3, 0.1, 0.9],
+          slit:    [ 0.0, -1.4, -0.1, 0.2, 0.4]
+        };
+        const eW = [1.4, 1.0, 0.36, 0.5, 0.7];   // tPos, oPos, ewZ, wing, hood 가중
+        const eCand = [];
+        Object.keys(E_PROTO).forEach(id => {
+          if (id === "sharp" && !male) return;
+          const q = E_PROTO[id];
+          const d2 = eW[0] * Math.pow(tPos - q[0], 2) + eW[1] * Math.pow(oPos - q[1], 2)
+            + eW[2] * Math.pow(ewZ - q[2], 2) + eW[3] * Math.pow(wing - q[3], 2) + eW[4] * Math.pow(hood - q[4], 2);
+          eCand.push([id, -d2]);
+        });
+        p.eye = sdTraitPick(src, eCand, 3, 1.1);
       }
 
       // 눈썹: 아치 높이·처짐 + 픽셀 특징(굵기 br_thick · 굽음 br_straight · 보임 br_vis)
-      const ba = src.browArch;
+      const ba = _pn.arch;
       const bd = src.browDown == null ? 0 : src.browDown;
       const bsad = src.browSad == null ? 0 : src.browSad;
       /* 85차 v3: 눈썹 다양화 — thick/natural 2종 편중(88%)을 풀어 카탈로그 8종을 고르게.
@@ -10269,19 +10384,33 @@
       {
         const brThick = pxF.br_thick || 0, brStraight = pxF.br_straight || 0, brVis = pxF.br_vis || 0;
         const browVisible = brVis >= 0.30 && brThick > 0;
-        if (bsad >= 0.010) p.brow = "droopy";
-        else if (browVisible) {
-          if (ba != null && ba >= 0.0385 && brStraight >= 2.5) p.brow = sdV3Pick(src, ["arch","angled"], 4);
-          else if (brStraight <= 1.9 && (ba == null || ba <= 0.0365)) p.brow = sdV3Pick(src, ["straight","straight","natural","short"], 4);
-          else if (brThick >= 8.5) p.brow = sdV3Pick(src, ["thick","thick","angled","natural"], 4);
-          else if (brThick <= 3.8) p.brow = sdV3Pick(src, ["thin","short","natural","thin"], 4);
-          else if (brStraight >= 4.5) p.brow = sdV3Pick(src, ["arch","natural","angled"], 4);
-          else p.brow = sdV3Pick(src, ["natural","straight","thick","thin","short","arch","droopy"], 4);
-        } else {
-          if (ba != null && ba >= 0.0385) p.brow = sdV3Pick(src, ["arch","angled"], 4);
-          else if (bd >= 0.06 || (ba != null && ba <= 0.0315)) p.brow = sdV3Pick(src, ["straight","straight","natural"], 4);
-          else if (ba != null && ba >= 0.036) p.brow = sdV3Pick(src, ["natural","arch","thick","straight","droopy"], 4);
-          else p.brow = sdV3Pick(src, ["natural","thick","thin","short","straight","droopy"], 4);
+        /* 89차: 눈썹 실측 원형 매칭 — 아치(랜드마크 browArch) · 굽음(br_straight) · 굵기(br_thick) · 내림(br_down).
+           픽셀 눈썹이 앞머리 등으로 안 보이면(br_vis<0.30) 굽음·굵기는 랜드마크 아치로 대체한다.
+           droopy 는 고개 롤 보정 잔차가 뚜렷할 때만(아래 droop 관문) — 해시 풀에서 제거했다(500명 19→0명). */
+        const _bp = _pn;
+        if (_bp.droop >= 0.35) p.brow = "droopy";
+        else {
+          const archN = clamp(((ba == null ? 0.0347 : ba) - 0.0347) / 0.0045, -1.5, 1.5);
+          const curvN = browVisible ? clamp((brStraight - 2.8) / 2.2, -1.5, 1.5) : archN;
+          const thickN = browVisible ? clamp((brThick - 7.3) / 3.0, -1.5, 1.5) : 0;
+          const downN = clamp(bd / 0.08, 0, 1.5);
+          const B_PROTO = {
+            natural:  [ 0.30,  0.30,  0.0, 0.10],
+            straight: [-0.80, -0.90,  0.0, 0.10],
+            arch:     [ 0.95,  0.90,  0.0, 0.10],
+            angled:   [ 0.85,  0.45,  0.1, 0.50],
+            thick:    [ 0.25,  0.25,  1.2, 0.30],
+            thin:     [ 0.25,  0.25, -1.2, 0.10],
+            short:    [ 0.35,  0.30, -0.45, 0.10]
+          };
+          const bW = [1.0, 0.8, 0.7, 0.5];   // arch, curv, thick, down
+          const bCand = Object.keys(B_PROTO).map(id => {
+            const q = B_PROTO[id];
+            const d2 = bW[0] * Math.pow(archN - q[0], 2) + bW[1] * Math.pow(curvN - q[1], 2)
+              + bW[2] * Math.pow(thickN - q[2], 2) + bW[3] * Math.pow(downN - q[3], 2);
+            return [id, -d2];
+          });
+          p.brow = sdTraitPick(src, bCand, 4, 1.3);
         }
       }
 
@@ -10298,26 +10427,44 @@
 
       // 입: 입술 두께 · 미소 · 좌우 입꼬리 비대칭 + 입술 픽셀 특징(광택 lp_gloss · 채도 lp_sat)
       const lf = src.lipFull == null ? 0.10 : src.lipFull;
-      const asym = src.smileAsym == null ? 0 : src.smileAsym;
+      const asym = _pn.asym;
       const mw = src.mouthW == null ? 0.38 : src.mouthW;
       const lpGloss = pxF.lp_gloss || 0, lpSat = pxF.lp_sat || 0;
       /* 85차 v3: 입 다양화 — 웃는 사진(lipShape==="smile")이 soft 로 뭉개지지 않게
          smile/grin/laugh/cheer/smirk/plump 로 살리고, 표정·두께·너비에 따라 카탈로그 입 9종을 고르게 매칭한다. */
-      if (src.lipShape === "smile") {
-        if (lf >= 0.114) p.mouth = sdV3Pick(src, ["plump","smile","grin","laugh"], 5);
-        else if (lpGloss >= 0.15 && lpSat >= 0.55) p.mouth = sdV3Pick(src, ["smile","laugh","smirk","grin"], 5);
-        else if (asym >= 0.052) p.mouth = sdV3Pick(src, ["smirk","grin","smile","laugh"], 5);
-        else if (mw >= (male ? 0.39 : 0.435)) p.mouth = sdV3Pick(src, ["laugh","grin","cheer","smile"], 5);
-        else if (lf >= 0.104) p.mouth = sdV3Pick(src, ["grin","smile","laugh","plump"], 5);
-        else p.mouth = sdV3Pick(src, ["smile","grin","laugh","smile"], 5);
-      } else if (src.lipShape === "soft") {
-        if (lf >= 0.112) p.mouth = sdV3Pick(src, ["plump","soft","smile"], 5);
-        else if (asym >= 0.055) p.mouth = sdV3Pick(src, ["smirk","soft","smile"], 5);
-        else p.mouth = sdV3Pick(src, ["soft","soft","smile","grin","chic"], 5);
-      } else {
-        if (lf >= 0.108) p.mouth = sdV3Pick(src, ["plump","plump","soft","chic"], 5);
-        else if (mw <= (male ? 0.320 : 0.345)) p.mouth = sdV3Pick(src, ["pout","chic","soft","pout"], 5);
-        else p.mouth = sdV3Pick(src, ["chic","chic","soft","pout","smirk"], 5);
+      {
+        /* 89차: 입술 실측 원형 매칭 — 두께(lfN) · 너비(wN) · 입꼬리 좌우 비대칭(aN) · 입술 광택(gloss).
+           삐죽 입(pout)은 '유난히 좁은 입(남 0.308·여 0.322 이하) + 도톰한 입술(0.098 이상)'일 때만 후보 —
+           예전엔 해시 풀에 2번 복제돼 500명 중 16명이 됐고, 셀카처럼 살짝 미소 띤 입이 삐죽 입으로 튀었다 → 4명. */
+        const lfN = clamp((lf - 0.097) / 0.013, -1.6, 1.6);
+        const wN = clamp((mw - 0.380) / 0.055, -1.6, 1.6);
+        const aN = clamp((asym - 0.030) / 0.030, -1.2, 1.5);
+        const gloss = (lpGloss >= 0.15 && lpSat >= 0.55) ? 1 : 0;
+        const poutOK = mw <= (male ? 0.308 : 0.322) && lf >= 0.098;
+        const M_PROTO = {
+          plump: [ 1.20,  0.00, 0.0, 0.0],
+          soft:  [ 0.00, -0.15, 0.0, 0.0],
+          smile: [ 0.00,  0.35, 0.0, 0.0],
+          grin:  [ 0.25,  0.85, 0.0, 0.5],
+          laugh: [ 0.10,  1.35, 0.0, 0.3],
+          cheer: [ 0.10,  1.70, 0.0, 0.5],
+          smirk: [ 0.00,  0.35, 1.0, 0.0],
+          chic:  [-0.90,  0.25, 0.0, 0.0],
+          pout:  [ 0.45, -1.25, 0.0, 0.0]
+        };
+        const mW = [0.8, 0.7, 0.5, 0.25];   // lfN, wN, aN, gloss
+        const mPool = src.lipShape === "smile" ? ["plump","smile","grin","laugh","cheer","smirk"]
+          : src.lipShape === "soft" ? ["plump","soft","smile","grin","smirk","chic"]
+          : ["plump","soft","chic","smirk","pout"];
+        const mCand = [];
+        mPool.forEach(id => {
+          if (id === "pout" && !poutOK) return;
+          const q = M_PROTO[id];
+          const d2 = mW[0] * Math.pow(lfN - q[0], 2) + mW[1] * Math.pow(wN - q[1], 2)
+            + mW[2] * Math.pow(aN - q[2], 2) + mW[3] * Math.pow(gloss - q[3], 2);
+          mCand.push([id, -d2]);
+        });
+        p.mouth = sdTraitPick(src, mCand, 5, 0.45);
       }
 
       // 안경 (테 스타일까지)
@@ -12796,7 +12943,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261219p96";
+    const SD_PNG_VER = "?v=20261219p97";
 
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face", "wrinkle", "facial"];
     const SD_PNG_SLOT_KIND = {
