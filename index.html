@@ -4444,11 +4444,58 @@
        약 128px → 133px 로 커졌다(투명 여백이 줄어 머리 꼭대기가 3px 올라감).
        말풍선 꼬리 끝은 '넘겨준 y - 64' 이므로 67 → 70 으로 함께 올려
        예전처럼 머리카락 끝에 살짝 닿는 위치를 유지한다. */
-    /* 86차: 1.25배 확대 — 3.25 × 1.25 = 4.0625, 말풍선도 70 × 1.25 = 87.5 → 88 */
+    /* 86차: 1.25배 확대 — 3.25 × 1.25 = 4.0625 (하객 스프라이트 높이 58 × 4.06 = 235.5 논리px) */
     const GUEST_MAP_SCALE = 4.06;
-    const GUEST_BUBBLE_LIFT = 88;
-    function guestBubbleY(actorY, bob = 0) {
-      return Math.round(actorY + bob - GUEST_BUBBLE_LIFT);
+    /* 87차: 말풍선 위치 오류 수정 — 86차의 고정값(GUEST_BUBBLE_LIFT = 88)은 1.25배 확대만 따라가,
+       235.5px 2등신 스프라이트의 얼굴 한가운데(꼬리 끝 actorY-152 ≈ 눈높이)를 덮었다.
+       2등신 비율(b178a36)은 그대로 두고, 버찌(beozziBubbleY)처럼 '실제 그려지는 머리 꼭대기' 기준으로 띄운다:
+         머리 꼭대기(map) = actorY + bob - (1 - y0/스프라이트높이) × 전체높이(58×4.06 = 235.48)
+         말풍선을 넘기는 y = 꼬리끝(y-64)이 머리 꼭대기보다 GAP(10px) 위에 오도록 → 머리꼭대기 + 64 - GAP
+       y0 는 합성 스프라이트의 실측 알파 최상단(_chibiMeta.body.y0)을 읽는다 — 헤어·모자·소품 높이가
+       달라도 자동으로 따라간다. 메타가 없는 스프라이트(레거시 원화 등)는 불투명 최상단 픽셀을 한 번 훑어 실측한다. */
+    const GUEST_SPRITE_H = 58 * GUEST_MAP_SCALE;   // 맵에 그려지는 하객 스프라이트 캔버스 전체 높이(논리 px) = 235.48
+    const GUEST_BUBBLE_TAIL = 64;                   // drawSpeechBubble8Bit(): 넘긴 y - 64 가 꼬리 끝
+    const GUEST_BUBBLE_GAP = 10;                    // 머리 꼭대기 위 여백(논리 px)
+    const GUEST_HEAD_TOP_FALLBACK_Y0 = 66;          // 실측 실패 시: 2등신 합성 스프라이트 표준 최상단(y0 ≈ 66/600 · 뒤머리 상단)
+    const SD_GUEST_TOP_CACHE = new WeakMap();
+    function sdGuestHeadTopFrac(sp) {
+      const H = 600;
+      try {
+        if (!sp) return (GUEST_HEAD_TOP_FALLBACK_Y0 + 0.5) / H;
+        const sw = sp.width || sp.naturalWidth || 0, sh = sp.height || sp.naturalHeight || 0;
+        if (!sw || !sh) return (GUEST_HEAD_TOP_FALLBACK_Y0 + 0.5) / H;
+        const m = sp._chibiMeta;
+        if (m && m.body && m.body.y0 >= 0) return (m.body.y0 + 0.5) / sh;
+        const cached = SD_GUEST_TOP_CACHE.get(sp);
+        if (cached != null) return cached;
+        let y0 = -1;
+        try {
+          const tmp = document.createElement("canvas");
+          tmp.width = sw; tmp.height = sh;
+          const tg = tmp.getContext("2d", { willReadFrequently: true });
+          tg.drawImage(sp, 0, 0);
+          const d = tg.getImageData(0, 0, sw, sh).data;
+          for (let y = 0; y < sh && y0 < 0; y++) {
+            const row = y * sw * 4;
+            for (let x = 0; x < sw; x++) if (d[row + x * 4 + 3] > 12) { y0 = y; break; }
+          }
+        } catch (_) { y0 = -1; }
+        if (y0 < 0) y0 = Math.round(sh * (GUEST_HEAD_TOP_FALLBACK_Y0 / H));
+        const frac = (y0 + 0.5) / sh;
+        SD_GUEST_TOP_CACHE.set(sp, frac);
+        return frac;
+      } catch (_) {
+        return (GUEST_HEAD_TOP_FALLBACK_Y0 + 0.5) / H;
+      }
+    }
+    function guestBubbleY(actorY, bob = 0, cfg = null) {
+      let topFrac = (GUEST_HEAD_TOP_FALLBACK_Y0 + 0.5) / 600;
+      try {
+        const sp = (cfg && typeof getGuestSpriteImg === "function") ? getGuestSpriteImg(cfg) : null;
+        if (sp) topFrac = sdGuestHeadTopFrac(sp);
+      } catch (_) {}
+      const headTopY = actorY + bob - GUEST_SPRITE_H * (1 - topFrac);
+      return Math.round(headTopY - GUEST_BUBBLE_GAP + GUEST_BUBBLE_TAIL);
     }
 
     // 버찌's sprite (96×118px) is drawn 58px wide → ~71px tall, with its feet on the
@@ -4707,7 +4754,7 @@
               mctx.fillText("👏", Math.round(a.x + 24), Math.round(a.y - 46 - clapBob));
             }
             mctx.restore();
-            drawSpeechBubble8Bit(a.x, guestBubbleY(a.y, reactBob), a.bubbleText || a.guest.message || "축하해요!");
+            drawSpeechBubble8Bit(a.x, guestBubbleY(a.y, reactBob, a.guest.avatar), a.bubbleText || a.guest.message || "축하해요!");
           }
         } else if (beozziLoaded) {
           const activeBz = (beozziActor.happyTimer > 0 && beozziHappyLoaded) ? beozziHappyImg : beozziImg;
@@ -4762,9 +4809,9 @@
         const sortedGuests = [...actors].sort((a, b) => a.y - b.y);
         sortedGuests.forEach((a, i) => {
           if (selectedGuest && selectedGuest.id === a.id) {
-            drawSpeechBubble8Bit(a.x, guestBubbleY(a.y), a.guest.message);
+            drawSpeechBubble8Bit(a.x, guestBubbleY(a.y, 0, a.guest.avatar), a.guest.message);
           } else if ((Math.floor(tick / 120) + i) % Math.max(2, sortedGuests.length) === 0) {
-            drawSpeechBubble8Bit(a.x, guestBubbleY(a.y), a.guest.message);
+            drawSpeechBubble8Bit(a.x, guestBubbleY(a.y, 0, a.guest.avatar), a.guest.message);
           }
         });
       }
@@ -6307,13 +6354,82 @@
       if (!best || best.length < 40) return null;
       const hair = new Uint8Array(W * H);
       best.forEach(i => { hair[i] = 1; });
+      /* ---------- 87차: 턱 아래 '끊긴 머리 꼬리' 잇기 ----------
+         근접 셀카 + 검은 패딩 카라 + 한쪽 역광 사진(87차 첨부 오류 사진)에서, 분할기가 턱·목 옆으로
+         내려오는 풀린 긴 머리를 몇 px 틈을 두고 '옷(4)'으로 끊어 놓았다 — 머리 덩어리(1)는 턱 위에서 끝나고
+         그 아래 머리 꼬리는 별도 조각(1)으로 남아 있었다. 그래서 머리끝이 턱 위(-0.29)로 재져
+         긴 머리가 short(픽시) 로 떨어졌다.
+         → 턱 아래에 붙어 있는 작은 머리 조각을 가장 큰 머리 덩어리에 이어 붙여 '머리끝'을 실제 위치로 잰다.
+           · 머리 영역(얼굴 좌우 ±0.65fw) 안이고 · 현재 머리 마스크와 3px 이내로 붙어 있고(병합 반복)
+           · 아래얼굴~목 아래에 걸쳐 있고(top ≥ fy0+0.35fh) · 크기 ≥ 40px 인 조각만. */
+      {
+        const hSeen = new Uint8Array(W * H);
+        const comps = [];
+        for (let i = 0; i < W * H; i++) {
+          if (g[i] !== 1 || hSeen[i] || hair[i]) continue;
+          const comp = []; hSeen[i] = 1; const st = [i];
+          let x0 = W, x1 = 0, y0 = H, y1 = 0;
+          while (st.length) {
+            const cur = st.pop(); comp.push(cur);
+            const cx2 = cur % W, cy2 = (cur - cx2) / W;
+            if (cx2 < x0) x0 = cx2; if (cx2 > x1) x1 = cx2; if (cy2 < y0) y0 = cy2; if (cy2 > y1) y1 = cy2;
+            const nb = [cur - 1, cur + 1, cur - W, cur + W];
+            for (let k = 0; k < 4; k++) {
+              const ni = nb[k];
+              if (ni < 0 || ni >= W * H) continue;
+              if (k < 2 && Math.abs((ni % W) - cx2) !== 1) continue;
+              if (g[ni] === 1 && !hSeen[ni]) { hSeen[ni] = 1; st.push(ni); }
+            }
+          }
+          if (comp.length >= 40) comps.push({ comp: comp, x0: x0, x1: x1, y0: y0, y1: y1 });
+        }
+        const GAP = 3;
+        let mergedAny = true;
+        while (mergedAny) {
+          mergedAny = false;
+          for (let ci = 0; ci < comps.length; ci++) {
+            const c = comps[ci];
+            if (hair[c.comp[0]]) continue;
+            if (c.x1 < fx0 - fw * 0.65 || c.x0 > fx1 + fw * 0.65) continue;
+            if (c.y0 < fy0 + fh * 0.35 || c.y0 > chinY + fh * 0.95) continue;
+            let near = false;
+            for (let j = 0; j < c.comp.length && !near; j++) {
+              const cur = c.comp[j], cx2 = cur % W, cy2 = (cur - cx2) / W;
+              for (let dy = -GAP; dy <= GAP && !near; dy++) {
+                const yy = cy2 + dy; if (yy < 0 || yy >= H) continue;
+                for (let dx = -GAP; dx <= GAP; dx++) {
+                  const xx = cx2 + dx; if (xx < 0 || xx >= W) continue;
+                  if (hair[yy * W + xx]) { near = true; break; }
+                }
+              }
+            }
+            if (near) { for (let j = 0; j < c.comp.length; j++) hair[c.comp[j]] = 1; mergedAny = true; }
+          }
+        }
+      }
       const isHair = (x, y) => x >= 0 && y >= 0 && x < W && y < H && hair[y * W + x] === 1;
       const endAt = (dir) => {
         let bestY = -99;
+        /* 기존 밴드: 얼굴 박스의 바깥쪽 옆(관자~어깨선 바로 옆) */
         const xA = Math.max(0, Math.round(dir < 0 ? fx0 - fw * 0.50 : fx1 + fw * 0.01));
         const xB = Math.min(W - 1, Math.round(dir < 0 ? fx0 - fw * 0.01 : fx1 + fw * 0.50));
         for (let x = xA; x <= xB; x++) {
           for (let y = H - 1; y >= Math.max(0, Math.round(fy0 - fh * 0.4)); y--) {
+            if (isHair(x, y)) { bestY = Math.max(bestY, (y - chinY) / fh); break; }
+          }
+        }
+        /* 87차: 턱 아래로 '뚜렷하게'(chin + 0.12fh 이상) 내려온 머리카락은 얼굴 박스 안쪽(중심선 직전)에 있어도
+           그 옆의 머리끝으로 센다. 근접 셀카(기울어진 얼굴)에서는 턱·목 옆으로 내려온 머리 꼬리가
+           기울어진 얼굴 박스의 x 범위 안쪽에 들어와, 예전 밴드(박스 바깥)가 아예 못 봤다
+           (87차 첨부 사진: 긴 머리 꼬리가 x 33~62, 박스 왼쪽 끝 fx0=28.9 안쪽 — 예전 밴드 0~28 은 못 봄).
+           단, 턱 바로 밑(0.12fh 미만)은 단발·중단발의 턱선 경계라 넣지 않는다 — 경계값이 0.03~0.11 씩 흔들려
+           기장이 뒤집히는 것(한국인 500명에서 K324 업스타일→단발, K220 턱선 단발→장발 등)을 막기 위함. */
+        const cxF = (fx0 + fx1) / 2;
+        const ixA = Math.max(0, Math.round(dir < 0 ? fx0 + fw * 0.005 : cxF + fw * 0.06));
+        const ixB = Math.min(W - 1, Math.round(dir < 0 ? cxF - fw * 0.06 : fx1 - fw * 0.005));
+        const yMin = Math.round(chinY + fh * 0.12);
+        for (let x = ixA; x <= ixB; x++) {
+          for (let y = H - 1; y >= yMin; y--) {
             if (isHair(x, y)) { bestY = Math.max(bestY, (y - chinY) / fh); break; }
           }
         }
@@ -12641,7 +12757,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261219p94";
+    const SD_PNG_VER = "?v=20261219p95";
 
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face", "wrinkle", "facial"];
     const SD_PNG_SLOT_KIND = {
@@ -15577,7 +15693,7 @@
         return null;
       };
       const inCatalog = (id) => !!id && PET_BREEDS.some(b => b.id === id);
-      let petBest = null, otherBest = null;
+      let petBest = null, otherBest = null, pomBackup = null;
       for (let i = 0; i < preds.length; i++) {
         const raw = String(preds[i].className || "").toLowerCase();
         const first = raw.split(",")[0].trim();
@@ -15594,11 +15710,20 @@
         }
         if (!hit || prob < 0.10) continue;
         if (!petBest || prob > petBest.prob) petBest = { kind: hit[0], breed: hit[1] || "", label: preds[i].className, prob: +prob.toFixed(2) };
+        if (hit[1] === "pomeranian" && (pomBackup == null || prob > pomBackup)) pomBackup = prob;
       }
       /* 비개・고양이 동물이 더 확실하거나, 강아지·고양이 근거가 아예 없을 때 → 안내 */
       if (otherBest) {
         const petP = petBest ? petBest.prob : 0;
         if ((otherBest.prob >= 0.28 && otherBest.prob > petP) || (petP < 0.10 && otherBest.prob >= 0.05)) return otherBest;
+      }
+      /* 87차: 사모예드 ↔ 화이트 포메 구분 — 흰 복실 스피츠라 MobileNet 이 Samoyed 를 1순위로 올려도
+         Pomeranian 이 2순위로 충분히 높으면(≥0.15 이고 Samoyed 확률의 50% 이상) 포메로 본다.
+         (실측: 포메 200마리 중 Samoyed 1순위 + Pomeranian ≥0.15 는 2마리(pomeranian_35 · pomeranian_97),
+          사모예드 182마리 중 Pomeranian ≥0.15 는 0마리 — 이 MobileNet 단계 오인 2건을 교정하고 사모예드 회귀 0.
+          pom_35 는 다음 단계 COCO 가 고양이(0.83)로 덮어써 최종은 여전히 고양이로 남는다 — 별도 한계.) */
+      if (petBest && petBest.breed === "samoyed" && pomBackup != null && pomBackup >= 0.15 && pomBackup >= petBest.prob * 0.50) {
+        petBest = { kind: "dog", breed: "pomeranian", label: petBest.label, prob: +pomBackup.toFixed(2) };
       }
       return petBest;
     }
@@ -15828,6 +15953,40 @@
       if (warm && sat >= 0.26) return "gold";
       if (warm) return "cheese";
       return "basic";
+    }
+
+    /* ===== 87차: 포메라니안 모색 변이 (화이트 / 블랙탄 / 오렌지) =====
+       카탈로그에는 pomeranian(오렌지) · pomeranian-white(화이트 포메) · pomeranian-blacktan(블랙탄 포메) 세 스프라이트가
+       있었지만, MobileNet 라벨 "Pomeranian" 은 늘 오렌지 `pomeranian` 으로만 이어져 화이트·블랙탄 포메 사진도
+       오렌지로 그려졌다(87차 이전). 이제 포메로 판정되면 실측 털색(coatLum·coatSat·darkRatio·clusters)으로
+       세 변이 중 하나로 보낸다. — 포메 200마리 실측(오렌지/화이트·크림/블랙탄) 털색 분포에서 고른 문턱.
+       · 블랙탄: 어둡고 채도 낮은 검은 털이 주된 경우 (또는 검은 덩어리 비율 매우 높음)
+       · 화이트: 밝고 채도 낮은 흰·크림 털 (크림빛 화이트 포함), 또는 밝은 무채색 덩어리 비중 높음
+       · 그 외: 오렌지 */
+    function petPomeranianVariant(f) {
+      const ff = f || {};
+      const c = sdHexRgb(ff.coat || "#e8c9a0");
+      const lum = ff.coatLum != null ? ff.coatLum : sdLuma(c[0], c[1], c[2]);
+      const mx = Math.max(c[0], c[1], c[2]), mn = Math.min(c[0], c[1], c[2]);
+      const sat = ff.coatSat != null ? ff.coatSat : (mx ? (mx - mn) / mx : 0);
+      const dk = ff.darkRatio != null ? ff.darkRatio : 0;
+      const clRaw = ff.clusters;
+      const cl = Array.isArray(clRaw) ? clRaw.filter(x => x && typeof x === "object" && typeof x.share === "number") : [];
+      const shareIf = (fn) => cl.filter(fn).reduce((a, x) => a + x.share, 0);
+      const whiteShare = cl.length
+        ? shareIf(x => x.share >= 0.12 && x.lum != null && x.lum >= 185 && (x.sat == null || x.sat <= 0.18))
+        : 0;
+      if ((lum < 70 && sat < 0.65) || (lum < 100 && sat < 0.36)
+        || (dk >= 0.80 && lum < 165 && sat <= 0.36 && whiteShare < 0.15)
+        || (lum < 130 && sat <= 0.13 && dk >= 0.35)) return "pomeranian-blacktan";
+      if ((sat <= 0.17 && lum >= 135) || (lum >= 200 && sat <= 0.22)
+        || (whiteShare >= 0.20 && dk < 0.35)) return "pomeranian-white";
+      return "pomeranian";
+    }
+    /* AI·폴백이 '포메라니안' 하나로 귀결된 견종을 모색 변이까지 반영해 최종 id 로 바꿔 주는 공통 통로 */
+    function petBreedCoatVariant(breedId, petSd) {
+      if (breedId === "pomeranian") return petPomeranianVariant(petSd);
+      return breedId;
     }
 
     function petBreedGuess(f) {
@@ -16066,7 +16225,19 @@
         }
         if (curlyCoat && white >= 0.30 && !pointy && !erectEar) return out("bichon", "곱슬곱슬한 흰·크림 털");
         // 39차: 귀가 서 있는 흰·크림 개는 진돗개·사모예드 쪽, 귀가 늘어진 개는 말티즈·비숑 쪽이다.
-        if (pointy && white > 0.35) return out("samoyed", "눈처럼 하얀 복실복실한 털");
+        if (pointy && white > 0.35) {
+          /* 87차: 흰 털 + 뾰족 귀라고 무조건 사모예드로 보내면 화이트 포메(작은 흰 스피츠)도 사모예드가 됐다(87차 첨부 오류).
+             · 사모예드 = 대형견: 귀가 길고 곧게 솟고(earRise 큼 · 두 귀 사이 골이 깊음) 머리 비율이 작다.
+             · 화이트 포메 = 소형견: 머리·털 덩어리가 크고 귀가 짧고 둥글다(귀 솟음 작음).
+             실루엣 특징으로 사모예드 근거가 있을 때만 사모예드, 아니면 화이트 포메로 보낸다. */
+          const earRiseF = sp.earRise != null ? sp.earRise : 0;
+          const headShareF = sp.headShare != null ? sp.headShare : 0.6;
+          const headRatioF = (sp.headW && sp.headH) ? sp.headW / sp.headH : 1;
+          const samoyedCue = earRiseF >= 0.12 || (headRatioF <= 0.90 && headShareF <= 0.56)
+            || (sp.twoEars && dipPx >= Math.max(2, Math.round(headH * 0.12)));
+          if (samoyedCue) return out("samoyed", "눈처럼 하얀 복실복실한 털");
+          return out("pomeranian-white", "복실복실한 하얀 포메 털 · 뾰족 귀");
+        }
         if (erectEar) return out("jindo", "서 있는 귀 · 크림빛 도는 흰 털");
         // 배경에 물든 채도(sat)로는 크림빛 진돗개와 흰 말티즈를 가릅니다(진돗개 크림 0.13~0.26).
         if (sat >= 0.13 && sat <= 0.26) return out("jindo", "살짝 크림빛 도는 흰 털");
@@ -17343,7 +17514,7 @@
               if (aiPick.holdBichon) {
                 draftAvatar.petBreed = "bichon";
                 try { console.info("[pet] AI 푸들 판정 보류 — 오프화이트 털 근거로 비숑프리제 유지", aiPick.evidence); } catch (_) {}
-              } else draftAvatar.petBreed = vis.breed;
+              } else draftAvatar.petBreed = petBreedCoatVariant(vis.breed, draftAvatar.petSd);
             } else {
               // AI가 '고양이'까지만 알려 주면(예: Egyptian cat) 묘종·견종은 털색·무늬로 고른다
               const re = petBreedGuess(Object.assign({}, draftAvatar.petSd, { kind: vis.kind }));
