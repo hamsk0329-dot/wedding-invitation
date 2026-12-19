@@ -9647,7 +9647,8 @@
          셰그 보브(257)·땋은 보브(257)·플립 보브(257)·레이어드 보브(257).
          스파이럴 컬(343)·브레이드 헤일로(348)·사이드 웨이브(344)·머메이드 브레이드(289)·
          블로우아웃(324)·링클 포니테일(315)·메시 롭(271)은 어깨를 덮는 길이라 제외 */
-      "bananabun", "topbun", "sidetwist", "cocoonbob", "shagbob", "braidedbob", "flipbob", "layeredbob"];
+      "bananabun", "topbun", "sidetwist", "cocoonbob", "shagbob", "braidedbob", "flipbob", "layeredbob",
+      /* 88차 신규 매칭 데일리 단발·숏컷 중 짧은 몸통 계열 */ "bobperm", "crescentbob", "hush", "messylob", "shortshag"];
     const SD_PART_EYES = [
       /* 11차: AI 원화 눈 6종 (여: 윙크·수줍은 눈 / 남: 윙크·시크 눈매)
          12차: +3종 (처진 강아지 눈 · 별빛 눈 · 나른한 눈) — 여·남 각각 */
@@ -10100,32 +10101,66 @@
       const hairTop = (f && f.dbgHair && f.dbgHair.end) ? f.dbgHair.end.top : null;
       const bangRatio = (f && f.dbgHair && f.dbgHair.end) ? f.dbgHair.end.bangs : (src.bangs ? 0.6 : 0);
       if (male) {
-        /* ---------- 83차 P0-3: 쉼표머리 쏠림 완화 ----------
-           82차 300명에서 남성 헤어 출력의 70.3%가 comma(쉼표머리)로 수렴했다 —
-           정수리 볼륨(hairTop>=0.26) 하나로 comma 를 고르는 마지막 분기가 거의 모든 남성 사진을 삼켰다.
-           앞머리 덮임(bangRatio) · 관자 머리(temple) · 정수리 볼륨을 여러 단계로 나누고,
-           같은 단계 안에서도 얼굴 지표(고정 키)로 파츠를 골라 한 종류로 모이지 않게 한다.
-           (같은 사진이면 항상 같은 결과 — 매번 달라지는 난수는 쓰지 않는다) */
-        const whend = (f && f.dbgHair && f.dbgHair.end) ? f.dbgHair.end : null;
-        const temple = whend ? ((whend.templeL || 0) + (whend.templeR || 0)) : 1;
-        const varPick = (arr) => {
-          const key = Math.abs(Math.round((src.jawRatio || 0.8) * 1000) + Math.round((src.faceLen || 1.2) * 137) + Math.round((src.eyeOpen || 0.3) * 91));
-          return arr[key % arr.length];
-        };
-        if (src.style === "long") p.hair = "asperm";
-        else if (src.style === "updo") p.hair = "manbun";
-        else if (src.style === "bob") p.hair = "dandy";
-        /* 80차: 남성이 '뒤로 넘긴 머리'로 판정된 경우(짧은 머리·얇은 머리)는 숏컷으로 그린다 —
-           남자에게 묶음머리(manbun)를 씌우면 짧은 머리 남성이 긴 머리로 보인다. */
-        else if (src.style === "tied") p.hair = (hairTop != null && hairTop >= 0.26) ? "comma" : "crop";
-        else if (src.bangs && bangRatio >= 0.62) p.hair = "bowlcut";                      // 앞머리를 덮은 버섯／투블럭
-        else if (src.bangs && bangRatio >= 0.48) p.hair = varPick(["twoblock", "seethrough", "cover"]);
-        else if (src.bangs && bangRatio >= 0.32) p.hair = varPick(["seethrough", "twoblock", "leaf"]);
-        else if (hairTop != null && hairTop >= 0.48) p.hair = varPick(["comma", "softcomma", "volumedandy"]);
-        else if (hairTop != null && hairTop >= 0.30) p.hair = varPick(["comma", "softcomma", "dandy", "sidepart"]);
-        else if (hairTop != null && hairTop >= 0.18) p.hair = varPick(["dandy", "sidepart", "cleanpart", "regent"]);
-        else if (temple >= 0.35) p.hair = varPick(["crop", "natshort", "fadebuzz"]);
-        else p.hair = varPick(["crop", "buzz", "fadebuzz", "natshort"]);
+        /* ---------- 88차: 남자 헤어 자동 매칭 다양화 ----------
+           83차까지 남자 헤어는 142종 중 18종(12.7%)만 쓰이고 124종(87.3%)이 미사용이었다
+           (shadow · waveperm · pomade · halfpomade · seepart · curtainm · gentleman 등 데일리 스타일 누락).
+           정수리 볼륨(hairTop) · 앞머리 덮임(bangs·bangRatio) · 얼굴 옆 덮임(chkMax) · 웨이브 결(mWv) ·
+           연령 감각(mAged)으로 데일리 스타일 풀을 나누고 sdV3Pick(결정적 해시)으로 고른다.
+           — 같은 사진이면 항상 같은 헤어(Math.random 없음). 민머리는 맨 끝 `if (src.bald)` 규칙이 그대로 민머리로 덮는다.
+           — 코스프레/극단적 특수 헤어(afro · cornrows · dreads · mohawk · fauxhawk · frohawk · vikingbraids ·
+             spiraltwists · manbraid · crestfade · 남성 포니테일 · 올백 롱스타일 등)는 풀에서 제외했다. */
+        const heM = (f && f.dbgHair && f.dbgHair.end) || {};
+        const hTop = hairTop == null ? 0.30 : hairTop;
+        const chkM = src.chkMax == null ? 0 : src.chkMax;
+        const mWv = ((heM.waveAniso || 0) >= 0.30 ? 1 : 0) + ((heM.waveBend || 0) >= 0.012 ? 1 : 0) + ((heM.waveVtex || 0) >= 0.18 ? 1 : 0);
+        const mWr = src.wrinkleScore == null ? -2 : src.wrinkleScore;
+        const mAge2 = src.ageScore != null ? src.ageScore : mWr;
+        const mAged = grayish || (mWr >= 0 && mAge2 >= 1.60);   // 아래 aged 와 같은 노년 관문
+        const M_BUZZ = ["buzz","buzzline","fadebuzz","highfade","crewcut","crewfringe","caesar","pixiefade","hightop","crop","natshort","flattop","frenchcrop","texturedcrop"];
+        const M_BUZZ_AGED = ["buzz","buzzline","fadebuzz","highfade","crewcut","crewfringe","caesar","pixiefade","crop","natshort","flattop","hightop"];
+        const M_SHORT = ["crop","natshort","frenchcrop","texturedcrop","caesar","layeredcrop","crewcut","crewfringe","messyshort","messytop","brushup","cowlick","pixiefade","hightop","tuckback","sideundercut","undercut","combover","ducktail","windblown","cleanpart"];
+        const M_SHORT_AGED = ["crop","natshort","frenchcrop","texturedcrop","caesar","layeredcrop","crewcut","crewfringe","brushup","combover","tuckback","sideflow","highfade","buzz","buzzline","fadebuzz","cleanpart"];
+        const M_MID = ["slickside","asperm","comma","softcomma","roughcomma","dandy","sidepart","cleanpart","regent","gentleman","side28","hardpart","wingpart","seepart","slickmiddle","partedperm","messypart","zigzagpart","guile","ivyleague","comet","brushup","sweptback","quiff","messyquiff","sidequiff","slickquiff","halfpomade","pomade","classicpomade","slickback","allback","slickwave","sideflow","flowside","tuckback","sideundercut","undercut","frenchcrop","texturedcrop","layeredcrop","bobm"];
+        const M_MID_AGED = ["sidepart","cleanpart","regent","gentleman","side28","hardpart","wingpart","slickmiddle","combover","dandy","sweptback","classicpomade","pomade","halfpomade","allback","slickback","seepart","partedperm","softcomma","comma","roughcomma","volumedandy","tuckback","sideflow","flowside","brushup","ivyleague","guile","swallow","sideundercut","frenchcrop","texturedcrop","slickside","asperm"];
+        const M_HIGH = ["slickside","asperm","comma","softcomma","roughcomma","volumedandy","pompadour","pompadourfade","slickquiff","quiff","messyquiff","sidequiff","brushup","sweptback","allback","slickback","pomade","classicpomade","halfpomade","dandy","sidepart","comet"];
+        const M_HIGH_AGED = ["volumedandy","classicpomade","pomade","halfpomade","allback","slickback","sweptback","brushup","sidepart","cleanpart","regent","side28","dandy","gentleman","quiff","pompadour","comma","softcomma","slickside","asperm"];
+        const M_BANG_HEAVY = ["bowlcut","bowlfade","bowlundercut","moptop","choppybangs","crescentbangs","texturedfringe","cropfringe","undercutfringe","curlyfringe","broccoli","frenchcrop"];
+        const M_BANG_HEAVY_AGED = ["bowlcut","moptop","cropfringe","texturedfringe","undercutfringe","frenchcrop","caesar"];
+        const M_BANG_MID = ["twoblock","seethrough","cover","leaf","sidefringe","texturedfringe","cropfringe","undercutfringe","wavycrop","twoblockshadow","curlyfringe","moptop","curtaincurl"];
+        const M_BANG_LIGHT = ["seethrough","twoblock","leaf","cover","sidefringe","cropfringe","texturedfringe","undercutfringe","messyshort","curlyfringe","wavycrop","twoblockshadow","curtaincurl","asymcurtain","midcurtain"];
+        const M_BANG_WAVE = ["asperm","curlyfringe","broccoli","wavycrop","twoblockshadow","shadow","waveperm","twistperm","bubbleperm","mjellyperm","beachwave","curlysidepart","curlyundercut"];
+        const M_PERM = ["waveperm","shadow","twoblockshadow","wolfperm","twistperm","flowperm","downperm","mjellyperm","bubbleperm","beachwave","tightperm","wetcurl","messycurl","curlymop","curltop","curlyundercut","curlysidepart","curlyfringe","broccoli","wavycrop","spiky","crimpshort","swallow","asperm"];
+        const M_PERM_MID = ["waveperm","shadow","twoblockshadow","wolfperm","twistperm","flowperm","downperm","mjellyperm","bubbleperm","beachwave","wetcurl","messycurl","curlymop","curltop","curlyundercut","curlysidepart","curlyfringe","broccoli","wavycrop","swallow","asperm"];
+        const M_TIED = ["slickback","allback","slickmiddle","pomade","halfpomade","classicpomade","sweptback","brushup","sidepart","cleanpart","combover","sideflow","flowside","gentleman","regent","side28","tuckback","windblown","quiff","slickquiff","messyquiff","sidequiff","dandy","hardpart","wingpart","seepart","partedperm","slickside","lowtie","asperm"];
+        const M_TIED_SHORT = ["crop","natshort","fadebuzz","crewcut","buzz","caesar","crewfringe","frenchcrop","texturedcrop","brushup","pixiefade","hightop"];
+        const M_LONG = ["longm","longwave","longstraight","longcurl","wetlong","longshag","longcurtain","mullet","shagmullet","halfupm"];
+        const M_LONGER_MID = ["curtainm","midcurtain","asymcurtain","curtaincurl","wolf","medwolf","shagcut","longshag","mullet","shagmullet","longcurtain","longm","bobm","bobcurl","ducktail","wolfperm"];
+        /* 88차 최종: 상투(topknot)는 셀카 자동 매칭 풀에서 제외 — 수동 커스터마이저 선택 리스트(위 SD_PART_HAIR_M)와
+           parts/hair-m-topknot-*.png 파츠·manifest 항목은 그대로 유지한다. */
+        const M_UPDO = ["manbun","halfupm","undercutbun","fringebun","lowbunm"];
+        if (src.style === "long") p.hair = sdV3Pick(src, mAged ? ["longm", "longstraight", "longwave"] : M_LONG, 40);
+        else if (src.style === "updo") p.hair = sdV3Pick(src, M_UPDO, 41);
+        else if (src.style === "bob") p.hair = sdV3Pick(src, M_SHORT, 42);
+        else if (src.style === "tied") p.hair = sdV3Pick(src, hTop >= 0.22 ? M_TIED : M_TIED_SHORT, 43);
+        else if (src.bangs) {
+          if (mWv >= 2) p.hair = sdV3Pick(src, M_BANG_WAVE, 44);
+          else if (mAged) p.hair = sdV3Pick(src, bangRatio >= 0.48 ? M_BANG_HEAVY_AGED : M_BANG_LIGHT.slice(0, 8), 45);
+          else if (bangRatio >= 0.62) p.hair = sdV3Pick(src, M_BANG_HEAVY, 45);
+          else if (bangRatio >= 0.48) p.hair = sdV3Pick(src, M_BANG_MID, 46);
+          else p.hair = sdV3Pick(src, M_BANG_LIGHT, 46);
+        } else if (mWv >= 2) {
+          p.hair = sdV3Pick(src, hTop >= 0.30 ? M_PERM_MID : M_PERM, 47);
+        } else if (hTop >= 0.48) {
+          p.hair = sdV3Pick(src, mAged ? M_HIGH_AGED : (mWv ? M_HIGH.concat(["beachwave", "waveperm"]) : M_HIGH), 48);
+        } else if (hTop >= 0.30) {
+          if (chkM >= 0.25 && !mAged) p.hair = sdV3Pick(src, M_LONGER_MID, 49);
+          else if (mAged) p.hair = sdV3Pick(src, M_MID_AGED, 50);
+          else p.hair = sdV3Pick(src, mWv ? M_MID.concat(["waveperm", "shadow", "beachwave"]) : M_MID, 50);
+        } else if (hTop >= 0.18) {
+          p.hair = sdV3Pick(src, mAged ? M_SHORT_AGED : M_SHORT, 51);
+        } else {
+          p.hair = sdV3Pick(src, mAged ? M_BUZZ_AGED : M_BUZZ, 52);
+        }
       } else {
         /* ---------- 85차 v3: 여자 헤어 다양화 ----------
            8종(long/part/bob/curtainbob/pixie/tassel/updo/pony) 고정 매핑을 풀고,
@@ -10139,15 +10174,19 @@
         const wvScore = ((he.waveAniso || 0) >= 0.33 ? 1 : 0) + ((he.waveBend || 0) >= 0.014 ? 1 : 0) + ((he.waveVtex || 0) >= 0.16 ? 1 : 0);
         const LONG_S = ["part","long","silkstraight","tucklong","asymlong","oneshoulder","volumemagic","layeredlong","sidesweep","curtain","blowout","butterflycut"];
         const LONG_W = ["wave","scurl","crimp","glamwave","mermaidwave","waterwave","bohowave","buildperm","elisabeth","graceperm","jellyperm","hollywood","shaggywave","sidewave","fluffycurl"];
+        /* 88차: 데일리 장발 보강 — 웨이브 중간 구간(wvScore===1)은 기존 풀 그대로 유지해
+           첨부 오류 사진(long·tucklong) 등 기존 결과를 보존한다. */
+        const LONG_S88 = LONG_S.concat(["layer","leafcut","wispylob","wolfcut"]);
+        const LONG_W88 = LONG_W.concat(["hippie","wetlook"]);
         const LONG_H = ["halfup","halfwave","halfribbon","halfbun","halfuptwist","halfuptwin"];
-        const BOB_S = ["bob","bluntbob","hushbob","shortbob","sleekbob","straightbob","asymmbob","airybob","layeredbob","pageboy","tuckedbob","italianbob","frenchbob","elegantbob","bubblebob","featherbob","bowlbob","mixie","curtainbob"];
-        const BOB_W = ["wavybob","outcurlbob","ccurl","pincurlbob","ringletbob","shagbob","flipbob","curtainbob","cocoonbob","layeredbob","airybob"];
-        const BOB_B = ["bob","bluntbob","straightbob","hushbob","bowlbob","frenchbob","tuckedbob","shortbob","pageboy","bubblebob"];
-        const SHORT_B = ["tassel","bixie","boypixie","shagcurl","curlypixie","csidepixie","sidesweeppixie","pixie"];
+        const BOB_S = ["bob","bluntbob","hushbob","shortbob","sleekbob","straightbob","asymmbob","airybob","layeredbob","pageboy","tuckedbob","italianbob","frenchbob","elegantbob","bubblebob","featherbob","bowlbob","mixie","curtainbob","gracewave","bobperm","crescentbob","halfbob","hush","messylob"];
+        const BOB_W = ["wavybob","outcurlbob","ccurl","pincurlbob","ringletbob","shagbob","flipbob","curtainbob","cocoonbob","layeredbob","airybob","gracewave","halfbob","bobperm"];
+        const BOB_B = ["bob","bluntbob","straightbob","hushbob","bowlbob","frenchbob","tuckedbob","shortbob","pageboy","bubblebob","crescentbob","halfbob","gracewave"];
+        const SHORT_B = ["tassel","bixie","boypixie","shagcurl","curlypixie","csidepixie","sidesweeppixie","pixie","eggperm","shortshag"];
         const PONY = ["pony","highpony","lowpony","bangpony","bubblepony"];
-        const UPDO_HI = ["highbun","topbun","bananabun","pufftop","highpuff","honeycombbun","updo"];
+        const UPDO_HI = ["highbun","topbun","bananabun","pufftop","highpuff","honeycombbun","updo","bun"];
         const UPDO_LO = ["lowbun","chignon","slickbun","sidebun","frenchtwist","updo","curlychignon","bouffant"];
-        const TIED = ["lowbun","slickbun","chignon","lowpony","pony","updo"];
+        const TIED = ["lowbun","slickbun","chignon","lowpony","pony","updo","messypony"];
         if (src.style === "pony") {
           p.hair = src.bangs ? sdV3Pick(src, ["bangpony","pony","highpony"], 21) : sdV3Pick(src, PONY, 21);
         } else if (src.style === "updo") {
@@ -10161,9 +10200,9 @@
           else p.hair = sdV3Pick(src, BOB_S.concat(BOB_W), 24);
         } else if (src.style === "short") {
           if (src.bangs) p.hair = sdV3Pick(src, SHORT_B, 25);
-          else if (hChk >= 0.30) p.hair = sdV3Pick(src, ["bixie","csidepixie","sidesweeppixie","shagcurl","bixie","tassel","pixie"], 25);
-          else if (wvScore >= 2) p.hair = sdV3Pick(src, ["curlypixie","shagcurl","bixie","pixie"], 25);
-          else p.hair = sdV3Pick(src, ["pixie","boypixie","bixie","shagcurl","pixie","csidepixie"], 25);
+          else if (hChk >= 0.30) p.hair = sdV3Pick(src, ["bixie","csidepixie","sidesweeppixie","shagcurl","bixie","tassel","pixie","eggperm","shortshag"], 25);
+          else if (wvScore >= 2) p.hair = sdV3Pick(src, ["curlypixie","shagcurl","bixie","pixie","eggperm"], 25);
+          else p.hair = sdV3Pick(src, ["pixie","boypixie","bixie","shagcurl","pixie","csidepixie","shortshag"], 25);
         } else {
           // style long (그 밖의 기본)
           if (src.bangs) {
@@ -10173,9 +10212,9 @@
           } else if (hTopMax >= 0.56) {
             p.hair = sdV3Pick(src, LONG_H, 26);
           } else if (wvScore >= 2) {
-            p.hair = sdV3Pick(src, LONG_W.concat(LONG_W.slice(0, 5), LONG_S.slice(0, 2)), 26);
+            p.hair = sdV3Pick(src, LONG_W88.concat(LONG_W88.slice(0, 5), LONG_S88.slice(0, 2)), 26);
           } else if (wvScore <= 0) {
-            p.hair = sdV3Pick(src, LONG_S.concat(LONG_S.slice(0, 4), LONG_W.slice(0, 2)), 26);
+            p.hair = sdV3Pick(src, LONG_S88.concat(LONG_S88.slice(0, 4), LONG_W88.slice(0, 2)), 26);
           } else {
             p.hair = sdV3Pick(src, LONG_S.concat(LONG_W), 26);
           }
@@ -12757,7 +12796,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261219p95";
+    const SD_PNG_VER = "?v=20261219p96";
 
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face", "wrinkle", "facial"];
     const SD_PNG_SLOT_KIND = {

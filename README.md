@@ -8,6 +8,12 @@ https://hamsk0329-dot.github.io/wedding-invitation/
 
 ## 2026.12 업데이트
 
+> **최신(88차 최종 델타, 2026-12-19)**: 기준 라이브 `8581ad2`(p95) 위에 88차 헤어 자동 매칭 다양화를 통합하고 **상투(`topknot`)만 셀카 자동 매칭 풀에서 제외** — `CHANGELOG-88.md` 참고.
+> ① **남자 헤어 자동 매칭 다양화** — 142종 중 18종만 쓰이던 남자 헤어를 정수리 볼륨(`hairTop`)·앞머리(`bangs`·`bangRatio`)·옆 덮임(`chkMax`)·웨이브(`mWv`)·연령감(`mAged`) 버킷 + `sdV3Pick`(결정적 해시)으로 분산 → 한국인 500명 남 252명 **고유종 18→81종** · **톱3 집중도 42.1%→9.1%**(−33.0%p). 코스프레·극단 특수 헤어 17종은 풀에서 제외, 민머리는 기존 `bald` 규칙 유지
+> ② **여자 헤어 자동 매칭 다양화** — 기존 85차 v3 길이·앞머리·웨이브 버킷은 그대로, 미사용 데일리 스타일 추가(장발 `layer·leafcut·wispylob·wolfcut·hippie·wetlook` · 단발 6 · 숏컷 `eggperm·shortshag` · 업도 `bun` · 묶음 `messypony`) → 여 248명 **고유종 69→80종** · **톱3 집중도 16.5%→13.3%**(−3.2%p). 첨부 사진 `long · tucklong` 보존
+> ③ **상투(`topknot`) 자동 매칭 풀 제외** — `sdPartsFromFace` 남자 `style === "updo"` 풀 `M_UPDO` 에서만 `topknot` 제거(`manbun·halfupm·undercutbun·fringebun·lowbunm`). 수동 커스터마이저 선택 리스트(`SD_PART_HAIR_M`)·`parts/hair-m-topknot-*.png`·`parts/manifest.json` 항목은 그대로 → 한국인 500명 topknot 매칭 **2명(K055·K287) → 0명** (둘 다 `undercutbun`, 전 `8581ad2` manbun)
+> 회귀 0: 얼굴 검출 **500/500** · 성별 **94.4%**(472/500, 여→남 15·남→여 13) · 50+ 노년신호 **38.0%** · `<50` aged 오탐 **4.0%** · 은발 **21명** · 안경 **19명** · 반려동물 14/14 · hair 외 파츠 diff 0건
+> `?v=20261219p96` · manifest **v96 / phase 82** · 파츠 **794장 유지(PNG 변경 0장)** · 변경 파일 `index.html`·`parts/manifest.json`·`README.md`·`CHANGELOG-88.md` (**4개**) · 델타 `wedding-invitation-phase88-delta.zip`.
 > **최신(87차 최종 통합 델타, 2026-12-19)**: 기준 라이브 `b178a36`(p94) 위에 87차 확정 3건을 통합 — `CHANGELOG-87.md` 참고. **1.7등신 비율 조정은 제외(기존 `b178a36` 2등신 비율 유지)**.
 > ① **하객 말풍선 위치 수정** — 고정값 `GUEST_BUBBLE_LIFT = 88` 제거 → 실제 그려지는 머리 꼭대기(`_chibiMeta.body.y0` 실측 · 메타가 없으면 불투명 최상단 알파 실측) 기준 **위 10px**에 꼬리 끝이 뜨도록 `guestBubbleY` 재작성(하객 말풍선 호출부 3곳에 `a.guest.avatar` 전달). 2등신 `GUEST_MAP_SCALE 4.06`(235.5px) 그대로 · 얼굴 가림 0 · 신랑·신부(앵커 59)·버찌(위 7px) 말풍선은 기존 여백 유지
 > ② **강아지 포메라니안 모색 변이 · 사모예드 오인식 수정** — `petPomeranianVariant`(화이트·블랙탄·오렌지 3변이) + `sdPetVision` Samoyed 1순위여도 Pomeranian ≥0.15면 포메 채택 + 흰 스피츠 폴백 실루엣 구분 → 포메 200마리: 오렌지 107 · 화이트 59 · 블랙탄 14 · 사모예드 오인 1→**0**, 사모예드 182마리 중 사모예드 171 유지(회귀 0)
