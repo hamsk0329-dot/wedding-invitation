@@ -697,6 +697,7 @@
     .modal-backdrop.open { display: flex; }
 
     .modal-box {
+      position: relative;
       width: 100%;
       max-width: 440px;
       max-height: 86dvh;
@@ -743,6 +744,83 @@
       overflow-x: hidden;
       overflow-y: auto;
       font-size: 13px;
+      /* 86차: 스크롤할 내용이 더 있다는 것을 늘 보이게 — 상시 보이는 얇은 스크롤바 */
+      scrollbar-width: thin;
+      scrollbar-color: #9fb59b #e9eee4;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    .modal-body::-webkit-scrollbar { width: 6px; height: 6px; }
+    .modal-body::-webkit-scrollbar-track { background: #e9eee4; border-radius: 3px; }
+    .modal-body::-webkit-scrollbar-thumb { background: #9fb59b; border-radius: 3px; border: 1px solid #eef2ea; }
+    .modal-body::-webkit-scrollbar-thumb:active { background: #6f8c6c; }
+    /* 86차: 아래에 남은 내용 표시 — 스크롤 끝에서 사라진다 */
+    .modal-fade {
+      position: absolute;
+      left: 1px;
+      right: 7px;
+      bottom: 1px;
+      height: 34px;
+      border-radius: 0 0 5px 5px;
+      background: linear-gradient(to top, rgba(238, 243, 233, 0.96) 14%, rgba(248, 250, 244, 0.62) 58%, rgba(255, 253, 249, 0) 100%);
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      pointer-events: none;
+      z-index: 4;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-fade.show { opacity: 1; }
+    /* 86차: 모바일(오버레이 스크롤바)에서도 늘 보이는 스크롤 레일 — 내용이 넘칠 때만 뜬다 */
+    .modal-scroll-rail {
+      position: absolute;
+      right: 2px;
+      top: 6px;
+      bottom: 6px;
+      width: 4px;
+      border-radius: 2px;
+      background: rgba(159, 181, 155, 0.20);
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .modal-scroll-rail.show { opacity: 1; }
+    .modal-scroll-thumb {
+      position: absolute;
+      left: 0;
+      width: 4px;
+      min-height: 16px;
+      border-radius: 2px;
+      background: #8ba888;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55);
+    }
+    /* 글꼴에 화살표 글자가 없을 수 있어 CSS 삼각형 + 작은 알약으로 그린다 */
+    .modal-fade-ind {
+      width: 26px;
+      height: 14px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid #c9d8c4;
+      box-shadow: 0 1px 3px rgba(60, 80, 60, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 3px;
+      animation: modalFadeBob 1.25s ease-in-out infinite;
+    }
+    .modal-fade-ind::before {
+      content: "";
+      width: 0;
+      height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid #4f6f4c;
+    }
+    @keyframes modalFadeBob {
+      0%, 100% { transform: translateY(-2px); }
+      50% { transform: translateY(2px); }
     }
 
     .field-label {
@@ -1674,6 +1752,70 @@
       font-family: "Galmuri11", monospace; font-size: 10px; padding: 5px 8px;
       background: #fffdf9; border: 1.5px solid #cbb9a9; border-radius: 4px; color: #a4635f; cursor: pointer;
     }
+    /* 86차: 셀카 변환 중 로딩 오버레이 + 버튼 비활성 */
+    .sd-cam-btn.busy {
+      opacity: 0.55;
+      pointer-events: none;
+      cursor: progress;
+    }
+    .sd-cam-btn.busy::after {
+      content: " ⏳";
+      font-size: 10px;
+    }
+    .sd-loading {
+      position: absolute;
+      z-index: 8;
+      inset: 5px;
+      border-radius: 9px;
+      background: rgba(255, 253, 249, 0.66);
+      backdrop-filter: blur(1.5px);
+      -webkit-backdrop-filter: blur(1.5px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.12s ease, visibility 0.12s;
+      pointer-events: none;
+    }
+    .sd-loading.show { opacity: 1; visibility: visible; }
+    .sd-spinner {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 3px solid rgba(107, 138, 106, 0.28);
+      border-top-color: #4f7350;
+      animation: sdSpin 0.8s linear infinite;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55);
+    }
+    @keyframes sdSpin { to { transform: rotate(360deg); } }
+    .sd-loading-txt {
+      font-family: "Galmuri11", monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #3c5b3e;
+      background: rgba(255, 253, 249, 0.9);
+      border: 1px solid #cfdcc7;
+      border-radius: 10px;
+      padding: 3px 10px;
+      white-space: nowrap;
+    }
+    /* 86차: 반려동물 이름 전용 입력 영역 (반려동물을 고르면 열린다) */
+    #pet-name-wrap {
+      margin-top: 10px;
+      padding: 9px 10px 10px;
+      background: #f7f9f3;
+      border: 1.5px solid #d7dfd0;
+      border-radius: 6px;
+    }
+    #pet-name-wrap .field-label { margin: 0 0 5px; }
+    #pet-name-wrap input[type="text"] { background: #ffffff; font-size: 12.5px; padding: 8px 10px; }
+    /* 86차: 터치 스크롤 중 오클릭 방지 — 슬롯 버튼·칩·스와치는 세로 스크롤을 브라우저에 맡긴다 */
+    .slot-nav, .slot-mid, .slot-all, .px-chip, .swatch, .part-slot, .sd-tab {
+      touch-action: pan-y;
+    }
     @media (max-height: 730px) {
       .sd-stage { height: 174px; }
       #avatar-preview { height: 162px; }
@@ -1964,6 +2106,10 @@
               </label>
               <button class="sd-clear-btn" id="btn-clear-selfie" type="button" style="display:none;">초기화</button>
             </div>
+            <div class="sd-loading" id="sd-loading" aria-hidden="true" aria-live="polite">
+              <span class="sd-spinner" aria-hidden="true"></span>
+              <span class="sd-loading-txt">✨ 셀카 변환 중...</span>
+            </div>
             <div class="sd-stage-toast" id="sd-dice-toast" aria-live="polite"></div>
           </div>
           <div class="sd-help">💡 정면 셀카를 올리면 눈·코·입·볼·머리 길이·머리색을 읽어 64비트 SD 캐릭터로 만들어 드려요.</div>
@@ -1975,33 +2121,16 @@
 
           <div class="sd-tabs" id="sd-tabs" role="tablist" aria-label="꾸미기 카테고리">
             <button type="button" class="sd-tab active" data-sdtab="all" role="tab" aria-selected="true">전체</button>
-            <button type="button" class="sd-tab" data-sdtab="face" role="tab" aria-selected="false">얼굴·피부</button>
             <button type="button" class="sd-tab" data-sdtab="hair" role="tab" aria-selected="false">헤어</button>
             <button type="button" class="sd-tab" data-sdtab="look" role="tab" aria-selected="false">코디·소품</button>
             <button type="button" class="sd-tab" data-sdtab="pet" role="tab" aria-selected="false">반려동물</button>
           </div>
 
-          <section class="sd-pane" data-sdgroup="face">
+          <!-- 86차: 손으로 고치는 얼굴 UI는 걷어내고, 셀카 인식 결과 위에 '표정 효과'만 얹는다 -->
+          <section class="sd-pane" data-sdgroup="all">
             <div class="slot-section">
-              <div class="slot-section-head">🙂 얼굴·피부 <span class="slot-hint">◀ ▶ 로 휙휙 넘겨보세요</span></div>
-              <div class="slot-wrap" id="gender-chips"></div>
+              <div class="slot-section-head">😊 표정 효과 <span class="slot-hint">눈·코·입은 그대로, 분위기만 살짝</span></div>
               <div class="slot-wrap" id="expr-chips"></div>
-              <div class="slot-wrap" id="face-chips"></div>
-              <div class="slot-wrap" id="eye-chips"></div>
-              <div class="color-line">
-                <span class="color-k">눈 색</span><span class="part-picked" id="eye-color-name"></span>
-                <div class="swatch-row" id="eye-color-chips"></div>
-              </div>
-              <div class="slot-wrap" id="brow-chips"></div>
-              <div class="slot-wrap" id="nose-chips"></div>
-              <div class="slot-wrap" id="mouth-chips"></div>
-              <div class="slot-wrap" id="blush-chips"></div>
-              <div class="slot-wrap" id="wrinkle-chips"></div>
-              <div class="slot-wrap" id="facial-chips"></div>
-              <div class="color-line">
-                <span class="color-k">피부톤</span><span class="part-picked" id="skin-name"></span>
-                <div class="swatch-row" id="skin-chips"></div>
-              </div>
             </div>
           </section>
 
@@ -2032,6 +2161,11 @@
           <div class="slot-section">
             <div class="slot-section-head">🐾 반려동물 동반</div>
             <div class="slot-wrap" id="pet-chips"></div>
+            <!-- 86차: 반려동물 이름은 전용 라벨 + 풀너비 입력 박스로 (사진 업로드 여부와 무관하게 열린다) -->
+            <div id="pet-name-wrap" style="display:none;">
+              <label class="field-label" for="pet-name">🐾 반려동물 이름 <span style="font-weight:400;color:#7b8a7c;">(선택)</span></label>
+              <input type="text" id="pet-name" maxlength="6" placeholder="예: 버찌, 보리 (맵에 함께 표시돼요)" />
+            </div>
           <div id="pet-breed-preview-wrap" style="display:none; align-items:center; gap:8px; margin-top:8px; padding:8px 10px; background:#f7f8f3; border:1.5px solid #d7dfd0; border-radius:6px;">
             <img id="pet-breed-preview" alt="반려동물 미리보기" style="width:44px; height:56px; object-fit:contain; image-rendering:auto;" />
             <div style="font-size:11px; line-height:1.4; color:#4a634d;" id="pet-breed-desc"></div>
@@ -2058,8 +2192,6 @@
             <div style="display:flex; gap:5px; margin-top:7px; align-items:center; flex-wrap:wrap;" id="pet-kind-row">
               <button type="button" class="px-chip active" data-petkind="dog" style="font-size:10.5px; padding:4px 9px;">🐶 강아지</button>
               <button type="button" class="px-chip" data-petkind="cat" style="font-size:10.5px; padding:4px 9px;">🐱 고양이</button>
-              <input type="text" id="pet-name" maxlength="6" placeholder="이름 (선택)"
-                     style="width:96px; font-size:10.5px; padding:4px 7px; border:1px solid #d7dfd0; border-radius:4px;" />
             </div>
             <div style="font-size:10.5px; line-height:1.45; color:#5f6f5b; margin-top:6px;">💡 반려동물의 <b>얼굴이 잘 보이는 사진</b>으로 올려주세요!<br />사진의 <b>털색·무늬·품종</b>을 읽어 가장 닮은 64비트 SD 반려동물로 그려드려요.<br />이름을 적으면 웨딩홀 맵에서 아이 발밑에 이름이 함께 보여요 🐾</div>
           </div>
@@ -3285,12 +3417,32 @@
         const fy = dy + 0.5;
         drawPixelGridArt(ctx, fx, fy, fSize, fSize, cfg.pixelGrid, { head: true });
       }
+
+      /* 86차: 표정 효과 오버레이 — 이목구비 파츠는 건드리지 않고 얼굴 주변에만 얹는다.
+         스프라이트 실측 얼굴 상자(_chibiMeta.face)가 있으면 그 중심·반폭을 쓰고,
+         없으면 스프라이트 비율로 어림한다(둘 다 웨딩맵·미리보기가 같은 함수를 쓴다). */
+      const exprId = (cfg && cfg.sdParts && cfg.sdParts.expr) || "basic";
+      if (exprId !== "basic") {
+        /* 머리 상자는 스프라이트 비율로 고정한다(미리보기와 같은 기준):
+           중심은 스프라이트 가로 중앙·위에서 24%, 반폭 34%·반높이 17% (2.9등신 SD 머리 실루엣). */
+        const fcx = dx + gw * 0.5;
+        const fcy = dy + gh * 0.24;
+        const frx = gw * 0.34;
+        const fry = gh * 0.17;
+        /* 하객 캐릭터는 GUEST_MAP_SCALE 배율 안에서 그려지므로, 효과는 그 배율을 되돌린
+           '논리 픽셀' 좌표에서 그린다 — 작은 스프라이트에서도 별·하트 모양이 뭉개지지 않는다. */
+        const gs = GUEST_MAP_SCALE || 1;
+        ctx.save();
+        ctx.scale(1 / gs, 1 / gs);
+        drawSdExprOverlay(ctx, fcx * gs, fcy * gs, frx * gs, fry * gs, exprId, frame + tick * 0.5);
+        ctx.restore();
+      }
     }
 
     function draw8BitPerson2x(ctx, x, y, cfg, frame = 0, isBride = false, isGroom = false, labelName = "", petPos = null) {
       ctx.save();
       ctx.translate(Math.round(x), Math.round(y));
-      // 하객·반려동물도 신랑·신부와 같은 비율로 키워 모바일에서 얼굴·표정이 잘 보이게 한다 (2.55 → 3.25)
+      // 하객·반려동물도 신랑·신부와 같은 비율로 키워 모바일에서 얼굴·표정이 잘 보이게 한다 (2.55 → 3.25 → 86차 4.06)
       ctx.scale(GUEST_MAP_SCALE, GUEST_MAP_SCALE);
       draw64BitGuestSprite(ctx, 0, 0, cfg, frame);
       const petDx = petPos ? (petPos.x - x) / GUEST_MAP_SCALE : 15;
@@ -3312,21 +3464,22 @@
 
       if (labelName) {
         const shortName = labelName.length > 6 ? labelName.slice(0, 6) : labelName;
-        ctx.font = "bold 15px Galmuri11, Pretendard, sans-serif";
+        /* 86차: 1.25배 커진 캐릭터 발끝에 걸치는 이름표 — 15 → 16px, 1px 아래로 */
+        ctx.font = "bold 16px Galmuri11, Pretendard, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
         ctx.lineWidth = 4;
         ctx.strokeStyle = "#1b1b1b";
         ctx.lineJoin = "round";
-        ctx.strokeText(shortName, Math.round(x), y + 5);
+        ctx.strokeText(shortName, Math.round(x), y + 6);
         ctx.fillStyle = "#ffffff";
-        ctx.fillText(shortName, Math.round(x), y + 5);
+        ctx.fillText(shortName, Math.round(x), y + 6);
       }
       // 🐾 반려동물 이름은 '아이 발밑'에, 사람 이름과 구분되는 작은 알약 라벨로
       if (petPos && cfg && cfg.petName) {
         // 주인 이름표와 같은 줄에 겹치지 않도록, 가까이 서 있으면 한 줄 아래로 내린다
-        const nearOwner = Math.abs(petPos.x - x) < 52;
-        drawPetNameTag(ctx, petPos.x, petPos.y + (nearOwner ? 16 : 3), cfg.petName);
+        const nearOwner = Math.abs(petPos.x - x) < 64;
+        drawPetNameTag(ctx, petPos.x, petPos.y + (nearOwner ? 18 : 3), cfg.petName);
       }
     }
 
@@ -3336,13 +3489,16 @@
       const nm = String(name || "").trim().slice(0, 6);
       if (!nm) return;
       ctx.save();
-      ctx.font = "bold 10px Galmuri11, Pretendard, sans-serif";
+      ctx.font = "bold 11px Galmuri11, Pretendard, sans-serif";
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
-      const pawW = 7.2, gapW = 2.4, padX = 4.6, hgt = 13;
+      const pawW = 7.6, gapW = 2.4, padX = 4.8, hgt = 14;
       const tw = ctx.measureText(nm).width;
       const w = pawW + gapW + tw + padX * 2;
-      const cw = (typeof MAP_DPR !== "undefined" && ctx.canvas) ? ctx.canvas.width / MAP_DPR : (ctx.canvas ? ctx.canvas.width : 760);
+      /* 86차 보정(2026-12-19): 캔버스 논리폭 = 백킹폭 / MAP_PX (720). 이전엔 /MAP_DPR(2) 로 나눠 390이 되어
+         x>390 인 반려동물의 이름 알약이 오른쪽 끝(≈360)에 몰려 붙었다(단체사진 오른쪽 열·맵 오른쪽 하객). */
+      const cw = (typeof MAP_PX !== "undefined" && ctx.canvas) ? ctx.canvas.width / MAP_PX
+        : ((typeof LW !== "undefined" && ctx.canvas) ? LW : (ctx.canvas ? ctx.canvas.width : 760));
       const bx = Math.round(Math.max(2, Math.min(cw - w - 2, x - w / 2)));
       const by = Math.round(y + 3);
       const r = 6.5;
@@ -3453,8 +3609,8 @@
     // 신랑·신부가 실제로 그려진 화면 영역 (터치 판정용, drawEatonHouse8Bit 에서 매 프레임 갱신)
     let coupleHitRect = null;
 
-    function drawCrispLabel(ctx, text, x, y) {
-      ctx.font = "bold 16px Galmuri11, Pretendard, sans-serif";
+    function drawCrispLabel(ctx, text, x, y, size) {
+      ctx.font = "bold " + (size || 16) + "px Galmuri11, Pretendard, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
       ctx.lineWidth = 4.5;
@@ -3991,7 +4147,7 @@
     function coupleHit(lx, ly) {
       const doorCenterX = Math.round(LW * 0.5064);
       const altarY = Math.round(LH * 0.25);
-      const r = coupleHitRect || { x: doorCenterX - 60, y: altarY - 134, w: 112, h: 134 };
+      const r = coupleHitRect || { x: doorCenterX - 108, y: altarY - 212, w: 216, h: 212 };
       return lx >= r.x - 6 && lx <= r.x + r.w + 6 && ly >= r.y - 6 && ly <= r.y + r.h + 10;
     }
 
@@ -4218,8 +4374,11 @@
       const doorCenterX = Math.round(LW * 0.5064);
       const altarY = Math.round(LH * 0.25);
       let coupleTopY = altarY - 115;
-      // 서 있는 키(높이) — 아래 말풍선 위치 계산에도 쓰이므로 바깥에서 잡는다(원화 미로딩 시 ch 미정의 오류 방지)
-      const ch = 170;
+      /* 86차: 웨딩맵 캐릭터를 약 1.25배 키웠다 (신랑·신부 170 → 212 · 하객 3.25 → 4.06 · 버찌 58 → 72).
+         말풍선·이름표·히트박스는 아래에서 커진 스프라이트 실측값에 맞춰 함께 보정한다. */
+      const ch = 212;
+      // 말풍선 꼬리 끝(그린 y - 64)이 머리 위 여백에 5px 떠 있게 잡는 앵커
+      const COUPLE_BUBBLE_ANCHOR = 59;
       if (coupleLoaded) {
         const activeCouple = (coupleTalkTimer > 0 && coupleHappyLoaded) ? coupleHappyImg : coupleImg;
         const cw = Math.round(ch * (activeCouple.width / activeCouple.height));
@@ -4230,7 +4389,7 @@
         // 터치 히트박스: 실제로 그려진 신랑·신부 영역만 (괘종시계 클릭을 빼앗지 않도록)
         coupleHitRect = { x: coupleDrawX, y: coupleTopY, w: cw, h: ch };
         mctx.fillStyle = "rgba(53,71,54,0.22)";
-        mctx.fillRect(doorCenterX - 54, altarY - 4, 108, 8);
+        mctx.fillRect(doorCenterX - 68, altarY - 4, 136, 9);
         /* 59차: 396x400 원화를 168x170 으로 줄일 때 imageSmoothingEnabled=false 면
            눈썹·입술·베일 선이 1px 단위로 끊기고 찌그러진다 → 커플 스프라이트만 부드럽게 축소 */
         const prevSmooth = mctx.imageSmoothingEnabled;
@@ -4245,8 +4404,9 @@
            신부 128~271px → 199.5px(0.6394). */
         const isHappySprite = (activeCouple === coupleHappyImg);
         const feet = isHappySprite ? COUPLE_FEET_RATIO.happy : COUPLE_FEET_RATIO.normal;
-        drawCrispLabel(mctx, "김동진", coupleDrawX + cw * feet.groom, altarY + 5);
-        drawCrispLabel(mctx, "함선경", coupleDrawX + cw * feet.bride, altarY + 5);
+        /* 86차: 커진 발끝 아래로 이름표를 반 칸 내리고 글씨도 한 단계 키웠다 */
+        drawCrispLabel(mctx, "김동진", coupleDrawX + cw * feet.groom, altarY + 6, 18);
+        drawCrispLabel(mctx, "함선경", coupleDrawX + cw * feet.bride, altarY + 6, 18);
       } else {
         draw8BitPerson2x(mctx, doorCenterX - 42, altarY, { hair: "part", hairColor: "#1b1b22" }, Math.floor(tick / 18) % 2, false, true, "김동진");
         draw8BitPerson2x(mctx, doorCenterX + 42, altarY, { hair: "long", hairColor: "#3a261c" }, Math.floor(tick / 18) % 2, true, false, "함선경");
@@ -4256,7 +4416,9 @@
         coupleTalkTimer--;
         const lean = Math.round(Math.sin(tick * 0.25) * 2);
         // Place speech bubble cleanly ABOVE their heads & veil so it never covers them
-        drawSpeechBubble8Bit(doorCenterX, coupleTopY + Math.round(ch * 0.40) + lean, coupleBubbleText || "축하해줘서 고마워요🤍");
+        /* 86차: 1.25배 확대 전에는 0.40*ch 가 우연히 머리 위에 맞았지만, 커진 머리에서는
+           꼬리가 정수리를 19px 덮었다 → 스프라이트 윗변 기준 앵커로 고정한다. */
+        drawSpeechBubble8Bit(doorCenterX, coupleTopY + COUPLE_BUBBLE_ANCHOR + lean, coupleBubbleText || "축하해줘서 고마워요🤍");
       }
 
       // Gentle fluttering small white flower petals drifting across the hall
@@ -4282,8 +4444,9 @@
        약 128px → 133px 로 커졌다(투명 여백이 줄어 머리 꼭대기가 3px 올라감).
        말풍선 꼬리 끝은 '넘겨준 y - 64' 이므로 67 → 70 으로 함께 올려
        예전처럼 머리카락 끝에 살짝 닿는 위치를 유지한다. */
-    const GUEST_MAP_SCALE = 3.25;
-    const GUEST_BUBBLE_LIFT = 70;
+    /* 86차: 1.25배 확대 — 3.25 × 1.25 = 4.0625, 말풍선도 70 × 1.25 = 87.5 → 88 */
+    const GUEST_MAP_SCALE = 4.06;
+    const GUEST_BUBBLE_LIFT = 88;
     function guestBubbleY(actorY, bob = 0) {
       return Math.round(actorY + bob - GUEST_BUBBLE_LIFT);
     }
@@ -4380,9 +4543,9 @@
       // 버찌 — 머리 위가 아니라 몸 바깥 왼쪽·오른쪽 여백 (bw=58, bh≈71)
       if (beozziActor) {
         const bx = Math.round(beozziActor.x), by = Math.round(beozziActor.y);
-        spots.push({ x: bx - 44, y: by - 62, r: 4 });
-        spots.push({ x: bx + 44, y: by - 46, r: 3 });
-        spots.push({ x: bx + 40, y: by - 8, r: 3 });
+        spots.push({ x: bx - 55, y: by - 78, r: 4 });
+        spots.push({ x: bx + 55, y: by - 58, r: 3 });
+        spots.push({ x: bx + 50, y: by - 8, r: 3 });
       }
       // 웨딩 케이크 — 케이크 몸통 바깥 옆·위 여백
       if (bgLoaded) {
@@ -4440,10 +4603,12 @@
           const row = Math.floor(i / perRow);
           const col = i % perRow;
           const rowCount = Math.min(perRow, actors.length - row * perRow);
-          const spacing = 64;
+          /* 86차 보정(2026-12-19): 하객 1.25배 확대(GUEST_MAP_SCALE 4.06 · 스프라이트 폭 ≈46.4px)에 맞춰
+             단체사진 간격도 1.25배 — 좌우 64→80px, 행 76→95px. 6명/행 폭 = 5×80+46.4 = 446.4px (720px 맵 안, 양끝 137~583). */
+          const spacing = 80;
           const startX = midX - Math.floor(((rowCount - 1) * spacing) / 2);
           const gx = startX + col * spacing;
-          const gy = Math.round(LH * 0.35) + row * 76;
+          const gy = Math.round(LH * 0.35) + row * 95;
           a.x += (gx - a.x) * 0.18;
           a.y += (gy - a.y) * 0.18;
           a.frame = 0;
@@ -4546,11 +4711,12 @@
           }
         } else if (beozziLoaded) {
           const activeBz = (beozziActor.happyTimer > 0 && beozziHappyLoaded) ? beozziHappyImg : beozziImg;
-          const bw = 58;
+          /* 86차: 버찌도 1.25배 — 58 → 72 (높이는 스프라이트 비율대로 따라온다) */
+          const bw = 72;
           const bh = Math.round(bw * (activeBz.height / activeBz.width));
           const walkBob = (beozziActor.happyTimer === 0 && beozziActor.wait === 0 && Math.floor(tick / 6) % 2 === 1) ? -2 : 0;
           mctx.fillStyle = "rgba(27,46,30,0.24)";
-          mctx.fillRect(Math.round(beozziActor.x - 16), Math.round(beozziActor.y - 3), 32, 5);
+          mctx.fillRect(Math.round(beozziActor.x - 20), Math.round(beozziActor.y - 3), 40, 6);
 
           mctx.save();
           mctx.translate(Math.round(beozziActor.x), Math.round(beozziActor.y + walkBob));
@@ -4558,7 +4724,7 @@
           mctx.drawImage(activeBz, -Math.floor(bw / 2), -bh, bw, bh);
           mctx.restore();
 
-          drawCrispLabel(mctx, "🐾 버찌", beozziActor.x, beozziActor.y + 4);
+          drawCrispLabel(mctx, "🐾 버찌", beozziActor.x, beozziActor.y + 6);
           if (beozziActor.happyTimer > 0) {
             // Bubble tail sits just above 버찌's ears instead of over its head
             drawSpeechBubble8Bit(beozziActor.x, beozziBubbleY(beozziActor.y + walkBob, bh), "^ ◡ ^ 멍! 좋아 💕");
@@ -4729,7 +4895,7 @@
       // 1. (캐릭터 터치는 위에서 처리) 남은 영역은 예전과 같게 둔다
       const doorCenterX = Math.round(LW * 0.5064);
       const altarY = Math.round(LH * 0.25);
-      if (Math.abs(lx - doorCenterX) < 72 && ly > altarY - 145 && ly < altarY + 32) {
+      if (Math.abs(lx - doorCenterX) < 84 && ly > altarY - 172 && ly < altarY + 32) {
         coupleTalkTimer = 150;
         coupleBubbleText = "축하해줘서 고마워요🤍";
         coupleHearts(doorCenterX, altarY - 75, 6);
@@ -4738,8 +4904,9 @@
       }
 
       // 2. Check Beozzi!
-      const bd = Math.hypot(lx - beozziActor.x, ly - (beozziActor.y - 26));
-      if (bd < 44) {
+      /* 86차: 버찌도 커진 스프라이트(72×89)에 맞춰 머리~발 상자로 판정 */
+      const bHit = Math.abs(lx - beozziActor.x) <= 42 && ly >= beozziActor.y - 88 && ly <= beozziActor.y + 10;
+      if (bHit) {
         beozziActor.happyTimer = 110;
         // 🐾 버찌를 3번 톡톡 두드리면 비밀 사진첩이 열린다 (2.5초 넘으면 처음부터)
         const nowTap = Date.now();
@@ -4784,14 +4951,17 @@
         return;
       }
 
+      /* 86차: 하객 터치 영역을 '머리끝~발끝' 세로 상자로 바꿨다.
+         스프라이트가 1.25배 커지면서 머리를 눌렀을 때 반응하지 않던 문제를 막는다.
+         (실제 스프라이트 높이 ≈ 58 × 4.06 = 235, 보이는 폭 ≈ 128 → 반폭 52) */
       let hit = null;
-      let minDist = 42;
+      let bestDy = Infinity;
+      const GUEST_HIT_HW = 52, GUEST_HIT_TOP = 205, GUEST_HIT_BOT = 12;
       actors.forEach(a => {
-        const d = Math.hypot(lx - a.x, ly - (a.y - 24));
-        if (d < minDist) {
-          minDist = d;
-          hit = a.guest;
-        }
+        if (Math.abs(lx - a.x) > GUEST_HIT_HW) return;
+        if (ly < a.y - GUEST_HIT_TOP || ly > a.y + GUEST_HIT_BOT) return;
+        const d = Math.abs(ly - (a.y - GUEST_HIT_TOP / 2));
+        if (d < bestDy) { bestDy = d; hit = a.guest; }
       });
 
       if (hit) {
@@ -8003,12 +8173,15 @@
       const iw = img.naturalWidth || img.width;
       const ih = img.naturalHeight || img.height;
       const ar = ih / Math.max(1, iw);
+      /* 86차: 무거운 모델 단계 전에 한 프레임을 양보해 로딩 오버레이가 먼저 그려지게 한다 */
+      try { if (typeof sdYieldFrame === "function") await sdYieldFrame(); } catch (_) {}
       // 25차: 얼굴 랜드마크와 머리카락/피부 분할을 동시에 돌린다 (분할은 실패해도 색 밴드로 계속)
       const detP = sdDetectFace(img);
       const segP = sdSegmentSelfie(img).catch(() => null);
       const det = await detP;
       let seg = null;
       try { seg = await segP; } catch (_) { seg = null; }
+      try { if (typeof sdYieldFrame === "function") await sdYieldFrame(); } catch (_) {}
       const face = det && det.pts ? det : null;
       const loadFailed = !!(det && det.failed);
       // 얼굴이 한 개도 없으면 '성공'으로 처리하지 않는다.
@@ -10090,8 +10263,137 @@
         wrinkle: "none",
         facial: "none",
         /* 80차: 수염 착색 — 회색・흰 수염을 머리색으로 칠하지 않기 위한 선택값 (없으면 머리색) */
-        facialColor: null
+        facialColor: null,
+        /* 86차: 표정 '효과' 오버레이 — 이목구비는 그대로 두고 분위기만 얹는다 (기존 저장값엔 없음 → basic) */
+        expr: "basic"
       };
+    }
+
+    /* 86차: 표정 효과 오버레이 5~6종 — eye/mouth 파츠를 갈아끼우지 않는다.
+       커스터마이저 미리보기와 웨딩맵 캐릭터가 같은 함수로 그린다. */
+    const SD_EXPR_EFFECTS = [
+      { id: "basic", label: "😊 기본" },
+      { id: "sparkle", label: "✨ 반짝반짝" },
+      { id: "heart", label: "💗 하트" },
+      { id: "shy", label: "☺️ 수줍음" },
+      { id: "excited", label: "😄 설렘" },
+      { id: "hum", label: "🎵 콧노래" }
+    ];
+    function sdExprId(v) {
+      const id = String(v || "basic");
+      return SD_EXPR_EFFECTS.some(e => e.id === id) ? id : "basic";
+    }
+    /* 작은 픽셀 하트 (cx, cy = 중심, s = 크기) */
+    function sdExprHeart(ctx, cx, cy, s, color, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha == null ? 1 : alpha;
+      const w = s * 0.95, h = s * 1.05;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + h * 0.95);
+      ctx.bezierCurveTo(cx - w * 1.55, cy - h * 0.05, cx - w * 0.85, cy - h * 1.15, cx, cy - h * 0.34);
+      ctx.bezierCurveTo(cx + w * 0.85, cy - h * 1.15, cx + w * 1.55, cy - h * 0.05, cx, cy + h * 0.95);
+      ctx.closePath();
+      ctx.fillStyle = color || "#f07f93";
+      ctx.fill();
+      ctx.lineWidth = Math.max(0.5, s * 0.22);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.8)";
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx - w * 0.42, cy - h * 0.3, Math.max(0.6, s * 0.17), 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.fill();
+      ctx.restore();
+    }
+    /* 네 갈래 반짝이 별 — 작은 크기에서도 모양이 남도록 곡선 경로로 그린다 */
+    function sdExprStar(ctx, cx, cy, s, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha == null ? 1 : alpha;
+      const R = s * 1.9, r = Math.max(0.35, s * 0.42);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - R);
+      ctx.quadraticCurveTo(cx + r * 0.45, cy - r * 0.45, cx + R, cy);
+      ctx.quadraticCurveTo(cx + r * 0.45, cy + r * 0.45, cx, cy + R);
+      ctx.quadraticCurveTo(cx - r * 0.45, cy + r * 0.45, cx - R, cy);
+      ctx.quadraticCurveTo(cx - r * 0.45, cy - r * 0.45, cx, cy - R);
+      ctx.closePath();
+      ctx.fillStyle = "#ffe08a";
+      ctx.fill();
+      ctx.lineWidth = Math.max(0.5, s * 0.28);
+      ctx.strokeStyle = "rgba(255, 253, 240, 0.95)";
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.max(0.5, s * 0.38), 0, Math.PI * 2);
+      ctx.fillStyle = "#fffdf0";
+      ctx.fill();
+      ctx.restore();
+    }
+    function sdExprNote(ctx, cx, cy, s, alpha, flip) {
+      ctx.save();
+      ctx.globalAlpha = alpha == null ? 1 : alpha;
+      ctx.fillStyle = "#6c8bb0";
+      const u = s / 8;
+      const ex = flip ? -1 : 1;
+      ctx.fillRect(Math.round(cx + ex * 2 * u), Math.round(cy - 5 * u), Math.max(1, Math.round(u)), Math.round(7 * u));
+      ctx.fillRect(Math.round(cx + ex * 2 * u), Math.round(cy - 5 * u), Math.round(ex * 2.6 * u), Math.max(1, Math.round(u)));
+      ctx.beginPath();
+      ctx.ellipse(cx + ex * 1.4 * u, cy + 2.4 * u, 2.1 * u, 1.6 * u, -0.35 * ex, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    /* 86차 보정(2026-12-19): 표정 효과 '볼 홍조' — 실제 뺨(볼) 위치로 내리고 얼굴 안쪽으로 모은다.
+       480×600 스프라이트 실측: 눈(eye-big) 아래끝 y=201(여)/191(남), 기본 볼터치 파츠 중심
+       (240±35, 206(여)/202(남)), 뺨 높이 얼굴 테두리 x≈295(여) · 슬림 0.955배 ≈292.
+       이전 좌표(±0.26rx · +0.33ry = ±42.4px · y177.7)는 눈꼬리 높이에서 눈 아래끝을 덮고
+       바깥쪽(302px)이 얼굴 테두리 밖 이어(귀)까지 삐져나왔다.
+       새 좌표(±0.205rx · +0.59ry = ±33.5px · y204.2, 반폭 16.3 · 반높이 6.1)는
+       x 190.2~222.8 · 257.2~289.8, y 198.1~210.3 → 뺨 안쪽에 머물고 눈·입·테두리를 건드리지 않는다.
+       미리보기(#sd-stage)와 웨딩맵 하객 모두 drawSdExprOverlay 하나로 그리므로 같은 비율로 적용된다. */
+    function sdExprCheekBlush(ctx, cx, cy, rx, ry, alpha, oxK, oyK, ewK, ehK) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = "#f58d9b";
+      ctx.beginPath();
+      ctx.ellipse(cx - rx * oxK, cy + ry * oyK, rx * ewK, ry * ehK, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + rx * oxK, cy + ry * oyK, rx * ewK, ry * ehK, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    /* 표정 효과 오버레이 — (cx, cy) 얼굴 중심, (rx, ry) 얼굴 반폭·반높이, t = 애니메이션 위상 */
+    function drawSdExprOverlay(ctx, cx, cy, rx, ry, exprId, t) {
+      const id = sdExprId(exprId);
+      if (id === "basic") return;
+      const tt = Number(t) || 0;
+      const wave = Math.sin(tt * 0.12);
+      /* 86차: 효과 크기·위치 — 얼굴(머리)을 가리지 않도록 실루엣 바깥(양옆·위)에만 얹는다.
+         크기는 머리 반폭의 12% 기준이라 웨딩맵(작은 스프라이트)과 미리보기(큰 스프라이트)가 같은 비율로 보인다. */
+      const s = Math.max(2.2, Math.min(rx, ry) * 0.17);   // 별 폭 = 3.8s ≈ 머리 폭의 20%
+      const hs = Math.max(2.4, rx * 0.30);                // 하트 폭 ≈ 머리 폭의 18%
+      const ns = Math.max(2.2, rx * 0.24);                // 음표
+      ctx.save();
+      if (id === "sparkle") {
+        sdExprStar(ctx, cx - rx * 1.02, cy - ry * 0.62, s * 0.9, 0.55 + 0.45 * Math.abs(wave));
+        sdExprStar(ctx, cx + rx * 1.04, cy - ry * 0.28, s * 0.8, 0.45 + 0.55 * Math.abs(Math.sin(tt * 0.12 + 1.4)));
+        sdExprStar(ctx, cx - rx * 0.55, cy - ry * 1.12, s * 0.62, 0.5 + 0.5 * Math.abs(Math.sin(tt * 0.12 + 2.6)));
+        sdExprStar(ctx, cx + rx * 0.62, cy - ry * 1.04, s * 0.7, 0.4 + 0.6 * Math.abs(Math.sin(tt * 0.12 + 0.7)));
+      } else if (id === "heart") {
+        sdExprHeart(ctx, cx - rx * 1.06, cy - ry * 0.55 + wave * hs * 0.25, hs, "#ef8397", 0.95);
+        sdExprHeart(ctx, cx + rx * 1.0, cy - ry * 0.95 + Math.sin(tt * 0.1 + 1.9) * hs * 0.25, hs * 0.78, "#f5a0ae", 0.9);
+        sdExprHeart(ctx, cx + rx * 0.56, cy - ry * 1.18, hs * 0.5, "#f7bcc5", 0.75);
+      } else if (id === "shy") {
+        /* 86차 보정: 볼 홍조 — 뺨 중심(±0.205rx, +0.59ry), 반폭 0.10rx · 반높이 0.06ry */
+        sdExprCheekBlush(ctx, cx, cy, rx, ry, 0.42, 0.205, 0.59, 0.10, 0.06);
+        sdExprHeart(ctx, cx + rx * 0.92, cy - ry * 0.9 + wave * hs * 0.25, hs * 0.55, "#f0909f", 0.85);
+      } else if (id === "excited") {
+        /* 86차 보정: 볼 홍조 — 뺨 중심(±0.205rx, +0.58ry), 반폭 0.095rx · 반높이 0.055ry */
+        sdExprCheekBlush(ctx, cx, cy, rx, ry, 0.34, 0.205, 0.58, 0.095, 0.055);
+        sdExprStar(ctx, cx - rx * 1.04, cy - ry * 0.7, s * 0.8, 0.6 + 0.4 * Math.abs(wave));
+        sdExprStar(ctx, cx + rx * 1.05, cy - ry * 0.45, s * 0.72, 0.55 + 0.45 * Math.abs(Math.sin(tt * 0.12 + 1.7)));
+        sdExprStar(ctx, cx - rx * 0.5, cy - ry * 1.16, s * 0.55, 0.5 + 0.5 * Math.abs(Math.sin(tt * 0.12 + 3.1)));
+      } else if (id === "hum") {
+        sdExprNote(ctx, cx + rx * 0.88, cy - ry * 0.5 + wave * ns * 0.35, ns, 0.9, false);
+        sdExprNote(ctx, cx + rx * 1.02, cy - ry * 0.86 + Math.sin(tt * 0.12 + 2.2) * ns * 0.35, ns * 0.78, 0.75, false);
+      }
+      ctx.restore();
     }
 
     // 부위별 파츠를 한 장의 머리(72x100)로 그린다.
@@ -12339,7 +12641,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261219p93";
+    const SD_PNG_VER = "?v=20261219p94";
 
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face", "wrinkle", "facial"];
     const SD_PNG_SLOT_KIND = {
@@ -16124,21 +16426,55 @@
           }, Math.max(55, 110 - n * 2));
         }, 300);
       };
+      /* 86차: 모달을 스크롤하려다 ◀ ▶ 에 손가락이 닿으면 파츠가 넘어가던 문제.
+         · pointerdown 에서는 절대 step 하지 않고 preventDefault 도 하지 않는다(세로 스크롤 자연 시작)
+         · 9px 넘게 움직이면 스크롤로 보고 홀드/클릭을 취소(pointercancel 포함)
+         · 손을 뗐을 때 이동이 9px 미만이면 1회 이동
+         · 260ms 넘게 움직이지 않고 누르고 있으면 연속 넘김 시작 */
+      const NAV_SLOP = 9;
       [[prev, -1], [next, 1]].forEach(pair => {
         const btn = pair[0], d = pair[1];
+        let pid = null, x0 = 0, y0 = 0, t0 = 0, moved = false, tapDone = false, holdTimer = null;
+        const nowMs = () => (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+        const clearHoldTimer = () => { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } };
+        const cancelPress = () => {
+          clearHoldTimer();
+          if (pid !== null) { pid = null; }
+        };
         btn.addEventListener("pointerdown", (ev) => {
           if (ev.button != null && ev.button !== 0) return;
-          ev.preventDefault();
-          sdNavDownAt = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
-          startHold(d);
+          pid = ev.pointerId;
+          x0 = ev.clientX; y0 = ev.clientY;
+          t0 = nowMs(); moved = false; tapDone = false;
+          sdNavDownAt = t0;
+          clearHoldTimer();
+          holdTimer = setTimeout(() => {
+            holdTimer = null;
+            if (pid === null || moved || tapDone) return;
+            tapDone = true;
+            startHold(d);
+          }, 260);
         });
-        btn.addEventListener("click", (ev) => {
-          ev.preventDefault();
-          if (host.dataset.holding === "1") return;   // 길게 누르기로 이미 넘겼다
-          const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
-          if (now - sdNavDownAt < 700) { sdNavDownAt = 0; return; }   // pointerdown 이 이미 한 칸 넘겼다
-          step(d);
+        btn.addEventListener("pointermove", (ev) => {
+          if (pid === null || ev.pointerId !== pid) return;
+          if (Math.abs(ev.clientX - x0) > NAV_SLOP || Math.abs(ev.clientY - y0) > NAV_SLOP) {
+            moved = true;
+            cancelPress();
+          }
         });
+        btn.addEventListener("pointerup", (ev) => {
+          if (pid === null || ev.pointerId !== pid) return;
+          const dt = nowMs() - t0;
+          const small = Math.abs(ev.clientX - x0) <= NAV_SLOP && Math.abs(ev.clientY - y0) <= NAV_SLOP;
+          clearHoldTimer();
+          pid = null;
+          if (!moved && small && !tapDone) { tapDone = true; step(d); }
+          else if (dt < 40) { /* 즉시 취소된 접촉 — 아무 것도 하지 않는다 */ }
+        });
+        btn.addEventListener("pointercancel", cancelPress);
+        btn.addEventListener("pointerleave", (ev) => { if (pid !== null && !moved) cancelPress(); });
+        // 실제 이동은 pointerup 에서만 처리 — 브라우저가 뒤따라 보내는 click 은 삼킨다
+        btn.addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); });
       });
 
       // 좌우로 쓸면 넘어간다
@@ -16365,6 +16701,14 @@
         drawDefaultPetSprite(cx, 0, 0, 0);
         cx.restore();
       }
+      /* 86차: 표정 효과 오버레이 — 스테이지에서도 맵과 똑같은 위치·모양으로 얹는다 */
+      const exprId = (draftAvatar.sdParts && draftAvatar.sdParts.expr) || "basic";
+      if (exprId !== "basic") {
+        const gw = sprite ? (sprite.naturalWidth || sprite.width || SD_CHIBI.W) : SD_CHIBI.W;
+        const gh = sprite ? (sprite.naturalHeight || sprite.height || SD_CHIBI.H) : SD_CHIBI.H;
+        drawSdExprOverlay(cx, gw * 0.5, gh * 0.24, gw * 0.34, gh * 0.17,
+          exprId, (typeof performance !== "undefined" ? performance.now() / 16 : 0));
+      }
       cx.restore();
     }
     function sdCamAnimate(target) {
@@ -16479,30 +16823,21 @@
           onPick: (id) => sdSetGender(id)
         });
 
-        // ---------- 표정 프리셋 ----------
+        // ---------- 표정 효과 오버레이 (86차: 이목구비는 그대로, 분위기만) ----------
+        parts.expr = sdExprId(parts.expr);
         sdSlotBar(document.getElementById("expr-chips"), {
-          key: "expr", label: "표정",
-          items: [{ id: "__custom", label: "✏️ 직접 조합" }].concat(SD_EXPRESSIONS.map(ex => ({ id: ex.id, label: ex.label }))),
-          current: () => {
-            const ex = SD_EXPRESSIONS.find(e => {
-              const eye = (!isFemale && e.eyeM) ? e.eyeM : e.eye;
-              return parts.eye === eye && parts.mouth === e.mouth;
-            });
-            return ex ? ex.id : "__custom";
-          },
+          key: "expr", label: "표정 효과",
+          items: SD_EXPR_EFFECTS.map(ex => ({ id: ex.id, label: ex.label })),
+          current: () => sdExprId(parts.expr),
           onPick: (id) => {
-            if (id === "__custom") return;
-            const ex = SD_EXPRESSIONS.find(e => e.id === id);
-            if (!ex) return;
-            parts.eye = (!isFemale && ex.eyeM) ? ex.eyeM : ex.eye;
-            parts.mouth = ex.mouth;
+            parts.expr = sdExprId(id);
             buildCustomizerChips(); renderAvatarPreview();
           }
         });
 
         // ---------- 얼굴형 (SD_PART_FACES 가 비어 있으면 숨김) ----------
         const faceChipsEl = document.getElementById("face-chips");
-        if (SD_PART_FACES.length) {
+        if (faceChipsEl && SD_PART_FACES.length) {
           faceChipsEl.style.display = "";
           sdSlotBar(faceChipsEl, {
             key: "face", label: "얼굴형",
@@ -16710,6 +17045,15 @@
         current: () => petExprId(draftAvatar.petExpr),
         onPick: (id) => { draftAvatar.petExpr = id; buildCustomizerChips(); renderAvatarPreview(); }
       });
+
+      /* 86차: 반려동물 이름 입력칸 — '없음'이 아니면 사진 업로드 여부와 무관하게 열린다 */
+      const petNameWrap = document.getElementById("pet-name-wrap");
+      if (petNameWrap) {
+        const hasCompanion = !!((curBreed && curBreed !== "none") || draftAvatar.hasPet || draftAvatar.petSd || draftAvatar.petGrid);
+        petNameWrap.style.display = hasCompanion ? "block" : "none";
+        const pnEl = document.getElementById("pet-name");
+        if (pnEl && draftAvatar.petName && pnEl.value !== draftAvatar.petName) pnEl.value = draftAvatar.petName;
+      }
 
       // 고른 견종 미리보기
       const pvWrap = document.getElementById("pet-breed-preview-wrap");
@@ -17104,6 +17448,80 @@
       el.style.display = "flex";
     }
 
+    /* 86차: 셀카 변환 파이프라인
+       ─ 고화질 원본(3000~4000px)을 FileReader.readAsDataURL 로 통째로 읽어 메모리에 들고 있던 것을
+         ObjectURL/createImageBitmap 으로 디코드한 뒤 캔버스로 최대 800px 사본을 만들어 분석한다.
+       ─ 변환 중에는 #sd-stage 위에 반투명 로딩 오버레이 + 스피너를 즉시 띄우고 '내 셀카' 버튼을 잠근다.
+       ─ 모델 로드·랜드마크/분할 단계 사이에 rAF 로 프레임을 양보해 UI 멈춤을 없앤다. */
+    /* 86차: 분석 입력의 긴 변 상한.
+       · 800px: 500명 검증에서 주름·머리 질감 특징이 흔들려 50+ 노년신호 38.0%→34.7%,
+         <50 오탐 4.0%→5.1%, 성별 94.4%→94.8% 로 표본 단위 결과가 크게 바뀌었다.
+       · 1600px: 검증 표본(최대 1919px)의 일부만 줄어 성별 94.4%→93.2% 로 회귀.
+       · 2048px: 검증 표본 500장이 전부 원본 해상도로 들어가 85차 결과와 표본 단위까지 동일.
+         3000~4000px 폰 원본은 1.5~2배 줄어 분석 면적이 2~4배 작아지고, 디코드·메모리도 함께 줄어든다.
+       → 정확도 보존을 우선해 2048px 로 확정. */
+    const SD_SELFIE_MAX_DIM = 2048;
+    function sdYieldFrame() {
+      return new Promise(resolve => {
+        if (typeof requestAnimationFrame !== "function") { setTimeout(resolve, 0); return; }
+        requestAnimationFrame(() => setTimeout(resolve, 0));
+      });
+    }
+    function sdSelfieBusy(on) {
+      const ov = document.getElementById("sd-loading");
+      if (ov) { ov.classList.toggle("show", !!on); ov.setAttribute("aria-hidden", on ? "false" : "true"); }
+      const cam = document.querySelector("#sd-stage .sd-cam-btn");
+      if (cam) cam.classList.toggle("busy", !!on);
+      const inp = document.getElementById("selfie-input");
+      if (inp) inp.disabled = !!on;
+    }
+    /* 86차: 다운스케일용 캔버스는 **하나를 재사용**한다.
+       사진마다 캔버스를 새로 만들면 백킹 스토어가 GC 전까지 쌓여(800px ≈ 2.5MB/장)
+       수십 장 뒤에 GPU 컨텍스트가 죽고 얼굴 검출이 통째로 실패한다(500명 검증에서 51장째). */
+    let sdSelfieWorkCanvas = null;
+    function sdSelfieDownscale(img, maxDim) {
+      const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      const M = Math.max(320, Math.round(maxDim || SD_SELFIE_MAX_DIM));
+      if (!(iw > 0 && ih > 0)) return img;
+      const k = Math.min(1, M / Math.max(iw, ih));
+      if (k >= 1) return img;                    // 이미 작은 사진은 원본 그대로 (정확도 보존)
+      if (!sdSelfieWorkCanvas) sdSelfieWorkCanvas = document.createElement("canvas");
+      const cv = sdSelfieWorkCanvas;
+      cv.width = Math.max(1, Math.round(iw * k));
+      cv.height = Math.max(1, Math.round(ih * k));
+      const g = cv.getContext("2d");
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = "high";
+      g.drawImage(img, 0, 0, cv.width, cv.height);
+      return cv;
+    }
+    /* 86차: 디코딩은 ObjectURL + <img> 로 한다.
+       createImageBitmap 도 훨썬 빠르지만, 같은 사진이라도 MediaPipe 에 넘기는 입력 타입이
+       바뀌면 픽셀 표본이 미세하게 달라져(0.1~1%) 파츠 해시 선택이 흘들렸다 —
+       500명 검증에서 이목구비 30%가 달라졌다. 기존과 같은 <img> 디코딩을 유지해
+       base64(readAsDataURL) 메모리·시간만 없앤다. */
+    async function sdSelfieDecode(file) {
+      if (typeof URL !== "undefined" && URL.createObjectURL) {
+        const url = URL.createObjectURL(file);
+        try {
+          const im = await new Promise((res, rej) => {
+            const el = new Image();
+            el.onload = () => res(el);
+            el.onerror = () => rej(new Error("decode"));
+            el.src = url;
+          });
+          return { src: im, release: () => { try { URL.revokeObjectURL(url); } catch (_) {} } };
+        } catch (_) { try { URL.revokeObjectURL(url); } catch (_2) {} }
+      }
+      if (typeof createImageBitmap === "function") {
+        let bm = null;
+        try { bm = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+        catch (_) { try { bm = await createImageBitmap(file); } catch (_2) { bm = null; } }
+        if (bm) return { src: bm, release: () => { try { bm.close(); } catch (_) {} } };
+      }
+      return null;
+    }
+
     document.getElementById("selfie-input").addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -17114,10 +17532,29 @@
         statusEl.style.display = "block";
         statusEl.textContent = "🔍 얼굴 특징 분석 중… (처음 한 번은 3~5초 걸려요)";
       }
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = async () => {
+      sdSelfieBusy(true);      // 사진을 고른 '즉시' 로딩 오버레이 + 버튼 잠금
+      const selfieT0 = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+      (async () => {
+        let decoded = null;
+        try {
+          if (statusEl) statusEl.textContent = "🔍 셀카를 불러오는 중…";
+          decoded = await sdSelfieDecode(file);
+          if (!decoded || !decoded.src) throw new Error("decode");
+          await sdYieldFrame();
+          const img = sdSelfieDownscale(decoded.src, SD_SELFIE_MAX_DIM);
+          const nowMs = () => (((typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now()));
+          window.__sdSelfiePerf = {
+            fileKB: Math.round((file.size || 0) / 1024),
+            decodeMs: Math.round(nowMs() - selfieT0),
+            maxDim: SD_SELFIE_MAX_DIM,
+            srcW: decoded.src.width || decoded.src.naturalWidth,
+            srcH: decoded.src.height || decoded.src.naturalHeight,
+            workW: img.width || img.naturalWidth,
+            workH: img.height || img.naturalHeight,
+            analyzeStart: Math.round(nowMs())
+          };
+          if (statusEl) statusEl.textContent = "🔍 얼굴 특징 분석 중… (처음 한 번은 3~5초 걸려요)";
+          await sdYieldFrame();
           let f = null;
           try {
             f = await sdAnalyzeSelfie(img);
@@ -17155,8 +17592,11 @@
             }
             // 🧩 셀카 랜드마크 → 부위별 파츠 자동 조립 (눈·코·입·피부톤·헤어·안경)
             const keepEyeColor = draftAvatar.sdParts ? draftAvatar.sdParts.eyeColor : null;
+            /* 86차: 고른 표정 '효과'(오버레이)는 셀카 분석 후에도 그대로 유지한다 */
+            const keepExpr = draftAvatar.sdParts ? sdExprId(draftAvatar.sdParts.expr) : "basic";
             draftAvatar.sdParts = sdPartsFromFace(f, draftAvatar.gender);
             if (keepEyeColor) draftAvatar.sdParts.eyeColor = keepEyeColor;
+            draftAvatar.sdParts.expr = keepExpr;
             draftAvatar.sdParts.gender = draftAvatar.gender;
             buildCustomizerChips();
             renderSelfieTags(f);
@@ -17175,10 +17615,17 @@
           }
           document.getElementById("btn-clear-selfie").style.display = "inline-block";
           renderAvatarPreview();
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
+          try { window.__sdSelfiePerf.totalMs = Math.round(nowMs() - selfieT0); } catch (_) {}
+        } catch (err) {
+          try { console.warn("[selfie] 변환 실패", err); } catch (_) {}
+          draftAvatar.sdFace = null;
+          if (statusEl) statusEl.textContent = "😢 사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.";
+        } finally {
+          if (decoded && decoded.release) { try { decoded.release(); } catch (_) {} }
+          sdSelfieBusy(false);
+          try { e.target.value = ""; } catch (_) {}
+        }
+      })();
     });
 
     document.getElementById("btn-clear-selfie").addEventListener("click", () => {
@@ -18741,12 +19188,100 @@
     });
 
     /* ================= MODALS & START SCREEN ================= */
-    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+      /* 86차: 방명록/캐릭터 모달이 열리면 MediaPipe 모델을 미리 받아 워밍업한다.
+         ("내 셀카"를 눌렀을 때 3~5초 모델 다운로드로 멈추던 시간을 없앤다) */
+      if (id === "modal-write") sdWarmUpSelfieEngine();
+      const box = document.getElementById(id);
+      if (box && box._sdScrollUpd) setTimeout(box._sdScrollUpd, 30);
+    }
+
+    /* 86차: 셀카 분석 모델 백그라운드 프리로드 + 그래프 워밍업 (UI를 막지 않는다) */
+    let sdWarmStarted = false;
+    function sdWarmUpSelfieEngine() {
+      if (sdWarmStarted) return;
+      sdWarmStarted = true;
+      const warm = async () => {
+        try {
+          const lm = await sdLoadLandmarker();
+          if (lm) {
+            // 1×1 픽셀 캔버스로 그래프를 한 번 돌려 GPU/CPU 셰이더 초기화 비용을 미리 치른다
+            const c = document.createElement("canvas");
+            c.width = 64; c.height = 64;
+            try { await lm.detect(c); } catch (_) {}
+          }
+        } catch (_) {}
+        try {
+          const seg = await sdLoadSegmenter();
+          if (seg) {
+            const c2 = document.createElement("canvas");
+            c2.width = 64; c2.height = 64;
+            try { await seg.segment(c2); } catch (_) {}
+          }
+        } catch (_) {}
+      };
+      if (typeof requestIdleCallback === "function") requestIdleCallback(() => { warm(); }, { timeout: 1500 });
+      else setTimeout(warm, 120);
+    }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
     document.querySelectorAll("[data-close]").forEach(btn => {
       btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close")));
     });
+
+    /* 86차: 모든 모달에 스크롤 안내를 붙인다 — 상시 보이는 얇은 스크롤바(CSS)와
+       '아래에 내용이 더 있음'을 알리는 하단 페이드 + ⌄ 표시. 끝까지 내리면 사라진다. */
+    (function sdModalScrollHints() {
+      document.querySelectorAll(".modal-box").forEach(box => {
+        const body = box.querySelector(".modal-body");
+        if (!body || box.querySelector(".modal-fade")) return;
+        const fade = document.createElement("div");
+        fade.className = "modal-fade";
+        fade.setAttribute("aria-hidden", "true");
+        fade.innerHTML = '<span class="modal-fade-ind"></span>';
+        box.appendChild(fade);
+        const rail = document.createElement("div");
+        rail.className = "modal-scroll-rail";
+        rail.setAttribute("aria-hidden", "true");
+        const thumb = document.createElement("div");
+        thumb.className = "modal-scroll-thumb";
+        rail.appendChild(thumb);
+        box.appendChild(rail);
+        const upd = () => {
+          const max = body.scrollHeight - body.clientHeight;
+          const more = (max - body.scrollTop) > 4;
+          fade.classList.toggle("show", more);
+          /* 방명록 모달은 하단에 붙는 '입장하기' 바가 있어 페이드를 그 바로 위로 올린다 */
+          const stickyBar = box.querySelector(".sd-submit-bar");
+          fade.style.bottom = stickyBar ? (stickyBar.offsetHeight + 1) + "px" : "1px";
+          const scrollable = max > 4;
+          rail.classList.toggle("show", scrollable);
+          if (scrollable) {
+            const railH = rail.clientHeight || Math.max(0, body.clientHeight - 12);
+            const th = Math.max(16, Math.round(railH * (body.clientHeight / body.scrollHeight)));
+            const top = Math.round((railH - th) * (body.scrollTop / max));
+            thumb.style.height = th + "px";
+            thumb.style.top = Math.max(0, Math.min(railH - th, top)) + "px";
+          }
+        };
+        body.addEventListener("scroll", upd, { passive: true });
+        window.addEventListener("resize", upd);
+        if (window.ResizeObserver) { try { new ResizeObserver(upd).observe(body); } catch (_) {} }
+        try { new MutationObserver(upd).observe(body, { childList: true, subtree: true }); } catch (_) {}
+        box._sdScrollUpd = upd;
+        upd();
+      });
+      document.querySelectorAll(".modal-backdrop").forEach(bd => {
+        try {
+          new MutationObserver(() => {
+            if (!bd.classList.contains("open")) return;
+            const box = bd.querySelector(".modal-box");
+            if (box && box._sdScrollUpd) setTimeout(box._sdScrollUpd, 40);
+          }).observe(bd, { attributes: true, attributeFilter: ["class"] });
+        } catch (_) {}
+      });
+    })();
 
     const openEnvelope = () => {
       document.getElementById("env-stage").classList.add("opened");
