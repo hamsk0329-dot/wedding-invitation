@@ -9826,8 +9826,10 @@
       { id: "none", label: "없음" },
       { id: "ribbon", label: "리본 핀" },
       { id: "flower", label: "꽃 머리핀" },
-      { id: "headband", label: "진주 머리띠" },
-      { id: "band", label: "심플 머리띠" },
+      /* 91차: 머리띠류 5종 제거 — 진주 머리띠(headband) · 심플 머리띠(band) · 리본 머리띠(ribbonband) ·
+         고양이 귀 머리띠(catears) · 토끼 귀 머리띠(bunnyears). 파츠 PNG·manifest·커스터마이저 칩·
+         랜덤 코디 풀 전부 제거(옛 방명록 저장값은 SD_ACCESSORY_ALIAS 로 'none' 폴백).
+         들꽃 화관(flowerwreath) · 귀마개(earmuffs) · 헤드폰(headphone)은 유지. */
       { id: "earring", label: "진주 귀걸이" },
       { id: "pearlpin", label: "진주 머리핀" },
       /* 15·16·17차: 하객용 일상 소품 */
@@ -9842,20 +9844,17 @@
       /* 18차 신규 */
       { id: "headsunglass", label: "머리 위 선글라스" },
       { id: "daisypin", label: "데이지 머리핀" },
-      /* 19차 신규: 고양이 귀 머리띠 · 둥근 똑딱핀 · 들꽃 화관 */
-      { id: "catears", label: "고양이 귀 머리띠" },
+      /* 19차 신규: 둥근 똑딱핀 · 들꽃 화관 */
       { id: "roundclip", label: "둥근 똑딱핀" },
       { id: "flowerwreath", label: "들꽃 화관" },
-      /* 20차 신규: 목도리 · 토끼 귀 머리띠 · 별 머리핀 */
+      /* 20차 신규: 목도리 · 별 머리핀 */
       { id: "scarf", label: "목도리" },
-      { id: "bunnyears", label: "토끼 귀 머리띠" },
       { id: "starclip", label: "별 머리핀" },
       /* 21차 신규: 파티 고깔모자 · 귀마개 */
       { id: "partyhat", label: "파티 고깔모자" },
       { id: "earmuffs", label: "귀마개" },
-      /* 22차 신규: 체크 베레모 · 리본 머리띠 */
+      /* 22차 신규: 체크 베레모 */
       { id: "checkberet", label: "체크 베레모" },
-      { id: "ribbonband", label: "리본 머리띠" },
       /* 23차 신규: 새싹 핀 · 나비 핀 */
       { id: "leafpin", label: "새싹 핀" },
       { id: "butterflypin", label: "나비 핀" }
@@ -9899,7 +9898,9 @@
     const SD_BROW_ALIAS = { auto: "natural", worried: "droopy", sad: "droopy", thin: "natural", soft: "natural",
       upbrow: "arch", bold: "thick" };
     const SD_BLUSHSTYLE_ALIAS = { auto: "soft", blush: "soft" };
-    const SD_ACCESSORY_ALIAS = { wearing: "ribbon", hairpin: "ribbon" };
+    // 91차: 제거된 머리띠류 5종 — 옛 방명록·저장값에 남아 있어도 '없음'으로 그려 404·빈 파츠가 나지 않게 한다.
+    const SD_ACCESSORY_ALIAS = { wearing: "ribbon", hairpin: "ribbon",
+      headband: "none", band: "none", ribbonband: "none", catears: "none", bunnyears: "none" };
     // 11차 검수 보정: 새로 만든 파츠 id 가 옛 별칭과 이름이 겹치면(예: mouth 'pout' 삐죽 입)
     // 별칭보다 실제 파츠를 먼저 쓴다. 그래야 새 칩이 옛 이름에 먹히지 않는다.
     const SD_PART_LIVE = (() => {
@@ -13007,7 +13008,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261220p98";
+    const SD_PNG_VER = "?v=20261220p99";
 
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face", "wrinkle", "facial"];
     const SD_PNG_SLOT_KIND = {
@@ -14137,7 +14138,7 @@
     /* ============================================================
        35차: 소품(액세서리) 남자 좌표 보정
        ------------------------------------------------------------
-       parts/acc-*.png 28종은 여자 머리 기준(fit:"f") 좌표로 그려져 있어,
+       parts/acc-*.png 23종은 여자 머리 기준(fit:"f") 좌표로 그려져 있어,
        남자 캐릭터(숏컷)에 얹으면 고양이귀·리본·파티햇·머리 위 선글라스가
        머리 위로 뜨고 귀마개가 뺨에 붙는다.
        → 남자일 때, 지금 쓴 '앞머리' PNG의 실제 정수리 높이를 재서
@@ -14425,143 +14426,178 @@
     const SD_PNG_COMPOSITE_CACHE = new Map();
     /* 82차: 얼굴형 실루엣 — 머리(이마~턱) 구간만 가로 배율을 완만하게 바꾼다.
        눈·코·입 파츠는 그대로 두므로 '얼굴 폭'만 달라진다. (0.94~1.06) */
-    /* ---------- 90차: 얼굴형 실루엣 워프 재설계 ----------
-       SD_FACE_SX(윗얼굴·볼 폭) + SD_FACE_JAW(아래턱 폭) 두 배율로 5종을 뚜렷이 가른다.
-       기존 orig[i]<40 클립이 sx>1 확대분을 전부 지워 round/chubby/angular가 무효(폭 동일)였다 →
-       클립을 없애고 머리·턱·목 경계(0.155H~0.398H) 안에서만 완만하게 배율을 준다(목·어깨는 배율 1). */
+    /* ---------- 91차: 얼굴형 실루엣 워프(행별 가로 배율) — 베이스·헤어 공통 변환 ----------
+       90차: SD_FACE_SX(윗얼굴·볼 폭) + SD_FACE_JAW(아래턱 폭) 두 배율로 5종을 뚜렷이 가른다.
+       91차 결함 수정:
+        ① 90차는 베이스 바디만 좁히고 뒤머리·앞머리는 원본 폭 그대로 둬서, slender(갸름한형)에서
+           좁아진 볼·귀와 앞머리 경계 사이에 빈틈이 생기고 sdFillHoles 가 틈을 주변색 평균으로 메우며
+           갈색/하얀 얼룩을 만들었다. → 이제 머리 레이어(뒤머리·베이스·앞머리·액세서리)를
+           '똑같은 행별 배율 · 같은 3px 블록 NEAREST' 로 함께 워프해 헤어라인·옆머리·귀 접촉 관계를
+           oval(계란형)과 똑같이 유지한다(빈틈/얼룩 원리적으로 0).
+        ② 90차 wJaw 는 0.37H(222)→0.398H(239)에서 급히 0 으로 돌아와, 턱 끝(≈0.40H=240)이
+           배율 1.0 으로 되돌아가며 턱 끝 아래 V자 단차·찌그러짐이 생겼다. → wJaw 를 턱 끝까지
+           유지(0.393H=235.8)하고 목 구간(0.393H→0.43H=258)에서 smoothstep 으로 1.0 까지 감쇠,
+           블록 루프도 yEnd(0.43H)까지 이어 돌려 배율이 끊기지 않는다(C1 연속, 어깨부터 배율 1).
+       행별 가로 배율: s(y) = 1 + (sx-1)·wCheek(y) + (jaw-1)·wJaw(y)
+         · wCheek : 0.155H(93) → 0.25H(150) 상승 · 0.342H(205.2) 까지 유지 · 0.397H(238.2) 하강
+         · wJaw   : 0.317H(190.2) → 0.360H(216) 상승 · 0.393H(235.8) 까지 유지 · 0.43H(258) 하강 */
     const SD_FACE_SX = { round: 1.055, chubby: 1.10, slender: 0.93, angular: 1.03, oval: 1 };
     const SD_FACE_JAW = { round: 0.985, chubby: 1.05, slender: 0.86, angular: 1.07, oval: 1 };
     function sdFaceSxOf(id) { return SD_FACE_SX[String(id || "").replace(/-m$/, "")] || 1; }
     function sdFaceJawOf(id) { return SD_FACE_JAW[String(id || "").replace(/-m$/, "")] || 1; }
-    const SD_HAIR_ALPHA_CACHE = new WeakMap();
-    function sdHairCoverMask(imgs, W, H) {
-      const key = imgs.filter(Boolean)[0];
-      if (!key) return null;
-      if (SD_HAIR_ALPHA_CACHE.has(key)) {
-        const cached = SD_HAIR_ALPHA_CACHE.get(key);
-        if (cached.w === W && cached.h === H) return cached.mask;
-      }
-      try {
-        const c = document.createElement("canvas"); c.width = W; c.height = H;
-        const g2 = c.getContext("2d", { willReadFrequently: true });
-        imgs.forEach(im => { if (im) g2.drawImage(im, 0, 0, W, H); });
-        const d = g2.getImageData(0, 0, W, H).data;
-        const mask = new Uint8Array(W * H);
-        for (let i = 0; i < W * H; i++) mask[i] = d[i * 4 + 3] >= 200 ? 1 : 0;
-        SD_HAIR_ALPHA_CACHE.set(key, { w: W, h: H, mask });
-        return mask;
-      } catch (_) { return null; }
-    }
-    const SD_BASE_ALPHA_CACHE = new WeakMap();
-    function sdBaseAlphaMask(img, W, H) {
-      if (SD_BASE_ALPHA_CACHE.has(img)) return SD_BASE_ALPHA_CACHE.get(img);
-      try {
-        const c = document.createElement("canvas"); c.width = W; c.height = H;
-        const g2 = c.getContext("2d", { willReadFrequently: true });
-        g2.drawImage(img, 0, 0, W, H);
-        const d = g2.getImageData(0, 0, W, H).data;
-        const a = new Uint8Array(W * H);
-        for (let i = 0; i < W * H; i++) a[i] = d[i * 4 + 3];
-        SD_BASE_ALPHA_CACHE.set(img, a);
-        return a;
-      } catch (_) { return null; }
-    }
-    function sdDrawBaseShaped(g, img, sx, W, H, hairMask, jaw) {
-      if (!img) return;
+    const SD_FACE_WARP_TOP = 0.155, SD_FACE_WARP_END = 0.43, SD_FACE_WARP_STEP = 3;
+    function sdFaceWarpAt(y, H, sx, jaw) {
       const jw = (jaw == null ? 1 : jaw);
-      if ((!sx || Math.abs(sx - 1) < 0.001) && Math.abs(jw - 1) < 0.001) { g.drawImage(img, 0, 0, W, H); return; }
-      /* 90차: 행별 가로 배율 = 1 + (sx-1)·wCheek(y) + (jaw-1)·wJaw(y)
-         · wCheek: y 0.155H(93)→0.25H(150) 상승, 0.342H(205)→0.397H(238) 하강 (이마·관자·볼)
-         · wJaw  : y 0.317H(190)→0.36H(216) 상승, 0.37H(222)→0.398H(239) 하강 (턱선·아래턱)
-         · 3px 행 블록 단위 NEAREST 스케일(픽셀아트 유지, 세로 외곽선 톱니 최소화).
-         · 82차 orig[i]<40 실루엣 클립 제거 — 확대분이 지워져 round/chubby/angular가 보이지 않던 결함 해소. */
+      const sm = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+      const wc = sm((y - 0.155 * H) / (0.095 * H)) * (1 - sm((y - 0.342 * H) / (0.055 * H)));
+      const wj = sm((y - 0.317 * H) / (0.043 * H)) * (1 - sm((y - 0.393 * H) / (0.037 * H)));
+      return 1 + (sx - 1) * wc + (jw - 1) * wj;
+    }
+    function sdFaceWarpIsIdentity(sx, jaw) {
+      const jw = (jaw == null ? 1 : jaw);
+      return (!sx || Math.abs(sx - 1) < 0.001) && Math.abs(jw - 1) < 0.001;
+    }
+    /* 한 레이어(베이스·뒤머리·앞머리·액세서리)를 얼굴형 행별 배율로 워프해 g 에 그린다.
+       yTop(0.155H=93) 위와 yEnd(0.43H=258) 아래(어깨·몸통·긴머리 끝)는 1:1 그대로. */
+    function sdWarpFaceRows(g, img, sx, jaw, W, H) {
+      if (!img) return;
+      if (sdFaceWarpIsIdentity(sx, jaw)) { g.drawImage(img, 0, 0, W, H); return; }
+      const yTop = Math.round(H * SD_FACE_WARP_TOP);
+      const yEnd = Math.round(H * SD_FACE_WARP_END);
+      const STEP = SD_FACE_WARP_STEP;
       const tmp = document.createElement("canvas");
       tmp.width = W; tmp.height = H;
       const tg = tmp.getContext("2d", { willReadFrequently: true });
       tg.imageSmoothingEnabled = false;
       const cx = W * 0.5;
-      const sm = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
-      const sAt = (y) => {
-        const wc = sm((y - 0.155 * H) / (0.095 * H)) * (1 - sm((y - 0.342 * H) / (0.055 * H)));
-        const wj = sm((y - 0.317 * H) / (0.043 * H)) * (1 - sm((y - 0.370 * H) / (0.028 * H)));
-        return 1 + (sx - 1) * wc + (jw - 1) * wj;
-      };
-      const yTop = Math.round(H * 0.15), yBot = Math.round(H * 0.40);
-      tg.drawImage(img, 0, 0, W, yTop, 0, 0, W, yTop);
-      const STEP = 3;
-      for (let y = yTop; y < yBot; y += STEP) {
-        const hh = Math.min(STEP, yBot - y);
-        const dw = W * sAt(y + hh * 0.5);
+      if (yTop > 0) tg.drawImage(img, 0, 0, W, yTop, 0, 0, W, yTop);
+      for (let y = yTop; y < yEnd; y += STEP) {
+        const hh = Math.min(STEP, yEnd - y);
+        const dw = W * sdFaceWarpAt(y + hh * 0.5, H, sx, jaw);
         tg.drawImage(img, 0, y, W, hh, cx - dw * 0.5, y, dw, hh);
       }
-      tg.drawImage(img, 0, yBot, W, H - yBot, 0, yBot, W, H - yBot);
-      /* 90차: 워프로 확장된 베이스 실루엣의 '어두운 빨강 림라이트'(남자 베이스 (114,0,0)·(146,0,0) 등)와
-         주황 림픽셀이 머리카락(hairMask) 위로 밀려나와 세로 점선으로 보이던 문제를 정리한다.
-         · 머리카락이 덮는 영역 위의 림픽셀 → 머리 외곽선색(92,64,46)으로 녹인다.
-         · 그 밖의 진한 빨강 픽셀 → 둘러싼 비-림 불투명 이웃의 평균색으로 바꾼다. */
-      try {
-        const id = tg.getImageData(0, 0, W, H);
-        const d = id.data;
-        const isRim = (r, g2, b) => (r > 120 && g2 < 135 && b < 115 && r > g2 * 1.45);
-        const isDarkRed = (r, g2, b) => (r > 82 && g2 < 82 && b < 75 && r > g2 * 1.65);
-        let fixed = 0;
-        const origD = d.slice();
-        /* 90차: 윗머리(이마·관자, y<0.292H)에서 확대된 새 픽셀(원본 실루엣 밖)은 지운다.
-           이유: 베이스는 뒤머리(hair-back)보다 앞에 그려지므로, 윗머리 확대분이 뒤머리 위를 덮으면
-           살색 세로줄이 머리 옆으로 삐져나온다(짧은머리·귀뒤 롱에서 뚜렷). 윗머리 확대분 중 앞머리
-           (hair-front)가 덮는 부분은 어차피 마지막에 가려지므로 잘라도 눈에 보이는 변화가 없다.
-           볼·턱·귀가 있는 y≥0.292H 의 확대분은 그대로 둬 5종 얼굴형 차이를 보인다. */
-        const origA = sdBaseAlphaMask(img, W, H);
-        const yHairClip = Math.round(H * 0.292);
-        if (origA) {
-          const oc = document.createElement("canvas"); oc.width = W; oc.height = H;
-          const og = oc.getContext("2d", { willReadFrequently: true });
-          og.drawImage(img, 0, 0, W, H);
-          const srcD = og.getImageData(0, 0, W, H).data;
-          for (let y = yTop; y < yHairClip; y++) {
-            for (let x = 0; x < W; x++) {
-              const i = y * W + x, o = i * 4;
-              if (origA[i] < 40) {
-                if (d[o + 3] !== 0) { d[o + 3] = 0; fixed++; }
-                continue;
-              }
-              /* 원본 실루엣 경계(위/아래/좌/우 중 하나라도 원본 밖)는 원래 외곽선 색을 복원해
-                 확대 샘플링으로 밝은 살색만 남던 1px 이음새를 없앤다. */
-              const xm = x > 0 ? origA[i - 1] : 0, xp = x < W - 1 ? origA[i + 1] : 0;
-              const ym = y > 0 ? origA[i - W] : 0, yp = y < H - 1 ? origA[i + W] : 0;
-              if (xm < 40 || xp < 40 || ym < 40 || yp < 40) {
-                d[o] = srcD[o]; d[o + 1] = srcD[o + 1]; d[o + 2] = srcD[o + 2]; d[o + 3] = srcD[o + 3];
-                fixed++;
-              }
-            }
-          }
-        }
-        for (let y = yTop; y < yBot; y++) {
-          for (let x = 0; x < W; x++) {
-            const i = y * W + x, o = i * 4;
-            if (origD[o + 3] < 40) continue;
-            const r = origD[o], g2 = origD[o + 1], b = origD[o + 2];
-            if (!isRim(r, g2, b) && !isDarkRed(r, g2, b)) continue;
-            if (hairMask && hairMask[i]) { d[o] = 92; d[o + 1] = 64; d[o + 2] = 46; fixed++; continue; }
-            if (isDarkRed(r, g2, b)) {
-              let r2 = 0, g3 = 0, b3 = 0, c = 0;
-              for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-                const xx = x + dx, yy = y + dy;
-                if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
-                const j = (yy * W + xx) * 4;
-                if (origD[j + 3] < 200) continue;
-                if (isRim(origD[j], origD[j + 1], origD[j + 2]) || isDarkRed(origD[j], origD[j + 1], origD[j + 2])) continue;
-                r2 += origD[j]; g3 += origD[j + 1]; b3 += origD[j + 2]; c++;
-              }
-              if (c) { d[o] = Math.round(r2 / c); d[o + 1] = Math.round(g3 / c); d[o + 2] = Math.round(b3 / c); fixed++; }
-            }
-          }
-        }
-        if (fixed) tg.putImageData(id, 0, 0);
-      } catch (_) {}
+      if (yEnd < H) tg.drawImage(img, 0, yEnd, W, H - yEnd, 0, yEnd, W, H - yEnd);
       g.imageSmoothingEnabled = false;
       g.drawImage(tmp, 0, 0);
       g.imageSmoothingEnabled = true;
+    }
+    function sdDrawBaseShaped(g, img, sx, W, H, hairMask, jaw) {
+      /* 91차: 베이스도 헤어와 같은 sdWarpFaceRows 를 쓴다(인자 hairMask 는 호환용, 미사용).
+         90차의 윗머리 클립·림픽셀 재칠 보정은 헤어를 워프하지 않던 90차 전용 보정이라 제거했다. */
+      sdWarpFaceRows(g, img, sx, jaw, W, H);
+    }
+    /* ---------- 91차 v2: 소품(acc-*) 형태 보존 배치 ----------
+       v1 은 액세서리에도 sdWarpFaceRows(행별 비균일 배율)를 적용해
+       머리띠 진주·헤드폰 이어컵·귀걸이가 행마다 다른 배율로 찌그러지고 기울어졌다.
+       v2 는 소품에 행별 워프를 쓰지 않고, 부착 위치에 맞춘
+         · 강체 이동(rigid shift) — 가로 평행이동만 (회전·종횡비 변화 0)
+         · 균일 스케일(uniform scale) — 가로·세로 같은 배율 (형태 100% 보존)
+       만 적용한다. 기준 배율은 얼굴·헤어와 같은 sdFaceWarpAt(y) 식을 쓴다. */
+    const SD_ACC_RIGID_IDS = new Set(["ribbon", "flower", "pearlpin", "hairclaw", "ribbonpin",
+      "daisypin", "roundclip", "starclip", "leafpin", "butterflypin", "scarf"]);
+    function sdDrawAccShaped(g, ac, accId, sx, jaw, W, H) {
+      if (!ac) return;
+      if (sdFaceWarpIsIdentity(sx, jaw)) { g.drawImage(ac, 0, 0, W, H); return; }
+      const id = String(accId || "").replace(/^acc-/, "").replace(/-m$/, "");
+      let data = null;
+      try {
+        const tc = document.createElement("canvas"); tc.width = W; tc.height = H;
+        const tg = tc.getContext("2d", { willReadFrequently: true });
+        tg.drawImage(ac, 0, 0, W, H);
+        data = tg.getImageData(0, 0, W, H).data;
+      } catch (_) { data = null; }
+      if (!data) { g.drawImage(ac, 0, 0, W, H); return; }
+      const sAt = (y) => sdFaceWarpAt(y, H, sx, jaw);
+      const scan = (xa, xb, ya, yb) => {
+        xa = Math.max(0, xa | 0); xb = Math.min(W, xb | 0); ya = Math.max(0, ya | 0); yb = Math.min(H, yb | 0);
+        let x0 = W, x1 = -1, y0 = H, y1 = -1, n = 0, sumX = 0, sumY = 0, dxSum = 0;
+        const rows = [];
+        for (let y = ya; y < yb; y++) {
+          const base = y * W * 4; let lo = W, hi = -1, cnt = 0, sxr = 0;
+          for (let x = xa; x < xb; x++) {
+            if (data[base + x * 4 + 3] >= 40) { if (x < lo) lo = x; if (x > hi) hi = x; cnt++; sxr += x; }
+          }
+          if (!cnt) continue;
+          rows.push({ y: y, lo: lo, hi: hi, cnt: cnt, sxr: sxr });
+          if (lo < x0) x0 = lo; if (hi > x1) x1 = hi;
+          if (y < y0) y0 = y; if (y + 1 > y1) y1 = y + 1;
+          n += cnt; sumX += sxr; sumY += y * cnt;
+          dxSum += (sxr - 240 * cnt) * (sAt(y) - 1);
+        }
+        if (!n) return null;
+        return { x0: x0, x1: x1, y0: y0, y1: y1, n: n, cx: sumX / n, cy: sumY / n, dxAvg: dxSum / n, rows: rows };
+      };
+      const clipDraw = (rx, ry, rw, rh, dx) => {
+        g.save(); g.beginPath(); g.rect(rx, ry, rw, rh); g.clip();
+        g.drawImage(ac, dx || 0, 0); g.restore();
+      };
+      const scaleDraw = (clipTop, pivotY, f) => {
+        g.save();
+        if (clipTop != null) { g.beginPath(); g.rect(0, 0, W, clipTop); g.clip(); }
+        g.imageSmoothingEnabled = false;
+        g.translate(240, pivotY); g.scale(f, f); g.translate(-240, -pivotY);
+        g.drawImage(ac, 0, 0);
+        g.restore();
+      };
+      const all = scan(0, W, 0, H);
+      if (!all) return;
+      if (id === "earring") {
+        /* 귀걸이: 좌/우 반쪽 분리 → 각 반쪽의 훅 상단 4행 중심이 귀에 붙은 채
+           가로 평행 이동만 한다(세로·회전 변화 0 → 기울기 0°). */
+        const sides = [scan(0, 240, 0, H), scan(240, W, 0, H)];
+        for (let i = 0; i < 2; i++) {
+          const st = sides[i]; if (!st) continue;
+          const topRows = st.rows.slice(0, 4);
+          let cn = 0, ax = 0, ay = 0;
+          for (const r of topRows) { cn += r.cnt; ax += r.sxr; ay += r.y * r.cnt; }
+          const dx = Math.round((ax / cn - 240) * (sAt(ay / cn) - 1));
+          if (i === 0) clipDraw(0, 0, 240, H, dx); else clipDraw(240, 0, 240, H, dx);
+        }
+        return;
+      }
+      if (SD_ACC_RIGID_IDS.has(id)) {
+        /* 머리핀·목도리 등 한쪽 고정 소품: 파츠 전체의 가로 변위(가중 평균)만큼 평행 이동 */
+        const dx = Math.round(all.dxAvg);
+        g.drawImage(ac, dx, 0, W, H);
+        return;
+      }
+      if (id === "earmuffs" || id === "headphone") {
+        /* 귀마개·헤드폰: 위 밴드는 균일 스케일, 좌우 이어컵은 각 중심의 가로 변위만큼 강체 이동
+           → 이어컵 타원(가로÷세로비)이 원본 그대로 유지된다. */
+        let splitY = -1;
+        if (id === "earmuffs") {
+          const has = new Uint8Array(H);
+          for (const r of all.rows) has[r.y] = 1;
+          let run = 0, best = 0, bestMid = -1;
+          for (let y = all.y0; y < all.y1; y++) {
+            if (!has[y]) { run++; if (run > best) { best = run; bestMid = y - (run >> 1); } }
+            else run = 0;
+          }
+          splitY = (best >= 3) ? bestMid : Math.round(all.y0 + 0.44 * (all.y1 - all.y0));
+        } else {
+          splitY = Math.round(all.y0 + 0.68 * (all.y1 - all.y0));
+        }
+        const band = scan(0, W, 0, splitY);
+        if (band) {
+          const f = sAt(splitY - 3);
+          if (Math.abs(f - 1) < 0.0005) { g.save(); g.beginPath(); g.rect(0, 0, W, splitY); g.clip(); g.drawImage(ac, 0, 0); g.restore(); }
+          else scaleDraw(splitY, splitY, f);
+        }
+        const cl = scan(0, 240, splitY, H), cr = scan(240, W, splitY, H);
+        if (cl) clipDraw(0, splitY, 240, H - splitY, Math.round((cl.cx - 240) * (sAt(cl.cy) - 1)));
+        if (cr) clipDraw(240, splitY, 240, H - splitY, Math.round((cr.cx - 240) * (sAt(cr.cy) - 1)));
+        return;
+      }
+      /* 머리 위 모자·머리띠·화관·귀머리띠·파티햇 등: 부착부(아래쪽 20% 질량) y의
+         배율로 중심 x=240 · 피벗 y=부착부 기준 균일 스케일 (아치·진주·형태 100% 보존). */
+      let need = all.n * 0.20, acc = 0, sumY = 0, sumN = 0;
+      for (let i = all.rows.length - 1; i >= 0 && acc < need; i--) {
+        const r = all.rows[i]; acc += r.cnt; sumY += r.y * r.cnt; sumN += r.cnt;
+      }
+      const contactY = sumN ? (sumY / sumN) : (all.y0 + all.y1) * 0.5;
+      const f = sAt(contactY);
+      if (Math.abs(f - 1) < 0.0005) g.drawImage(ac, 0, 0, W, H);
+      else scaleDraw(null, contactY, f);
     }
     /* 82차: 합성 결과의 '내부 투명 구멍' 메우기 —
        귀 옆처럼 베이스(귀)와 앞머리 사이에 배경이 비치는 틈(249px)을
@@ -14721,11 +14757,12 @@
       const facePart = (img) => skinHex ? sdSkinTintCanvas(img, skinHex, { refLum: eyeSkinRef, partInk: true }) : img;
       const mouthPart = (img) => skinHex ? sdSkinTintCanvas(img, skinHex, { refLum: eyeSkinRef, partInk: true }) : img;
 
-      // ① 뒤머리
-      if (hairBackP) put(sdSealHairCanvas(tinted(hairBackP, rec("hairBack"))));
+      const faceSx = sdFaceSxOf(faceShapeId), faceJaw = sdFaceJawOf(faceShapeId);
+      // ① 뒤머리 — 91차: 베이스·앞머리와 같은 얼굴형 행별 배율로 함께 워프한다
+      if (hairBackP) sdWarpFaceRows(g, sdSealHairCanvas(tinted(hairBackP, rec("hairBack"))), faceSx, faceJaw, W, H);
       // ② 민머리 베이스 바디 (원화 얼굴·코·피부톤) — 피부톤 선택값에 맞춰 다시 칠한다
       const baseTinted = skinHex ? sdSkinTintCanvas(base, skinHex, { zones: true, outfit: cfg.outfit, skinMask: sdSkinMaskFor(cfg.outfit) }) : base;
-      sdDrawBaseShaped(g, baseTinted, sdFaceSxOf(faceShapeId), W, H, sdHairCoverMask([hairBackP, hairFrontP], W, H), sdFaceJawOf(faceShapeId));
+      sdDrawBaseShaped(g, baseTinted, faceSx, W, H, null, faceJaw);
       /* 82차: 얼굴형 — face-* 파츠는 턱이 아니라 '목·쇄골 위 사다리꼴'이 그려져 있어
          (82차 1단계 지적) 그대로 얹으면 목에 선이 남는다. 그래서 레이어는 연결하지 않고,
          얼굴형 값으로 베이스 바디의 머리 폭을 직접 바꾼다 → 선택이 실제 윤곽 차이로 보인다. */
@@ -14762,28 +14799,39 @@
         const fr = rec("facial", parts.facial);
         put(sdPngHairTinted(facialP, parts.facialColor || parts.hairColor, fr && fr.palette, { noStrand: true, center: 92 }));
       }
-      // ⑦ 안경 ⑧ 앞머리 ⑨ 액세서리
+      // ⑦ 안경(이목구비와 함께 워프 없음) ⑧ 앞머리(91차: 얼굴형 워프) ⑨ 액세서리(91차: 헤어와 함께 워프)
       if (glassesP) put(glassesP);
-      if (hairFrontP) put(sdSealHairCanvas(tinted(hairFrontP, rec("hairFront"))));
+      if (hairFrontP) sdWarpFaceRows(g, sdSealHairCanvas(tinted(hairFrontP, rec("hairFront"))), faceSx, faceJaw, W, H);
       if (accP) {
         // 남자 전용(fit:"m") 소품은 이미 남자 좌표이므로 건드리지 않는다
         const accRec = rec("acc", parts.accessory);
-        const accDy = (accRec && accRec.fit === "m") ? 0
+        /* 91차 v3: 귀마개·헤드폰은 78차 통일 480×600 두상(남녀 동일 두상)에 맞춰 PNG 를 재배치했으므로
+           35차 남자 소품 이동(sdAccMaleShiftY)·59차 남자 헤드폰 1.10배 보정을 적용하지 않는다. */
+        const accId = String(parts.accessory || "").replace(/-m$/, "");
+        const accNoMaleTune = (accId === "headphone" || accId === "earmuffs");
+        const accDy = (accNoMaleTune || (accRec && accRec.fit === "m")) ? 0
           : sdAccMaleShiftY(gender, parts.accessory, rec("hairFront"), hairFrontP, k);
         /* 59차: 남자 헤드폰은 남자 머리(인식상 더 큰 두상)에 비해 밴드가 작아 머리에 파묻힌다
            → 남자만 복도 중심(얼굴 중심) 기준 1.10배로 키우고 2px 내린다. */
-        const accId = String(parts.accessory || "").replace(/-m$/, "");
-        const accScale = (gender === "male" && accId === "headphone") ? 1.10 : 1;
-        if (accScale !== 1) {
-          g.save();
-          g.translate(SD_CHIBI.cxDst, sdChibiVy(200));
-          g.scale(accScale, accScale);
-          g.translate(-SD_CHIBI.cxDst, -sdChibiVy(200));
-          g.translate(0, accDy + 2 * k * 0.5);
-          put(accP);
-          g.restore();
-        } else if (accDy > 0.01) { g.save(); g.translate(0, accDy); put(accP); g.restore(); }
-        else put(accP);
+        const accScale = (gender === "male" && accId === "headphone" && !accNoMaleTune) ? 1.10 : 1;
+        let ac = accP;
+        if (accScale !== 1 || accDy > 0.01) {
+          ac = document.createElement("canvas"); ac.width = W; ac.height = H;
+          const ag = ac.getContext("2d");
+          if (accScale !== 1) {
+            ag.save();
+            ag.translate(SD_CHIBI.cxDst, sdChibiVy(200));
+            ag.scale(accScale, accScale);
+            ag.translate(-SD_CHIBI.cxDst, -sdChibiVy(200));
+            ag.translate(0, accDy + 2 * k * 0.5);
+            ag.drawImage(accP, 0, 0, W, H);
+            ag.restore();
+          } else {
+            ag.save(); ag.translate(0, accDy); ag.drawImage(accP, 0, 0, W, H); ag.restore();
+          }
+        }
+        /* 91차 v2: 소품은 행별 비균일 워프 대신 형태 보존 배치(강체 이동·균일 스케일) */
+        sdDrawAccShaped(g, ac, accId, faceSx, faceJaw, W, H);
       }
 
       sdFillHoles(g, W, H);

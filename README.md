@@ -8,6 +8,12 @@ https://hamsk0329-dot.github.io/wedding-invitation/
 
 ## 2026.12 업데이트
 
+> **최신(91차 최종 통합 델타, 2026-12-20)**: 기준 라이브 `5246ef6`(p98) 위에 91차 얼굴형 빈틈·턱 단차 수정 + 소품 형태 보존 배치 + 귀마개·헤드폰 v3 보완 + **머리띠류 5종 완전 제거**를 통합 — `CHANGELOG-91.md` 참고.
+> ① **머리띠류 5종 제거**: `acc-headband`(진주 머리띠) · `acc-band`(심플 머리띠) · `acc-ribbonband`(리본 머리띠) · `acc-catears`(고양이 귀 머리띠) · `acc-bunnyears`(토끼 귀 머리띠) — PNG 5장 삭제 · `parts/manifest.json` 항목 제거 · 커스터마이저 액세서리 목록·랜덤 코디 풀에서 제외(액세서리 28→**23종**, 칩 29→24개). 옛 방명록·저장값의 5종 id 는 `SD_ACCESSORY_ALIAS` 로 `none` 폴백 → 404·빈 파츠 0. **`acc-flowerwreath`(들꽃 화관) · `acc-earmuffs`(귀마개) · `acc-headphone`(헤드폰) 유지**
+> ② **얼굴형 5종 빈틈·단차 수정(`sdWarpFaceRows`)**: 베이스만 워프하던 90차를 뒤머리·베이스·앞머리 공통 행별 워프로 통일 → `slender` 볼·귀 옆 빈틈·`sdFillHoles` 얼룩 제거(300헤어 빈틈 합계 38,110→**21,311px**, oval 대비 +30px 초과 헤어 161→**0종**) · `wJaw`를 턱 끝까지 유지하고 목 구간(y235.8→258)에서 smoothstep 감쇠 → 턱 끝 V자 단차 해소(턱 y240 폭 5종 실제 구분). oval 은 90차와 픽셀 동일
+> ③ **소품 형태 보존 배치(`sdDrawAccShaped`)**: 액세서리 레이어에 행별 비균일 워프를 더 이상 쓰지 않고 강체 이동(핀·목도리·귀걸이) / 균일 스케일(모자·화관·귀마개·헤드폰 밴드) / 이어컵 강체 이동만 적용 → 진주 머리띠·이어컵·귀걸이 왜곡·기울기 0(이어컵 가로÷세로비 0.844~1.129 → **1.000**, 귀걸이 추가 기울기 0.0°)
+> ④ **귀마개·헤드폰 v3 PNG 2장**(`acc-earmuffs`·`acc-headphone`): 밴드를 정수리 아치로 이어 연결(끊김 행 0)·이어컵/털귀마개를 실제 귀 위치로 정렬 + 남자 `headphone`/`earmuffs` 레거시 보정(`sdAccMaleShiftY`·1.10배) 해제 → 남자 대표 헤어에서 밴드·이어컵이 얼굴을 가로지던 문제 해소
+> `?v=20261220p99` · manifest **v99 / phase 82** · 파츠 **794→789장**(PNG 삭제 5 · 교체 2 · 추가 0) · 변경 파일 `index.html`·`parts/manifest.json`·`README.md`·`parts/acc-earmuffs.png`·`parts/acc-headphone.png` (M 5) · `CHANGELOG-91.md` (A 1) · `parts/acc-{headband,band,ribbonband,catears,bunnyears}.png` (D 5) (**11개**) · 델타 `wedding-invitation-phase91-delta.zip`.
 > **최신(90차 최종 통합 델타, 2026-12-20)**: 기준 라이브 `8ca007f`(p97) 위에 90차 트랙 A(결정적 매칭·얼굴형 윤곽 5종 강화)·트랙 B(가로로 긴 눈매 파츠 7장)를 통합 — `CHANGELOG-90.md` 참고.
 > ① **트랙 A — 결정적 매칭**: `sdTraitPick` 해시(`sdV3Hash`) 타이브레이크 제거 → 실측 점수 1순위 직접 선택, 근접 동점만 2차 실측 특징(눈 가로비·눈썹 곡률·입술 두께비·코끝 폭)으로 결정적 분기. 눈·눈썹·입·코 원형 거리 매칭 + 헤어 가르마·앞머리 흐름 반영 → 첨부 셀카(함선경 님) `tucklong · cat · natural · round · soft · slender` → **`long · cat · natural · round · soft · slender`**(긴 생머리 옆가르마·고양이 눈매·자연 눈썹·둥근 코·살짝 미소·갸름한형). 미세 노이즈 ±0.005 400회 6항목 **400/400 단일값**
 > ② **얼굴형 윤곽 5종(`sdDrawBaseShaped`)**: `SD_FACE_SX` 확대 + **`SD_FACE_JAW` 신설** + `orig[i]<40` 클립 제거 → 여 얼굴폭@y200 **oval 124 · round 130 · chubby 138 · slender 110 · angular 130px**(전: round/chubby/angular 모두 124px) · 남 oval 128·round 134·chubby 142·slender 114·angular 134px. 내부 구멍·이음새·톱니 신규 0
