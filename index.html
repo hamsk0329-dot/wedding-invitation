@@ -10055,8 +10055,10 @@
       const p = (f && f.dbgGenderModel && f.dbgGenderModel.f) || {};
       const e = (f && f.dbgHair && f.dbgHair.end) || {};
       let k = 2166136261;
+      /* 90차: ±0.005 미세 변동에도 같은 인덱스가 나오도록 0.05 격자로 양자화한 실측값을 섞는다.
+         (헤어 카탈로그 '다양성' 선택 전용 — 이목구비 점수 타이브레이크에는 쓰지 않는다) */
       const mix = (v) => {
-        const n = Math.round((Number(v) || 0) * 10000);
+        const n = Math.round((Number(v) || 0) / 0.05);
         k = Math.imul(k ^ (n & 0xffffffff), 16777619) >>> 0;
       };
       mix(f && f.jawRatio); mix(f && f.faceLen); mix(f && f.eyeOpen); mix(f && f.eyeTilt);
@@ -10077,14 +10079,24 @@
        ② 고개 롤(기울기)이 browSad 에 섞여 들어가 droopy 로, 좁게 재진 입이 pout 로 튄 점,
        ③ waveAniso(가닥 기울기 비등방)가 생머리에서도 0.33~0.46 으로 높게 나와 단독 웨이브 신호로 쓰인 점이다.
        89차는 후보마다 실측 특징 점수를 매겨 '최고점 후보군'만 남기고 해시는 근접 동점의 타이브레이크로만 쓴다. */
+    /* ---------- 90차: sdV3Hash 타이브레이크 제거 — 실측 점수 최고 후보 1순위 선택 ----------
+       cands = [[id, score, tieKey?], ...] (score = -d², 클수록 좋음).
+       · 점수 차가 EPS(0.02)보다 크면 최고점 후보를 그대로 쓴다 — 난수·해시 없음.
+       · 사실상 동점(EPS 이내)일 때만 2차 실측 특징(tieKey, 작을수록 좋음: 눈 가로비·눈썹 곡률·입술 두께비·코끝 폭)
+         → id 순으로 결정적으로 고른다. margin 인자는 예전 시그니처 호환용(사용하지 않음). */
     function sdTraitPick(f, cands, salt, margin) {
       if (!cands || !cands.length) return null;
-      const m = margin == null ? 0.10 : margin;
       let best = -Infinity;
       for (let i = 0; i < cands.length; i++) if (cands[i][1] > best) best = cands[i][1];
-      const near = cands.filter(c => c[1] >= best - m).sort((a, b) => b[1] - a[1]);
+      const EPS = (margin == null ? 0.02 : margin);   // 호출부가 주는 '근접 동점' 폭
+      const near = cands.filter(c => best - c[1] <= EPS);
       if (near.length === 1) return near[0][0];
-      return near[sdV3Hash(f, salt) % near.length][0];
+      near.sort((a, b) => {
+        const ta = (a[2] == null ? 1e9 : a[2]), tb = (b[2] == null ? 1e9 : b[2]);
+        if (ta !== tb) return ta - tb;
+        return a[0] < b[0] ? -1 : (a[0] > b[0] ? 1 : 0);
+      });
+      return near[0][0];
     }
     function sdPoseNorm(f) {
       const s = f || {};
@@ -10309,14 +10321,46 @@
               : sdV3Pick(src, ["see","wispybang","leafbang","fullbang","layeredlong","butterflycut"], 26);
           } else if (hTopMax >= 0.56) {
             p.hair = sdV3Pick(src, LONG_H, 26);
-          } else if (wvScore >= 2) {
-            p.hair = sdV3Pick(src, LONG_W88.concat(LONG_W88.slice(0, 5), LONG_S88.slice(0, 2)), 26);
-          } else if (wvScore <= 0) {
-            /* 89차: 생머리 풀 — 웨이브 스타일을 섞지 않고 직모 16종(기본 11종 2배 가중)만 고른다.
-               기존에는 중간(aniso 단독) 버킷이 직모+웨이브 27종을 섞어 K091·K204·셀카가 웨이브 롱으로 튀었다. */
-            p.hair = sdV3Pick(src, LONG_S88.concat(LONG_S88.slice(0, 11)), 26);
           } else {
-            p.hair = sdV3Pick(src, LONG_S.concat(LONG_W), 26);
+            /* ---------- 90차: 가르마·이마 노출 흐름 반영 ----------
+               실측: 앞머리 양(he.bangs) · 관자 덮임 비대칭(he.templeL/R) · 옆머리 두께 비대칭(he.tL/R).
+               · 옆가르마 신호(관자·옆머리 한쪽 치우침)가 있으면 '올백/슬릭'(tucklong·wetlook) 파츠를 뺀다.
+               · 신호가 뚜렷하고 이마가 열린 사진(strongSide && bangs<=0.20)은 열린 옆가르마 파츠 7종 중
+                 카탈로그 실측 속성(이마 열림 open·얼굴 옆 프레임 frame)에 가장 가까운 파츠를 고른다.
+               · 그 밖에는 0.05 격자 양자화 sdV3Pick(같은 특징 구간 = 같은 파츠)으로 다양성을 유지한다. */
+            const tAsym = Math.abs((he.templeL || 0) - (he.templeR || 0));
+            const thAsym = Math.abs((he.tL || 0) - (he.tR || 0));
+            const sidePart = (tAsym >= 0.30) || (thAsym >= 0.10);
+            const strongSide = (tAsym >= 0.45 && thAsym >= 0.14) || (tAsym >= 0.60 && thAsym >= 0.10);
+            const OPEN_ATTR = {
+              long: [0.741, 0.375], oneshoulder: [0.403, 0.217], sidesweep: [0.289, 0.215], asymlong: [0.247, 0.221],
+              volumemagic: [0.328, 0.232], blowout: [0.320, 0.236], wispylob: [0.420, 0.255]
+            };
+            if (wvScore >= 2) {
+              let wPool = LONG_W88.concat(LONG_W88.slice(0, 5), LONG_S88.slice(0, 2));
+              if (sidePart) wPool = wPool.filter(id => id !== "wetlook");
+              p.hair = sdV3Pick(src, wPool, 26);
+            } else if (strongSide && (he.bangs || 0) <= 0.20) {
+              const openM = clamp(1 - (he.bangs || 0) * 1.5, 0, 1);
+              const frameM = clamp(((he.tL || 0) + (he.tR || 0)) / 2 / 0.40, 0, 1);
+              const openIds = Object.keys(OPEN_ATTR);
+              const oSc = openIds.map(id => {
+                const q = OPEN_ATTR[id];
+                return [id, -(Math.pow(openM - q[0], 2) + Math.pow(frameM - q[1], 2))];
+              });
+              const oBest = Math.max.apply(null, oSc.map(c => c[1]));
+              const oNear = oSc.filter(c => c[1] >= oBest - 0.08).map(c => c[0]);
+              p.hair = oNear.length > 1 ? sdV3Pick(src, oNear, 26) : oNear[0];
+            } else if (wvScore <= 0) {
+              /* 89차: 생머리 풀 — 웨이브 스타일을 섞지 않고 직모 16종(기본 11종 2배 가중)만 고른다. */
+              let sPool = LONG_S88.concat(LONG_S88.slice(0, 11));
+              if (sidePart) sPool = sPool.filter(id => id !== "tucklong" && id !== "wetlook");
+              p.hair = sdV3Pick(src, sPool, 26);
+            } else {
+              let mPool = LONG_S.concat(LONG_W);
+              if (sidePart) mPool = mPool.filter(id => id !== "tucklong" && id !== "wetlook");
+              p.hair = sdV3Pick(src, mPool, 26);
+            }
           }
         }
       }
@@ -10351,10 +10395,10 @@
         const E_PROTO = {
           big:     [-0.45, 1.2,  0.3, 0.2, 0.0],
           almond:  [ 0.0, -0.1,  0.0, 0.2, 0.2],
-          cat:     [ 1.05, 0.7,  0.8, 0.7, 0.0],
-          fox:     [ 1.1,  0.1, -0.4, 0.9, 0.1],
+          cat:     [ 0.75, 0.7,  0.8, 0.7, 0.0],
+          fox:     [ 0.85, 0.1, -0.4, 0.9, 0.1],
           sharp:   [ 1.0, -0.2, -0.5, 0.6, 0.2],
-          sparkle: [-0.6,  1.3,  0.6, 0.3, 0.0],
+          sparkle: [-1.15, 1.2,  0.55, 0.1, 0.0],
           fawn:    [-0.9,  1.0,  0.2, 0.1, 0.0],
           puppy:   [-0.9,  0.4,  0.1, 0.1, 0.2],
           sleepy:  [-0.2, -1.0, -0.2, 0.1, 0.5],
@@ -10363,16 +10407,16 @@
           monolid: [ 0.0, -0.2, -0.3, 0.1, 0.9],
           slit:    [ 0.0, -1.4, -0.1, 0.2, 0.4]
         };
-        const eW = [1.4, 1.0, 0.36, 0.5, 0.7];   // tPos, oPos, ewZ, wing, hood 가중
+        const eW = [1.4, 1.0, 0.5, 0.8, 0.7];   // 90차: tPos, oPos, ewZ(가로폭), wing(눈꼬리 윙), hood 가중
         const eCand = [];
         Object.keys(E_PROTO).forEach(id => {
           if (id === "sharp" && !male) return;
           const q = E_PROTO[id];
           const d2 = eW[0] * Math.pow(tPos - q[0], 2) + eW[1] * Math.pow(oPos - q[1], 2)
             + eW[2] * Math.pow(ewZ - q[2], 2) + eW[3] * Math.pow(wing - q[3], 2) + eW[4] * Math.pow(hood - q[4], 2);
-          eCand.push([id, -d2]);
+          eCand.push([id, -d2, Math.abs(ewZ - q[2])]);   // 2차 특징: 눈 가로/세로비(가로폭)
         });
-        p.eye = sdTraitPick(src, eCand, 3, 1.1);
+        p.eye = sdTraitPick(src, eCand, 3, 0.15);
       }
 
       // 눈썹: 아치 높이·처짐 + 픽셀 특징(굵기 br_thick · 굽음 br_straight · 보임 br_vis)
@@ -10390,40 +10434,60 @@
         const _bp = _pn;
         if (_bp.droop >= 0.35) p.brow = "droopy";
         else {
-          const archN = clamp(((ba == null ? 0.0347 : ba) - 0.0347) / 0.0045, -1.5, 1.5);
+          /* 90차: 픽셀 눈썹이 안 보이면(br_vis<0.30) 랜드마크 아치만으로는 과측정되므로
+             평균 쪽으로 0.65 수축(shrinkage)해 불확실성을 반영한다. (셀카: archN 0.83→0.54) */
+          const archRaw = clamp(((ba == null ? 0.0347 : ba) - 0.0347) / 0.0045, -1.5, 1.5);
+          const archN = browVisible ? archRaw : clamp(archRaw * 0.65, -1.5, 1.5);
           const curvN = browVisible ? clamp((brStraight - 2.8) / 2.2, -1.5, 1.5) : archN;
           const thickN = browVisible ? clamp((brThick - 7.3) / 3.0, -1.5, 1.5) : 0;
           const downN = clamp(bd / 0.08, 0, 1.5);
           const B_PROTO = {
-            natural:  [ 0.30,  0.30,  0.0, 0.10],
+            natural:  [ 0.40,  0.40,  0.0, 0.10],
             straight: [-0.80, -0.90,  0.0, 0.10],
             arch:     [ 0.95,  0.90,  0.0, 0.10],
             angled:   [ 0.85,  0.45,  0.1, 0.50],
-            thick:    [ 0.25,  0.25,  1.2, 0.30],
-            thin:     [ 0.25,  0.25, -1.2, 0.10],
-            short:    [ 0.35,  0.30, -0.45, 0.10]
+            thick:    [ 0.40,  0.40,  1.2, 0.30],
+            thin:     [ 0.40,  0.40, -1.2, 0.10],
+            short:    [ 0.45,  0.40, -0.45, 0.10]
           };
           const bW = [1.0, 0.8, 0.7, 0.5];   // arch, curv, thick, down
-          const bCand = Object.keys(B_PROTO).map(id => {
+          /* 90차: 픽셀 눈썹이 안 보이면(br_vis<0.30) 랜드마크 아치만으로 뚜렷한 아치형(arch)·각형(angled)을
+             단정하지 않는다(불확실성 수축 — natural/straight/thick/thin/short 후보만). */
+          const bCand = Object.keys(B_PROTO).filter(id => browVisible || (id !== "arch" && id !== "angled")).map(id => {
             const q = B_PROTO[id];
             const d2 = bW[0] * Math.pow(archN - q[0], 2) + bW[1] * Math.pow(curvN - q[1], 2)
               + bW[2] * Math.pow(thickN - q[2], 2) + bW[3] * Math.pow(downN - q[3], 2);
-            return [id, -d2];
+            return [id, -d2, Math.abs(curvN - q[1])];   // 2차 특징: 눈썹 곡률
           });
-          p.brow = sdTraitPick(src, bCand, 4, 1.3);
+          p.brow = sdTraitPick(src, bCand, 4, 0.10);
         }
       }
 
       // 코: 콧방울 폭 · 코 길이 비율 → 카탈로그 5종(dot·mini·button·upturned·round)
       const nw = src.noseW == null ? 0.26 : src.noseW;
       const nyr = src.noseYr == null ? 0.39 : src.noseYr;
-      /* 85차 v3: 코 다양화 — 기존 dot 61%·round 39% 2종 편중을 풀어 실측 폭(noseW) 5분위에
-         코 길이(noseYr)를 더해 5종을 고르게 매칭한다. */
-      if (nw >= 0.276) p.nose = sdV3Pick(src, nyr >= 0.42 ? ["round","round","button"] : ["round","button"], 2);
-      else if (nw >= 0.266) p.nose = sdV3Pick(src, ["button","round","round"], 2);
-      else if (nw >= 0.257) p.nose = sdV3Pick(src, nyr >= 0.40 ? ["button","upturned","round"] : ["button","dot","mini"], 2);
-      else if (nw >= 0.247) p.nose = sdV3Pick(src, nyr >= 0.40 ? ["mini","upturned","dot"] : ["mini","dot","upturned"], 2);
-      else p.nose = sdV3Pick(src, nyr >= 0.45 ? ["dot","mini","upturned"] : ["dot","dot","mini"], 2);
+      /* ---------- 90차: 코 실측 원형 매칭 — 해시 5분위 추첨 제거 ----------
+         콧방울 폭(noseW)과 코 길이(noseYr)를 500명 평균·표준편차(0.261/0.0159 · 0.412/0.084)로
+         표준화한 (zW, zY) 좌표에서 5종 원형(dot·mini·button·upturned·round) 거리 1순위로 고른다.
+         round vs button 이 sdV3Hash 추첨으로 뒤바뀌던 문제 해소(셀카 zW 1.58·zY −1.27 → round). */
+      {
+        const nzW = clamp((nw - 0.261) / 0.0159, -2.2, 2.2);
+        const nzY = clamp((nyr - 0.412) / 0.084, -2.2, 2.2);
+        const N_PROTO = {
+          dot:      [-1.35, -0.10],
+          mini:     [-0.80,  0.20],
+          button:   [ 0.20, -0.40],
+          upturned: [-0.50,  0.70],
+          round:    [ 1.10, -0.15]
+        };
+        const nW = [1.0, 0.45];
+        const nCand = Object.keys(N_PROTO).map(id => {
+          const q = N_PROTO[id];
+          const d2 = nW[0] * Math.pow(nzW - q[0], 2) + nW[1] * Math.pow(nzY - q[1], 2);
+          return [id, -d2, Math.abs(nzW - q[0])];   // 2차 특징: 코끝 폭
+        });
+        p.nose = sdTraitPick(src, nCand, 2, 0.08);
+      }
 
       // 입: 입술 두께 · 미소 · 좌우 입꼬리 비대칭 + 입술 픽셀 특징(광택 lp_gloss · 채도 lp_sat)
       const lf = src.lipFull == null ? 0.10 : src.lipFull;
@@ -10436,13 +10500,13 @@
         /* 89차: 입술 실측 원형 매칭 — 두께(lfN) · 너비(wN) · 입꼬리 좌우 비대칭(aN) · 입술 광택(gloss).
            삐죽 입(pout)은 '유난히 좁은 입(남 0.308·여 0.322 이하) + 도톰한 입술(0.098 이상)'일 때만 후보 —
            예전엔 해시 풀에 2번 복제돼 500명 중 16명이 됐고, 셀카처럼 살짝 미소 띤 입이 삐죽 입으로 튀었다 → 4명. */
-        const lfN = clamp((lf - 0.097) / 0.013, -1.6, 1.6);
+        const lfN = clamp((lf - 0.097) / 0.013, -2.0, 2.0);
         const wN = clamp((mw - 0.380) / 0.055, -1.6, 1.6);
         const aN = clamp((asym - 0.030) / 0.030, -1.2, 1.5);
         const gloss = (lpGloss >= 0.15 && lpSat >= 0.55) ? 1 : 0;
         const poutOK = mw <= (male ? 0.308 : 0.322) && lf >= 0.098;
         const M_PROTO = {
-          plump: [ 1.20,  0.00, 0.0, 0.0],
+          plump: [ 1.80,  0.00, 0.0, 0.0],   /* 90차: 도톰 문턱 상향(1.2→1.8σ) — soft/plump 경계가 lipFull 0.109 로 이동해 미세 변동에 안정 */
           soft:  [ 0.00, -0.15, 0.0, 0.0],
           smile: [ 0.00,  0.35, 0.0, 0.0],
           grin:  [ 0.25,  0.85, 0.0, 0.5],
@@ -10462,9 +10526,9 @@
           const q = M_PROTO[id];
           const d2 = mW[0] * Math.pow(lfN - q[0], 2) + mW[1] * Math.pow(wN - q[1], 2)
             + mW[2] * Math.pow(aN - q[2], 2) + mW[3] * Math.pow(gloss - q[3], 2);
-          mCand.push([id, -d2]);
+          mCand.push([id, -d2, Math.abs(lfN - q[0])]);   // 2차 특징: 입술 두께비(lipFull)
         });
-        p.mouth = sdTraitPick(src, mCand, 5, 0.45);
+        p.mouth = sdTraitPick(src, mCand, 5, 0.10);
       }
 
       // 안경 (테 스타일까지)
@@ -12943,7 +13007,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261219p97";
+    const SD_PNG_VER = "?v=20261220p98";
 
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face", "wrinkle", "facial"];
     const SD_PNG_SLOT_KIND = {
@@ -14361,8 +14425,14 @@
     const SD_PNG_COMPOSITE_CACHE = new Map();
     /* 82차: 얼굴형 실루엣 — 머리(이마~턱) 구간만 가로 배율을 완만하게 바꾼다.
        눈·코·입 파츠는 그대로 두므로 '얼굴 폭'만 달라진다. (0.94~1.06) */
-    const SD_FACE_SX = { round: 1.035, chubby: 1.055, slender: 0.955, angular: 1.02, oval: 1 };
+    /* ---------- 90차: 얼굴형 실루엣 워프 재설계 ----------
+       SD_FACE_SX(윗얼굴·볼 폭) + SD_FACE_JAW(아래턱 폭) 두 배율로 5종을 뚜렷이 가른다.
+       기존 orig[i]<40 클립이 sx>1 확대분을 전부 지워 round/chubby/angular가 무효(폭 동일)였다 →
+       클립을 없애고 머리·턱·목 경계(0.155H~0.398H) 안에서만 완만하게 배율을 준다(목·어깨는 배율 1). */
+    const SD_FACE_SX = { round: 1.055, chubby: 1.10, slender: 0.93, angular: 1.03, oval: 1 };
+    const SD_FACE_JAW = { round: 0.985, chubby: 1.05, slender: 0.86, angular: 1.07, oval: 1 };
     function sdFaceSxOf(id) { return SD_FACE_SX[String(id || "").replace(/-m$/, "")] || 1; }
+    function sdFaceJawOf(id) { return SD_FACE_JAW[String(id || "").replace(/-m$/, "")] || 1; }
     const SD_HAIR_ALPHA_CACHE = new WeakMap();
     function sdHairCoverMask(imgs, W, H) {
       const key = imgs.filter(Boolean)[0];
@@ -14396,49 +14466,99 @@
         return a;
       } catch (_) { return null; }
     }
-    function sdDrawBaseShaped(g, img, sx, W, H, hairMask) {
+    function sdDrawBaseShaped(g, img, sx, W, H, hairMask, jaw) {
       if (!img) return;
-      if (!sx || Math.abs(sx - 1) < 0.001) { g.drawImage(img, 0, 0, W, H); return; }
-      /* 82차 보완: 폭 배율은 픽셀아트 규칙(NEAREST)으로 그리고,
-         원본 실루엣 '밖'으로 밀려나온 픽셀은 지운다.
-         (얼굴이 넓어지며 머리카락 뒤로 살색 1px 세로줄이 비치던 문제) */
+      const jw = (jaw == null ? 1 : jaw);
+      if ((!sx || Math.abs(sx - 1) < 0.001) && Math.abs(jw - 1) < 0.001) { g.drawImage(img, 0, 0, W, H); return; }
+      /* 90차: 행별 가로 배율 = 1 + (sx-1)·wCheek(y) + (jaw-1)·wJaw(y)
+         · wCheek: y 0.155H(93)→0.25H(150) 상승, 0.342H(205)→0.397H(238) 하강 (이마·관자·볼)
+         · wJaw  : y 0.317H(190)→0.36H(216) 상승, 0.37H(222)→0.398H(239) 하강 (턱선·아래턱)
+         · 3px 행 블록 단위 NEAREST 스케일(픽셀아트 유지, 세로 외곽선 톱니 최소화).
+         · 82차 orig[i]<40 실루엣 클립 제거 — 확대분이 지워져 round/chubby/angular가 보이지 않던 결함 해소. */
       const tmp = document.createElement("canvas");
       tmp.width = W; tmp.height = H;
       const tg = tmp.getContext("2d", { willReadFrequently: true });
       tg.imageSmoothingEnabled = false;
       const cx = W * 0.5;
-      const y0 = Math.round(H * 0.155), y1 = Math.round(H * 0.415);
-      const ramp = (y) => {
-        if (y <= y0 || y >= y1) return 0;
-        const t = (y - y0) / (y1 - y0);
-        return Math.min(1, Math.sin(Math.PI * Math.min(1, Math.max(0, t))) * 1.25);
+      const sm = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+      const sAt = (y) => {
+        const wc = sm((y - 0.155 * H) / (0.095 * H)) * (1 - sm((y - 0.342 * H) / (0.055 * H)));
+        const wj = sm((y - 0.317 * H) / (0.043 * H)) * (1 - sm((y - 0.370 * H) / (0.028 * H)));
+        return 1 + (sx - 1) * wc + (jw - 1) * wj;
       };
-      tg.drawImage(img, 0, 0, W, Math.round(H * 0.10), 0, 0, W, Math.round(H * 0.10));
-      const step = 4;
-      for (let y = Math.round(H * 0.10); y < H; y += step) {
-        const hh = Math.min(step, H - y);
-        const s2 = 1 + (sx - 1) * ramp(y + hh * 0.5);
-        const dw = W * s2;
+      const yTop = Math.round(H * 0.15), yBot = Math.round(H * 0.40);
+      tg.drawImage(img, 0, 0, W, yTop, 0, 0, W, yTop);
+      const STEP = 3;
+      for (let y = yTop; y < yBot; y += STEP) {
+        const hh = Math.min(STEP, yBot - y);
+        const dw = W * sAt(y + hh * 0.5);
         tg.drawImage(img, 0, y, W, hh, cx - dw * 0.5, y, dw, hh);
       }
-      const orig = sdBaseAlphaMask(img, W, H);
-      if (orig) {
-        try {
-          const id = tg.getImageData(0, 0, W, H);
-          const d = id.data;
-          for (let i = 0; i < W * H; i++) {
-            /* 85차 v3 보완: 원본 실루엣 안쪽(orig>=40)의 베이스 픽셀은 머리 마스크(hairMask)에
-               덮였더라도 지우지 않는다 — 실루엣 밖으로 밀려나온 살색 1px 줄(orig<40)만 지운다.
-               기존에는 비정형 얼굴형(갈블한·통통·둥근·각진)에서 뒤머리(hair-back)가 덮는 얼굴·어깨
-               베이스 픽셀까지 지워, 앞머리 창 사이로 뒤머리가 비치거나 어깨에 흰 톱니가 생겼다
-               (bluntbob·ccurl·part·tassel 등 — v2에서도 갈블한 얼굴의 part에서 발생).
-               뒤머리는 베이스보다 먼저 그려지므로, 베이스를 남기면 얼굴과 몸이 자연스럽게 앞에 온다. */
-            if (orig[i] >= 40) continue;
-            d[i * 4 + 3] = 0;
+      tg.drawImage(img, 0, yBot, W, H - yBot, 0, yBot, W, H - yBot);
+      /* 90차: 워프로 확장된 베이스 실루엣의 '어두운 빨강 림라이트'(남자 베이스 (114,0,0)·(146,0,0) 등)와
+         주황 림픽셀이 머리카락(hairMask) 위로 밀려나와 세로 점선으로 보이던 문제를 정리한다.
+         · 머리카락이 덮는 영역 위의 림픽셀 → 머리 외곽선색(92,64,46)으로 녹인다.
+         · 그 밖의 진한 빨강 픽셀 → 둘러싼 비-림 불투명 이웃의 평균색으로 바꾼다. */
+      try {
+        const id = tg.getImageData(0, 0, W, H);
+        const d = id.data;
+        const isRim = (r, g2, b) => (r > 120 && g2 < 135 && b < 115 && r > g2 * 1.45);
+        const isDarkRed = (r, g2, b) => (r > 82 && g2 < 82 && b < 75 && r > g2 * 1.65);
+        let fixed = 0;
+        const origD = d.slice();
+        /* 90차: 윗머리(이마·관자, y<0.292H)에서 확대된 새 픽셀(원본 실루엣 밖)은 지운다.
+           이유: 베이스는 뒤머리(hair-back)보다 앞에 그려지므로, 윗머리 확대분이 뒤머리 위를 덮으면
+           살색 세로줄이 머리 옆으로 삐져나온다(짧은머리·귀뒤 롱에서 뚜렷). 윗머리 확대분 중 앞머리
+           (hair-front)가 덮는 부분은 어차피 마지막에 가려지므로 잘라도 눈에 보이는 변화가 없다.
+           볼·턱·귀가 있는 y≥0.292H 의 확대분은 그대로 둬 5종 얼굴형 차이를 보인다. */
+        const origA = sdBaseAlphaMask(img, W, H);
+        const yHairClip = Math.round(H * 0.292);
+        if (origA) {
+          const oc = document.createElement("canvas"); oc.width = W; oc.height = H;
+          const og = oc.getContext("2d", { willReadFrequently: true });
+          og.drawImage(img, 0, 0, W, H);
+          const srcD = og.getImageData(0, 0, W, H).data;
+          for (let y = yTop; y < yHairClip; y++) {
+            for (let x = 0; x < W; x++) {
+              const i = y * W + x, o = i * 4;
+              if (origA[i] < 40) {
+                if (d[o + 3] !== 0) { d[o + 3] = 0; fixed++; }
+                continue;
+              }
+              /* 원본 실루엣 경계(위/아래/좌/우 중 하나라도 원본 밖)는 원래 외곽선 색을 복원해
+                 확대 샘플링으로 밝은 살색만 남던 1px 이음새를 없앤다. */
+              const xm = x > 0 ? origA[i - 1] : 0, xp = x < W - 1 ? origA[i + 1] : 0;
+              const ym = y > 0 ? origA[i - W] : 0, yp = y < H - 1 ? origA[i + W] : 0;
+              if (xm < 40 || xp < 40 || ym < 40 || yp < 40) {
+                d[o] = srcD[o]; d[o + 1] = srcD[o + 1]; d[o + 2] = srcD[o + 2]; d[o + 3] = srcD[o + 3];
+                fixed++;
+              }
+            }
           }
-          tg.putImageData(id, 0, 0);
-        } catch (_) {}
-      }
+        }
+        for (let y = yTop; y < yBot; y++) {
+          for (let x = 0; x < W; x++) {
+            const i = y * W + x, o = i * 4;
+            if (origD[o + 3] < 40) continue;
+            const r = origD[o], g2 = origD[o + 1], b = origD[o + 2];
+            if (!isRim(r, g2, b) && !isDarkRed(r, g2, b)) continue;
+            if (hairMask && hairMask[i]) { d[o] = 92; d[o + 1] = 64; d[o + 2] = 46; fixed++; continue; }
+            if (isDarkRed(r, g2, b)) {
+              let r2 = 0, g3 = 0, b3 = 0, c = 0;
+              for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+                const xx = x + dx, yy = y + dy;
+                if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+                const j = (yy * W + xx) * 4;
+                if (origD[j + 3] < 200) continue;
+                if (isRim(origD[j], origD[j + 1], origD[j + 2]) || isDarkRed(origD[j], origD[j + 1], origD[j + 2])) continue;
+                r2 += origD[j]; g3 += origD[j + 1]; b3 += origD[j + 2]; c++;
+              }
+              if (c) { d[o] = Math.round(r2 / c); d[o + 1] = Math.round(g3 / c); d[o + 2] = Math.round(b3 / c); fixed++; }
+            }
+          }
+        }
+        if (fixed) tg.putImageData(id, 0, 0);
+      } catch (_) {}
       g.imageSmoothingEnabled = false;
       g.drawImage(tmp, 0, 0);
       g.imageSmoothingEnabled = true;
@@ -14605,7 +14725,7 @@
       if (hairBackP) put(sdSealHairCanvas(tinted(hairBackP, rec("hairBack"))));
       // ② 민머리 베이스 바디 (원화 얼굴·코·피부톤) — 피부톤 선택값에 맞춰 다시 칠한다
       const baseTinted = skinHex ? sdSkinTintCanvas(base, skinHex, { zones: true, outfit: cfg.outfit, skinMask: sdSkinMaskFor(cfg.outfit) }) : base;
-      sdDrawBaseShaped(g, baseTinted, sdFaceSxOf(faceShapeId), W, H, sdHairCoverMask([hairBackP, hairFrontP], W, H));
+      sdDrawBaseShaped(g, baseTinted, sdFaceSxOf(faceShapeId), W, H, sdHairCoverMask([hairBackP, hairFrontP], W, H), sdFaceJawOf(faceShapeId));
       /* 82차: 얼굴형 — face-* 파츠는 턱이 아니라 '목·쇄골 위 사다리꼴'이 그려져 있어
          (82차 1단계 지적) 그대로 얹으면 목에 선이 남는다. 그래서 레이어는 연결하지 않고,
          얼굴형 값으로 베이스 바디의 머리 폭을 직접 바꾼다 → 선택이 실제 윤곽 차이로 보인다. */

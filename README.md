@@ -8,6 +8,13 @@ https://hamsk0329-dot.github.io/wedding-invitation/
 
 ## 2026.12 업데이트
 
+> **최신(90차 최종 통합 델타, 2026-12-20)**: 기준 라이브 `8ca007f`(p97) 위에 90차 트랙 A(결정적 매칭·얼굴형 윤곽 5종 강화)·트랙 B(가로로 긴 눈매 파츠 7장)를 통합 — `CHANGELOG-90.md` 참고.
+> ① **트랙 A — 결정적 매칭**: `sdTraitPick` 해시(`sdV3Hash`) 타이브레이크 제거 → 실측 점수 1순위 직접 선택, 근접 동점만 2차 실측 특징(눈 가로비·눈썹 곡률·입술 두께비·코끝 폭)으로 결정적 분기. 눈·눈썹·입·코 원형 거리 매칭 + 헤어 가르마·앞머리 흐름 반영 → 첨부 셀카(함선경 님) `tucklong · cat · natural · round · soft · slender` → **`long · cat · natural · round · soft · slender`**(긴 생머리 옆가르마·고양이 눈매·자연 눈썹·둥근 코·살짝 미소·갸름한형). 미세 노이즈 ±0.005 400회 6항목 **400/400 단일값**
+> ② **얼굴형 윤곽 5종(`sdDrawBaseShaped`)**: `SD_FACE_SX` 확대 + **`SD_FACE_JAW` 신설** + `orig[i]<40` 클립 제거 → 여 얼굴폭@y200 **oval 124 · round 130 · chubby 138 · slender 110 · angular 130px**(전: round/chubby/angular 모두 124px) · 남 oval 128·round 134·chubby 142·slender 114·angular 134px. 내부 구멍·이음새·톱니 신규 0
+> ③ **트랙 B — 눈매 PNG 7장**(`eye-cat`·`eye-almond`·`eye-fox` 각 `·m` · `eye-sharp-m`) : 홍채 orb 타원 리샘플 + 2~3px 매끈한 눈꺼풀·윙 밴드 → 가로÷세로 비 **1.14~1.50 → 1.67~2.19**, 1px 안테나·분리선 0 · 남자 속눈썹 추가 0 · 하트 눈 0 · 미러 대칭 diff 0
+> ④ **검증**: 한국인 500명 회귀 0 — 검출 **500/500** · 성별 **94.4%**(472/500) · 50+ 노년신호 **38.0%** · `<50` aged **4.0%** · 은발 21·안경 19·수염 2 집합 동일 · 얼굴형·색·피부·표정 diff 0 · 반려동물 14/14. 실사진 변형 12컷 중 상류 style long 9/9 목표값 일치. 남자 헤어 81→92종 · 여자 헤어 79→78종(톱3 12.1→16.1%)
+> `?v=20261220p98` · manifest **v98 / phase 82** · 파츠 **794장 유지(PNG 7장 교체)** · 변경 파일 `index.html`·`parts/manifest.json`·`README.md`·`CHANGELOG-90.md`·`parts/{eye-cat,eye-almond,eye-fox,eye-cat-m,eye-almond-m,eye-fox-m,eye-sharp-m}.png` 7장 (**11개**) · 델타 `wedding-invitation-phase90-delta.zip`.
+
 > **최신(89차 최종 통합 델타, 2026-12-19)**: 기준 라이브 `9384d62`(p96) 위에 89차 트랙 A(셀카 닮음 매칭 정확도 보정)·트랙 B v2(이목구비 파츠 30장)를 통합하고 **각도(yaw/pitch/roll) 보정을 보강** — `CHANGELOG-89.md` 참고. **얼굴형 워프(`sdDrawBaseShaped`) 개선은 제외(추후 별도 차수)**.
 > ① **트랙 A — 실측 특징 1순위 매칭** : `sdTraitPick`(최고점 후보만 남기고 해시는 근접 동점 타이브레이크) · 눈 13종 원형 매칭 · 눈썹 7종 원형 매칭(`droopy` 게이트) · 입 9종 원형 매칭(`pout` 게이트) · 생머리 전용 풀(직모 16종) → 첨부 셀카(함선경 님) `물결 웨이브 롱·별빛 눈·처진 눈썹·삐죽 입` → **`tucklong · cat · natural · soft`**(직모 장발·고양이 눈매·자연 눈썹·은은한 미소)
 > ② **자세(roll/yaw/pitch) 보정** : 측정부가 roll(양안 외곽선)·yaw(역회전 코끝 치우침)·pitch(z 기울기)를 실측, `sdPoseNorm` 에서 `eyeTilt`(역회전 + yaw 0.25 클램프)·`eyeWr`(yaw 단축 2cos/(1+cos), cos 0.80 클램프)·`smileAsym`(역회전 − yaw 원근분)·`browSad`(역회전 + 기존 롤 회귀 잔차) 보정. pose 필드가 없는 저장 sdFace 는 보정 0(트랙 A와 동일)
