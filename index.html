@@ -9691,6 +9691,8 @@
       { id: "big", label: "큰 눈" },
       { id: "almond", label: "아몬드 눈" },
       { id: "cat", label: "고양이 눈매" },
+      /* 92차: 무쌍 고양이 눈매 (B안 — 또렷한 아이라인 밀착형 · 여성 전용 파츠 eye-cat-mono.png 1장) */
+      { id: "cat-mono", label: "무쌍 고양이 눈매", only: "female" },
       { id: "smile", label: "반달 웃는 눈" },
       { id: "wink", label: "윙크" },
       { id: "shy", label: "수줍은 눈", only: "female" },
@@ -10418,6 +10420,19 @@
           eCand.push([id, -d2, Math.abs(ewZ - q[2])]);   // 2차 특징: 눈 가로/세로비(가로폭)
         });
         p.eye = sdTraitPick(src, eCand, 3, 0.15);
+        /* ---------- 92차: 고양이 눈매 쌍꺼풀(cat) / 무쌍(cat-mono) 분기 ----------
+           기존 cat 매칭 얼굴을 실제 눈꺼풀 접힘 신호로 나눈다(여성 전용 — cat-mono 파츠는 여성 1장).
+           · 눈 높이(oPos)      : 눈뜬 정도 eyeOpen 의 원형 위치(−1.5~1.5, 클수록 크게 뜬 눈 → 접힘선이 드러남)
+           · 윗눈꺼풀 라인(ey_updf2) : 상안검 띠의 짙은 픽셀 비율
+           · 눈 위 음영(lidShade)    : 1 − ey_lid_mean / skinRef (눈꺼풀 띠가 피부 대비 어두운 정도 = 접힘 그늘)
+           쌍꺼풀 신호 점수 = 0.45·min(1,max(0,oPos/1.5)) + 0.30·ey_updf2 + 0.25·min(1,lidShade/0.5).
+           0.55 이상 → cat(쌍꺼풀 라인 A안), 미만 → cat-mono(무쌍 B안). */
+        if (p.eye === "cat" && !male) {
+          const lidShade = clamp(1 - (pxF.ey_lid_mean || 0) / Math.max(1, pxF.skinRef || 1), 0, 1);
+          const lidLine = clamp(pxF.ey_updf2 || 0, 0, 1);
+          const dblScore = 0.45 * clamp(oPos / 1.5, 0, 1) + 0.30 * lidLine + 0.25 * clamp(lidShade / 0.5, 0, 1);
+          if (dblScore < 0.55) p.eye = "cat-mono";
+        }
       }
 
       // 눈썹: 아치 높이·처짐 + 픽셀 특징(굵기 br_thick · 굽음 br_straight · 보임 br_vis)
@@ -10823,6 +10838,7 @@
       else if (eyeShape === "lash") { eyeW = 13.2; eyeH = 9.4; }
       else if (eyeShape === "smile" || eyeShape === "wink") { eyeW = 12.2; eyeH = 7.6; }
       else if (eyeShape === "cat") { eyeW = 13.4; eyeH = 7.8; }
+      else if (eyeShape === "cat-mono") { eyeW = 13.8; eyeH = 8.0; }
       else if (eyeShape === "droopy") { eyeW = 12.8; eyeH = 8.2; }
       else if (eyeShape === "nap") { eyeW = 13.0; eyeH = 6.2; }
       else if (eyeShape === "star") { eyeW = 12.6; eyeH = 9.6; }
@@ -10837,6 +10853,7 @@
         doe: { iris: 1.14, liner: 0.95, lash: 2, glint: 3 },
         almond: { iris: 0.92, liner: 0.90, lash: 1, glint: 2 },
         cat: { iris: 0.84, liner: 1.40, lash: 2, glint: 2 },
+        "cat-mono": { iris: 0.82, liner: 1.55, lash: 2, glint: 2 },
         droopy: { iris: 1.02, liner: 0.95, lash: 1, glint: 2 },
         calm: { iris: 0.94, liner: 0.80, lash: 0, glint: 1 },
         chic: { iris: 0.78, liner: 1.55, lash: 0, glint: 1 },
@@ -13008,7 +13025,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261220p99";
+    const SD_PNG_VER = "?v=20261220p100";
 
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face", "wrinkle", "facial"];
     const SD_PNG_SLOT_KIND = {
@@ -13972,6 +13989,11 @@
           /* 실루엣 가장자리 3px 띠 안의 '주황 림라이트'만 골라 지운다(입술·볼터치 보호). */
           const hotPx = (i) => d[i] > 160 && d[i + 1] < 190 && d[i + 2] < 150 &&
             sdSkinSat(d[i], d[i + 1], d[i + 2]) > 0.45;
+          /* 92차: 턱 밑 주름선(베이스 원화의 주황 외곽선)은 목 뒤라 띠 밖(내부)에 있어 남아 있었다.
+             채도 0.90 초과라 착색(maskSkin)에서도 빠져 '주황 점'으로 별아 보임 →
+             피부 마스크 안의 '순주황 림'(밝고 G·B가 낮은 R≥G≫B)도 같은 방식(이웃 평균색)으로 정리한다. */
+          const rimPx = (i) => d[i] > 190 && d[i + 1] < 140 && d[i + 2] < 45 &&
+            sdSkinSat(d[i], d[i + 1], d[i + 2]) > 0.82;
           const band = new Uint8Array(W * H);
           for (let y = 0; y < H; y++) {
             for (let x = 0; x < W; x++) {
@@ -13985,19 +14007,33 @@
               }
             }
           }
+          const mtClear = o.skinMask || null;
+          const mwC = SD_SKIN_MASK_TILE.w, mhC = SD_SKIN_MASK_TILE.h;
+          const chinX0 = Math.round(W * 0.44), chinX1 = Math.round(W * 0.56);
+          const chinY0 = Math.round(H * 0.38), chinY1 = Math.round(H * 0.415);
+          const cleanable = (idx2, y, x, i) => {
+            if (band[idx2]) return true;
+            if (!rimPx(i)) return false;
+            if (mtClear && mtClear[Math.min(mhC - 1, y >> 1) * mwC + (x >> 1)]) return true;
+            // 피부 마스크에 구멍이 있어 빠진 턱 밑 주름선(예: m-moden)도 잡는다
+            return (y >= chinY0 && y <= chinY1 && x >= chinX0 && x <= chinX1);
+          };
           for (let pass = 0; pass < 3; pass++) {
             for (let y = 1; y < H - 1; y++) {
               for (let x = 1; x < W - 1; x++) {
                 const idx2 = y * W + x, i = idx2 * 4;
-                if (!band[idx2] || !hotPx(i)) continue;
+                if (!hotPx(i) || !cleanable(idx2, y, x, i)) continue;
                 let r2 = 0, g2 = 0, b2 = 0, c = 0;
+                let rd = 0, gd = 0, bd = 0, cd = 0;   // 92차: 주름선 같은 '어두운 이웃' 우선(선을 이어 준다)
                 for (let dy = -1; dy <= 1; dy++) {
                   for (let dx = -1; dx <= 1; dx++) {
                     const j = ((y + dy) * W + (x + dx)) * 4;
                     if (d[j + 3] < 200 || hotPx(j)) continue;
                     r2 += d[j]; g2 += d[j + 1]; b2 += d[j + 2]; c++;
+                    if (sdSkinLum(d[j], d[j + 1], d[j + 2]) <= 150) { rd += d[j]; gd += d[j + 1]; bd += d[j + 2]; cd++; }
                   }
                 }
+                if (!band[idx2] && cd) { r2 = rd; g2 = gd; b2 = bd; c = cd; }
                 if (!c) continue;
                 d[i] = Math.round(r2 / c); d[i + 1] = Math.round(g2 / c); d[i + 2] = Math.round(b2 / c);
               }
@@ -14440,25 +14476,36 @@
            블록 루프도 yEnd(0.43H)까지 이어 돌려 배율이 끊기지 않는다(C1 연속, 어깨부터 배율 1).
        행별 가로 배율: s(y) = 1 + (sx-1)·wCheek(y) + (jaw-1)·wJaw(y)
          · wCheek : 0.155H(93) → 0.25H(150) 상승 · 0.342H(205.2) 까지 유지 · 0.397H(238.2) 하강
-         · wJaw   : 0.317H(190.2) → 0.360H(216) 상승 · 0.393H(235.8) 까지 유지 · 0.43H(258) 하강 */
-    const SD_FACE_SX = { round: 1.055, chubby: 1.10, slender: 0.93, angular: 1.03, oval: 1 };
-    const SD_FACE_JAW = { round: 0.985, chubby: 1.05, slender: 0.86, angular: 1.07, oval: 1 };
+         · wJaw   : 0.317H(190.2) → 0.360H(216) 상승 · 0.393H(235.8) 까지 유지 · 0.43H(258) 하강
+       92차 보완:
+        ① slender 가 '역삼각형/외계인'으로 보이던 원인 — wCheek 이 0.155H(93) 위(정수리·이마)를
+           1.0 으로 두어 slender(sx 0.93)의 이마·관자놀이가 볼보다 상대적으로 넓어졌다(이마/볼 비율
+           oval 0.835 → slender 0.87, 4%↑). → 좁히는 형(sx<1, slender)은 이마·관자놀이도 같은 배율
+           (top = min(1,sx))로 좁히도록 wTop(0.10H=60 → 0.205H=123, smoothstep)을 더한다.
+           이로써 slender 이마/볼 비율 0.835 — oval 과 같은 계란형 비율이 된다(정수리 꼭대기 y<60 은 1:1).
+           넓히는 형(round·chubby·angular, sx≥1)은 top=1 → 91차와 완전히 동일(회귀 0).
+        ② slender 턱 배율 0.86→0.915: 아래턱만 과하게 깎여 뾰족했던 것을 자연스러운 갸름함으로 완화
+           (턱/볼 비율 oval 0.591 → 0.560, 91차 0.533). 91차의 턱 끝 smoothstep 감쇠(0.393H→0.43H)는 유지. */
+    const SD_FACE_SX = { round: 1.055, chubby: 1.10, slender: 0.945, angular: 1.03, oval: 1 };
+    const SD_FACE_JAW = { round: 0.985, chubby: 1.05, slender: 0.915, angular: 1.07, oval: 1 };
     function sdFaceSxOf(id) { return SD_FACE_SX[String(id || "").replace(/-m$/, "")] || 1; }
     function sdFaceJawOf(id) { return SD_FACE_JAW[String(id || "").replace(/-m$/, "")] || 1; }
-    const SD_FACE_WARP_TOP = 0.155, SD_FACE_WARP_END = 0.43, SD_FACE_WARP_STEP = 3;
+    const SD_FACE_WARP_TOP = 0.10, SD_FACE_WARP_END = 0.43, SD_FACE_WARP_STEP = 3;
     function sdFaceWarpAt(y, H, sx, jaw) {
       const jw = (jaw == null ? 1 : jaw);
       const sm = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+      const top = Math.min(1, sx);   // 좁히는 형만 이마·관자놀이도 같은 비율로 좁힌다
+      const wT = sm((y - 0.10 * H) / (0.105 * H)) * (1 - sm((y - 0.342 * H) / (0.055 * H)));
       const wc = sm((y - 0.155 * H) / (0.095 * H)) * (1 - sm((y - 0.342 * H) / (0.055 * H)));
       const wj = sm((y - 0.317 * H) / (0.043 * H)) * (1 - sm((y - 0.393 * H) / (0.037 * H)));
-      return 1 + (sx - 1) * wc + (jw - 1) * wj;
+      return 1 + (top - 1) * wT + (sx - top) * wc + (jw - 1) * wj;
     }
     function sdFaceWarpIsIdentity(sx, jaw) {
       const jw = (jaw == null ? 1 : jaw);
       return (!sx || Math.abs(sx - 1) < 0.001) && Math.abs(jw - 1) < 0.001;
     }
     /* 한 레이어(베이스·뒤머리·앞머리·액세서리)를 얼굴형 행별 배율로 워프해 g 에 그린다.
-       yTop(0.155H=93) 위와 yEnd(0.43H=258) 아래(어깨·몸통·긴머리 끝)는 1:1 그대로. */
+       yTop(0.10H=60) 위와 yEnd(0.43H=258) 아래(어깨·몸통·긴머리 끝)는 1:1 그대로. */
     function sdWarpFaceRows(g, img, sx, jaw, W, H) {
       if (!img) return;
       if (sdFaceWarpIsIdentity(sx, jaw)) { g.drawImage(img, 0, 0, W, H); return; }
