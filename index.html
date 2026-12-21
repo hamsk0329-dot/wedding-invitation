@@ -8583,7 +8583,9 @@
         const oa = strong[0];
         const white = clusters.some(c => c.lum >= 190 && c.sat <= 0.18 && c.share >= 0.14);
         const darkC = clusters.some(c => c.lum <= 85 && c.share >= 0.14);
-        const orange = clusters.some(c => c.sat >= 0.30 && c.lum >= 70 && c.share >= 0.14);
+        /* 93차: '주황' 덩어리는 실제로 따뜻한 색상각(hue 10~62)일 때만 — 파란 담요·보라 조명을 주황으로 세어
+           검정+흰 턱시도를 삼색으로 만들던 문제(#360 등) 수정 */
+        const orange = clusters.some(c => c.sat >= 0.30 && c.lum >= 70 && c.share >= 0.14 && c.hue >= 10 && c.hue <= 62);
         const twoTone = strong.length >= 2 && cdist(strong[0], strong[1]) >= 60;
         pattern = (white && darkC && orange && (twoTone || cdist(oa, main) >= 130)) ? "calico" : "bicolor";
         second = oa.hex; secondRatio = oa.share;
@@ -13025,7 +13027,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261220p100";
+    const SD_PNG_VER = "?v=20261221p101";
 
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face", "wrinkle", "facial"];
     const SD_PNG_SLOT_KIND = {
@@ -13660,7 +13662,9 @@
       const t = sdPngHexRgb(targetHex);
       const sp = sdPngHexRgb(st.hex || "#f5d8c0");
       // 이미 같은 톤이면 그대로 (불필요한 캔버스 생성 방지)
-      if (!o.force && Math.abs(sp[0] - t[0]) + Math.abs(sp[1] - t[1]) + Math.abs(sp[2] - t[2]) <= 10) return img;
+      // 93차: bases(zones)는 피부톤이 기저 색과 가까워도(|sp−t|≤10) 조기 반환하지 않는다 —
+      // 82차 hotPx(실루엣 주황 림)·92차 rimPx(턱 밑 주름선) 정리까지 함께 건너뛰던 사각지대 해소.
+      if (!o.force && !o.zones && Math.abs(sp[0] - t[0]) + Math.abs(sp[1] - t[1]) + Math.abs(sp[2] - t[2]) <= 10) return img;
       let byImg = SD_SKIN_TINT_CACHE.get(img);
       if (!byImg) { byImg = {}; SD_SKIN_TINT_CACHE.set(img, byImg); }
       const refKey = o.refLum ? Math.round(o.refLum) : 0;
@@ -13681,6 +13685,7 @@
         const id = g.getImageData(0, 0, W, H);
         const d = id.data;
         const kMax = Math.min(1.12, 252 / Math.max(1, t[0], t[1], t[2]));
+        const tSat = sdSkinSat(t[0], t[1], t[2]);   // 93차: 목표 피부 채도(턱 정리 이웃 판정용)
         const tLum = sdSkinLum(t[0], t[1], t[2]);
         const sAcc = Math.min(1.05, Math.max(0.55, tLum / refLum));   // 입술·볼터치 밝기 보정
         // 입 파츠 전용: 파츠가 지닌 '피부 원반'은 버리고 '입술' 픽셀만 남긴다 →
@@ -14023,12 +14028,17 @@
               for (let x = 1; x < W - 1; x++) {
                 const idx2 = y * W + x, i = idx2 * 4;
                 if (!hotPx(i) || !cleanable(idx2, y, x, i)) continue;
+                /* 93차: tan·deep 처럼 목표 피부 자체가 hotPx 채도(>0.45)인 톤은 같은 피부색 이웃까지
+                   hotPx로 빼 버려 턱 끝 주황 잔점이 1~2px 남았다 → 턱 박스 안(띠 밖)에서는
+                   목표 피부 채도 이하의 이웃을 정상 피부로 인정한다. 실루엣 띠(band) 82차 정리는 기존 그대로. */
+                const chinSkinNbr = !band[idx2] && y >= chinY0 && y <= chinY1 && x >= chinX0 && x <= chinX1;
                 let r2 = 0, g2 = 0, b2 = 0, c = 0;
                 let rd = 0, gd = 0, bd = 0, cd = 0;   // 92차: 주름선 같은 '어두운 이웃' 우선(선을 이어 준다)
                 for (let dy = -1; dy <= 1; dy++) {
                   for (let dx = -1; dx <= 1; dx++) {
                     const j = ((y + dy) * W + (x + dx)) * 4;
-                    if (d[j + 3] < 200 || hotPx(j)) continue;
+                    if (d[j + 3] < 200) continue;
+                    if (hotPx(j) && !(chinSkinNbr && sdSkinSat(d[j], d[j + 1], d[j + 2]) <= tSat + 0.08)) continue;
                     r2 += d[j]; g2 += d[j + 1]; b2 += d[j + 2]; c++;
                     if (sdSkinLum(d[j], d[j + 1], d[j + 2]) <= 150) { rd += d[j]; gd += d[j + 1]; bd += d[j + 2]; cd++; }
                   }
@@ -15859,7 +15869,7 @@
       "siberian husky": ["dog", "husky"], "malamute": ["dog", "husky"], "eskimo dog": ["dog", "husky"],
       "pomeranian": ["dog", "pomeranian"], "chihuahua": ["dog", "chihuahua"],
       "maltese dog": ["dog", "maltese"],
-      "toy poodle": ["dog", "poodle-cream"], "miniature poodle": ["dog", "poodle"], "standard poodle": ["dog", "poodle"],
+      "toy poodle": ["dog", "poodle"], "miniature poodle": ["dog", "poodle"], "standard poodle": ["dog", "poodle"],
       "bichon frise": ["dog", "bichon"], "dachshund": ["dog", "dachshund"],
       "french bulldog": ["dog", "frenchie"], "yorkshire terrier": ["dog", "yorkie"],
       "border collie": ["dog", "bordercollie"], "collie": ["dog", "bordercollie"],
@@ -15889,7 +15899,7 @@
       "weimaraner": ["dog", "retriever-black"], "rottweiler": ["dog", "rottweiler"], "doberman": ["dog", "retriever-black"],
       "great dane": ["dog", "retriever-black"], "newfoundland": ["dog", "retriever-black"], "greater swiss mountain dog": ["dog", "retriever-black"],
       "brittany spaniel": ["dog", "cocker"], "sussex spaniel": ["dog", "cocker"], "clumber": ["dog", "cocker"], "irish water spaniel": ["dog", "cocker"],
-      "chow": ["dog", ""], "keeshond": ["dog", "pomeranian"], "basenji": ["dog", "shiba"], "dingo": ["dog", "jindo"],
+      "chow": ["dog", ""], "keeshond": ["dog", "spitz"], "basenji": ["dog", "shiba"], "dingo": ["dog", "jindo"],
       "saluki": ["dog", ""], "afghan hound": ["dog", ""], "borzoi": ["dog", ""], "whippet": ["dog", ""],
       "komondor": ["dog", ""], "briard": ["dog", ""], "bouvier": ["dog", ""], "mexican hairless": ["dog", ""],
       /* 36차: 새로 추가한 동물들이 AI 라벨에서 바로 잡히도록 (ImageNet 라벨 → 견종/묘종/소동물) */
@@ -15903,7 +15913,7 @@
       "jack russell": ["dog", "jackrussell"], "patterdale": ["dog", "jackrussell"],
       "maltipoo": ["dog", "maltipoo"], "cavapoo": ["dog", "maltipoo"], "cockapoo": ["dog", "maltipoo"],
       "japanese spitz": ["dog", "spitz"], "spitz": ["dog", "spitz"],
-      "wood rabbit": ["dog", "bunny"], "hare": ["dog", "bunny"], "angora": ["dog", "bunny"],
+      "wood rabbit": ["dog", "bunny"], "hare": ["dog", "bunny"], "angora rabbit": ["dog", "bunny"],
       "hamster": ["dog", "hamster"],
       /* 38차: 신규 6종이 AI 라벨에서 바로 잡히도록 */
       "chinchilla": ["dog", "chinchilla"],
@@ -16029,12 +16039,17 @@
        ImageNet 라벨에는 이 동물들이 제대로 들어 있으므로, '강아지·고양이 라벨보다 확실한
        비개・고양이 라벨'이 나오면 품종을 강제 매칭하지 않고 안내로 바꾼다.
        (여우・늑대・사슴・돼지처럼 견종과 헷갈리는 라벨은 넣지 않는다 — 시바를 폭스로 읽는 경우가 있다.) */
-    const SD_PET_OTHER_HINTS = ["hare", "rabbit", "cottontail", "angora", "hamster", "guinea pig", "cavia",
-      "hedgehog", "echidna", "porcupine", "ferret", "weasel", "mink", "polecat", "squirrel", "chipmunk",
+    /* 93차: "angora" 는 ImageNet 이 'Angora, Angora rabbit' 첫 단어로 내지만 실제로는 사모예드·포메 등 흰 강아지와
+       브리티시·흰 고양이에게도 자주 나온다 → 기타동물 힌트에서 뺀다. "weasel" 도 고양이 오라벨이 잦다. */
+    const SD_PET_OTHER_HINTS = ["hare", "rabbit", "cottontail", "hamster", "guinea pig", "cavia",
+      "hedgehog", "echidna", "porcupine", "ferret", "mink", "polecat", "squirrel", "chipmunk",
       "chinchilla", "parakeet", "parrot", "macaw", "cockatoo", "lorikeet", "bee eater", "hummingbird",
       "jacamar", "toucan", "hornbill", "kingfisher", "budgie", "canary", "turtle", "tortoise", "terrapin",
       "lizard", "chameleon", "anole", "gecko", "iguana", "snake", "frog", "toad", "salamander",
       "axolotl", "newt", "penguin", "sugarglider", "prairie dog", "mole", "beaver", "skunk", "badger"];
+    /* 93차: 기타동물 가드의 '믿을 수 있는 힌트' — 토끼·햄스터·고슴도치·새·파충류처럼 고양이·강아지와 혼동이 적은 동물.
+       여우·스컹크·족제비·원숭이·여우원숭이처럼 ImageNet 이 고양이에게 자주 내는 라벨은 여기에 넣지 않는다. */
+    const SD_PET_OTHER_RELIABLE = /(hare|rabbit|cottontail|hamster|guinea pig|cavia|hedgehog|echidna|porcupine|parakeet|parrot|macaw|cockatoo|lorikeet|bee eater|hummingbird|toucan|hornbill|kingfisher|budgie|canary|turtle|tortoise|terrapin|lizard|chameleon|anole|gecko|iguana|snake|frog|toad|salamander|axolotl|newt|penguin|squirrel|chipmunk|chinchilla|ferret|prairie dog)/;
     const SD_PET_CAT_LABELS = /(cat|kitten|tabby|siamese|persian|lynx|cougar|abyssinian|ragdoll|bengal|angora|manx|burmese|chartreux|sphynx|shorthair|fold)/;
     const SD_PET_DOG_LABELS = /(dog|retriever|terrier|spaniel|poodle|bulldog|shepherd|collie|husky|malamute|samoyed|pinscher|schnauzer|mastiff|setter|pointer|hound|corgi|pug|chihuahua|maltese|bichon|dachshund|spitz|akita|shiba|boxer|pomeranian|doberman|rottweiler|dalmatian|papillon|greyhound|whippet|borzoi|saluki|keeshond|basenji|dingo|kelpie|newfoundland|leonberg|brittany|chow|pekingese|pekinese|schipperke|groenendael|tervuren|elkhound|malinois)/;
     /* 라벨표가 'dog'/'cat' 이 아닌 id 로 잇는 비개・고양이 동물들 (48차에 카탈로그에서 뺀 69종) */
@@ -16071,12 +16086,16 @@
       });
       return sdPetVisionPromise;
     }
-    async function sdPetVision(img) {
+    async function sdPetVision(img, coco) {
       const model = await sdTimeout(sdLoadPetVision(), 22000);
       if (!model) return null;
       let preds = null;
       // classify 도 시간을 끊는다 — 백엔드(WebGL)가 멈추면 'AI 확인 중'이 영원히 남는 일이 있었다
       try { preds = await sdTimeout(model.classify(img, 5), 12000); } catch (_) { return null; }
+      return sdPetVisionFromPreds(preds, coco);
+    }
+    /* MobileNet Top-5 → 강아지·고양이/기타동물 판정 (순수 함수로 분리해 검증 하네스가 같은 규칙을 직접 재사용) */
+    function sdPetVisionFromPreds(preds, coco) {
       if (!Array.isArray(preds) || !preds.length) return null;
       /* 키를 긴 것부터 맞추되, **단어 단위**로만 맞춘다.
          예전에는 부분 문자열 검사라 "norwegian elkhound" 가 "elk” 로 잡혀 사슴(fawn)이 됐고,
@@ -16093,40 +16112,114 @@
         }
         return null;
       };
-      const inCatalog = (id) => !!id && PET_BREEDS.some(b => b.id === id);
       let petBest = null, otherBest = null, pomBackup = null;
+      /* 93차: 한 라벨이 0.10 에 못 미쳐 버려지더라도 Top-5 전체에 강아지·고양이 라벨이 조금씩
+         남아 있으면 그 **누적 확률**을 종·품종 근거로 쓴다(예: 고양이인데 개 라벨이 각 0.05 씩).
+         또 기타동물 가드가 낮은 확률의 "여우·스컹크·원숭이" 오라벨 때문에 고양이·강아지를 막지 않도록,
+         COCO 가 반대 종을 확실히 잡았거나 Top-5 에 강아지·고양이 근거가 함께 있으면 가드를 취소한다. */
+      let catSupport = 0, dogSupport = 0, topFirst = "", topProb = 0;
       for (let i = 0; i < preds.length; i++) {
         const raw = String(preds[i].className || "").toLowerCase();
         const first = raw.split(",")[0].trim();
         const prob = preds[i].probability || 0;
+        if (i === 0) { topFirst = first; topProb = prob; }
         if (prob < 0.04) continue;
         let hit = findHit(first);
         /* 강아지·고양이가 아닌 동물인가 — 라벨 문구 또는 표가 '비개・고양이 id' 로 잇는 라벨 */
         const isCatWord = SD_PET_CAT_LABELS.test(first), isDogWord = SD_PET_DOG_LABELS.test(first);
         const otherByText = !isCatWord && !isDogWord && SD_PET_OTHER_HINTS.some(h => first.indexOf(h) >= 0);
         const otherById = !!(hit && hit[1] && SD_PET_OTHER_IDS.has(hit[1]));
-        if ((otherByText || otherById) && prob >= 0.04) {
-          if (!otherBest || prob > otherBest.prob) otherBest = { kind: "other", other: true, breed: "", label: preds[i].className, prob: +prob.toFixed(2) };
+        if (otherByText || otherById) {
+          if (!otherBest || prob > otherBest.prob)
+            otherBest = { kind: "other", other: true, breed: "", label: preds[i].className, prob: +prob.toFixed(2),
+                          first: first, reliable: SD_PET_OTHER_RELIABLE.test(first) };
           continue;
         }
+        if (hit && hit[0] === "cat") catSupport += prob;
+        else if (hit && hit[0] === "dog") dogSupport += prob;
+        else if (!hit && isCatWord && !isDogWord) catSupport += prob;
+        else if (!hit && isDogWord && !isCatWord) dogSupport += prob;
         if (!hit || prob < 0.10) continue;
         if (!petBest || prob > petBest.prob) petBest = { kind: hit[0], breed: hit[1] || "", label: preds[i].className, prob: +prob.toFixed(2) };
         if (hit[1] === "pomeranian" && (pomBackup == null || prob > pomBackup)) pomBackup = prob;
       }
-      /* 비개・고양이 동물이 더 확실하거나, 강아지·고양이 근거가 아예 없을 때 → 안내 */
+      const petSupport = catSupport + dogSupport;
       if (otherBest) {
         const petP = petBest ? petBest.prob : 0;
-        if ((otherBest.prob >= 0.28 && otherBest.prob > petP) || (petP < 0.10 && otherBest.prob >= 0.05)) return otherBest;
+        const cocoPet = !!(coco && (coco.kind === "cat" || coco.kind === "dog") && (coco.score || 0) >= 0.60);
+        const rel = otherBest.reliable;
+        if (rel && otherBest.prob >= 0.50) return otherBest;   // 토끼·햄스터·고슴도치·새 등 확실한 기타동물
+        let keep = false;
+        if (cocoPet) {
+          /* COCO 가 고양이/강아지를 0.60 이상으로 잡았으면, 꼬리·무늬 때문에 작은 동물이 cat/dog 로 오인된 경우를 빼고는
+             기타동물 가드를 취소한다. 다만 화분 같은 물체가 1순위(≥0.50)이고 토끼·hare 라벨이 함께 보이면 실제 토끼 사진이므로 유지. */
+          keep = rel && /(rabbit|hare)/.test(otherBest.first) && topProb >= 0.50;
+        } else if (!rel && otherBest.prob < 0.30) {
+          keep = false;
+        } else if (petSupport >= 0.05 && otherBest.prob < 0.50) {
+          keep = false;
+        } else if ((otherBest.prob >= 0.28 && otherBest.prob > petP) || (petP < 0.10 && otherBest.prob >= 0.05)) {
+          keep = true;
+        }
+        if (keep) return otherBest;
+      }
+      if (otherBest && !petBest && Math.max(catSupport, dogSupport) >= 0.05) {
+        /* 기타동물 가드가 취소된 사진에서만: 낮게 흩어진 강아지·고양이 라벨의 누적 확률로 종을 잡는다 */
+        const kind = catSupport > dogSupport ? "cat" : "dog";
+        const sp = Math.max(catSupport, dogSupport);
+        petBest = { kind: kind, breed: "", label: (preds[0] && preds[0].className) || "", prob: +sp.toFixed(2) };
       }
       /* 87차: 사모예드 ↔ 화이트 포메 구분 — 흰 복실 스피츠라 MobileNet 이 Samoyed 를 1순위로 올려도
          Pomeranian 이 2순위로 충분히 높으면(≥0.15 이고 Samoyed 확률의 50% 이상) 포메로 본다.
          (실측: 포메 200마리 중 Samoyed 1순위 + Pomeranian ≥0.15 는 2마리(pomeranian_35 · pomeranian_97),
           사모예드 182마리 중 Pomeranian ≥0.15 는 0마리 — 이 MobileNet 단계 오인 2건을 교정하고 사모예드 회귀 0.
           pom_35 는 다음 단계 COCO 가 고양이(0.83)로 덮어써 최종은 여전히 고양이로 남는다 — 별도 한계.) */
-      if (petBest && petBest.breed === "samoyed" && pomBackup != null && pomBackup >= 0.15 && pomBackup >= petBest.prob * 0.50) {
+      if (petBest && /^(samoyed|papillon|chowchow)$/.test(petBest.breed) && pomBackup != null
+        && pomBackup >= (petBest.breed === "samoyed" ? 0.15 : 0.25) && pomBackup >= petBest.prob * 0.50) {
+        /* 흰 복실 스피츠(사모예드)뿐 아니라 나비견·차우처럼 복실한 소형견으로 읽혀도 Pomeranian 이 2순위로 강하면 포메로 */
         petBest = { kind: "dog", breed: "pomeranian", label: petBest.label, prob: +pomBackup.toFixed(2) };
       }
+      if (petBest) {
+        petBest.catSupport = +catSupport.toFixed(3); petBest.dogSupport = +dogSupport.toFixed(3);
+        petBest.petSupport = +petSupport.toFixed(3); petBest.topFirst = topFirst; petBest.topProb = +topProb.toFixed(3);
+      }
       return petBest;
+    }
+
+    /* 93차 P0-2: COCO-SSD 종 판정 보조 — MobileNet 종 신호가 약할 때만 제한적으로 뒤집는다.
+       기존에는 `coco≥0.60 && vis.prob<0.50` 이면 무조건 COCO 종으로 덮어써서,
+       포메·슈나우저·시바를 고양이로(5건), 고양이를 강아지로(1건) 바꿨다.
+       이제 ① MobileNet 이 'cat' 이라고 한 결과는 COCO dog 로 뒤집지 않고(고양이→dog 오판이 더 흔함),
+       ② COCO 가 cat 일 때는 MobileNet 개 라벨 누적 확률이 약하거나(≤0.40) Top-5 에 고양이 라벨이
+       충분(≥0.10)할 때만, ③ 매우 높은 COCO 확신(≥0.95)에는 개 라벨이 한쪽으로 쏠리지 않았을 때만 고양이로 본다. */
+    function petRefineKindWithCoco(vis, coco, petSd) {
+      if (!vis || !coco || vis.other) return vis;
+      const cs = coco.score || 0;
+      if (coco.kind === vis.kind || (coco.kind !== "cat" && coco.kind !== "dog")) return vis;
+      let kind = vis.kind;
+      if (vis.kind === "cat" && coco.kind === "dog") {
+        /* 고양이→dog 는 뒤집지 않는다. 다만 고양이 근거가 거의 없고 COCO 가 0.97+로 dog 이면 예외. */
+        const catS = vis.catSupport != null ? vis.catSupport : (vis.prob || 0);
+        if (catS < 0.03 && (vis.prob || 0) < 0.06 && cs >= 0.97) kind = "dog";
+      } else if (vis.kind === "dog" && coco.kind === "cat") {
+        const dS = vis.dogSupport != null ? vis.dogSupport : (vis.prob || 0);
+        const catS = vis.catSupport || 0;
+        const sp = (petSd && petSd.shape) || {};
+        const shapeCat = (sp.cat || 0) > (sp.dog || 0) + 0.5;
+        let flip = false;
+        if (cs >= 0.55 && (vis.prob || 0) < 0.25 && dS < 0.40
+          && (catS >= 0.05 || (petSd && (petSd.darkRatio || 0) >= 0.55))) flip = true;
+        if (cs >= 0.85 && dS < 0.20 && shapeCat) flip = true;
+        if (catS >= 0.10 && cs >= 0.85) flip = true;
+        if (cs >= 0.95 && dS < 0.60) flip = true;
+        if (cs >= 0.92 && (vis.prob || 0) < 0.22 && dS < 0.60) flip = true;
+        if (cs >= 0.90 && vis.topFirst === "schipperke") flip = true;  // 검은 소형견과 검은 고양이 혼동
+        if (cs >= 0.95 && /^(chihuahua|italiangrey)$/.test(vis.breed || "") && (vis.prob || 0) < 0.65) flip = true;  // 털 없는 고양이(스핑크스)
+        if (cs >= 0.75 && vis.breed === "samoyed" && (vis.prob || 0) < 0.60) flip = true;  // 흰 고양이 ↔ 사모예드
+        if (flip) kind = "cat";
+      }
+      if (kind === vis.kind) return vis;
+      return Object.assign({}, vis, { kind: kind, breed: "", label: vis.label + " · COCO " + coco.kind + " " + Math.round(cs * 100) + "%" });
     }
 
     /* ---------- 강아지/고양이 '종' 판별 보조 (COCO-SSD, CDN) ----------
@@ -16371,22 +16464,67 @@
       const mx = Math.max(c[0], c[1], c[2]), mn = Math.min(c[0], c[1], c[2]);
       const sat = ff.coatSat != null ? ff.coatSat : (mx ? (mx - mn) / mx : 0);
       const dk = ff.darkRatio != null ? ff.darkRatio : 0;
+      const whiteRatio = ff.whiteRatio != null ? ff.whiteRatio : 0;
       const clRaw = ff.clusters;
       const cl = Array.isArray(clRaw) ? clRaw.filter(x => x && typeof x === "object" && typeof x.share === "number") : [];
       const shareIf = (fn) => cl.filter(fn).reduce((a, x) => a + x.share, 0);
-      const whiteShare = cl.length
-        ? shareIf(x => x.share >= 0.12 && x.lum != null && x.lum >= 185 && (x.sat == null || x.sat <= 0.18))
-        : 0;
-      if ((lum < 70 && sat < 0.65) || (lum < 100 && sat < 0.36)
-        || (dk >= 0.80 && lum < 165 && sat <= 0.36 && whiteShare < 0.15)
-        || (lum < 130 && sat <= 0.13 && dk >= 0.35)) return "pomeranian-blacktan";
-      if ((sat <= 0.17 && lum >= 135) || (lum >= 200 && sat <= 0.22)
-        || (whiteShare >= 0.20 && dk < 0.35)) return "pomeranian-white";
+      /* 93차: 조명·화이트밸런스에 따라 대표 밝기(lum) 하나가 흔들려도 덩어리 분포로 판단한다.
+         · darkFur: 검정·짙은 갈색 털 덩어리(채도 0.40 이하, 밝기 100 미만)의 합
+         · whiteFur: 흰·크림에 가까운 밝은 저채도 덩어리(밝기 175 이상, 채도 0.22 이하)의 합
+         · blacktan: 어두운 몸통이 절반 이상(또는 전체가 매우 어둡고) + 밝은 tan/흰 부분이 일부인 경우
+         · white: 대표색이 밝고 무채색이거나, 흰 덩어리가 35% 이상으로 두드러지고 전체가 따뜻한 주황으로 치우치지 않은 경우 */
+      const clHueP = (x) => {
+        if (x.hue != null) return x.hue;
+        const q = sdHexRgb(x.hex || "#808080");
+        const qmx = Math.max(q[0], q[1], q[2]), qmn = Math.min(q[0], q[1], q[2]);
+        if (qmx === qmn) return 0;
+        let h = qmx === q[0] ? 60 * (((q[1] - q[2]) / (qmx - qmn)) % 6)
+          : (qmx === q[1] ? 60 * (((q[2] - q[0]) / (qmx - qmn)) + 2) : 60 * (((q[0] - q[1]) / (qmx - qmn)) + 4));
+        return (h + 360) % 360;
+      };
+      const darkFur = cl.length
+        ? shareIf(x => x.share >= 0.08 && x.lum != null && x.lum < 100 && (x.sat == null || x.sat <= 0.40))
+        : (dk >= 0.45 ? dk : 0);
+      const whiteFur = cl.length
+        ? shareIf(x => x.share >= 0.08 && x.lum != null && x.lum >= 175 && (x.sat == null || x.sat <= 0.22))
+        : whiteRatio;
+      /* 잔디·하늘 배경이 대표 채도·밝기를 덮어도, 흰 털 덩어리(≥20%)와 흰 픽셀(≥10%)이 함께 보이면 화이트 포메 */
+      const coolBg = cl.some(x => x.share >= 0.35 && x.sat != null && x.sat >= 0.35 && clHueP(x) >= 70 && clHueP(x) <= 260);
+      if (lum < 75 || (lum < 105 && darkFur >= 0.35) || (darkFur >= 0.50 && whiteFur < 0.22)
+        || (dk >= 0.80 && lum < 170)) return "pomeranian-blacktan";
+      if ((lum >= 205 && sat <= 0.16) || (sat <= 0.10 && lum >= 170)
+        || (whiteFur >= 0.35 && sat <= 0.26) || (whiteRatio >= 0.35 && lum >= 185 && sat <= 0.22)
+        || (coolBg && whiteFur >= 0.20 && whiteRatio >= 0.10)) return "pomeranian-white";
       return "pomeranian";
     }
-    /* AI·폴백이 '포메라니안' 하나로 귀결된 견종을 모색 변이까지 반영해 최종 id 로 바꿔 주는 공통 통로 */
+    /* ===== 93차: 푸들 모색 변이 (살구 / 크림 / 블랙) =====
+       MobileNet 라벨은 'toy/miniature/standard poodle' 모두 기본 poodle 로 모으고(위 라벨표),
+       실측 털색으로 세 변이를 고른다. · 블랙: 대표 밝기 < 90 또는 어두운 덩어리 우세
+       · 크림: 밝고 채도가 매우 낮은(중성)·크림빛 털 · 그 외: 살구/골드 */
+    function petPoodleVariant(f) {
+      const ff = f || {};
+      const c = sdHexRgb(ff.coat || "#e8c9a0");
+      const lum = ff.coatLum != null ? ff.coatLum : sdLuma(c[0], c[1], c[2]);
+      const mx = Math.max(c[0], c[1], c[2]), mn = Math.min(c[0], c[1], c[2]);
+      const sat = ff.coatSat != null ? ff.coatSat : (mx ? (mx - mn) / mx : 0);
+      const dk = ff.darkRatio != null ? ff.darkRatio : 0;
+      const clRaw = ff.clusters;
+      const cl = Array.isArray(clRaw) ? clRaw.filter(x => x && typeof x === "object" && typeof x.share === "number") : [];
+      const shareIf = (fn) => cl.filter(fn).reduce((a, x) => a + x.share, 0);
+      const darkFur = cl.length
+        ? shareIf(x => x.share >= 0.08 && x.lum != null && x.lum < 95 && (x.sat == null || x.sat <= 0.40))
+        : (dk >= 0.60 ? dk : 0);
+      const whiteFur = cl.length
+        ? shareIf(x => x.share >= 0.08 && x.lum != null && x.lum >= 175 && (x.sat == null || x.sat <= 0.22))
+        : 0;
+      if (lum < 90 || (lum < 110 && sat < 0.36) || (darkFur >= 0.55 && lum < 130)) return "poodle-black";
+      if ((sat <= 0.12 && lum >= 165) || (lum >= 200 && sat <= 0.26) || (whiteFur >= 0.45 && lum >= 150)) return "poodle-cream";
+      return "poodle";
+    }
+    /* AI·폴백이 '포메라니안/푸들' 기본 id 로 귀결된 견종을 모색 변이까지 반영해 최종 id 로 바꿔 주는 공통 통로 */
     function petBreedCoatVariant(breedId, petSd) {
       if (breedId === "pomeranian") return petPomeranianVariant(petSd);
+      if (breedId === "poodle") return petPoodleVariant(petSd);
       return breedId;
     }
 
@@ -16447,9 +16585,12 @@
           && lum >= 175 && lum <= 235 && (rsp.headShare || 0) >= 0.66) return out("cat-ragdoll", "크림 장모 + 진한 포인트");
         /* 43차: 흰 배경에서 찍은 검정+흰 턱시도(s3: coatLum 227 인데 dark 0.671)가 '새하얀 털'로
            먹혔다. 배경이 밝아 coatLum 이 높아도, 어두운 털 덩어리가 크면(dark ≥ 0.45) 흰고양이가 아니다. */
-        if (lum > 205 && sat < 0.13 && dark < 0.45) return out("cat-white", "새하얀 털");
+        if (lum > 205 && sat < 0.13 && dark < 0.25) return out("cat-white", "새하얀 털");
+        /* 93차: 따뜻한 조명·그늘 속 흰고양이 — 밝고 어두운 부분이 거의 없는(대비 낮은) 무채색 털 */
+        if (lum >= 215 && sat <= 0.20 && dark <= 0.06 && white >= 0.25) return out("cat-white", "새하얀 털");
+        if (sat <= 0.06 && dark <= 0.08 && contrast < 80 && lum >= 140) return out("cat-white", "새하얀 털");
         // 34차: 검정 기준을 lum 50 으로 내렸다 — 회색 고양이(c2 러시안블루, lum 84)가 '까만 털'로 먹혔다
-        if (lum < 50 && sat < 0.30) return out("cat-black", "까만 털");
+        if (lum < 40 || (lum < 50 && sat < 0.30)) return out("cat-black", "까만 털");
         /* 41차: 샴 — 크림/밝은 바탕 + 귀·얼굴·다리의 진한 포인트 투톤.
            c4 샴은 coatLum 209.3 · sat 0.135 로 흰고양이(sat < 0.13)에 0.005 차이로 못 들어가
            '검정 털 + 흰 가슴'(턱시도)으로 떨어졌다. 흰고양이 문턱(sat 0.13)을 올리면
@@ -16476,28 +16617,73 @@
            '회갈색 고등어'로 떨어졌다. 어두운 몸 덩어리와 함께 '아주 밝고 무채색인 가슴 덩어리'
            (share ≥ 0.20 · lum ≥ 190 · sat ≤ 0.18)가 보이면 흰 비율 문턱을 0.12 로 낮춘다.
            검은고양이(c5: white 0.029 · 밝은 덩어리 lum 189)와 회색 고양이(white ≈ 0)는 이 조건에 들지 않는다. */
-        const tuxWhite = cl.length
-          ? shareIf(c => c.share >= 0.20 && c.lum != null && c.lum >= 190 && (c.sat == null || c.sat <= 0.18))
+        /* 93차: 턱시도 — 검정+흰 털은 흰 가슴이 그늘이나 배경에 묻혀 whiteRatio 가 0.1 미만이 되기 쉽다.
+           밝은 '무채색' 덩어리(흰 가슴·발)의 비중과 어두운 덩어리 비중을 함께 보고 판단한다.
+           다만 푸른빛 도는 회색 고양이(러시안블루: coatSat<0.05·whiteRatio 낮음)는 흰 털이 아니라 털 반사광이므로
+           제외하고, 주황 털 덩어리가 큰 치즈태비도 삼색/태비 쪽으로 남긴다. */
+        const clHue = (x) => {
+          if (x.hue != null) return x.hue;
+          const q = sdHexRgb(x.hex || "#808080");
+          const qmx = Math.max(q[0], q[1], q[2]), qmn = Math.min(q[0], q[1], q[2]);
+          if (qmx === qmn) return 0;
+          let h = qmx === q[0] ? 60 * (((q[1] - q[2]) / (qmx - qmn)) % 6)
+            : (qmx === q[1] ? 60 * (((q[2] - q[0]) / (qmx - qmn)) + 2) : 60 * (((q[0] - q[1]) / (qmx - qmn)) + 4));
+          return (h + 360) % 360;
+        };
+        const warmOrangeFur = cl.length
+          ? shareIf(c => c.share >= 0.08 && c.lum != null && c.lum >= 95 && c.sat != null && c.sat >= 0.35
+              && clHue(c) >= 10 && clHue(c) <= 62)
           : 0;
+        const tuxWhite = cl.length
+          ? shareIf(c => c.share >= 0.08 && c.lum != null && c.lum >= 185 && (c.sat == null || c.sat <= 0.22))
+          : 0;
+        const darkFurC = cl.length
+          ? shareIf(c => c.share >= 0.08 && c.lum != null && c.lum < 95 && (c.sat == null || c.sat <= 0.40))
+          : dark;
+        const notBlueSheen = (sat >= 0.045 || white >= 0.20) && (white >= 0.05 || sat >= 0.045);
         // 밝은 가슴·발 + 어두운 몸 = 턱시도
-        if (dark >= 0.16 && (white >= 0.18 || (white >= 0.10 && tuxWhite >= 0.20)))
+        if (dark >= 0.16 && warmOrangeFur < 0.22 && notBlueSheen
+          && (white >= 0.18 || (white >= 0.05 && tuxWhite >= 0.10) || (tuxWhite >= 0.25 && darkFurC >= 0.12)))
+          return out("cat-tuxedo", "검정 털에 하얀 가슴·발");
+        /* 흰 털이 더 많은 턱시도(대부분 흰 몸 + 검은 등·꼬리): 밝은 무채색 덩어리가 절반 이상 + 검은 덩어리 일부 */
+        if (dark >= 0.12 && tuxWhite >= 0.42 && darkFurC >= 0.15 && sat <= 0.15 && warmOrangeFur < 0.22)
           return out("cat-tuxedo", "검정 털에 하얀 가슴·발");
         /* 43차: 흰 배경 사진(s3)은 흰 가슴이 배경과 같은 색으로 지워져 whiteRatio 가 0.006 이 된다.
-           어두운 몸이 아주 크고(dark ≥ 0.45) 밝은 덩어리(가슴·배경, share ≥ 0.20 · lum ≥ 165 · sat ≤ 0.16)가
-           함께 보이면 턱시도로 본다. 검은고양이(c5: dark 0.371)·러시안블루(c2: 밝은 덩어리 0.18·lum 158)는 걸리지 않는다. */
+           어두운 몸이 아주 크고(dark ≥ 0.45) 밝은 덩어리(가슴·배경)가 함께 보이면 턱시도로 본다.
+           93차: 그늘이 진 흰 가슴을 살리기 위해 밝기 문턱을 150·비중 0.12 로 낮추되,
+           푸른빛 반사(coatSat<0.05·whiteRatio 높음)는 러시안블루로 남긴다. */
         const tuxBodyHi = cl.length
-          ? shareIf(c => c.share >= 0.20 && c.lum != null && c.lum >= 165 && (c.sat == null || c.sat <= 0.16))
+          ? shareIf(c => c.share >= 0.12 && c.lum != null && c.lum >= 150 && (c.sat == null || c.sat <= 0.25))
           : 0;
-        if (dark >= 0.45 && tuxBodyHi >= 0.20) return out("cat-tuxedo", "검정 털에 하얀 가슴·발");
+        if (dark >= 0.45 && warmOrangeFur < 0.22 && notBlueSheen && tuxBodyHi >= 0.20)
+          return out("cat-tuxedo", "검정 털에 하얀 가슴·발");
+        if (dark >= 0.24 && darkFurC >= 0.30 && warmOrangeFur < 0.22 && notBlueSheen && tuxBodyHi >= 0.25)
+          return out("cat-tuxedo", "검정 털에 하얀 가슴·발");
+        if (dark >= 0.15 && white >= 0.05 && tuxBodyHi >= 0.30 && warmOrangeFur < 0.22 && notBlueSheen)
+          return out("cat-tuxedo", "검정 털에 하얀 가슴·발");
+        /* 93차: 브리티시 숏헤어 — 고른 청회색 단모 + 둥글넓적한 머리(머리 비중≥0.50·귀가 낮게 솟음≤0.32).
+           러시안블루와 털색이 거의 같아 구분이 안 됐는데, 실루엣의 둥근 정도를 함께 본다. */
+        const csp = (ff.shape && typeof ff.shape === "object") ? ff.shape : {};
+        const roundFace = (csp.headShare || 0) >= 0.50 && (csp.earRise != null ? csp.earRise : 0) <= 0.32;
+        if (sat < 0.15 && lum >= 70 && lum <= 210 && ff.pattern === "solid" && roundFace && contrast < 145)
+          return out("cat-british", "도톰한 블루 회색 단모 · 둥근 얼굴");
+        if (sat < 0.14 && lum >= 60 && lum <= 205 && ff.pattern === "solid") return out("cat-russian", "은빛 청회색 고른 털");
+        /* 93차: 검정 고양이 — 대표 밝기만 보면 조명·눈동자 때문에 50~100 으로 올라와 고등어가 된다.
+           어두운 털 덩어리가 압도적(darkRatio≥0.70·밝기<110)이고 흰 얼룩이 거의 없으면 검정으로 본다. */
+        const blackFurC = cl.length
+          ? shareIf(c => c.share >= 0.08 && c.lum != null && c.lum < 70 && (c.sat == null || c.sat <= 0.45))
+          : 0;
+        if ((lum < 70 && dark >= 0.45 && white < 0.16)
+          || (dark >= 0.70 && lum < 110 && sat <= 0.30 && white < 0.08)
+          || (dark >= 0.75 && blackFurC >= 0.55 && lum < 110 && white < 0.08)) return out("cat-black", "까만 털");
         if (ff.pattern === "bicolor" && sat > 0.18 && secondRatio > 0.18 && white > 0.14) return out("cat-calico", "여러 색이 얼룩진 삼색 털");
         // 은빛·청회색 단모 (러시안블루): 채도가 아주 낮고 무늬가 고르다
         // 34차: 대비(contrast)는 눈·바닥까지 세어 회색 고양이에서 늘 크다 → 무늬가 고른(solid) 털이면 은빛으로 본다
         /* 36차: 스코티시폴드 — 귀가 접혀 솟지 않고(twoEars false·earRise 낮음) 머리가 둥글게 넓은 회색 태비 */
-        const csp = (ff.shape && typeof ff.shape === "object") ? ff.shape : {};
         if (!csp.twoEars && (csp.earRise != null ? csp.earRise : 1) < 0.12 && (csp.headShare || 0) >= 0.70
           && ff.pattern !== "solid" && sat < 0.25 && lum >= 70 && lum <= 205 && edge >= 7)
           return out("cat-scottish", "접힌 귀 · 둥근 회색 태비 얼굴");
-        if (sat < 0.14 && lum >= 60 && lum <= 205 && (contrast < 100 || ff.pattern === "solid")) return out("cat-russian", "은빛 청회색 고른 털");
+        if (sat < 0.14 && lum >= 60 && lum <= 205 && contrast < 100) return out("cat-russian", "은빛 청회색 고른 털");
         // 주황·치즈 계열 (치즈태비)
         /* 36차: 뱅갈 — 골든 바탕 + 로제트 점무늬(대비 큰 반점) */
         if (ff.pattern === "bicolor" && warm && sat >= 0.32 && lum >= 110 && lum <= 195 && edge >= 8)
@@ -16750,6 +16936,17 @@
         clusters: cl.length
       };
     }
+    /* 93차: 고양이 털색 재판정이 AI 묘종을 덮을지 결정.
+       MobileNet 이 'Persian cat 0.54' 처럼 구체적인 묘종을 0.45 이상으로 짚었으면 털색 규칙으로 덮지 않는다.
+       (일반 라벨 'Egyptian cat'·'tabby' 와 낮은 확신도만 털색·무늬 규칙에 맡긴다) */
+    function petCoatDecisive(vis, petSd, colorCat) {
+      if (!vis || !colorCat || !petSd || vis.kind !== "cat") return false;
+      const p = vis.prob || 0;
+      const aiSpecific = !!(vis.breed && vis.breed !== "cat" && vis.breed !== "cat-tabby" && p >= 0.45);
+      if (aiSpecific) return false;
+      const aiSure = p >= 0.60;
+      return !aiSure && (petSd.pattern === "calico" || (petSd.darkRatio || 0) > 0.45 || (petSd.whiteRatio || 0) > 0.55);
+    }
     function sdPetAiBreedChoice(guessId, vis, petSd) {
       const breed = vis && vis.breed ? String(vis.breed) : "";
       const ev = petCoatWhiteEvidence(petSd);
@@ -16762,9 +16959,12 @@
         && ev.lum >= 150 && ev.sat <= 0.40 && ev.dark < 0.35 && ev.tanFur <= 0.45;
       /* 83차: AI가 '비숑과 무관한 구체 품종'을 0.25 이상으로 짚었으면(예: 세인트버나드 0.30)
          비숑 가드로 덮지 않는다 — 82차 #088 세인트버나드가 비숑으로 나온 원인. */
-      const bichonishBreed = /(poodle|maltese|shih|lhasa|coton|bichon|maltipoo|havanese|pekinese)/.test(breed);
+      /* 93차: maltese 를 bichonish 에서 빼고, AI 가 다른 구체 품종(포메 등)을 0.20 이상으로 짚으면
+         비숑 가드로 덮지 않는다. 말티즈 정답(0.61)과 화이트 포메(0.21)가 비숑으로 바뀌던 문제. */
+      const bichonishBreed = /(poodle|shih|lhasa|coton|bichon|maltipoo|havanese|pekinese)/.test(breed);
+      const bichonLowAmbiguous = (vis.prob || 0) < 0.25 && !breed;
       const holdBichon = guessId === "bichon" && vis.kind !== "cat" && strongCoat
-        && (poodleLike || bichonishBreed || (vis.prob || 0) < 0.25);
+        && (poodleLike || bichonishBreed || bichonLowAmbiguous);
       return { breed: holdBichon ? "bichon" : breed, holdBichon: holdBichon, evidence: ev };
     }
 
@@ -17856,9 +18056,9 @@
           }
           // 1) 털색 기반 1차 추정 (즉시 보여 준다 — 지금 고른 강아지/고양이 기준)
           const guess = petBreedGuess(draftAvatar.petSd);
-          draftAvatar.petBreed = guess.id;
-          applyPetToneGuess(guess.id, guess.tone);   // 8차: 추정 털색을 모색으로 연결
-          const gInfo = petBreedInfo(guess.id);
+          draftAvatar.petBreed = petBreedCoatVariant(guess.id, draftAvatar.petSd);
+          applyPetToneGuess(draftAvatar.petBreed, guess.tone);   // 8차: 추정 털색을 모색으로 연결
+          const gInfo = petBreedInfo(draftAvatar.petBreed);
           if (noteEl && gInfo) noteEl.innerHTML = petDescLine(gInfo.label, guess.why, petSizeLabelOf(gInfo));
           document.getElementById("btn-clear-pet").style.display = "inline-block";
           buildCustomizerChips();
@@ -17867,13 +18067,14 @@
           if (noteEl) noteEl.innerHTML = "<b>🔍 사진 속 아이를 AI로 확인하는 중…</b><br /><span style='color:#7b8a7c;'>털색으로 먼저 그려 두었어요</span>";
           let vis = null;
           const aiImg = sdPetAiInput(img);
-          try { vis = await sdPetVision(aiImg); } catch (_) { vis = null; }
           let coco = null;
           try { coco = await sdPetCoco(img); } catch (_) { coco = null; }   // COCO 는 canvas 입력을 못 받는다
+          try { vis = await sdPetVision(aiImg, coco); } catch (_) { vis = null; }
           if (!vis && coco && coco.score >= 0.55) {
             // MobileNet 이 아무 품종도 못 맞히면 COCO 의 종 판정만으로 시작한다 (품종은 털색으로)
             vis = { kind: coco.kind, breed: "", label: "COCO " + coco.kind + " " + Math.round(coco.score * 100) + "%", prob: 0.5 };
           }
+          if (vis && !vis.other) vis = petRefineKindWithCoco(vis, coco, draftAvatar.petSd);
           if (vis && vis.other) {
             /* 83차 P1-3: 강아지·고양이가 아닌 동물 — 품종을 강제 매칭하지 않고 안내한다 */
             draftAvatar.petOther = true;
@@ -17886,11 +18087,6 @@
             return;
           }
           if (vis) {
-            /* 품종 신뢰도가 낮으면(0.5 미만) COCO-SSD 의 cat/dog 판정을 우선한다.
-               (MobileNet 이 고양이를 Welsh corgi 로 읽는 경우를 잡는다) */
-            if (coco && coco.score >= 0.60 && (vis.prob || 0) < 0.50 && coco.kind !== vis.kind) {
-              vis = Object.assign({}, vis, { kind: coco.kind, breed: "", label: vis.label + " · COCO " + coco.kind + " " + Math.round(coco.score * 100) + "%" });
-            }
             const kindChanged = vis.kind !== draftAvatar.petKind;
             setPetKind(vis.kind);
             draftAvatar.petSd.kind = vis.kind;
@@ -17907,10 +18103,8 @@
                샴(0.95)→턱시도, 페르시안(0.94)→러시안블루, 브리티시(0.88)→고등어태비.
                얼굴・바탕이 어둡게 잡히는 사진에서 색 근거는 약한데도 무조건 이겼다.
                AI 신뢰도가 0.60 이상이면 색 재판정을 건너뛴다. */
-            const aiSure = (vis.prob || 0) >= 0.60;
-            const coatDecisive = colorCat && draftAvatar.petSd && !aiSure && (draftAvatar.petSd.pattern === "calico"
-              || (draftAvatar.petSd.darkRatio || 0) > 0.45 || (draftAvatar.petSd.whiteRatio || 0) > 0.55);
-            if (vis.kind === "cat" && colorCat && coatDecisive) draftAvatar.petBreed = colorCat.id;
+            const coatDecisive = petCoatDecisive(vis, draftAvatar.petSd, colorCat);
+            if (vis.kind === "cat" && colorCat && coatDecisive) draftAvatar.petBreed = petBreedCoatVariant(colorCat.id, draftAvatar.petSd);
             else if (breedFitsKind) {
               if (aiPick.holdBichon) {
                 draftAvatar.petBreed = "bichon";
@@ -17919,7 +18113,7 @@
             } else {
               // AI가 '고양이'까지만 알려 주면(예: Egyptian cat) 묘종·견종은 털색·무늬로 고른다
               const re = petBreedGuess(Object.assign({}, draftAvatar.petSd, { kind: vis.kind }));
-              draftAvatar.petBreed = re.id;
+              draftAvatar.petBreed = petBreedCoatVariant(re.id, draftAvatar.petSd);
             }
             // ★ 2단계에서 품종이 바뀌면(예: 강아지 → 고양이) 1단계 털색 추정은 버리고 다시 계산한다.
             //   (예전에는 주황 고양이에 1단계 '초코'가 남아 진한 갈색으로 칠해졌다)
@@ -17940,9 +18134,9 @@
               setPetKind(shapeGuess.kind);
               draftAvatar.petSd.kind = shapeGuess.kind;
               const again = petBreedGuess(draftAvatar.petSd);
-              draftAvatar.petBreed = again.id;
-              applyPetToneGuess(again.id, again.tone);
-              const aInfo = petBreedInfo(again.id);
+              draftAvatar.petBreed = petBreedCoatVariant(again.id, draftAvatar.petSd);
+              applyPetToneGuess(draftAvatar.petBreed, again.tone);
+              const aInfo = petBreedInfo(draftAvatar.petBreed);
               if (noteEl && aInfo) noteEl.innerHTML = petDescLine(aInfo.label, (shapeGuess.kind === "cat" ? "🐱 고양이" : "🐶 강아지") + " · " + again.why, petSizeLabelOf(aInfo));
             } else if (noteEl) {
               const g2 = petBreedInfo(draftAvatar.petBreed);
