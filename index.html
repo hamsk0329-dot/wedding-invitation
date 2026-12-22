@@ -3736,9 +3736,20 @@
        머리·베일·부케·이름표가 상단 버튼에 닿지 않게 한다.
        위로 비는 띠는 배경 최상단 행을 세로로 이어 그려 벽면을 채운다. */
     let CAM_Y = 0;
-    const CAM_SAFE_TOP_CSS = 26;   // 상단 버튼 박스 하단 ↔ 커플 스프라이트 상단 여유(CSS px)
+    const CAM_SAFE_TOP_CSS = 26;   // 상단 버튼 박스 하단 ↔ 커플 스프라이트 상단 여유(CSS px) — 최소값
     const CAM_SAFE_BOT_CSS = 14;   // 이름표 하단 ↔ 하단 도크 상단 여유(CSS px)
     const COUPLE_SPRITE_H = 212;
+    /* 97차: 상단에 비행기+배너(꼬리 반짝임 별빛 포함)가 지나갈 '안전 회랑'을 확보한다.
+       예전에는 커플 스프라이트 상단까지 +26px 뿐이라 비행기(기체 −21~+18 · 배너 흔들림 −27~+49 · 별빛 −34)
+       가 신랑 머리 위/왼쪽을 스쳤다. 커플 크기(212)는 그대로 두고, 화면 배율에 맞춰 CAM_SAFE_TOP_CSS 를
+       키워 HUD 하단 ↔ 커플 머리(베일) 상단 사이에 회랑 높이 '비행기 실측 외곽 + 양 끝 여유 2×8px'을 만든다. */
+    const PLANE_ENV_TOP = 34;      // eggPlane.y 위쪽 최대 외곽(논리 px) — 꼬리 별빛 글로우 포함 실측 34.0
+    const PLANE_ENV_BOTTOM = 50;   // eggPlane.y 아래쪽 최대 외곽(논리 px) — 배너 흔들림 최저점 실측 49.1
+    const PLANE_MARGIN_CSS = 8;    // 회랑 위·아래 최소 여유(CSS px)
+    const COUPLE_HEAD_PAD = 2.65;  // 커플 스프라이트 윗변 → 알파 최상단(머리·베일) = 5/400 × 212
+    function planeSafeTopCss(scale) {
+      return (PLANE_ENV_TOP + PLANE_ENV_BOTTOM - COUPLE_HEAD_PAD) * scale + PLANE_MARGIN_CSS * 2 + 0.5;
+    }
     function updateCameraY() {
       const vh = window.innerHeight || 1;
       const scale = (LH > 0) ? (vh / LH) : 1;   // CSS px / 논리 px
@@ -3754,7 +3765,9 @@
       const hudBottom = Math.max(leftBottom, rightBottom, topBottom) || 69;
       const dockTop = botEl ? botEl.getBoundingClientRect().top : (vh - 60);
       const baseCoupleTop = Math.round(LH * 0.25) - COUPLE_SPRITE_H;
-      const wantTopCss = hudBottom + CAM_SAFE_TOP_CSS;
+      // 97차: 비행기 회랑까지 고려한 안전 상단 여유(최소값 CAM_SAFE_TOP_CSS 이상)
+      const safeTopCss = Math.max(CAM_SAFE_TOP_CSS, planeSafeTopCss(scale));
+      const wantTopCss = hudBottom + safeTopCss;
       let cam = Math.max(0, Math.ceil((wantTopCss - baseCoupleTop * scale) / scale));
       // 하단 도크/이름표와 겹치지 않도록 상한 (이름표: altarY+6, 18px 글씨)
       const nameBottom = Math.round(LH * 0.25) + 6 + 24;
@@ -3873,12 +3886,40 @@
     let mapEntered = false;
     let coupleBubbleText = "축하해줘서 고마워요🤍";
 
+    /* 97차: 비행 고도를 LH 비율(0.085~0.117) 고정값 대신 '상단 HUD 하단 ↔ 커플 머리·베일 상단' 회랑 안에서 고른다.
+       회랑의 양 끝에 PLANE_MARGIN_CSS(8px) 여유를 두고, 비행기+배너 실측 외곽(위 34 / 아래 50)이
+       HUD 에도, 커플 머리에도 닿지 않게 한다. 회랑이 좁으면 정중앙으로 보낸다. */
+    function planeFlightCorridor() {
+      const vh = window.innerHeight || 1;
+      const scale = (LH > 0) ? (vh / LH) : 1;
+      const leftEl = document.querySelector('.hud-left');
+      const menuEl = document.querySelector('.hud-menu');
+      const topEl = document.querySelector('.hud-top');
+      const hudBottomCss = Math.max(
+        leftEl ? leftEl.getBoundingClientRect().bottom : 0,
+        menuEl ? menuEl.getBoundingClientRect().bottom : 0,
+        topEl ? topEl.getBoundingClientRect().bottom : 0) || 69;
+      const hudBottomWorld = hudBottomCss / scale - CAM_Y;
+      const coupleHeadTopWorld = (Math.round(LH * 0.25) - COUPLE_SPRITE_H) + COUPLE_HEAD_PAD;
+      const marginWorld = PLANE_MARGIN_CSS / scale;
+      return {
+        min: hudBottomWorld + marginWorld + PLANE_ENV_TOP,
+        max: coupleHeadTopWorld - marginWorld - PLANE_ENV_BOTTOM
+      };
+    }
+    function pickPlaneY() {
+      const c = planeFlightCorridor();
+      if (c.max < c.min) return Math.round((c.min + c.max) / 2);
+      const lo = Math.ceil(c.min), hi = Math.floor(c.max);
+      if (hi < lo) return Math.round((c.min + c.max) / 2);
+      return lo + Math.floor(Math.random() * (hi - lo + 1));
+    }
     function launchPlane() {
       eggPlane.active = true;
       // 배너 글씨가 절대 뒤집히지 않도록 항상 왼쪽 → 오른쪽으로만 난다
       eggPlane.dir = 1;
       eggPlane.x = -70;
-      eggPlane.y = Math.round(LH * (0.085 + Math.random() * 0.032));
+      eggPlane.y = pickPlaneY();
       eggPlane.t = 0;
     }
 
@@ -4466,7 +4507,11 @@
         if (CAM_Y > 0) {
           // 95차: 카메라 하향으로 비워진 상단 띠(월드 y = -CAM_Y..0)를 배경 최상단 행을
           // 세로로 이어 그려 벽면·천장이 자연스럽게 연장되도록 채운다.
-          mctx.drawImage(bgImg, m.sx, m.sy, m.sw, 1, 0, -CAM_Y - 2, LW, CAM_Y + 3);
+          // 97차: 390×844·360×640처럼 배경을 크롭하지 않아 m.sy=0 인 뷰포트에서는 최상단 행이
+          //   어두운 처마·난간 픽셀(행 0~4)이라, CAM_Y 가 커진 뒤 띠가 그 어두운 색으로 늘어난다.
+          //   → 0~4행만 건너뛴 벽면 색 행(sy+6)으로 채워 390×660과 같은 밝은 벽면 톤을 유지한다.
+          const bandSy = (m.sy < 4) ? Math.min(m.sy + 6, (bgImg.naturalHeight || bgImg.height || 1672) - 1) : m.sy;
+          mctx.drawImage(bgImg, m.sx, bandSy, m.sw, 1, 0, -CAM_Y - 2, LW, CAM_Y + 3);
         }
         mctx.drawImage(bgImg, m.sx, m.sy, m.sw, m.sh, 0, 0, LW, LH);
       } else {
