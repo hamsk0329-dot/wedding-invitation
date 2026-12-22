@@ -38,6 +38,11 @@
       --danger: #c95b5b;
       --pixel-shadow: 4px 4px 0 rgba(53, 71, 54, 0.26);
       --pixel-shadow-sm: 2px 2px 0 rgba(53, 71, 54, 0.22);
+      /* 96차: 버튼 안쪽 인셋 점선 스티치(서로 겹침 0) — 밝은 버튼은 따뜻한 베이지/세이지/로즈, 어두운 초록 버튼은 은은한 반투명 흰색 */
+      --stitch-beige: rgba(146, 126, 96, 0.66);
+      --stitch-sage: rgba(96, 126, 96, 0.66);
+      --stitch-rose: rgba(180, 100, 115, 0.64);
+      --stitch-on-dark: rgba(255, 253, 247, 0.80);
     }
 
     * {
@@ -371,9 +376,10 @@
       pointer-events: auto;
       background: rgba(255, 253, 249, 0.95);
       border: 1.5px solid #d4cbbd;
-      outline: 2px dotted rgba(255, 255, 255, 0.92);
-      outline-offset: 2px;
-      box-shadow: 0 3px 10px rgba(72, 62, 50, 0.14), 0 0 0 4px rgba(255, 255, 255, 0.55);
+      /* 96차: 바깥으로 나오던 점선 스티치+흰 테두리를 버튼 안쪽 인셋 점선으로 이동 */
+      outline: 2px dotted var(--stitch-beige);
+      outline-offset: -3px;
+      box-shadow: 0 3px 10px rgba(72, 62, 50, 0.14);
       border-radius: 4px;
       padding: 6px 10px;
       display: flex;
@@ -503,9 +509,10 @@
       background: rgba(255, 253, 249, 0.95);
       color: #3a4a3b;
       border: 1.5px solid #d4cbbd;
-      outline: 2px dotted rgba(255, 255, 255, 0.92);
-      outline-offset: 2px;
-      box-shadow: 0 3px 9px rgba(72, 62, 50, 0.13), 0 0 0 4px rgba(255, 255, 255, 0.52);
+      /* 96차: 인셋 점선 스티치 — 인접 버튼과 맞닿지 않는다 */
+      outline: 2px dotted var(--stitch-beige);
+      outline-offset: -3px;
+      box-shadow: 0 3px 9px rgba(72, 62, 50, 0.13);
       border-radius: 4px;
       padding: 6px 9px;
       cursor: pointer;
@@ -524,7 +531,8 @@
       border-color: #3f5a41;
       padding: 6px 13px;
       letter-spacing: 0.2px;
-      box-shadow: 0 3px 11px rgba(45, 66, 46, 0.30), 0 0 0 3px rgba(255, 255, 255, 0.55);
+      outline-color: var(--stitch-on-dark);
+      box-shadow: 0 3px 11px rgba(45, 66, 46, 0.30);
     }
     .hud-btn.hud-btn-info:active {
       background: #4b6a4c;
@@ -541,12 +549,16 @@
       background: rgba(238, 243, 234, 0.97);
       border-color: #c5d1be;
       color: #47614a;
+      /* 96차: 스피커는 세로 패딩이 좁아 인셋 스티치를 2px로 살짝 바깥에 둔다(이모지와 0.8px 이상 여유) */
+      outline-color: var(--stitch-sage);
+      outline-offset: -2px;
       transition: background 0.16s steps(2), color 0.16s steps(2), border-color 0.16s steps(2);
     }
     .hud-bgm.is-muted {
       background: rgba(255, 253, 249, 0.95);
       color: #7b8a7c;
       border-color: #d4cbbd;
+      outline-color: var(--stitch-beige);
     }
     .hud-bgm:disabled {
       opacity: 0.5;
@@ -667,9 +679,10 @@
       font-weight: 700;
       padding: 12px 10px;
       border: 1.5px solid #d4cbbd;
-      outline: 2.5px dotted rgba(255, 255, 255, 0.95);
-      outline-offset: 2px;
-      box-shadow: 0 4px 12px rgba(72, 62, 50, 0.15), 0 0 0 5px rgba(255, 255, 255, 0.55);
+      /* 96차: 하단 도크 3버튼도 바깥 스티치+흰 테두리를 안쪽 인셋 점선으로 */
+      outline: 2.5px dotted var(--stitch-beige);
+      outline-offset: -4px;
+      box-shadow: 0 4px 12px rgba(72, 62, 50, 0.15);
       border-radius: 5px;
       cursor: pointer;
       display: flex;
@@ -686,12 +699,13 @@
       background: #536f56;
       color: #fdfbf6;
       border-color: #435c46;
-      outline-color: rgba(255, 255, 255, 0.85);
+      outline-color: var(--stitch-on-dark);
     }
     .dock-btn.party {
       background: #fff6f7;
       color: #a45b6b;
       border-color: #e7c3ca;
+      outline-color: var(--stitch-rose);
       white-space: nowrap;
       padding: 12px 13px;
     }
