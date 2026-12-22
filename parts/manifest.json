@@ -1,7 +1,7 @@
 {
  "name": "wedding-invitation 1px dot SD parts (phase 80 · 480x600)",
- "version": 101,
- "phase": 82,
+ "version": 102,
+ "phase": 94,
  "updated": "2026-12-21",
  "canvas": {
   "width": 480,
@@ -59,7 +59,8 @@
   "82차 3단계 보완3: 남자 눈 속눈썹 전면 제거 — 남자 눈 파츠 21장(eye-almond-m·big-m·calm-m·cat-m·closed-m·crow-m·fawn-m·fox-m·heart-m·kind-m·monolid-m·pouty-m·puppy-m·sharp-m·sleepy-m·slit-m·smile-m·sparkle-m·star-m·teary-m·wink-m)에서 바깥(귀) 눈꼬리 위로 삐져나온 속눈썹·아이라인 윙, 코 쪽 눈머리의 잔여 속눈썹 눈금, 감은 눈·웃는 눈 끝에서 위로 꺾인 속눈썹을 전부 제거하고 눈 윤곽선만 남겼다. ① 파츠당 8~182px(순수 삭제 합계 2,433px) — eye-heart-m은 원래 속눈썹이 없어 변경 0px. ② eye-cat-m은 속눈썹 삐침 없이 눈매 모양과 바깥 눈꼬리 각도(살짝 올라간 날렵한 눈꼬리)만으로 고양이 눈매를 유지. ③ 눈꺼풀 위·윙 끝에 남아 있던 회색·백색 AA 잔여(구릿빛 피부에서 흰 테·먼지로 보이던 픽셀)와 6px 이하 부스러기를 함께 정리. ④ eye-sharp-m·eye-fox-m·eye-slit-m은 바깥 흰자를 보존하고 속눈썹만 제거. ⑤ 왼눈을 x=239.5 축으로 뒤집어 오른눈에 다시 놓아 좌우 완전 대칭(sym maxdiff 0, eye-wink-m은 원래 좌우가 다른 눈이라 각각 정리), 하드 알파 0/255 유지(반투명 0px). 여자 눈 21장·다른 파츠 변경 0장, 파츠 796장 유지(파일 추가 0). 캐시버스터 ?v=20261217p85.",
   "82차 3단계 보완2: 눈꼬리 방향 — ① eye-cat·eye-cat-m 재작도: 코 쪽(눈머리)에 남아 있던 5px 갈고리를 없애 둥근 코너로 정리하고, 귀 쪽 눈꼬리·속눈썹만 위로 올린 한 겹 외곽선으로 다시 그렸다(눈꼬리 아래 1px 잔선 제거, 축 x=239.5 미러 좌우 완전 대칭, 여 668px·남 614px). ② 눈 42장 전수 확인: 코 쪽으로 반전된 눈꼬리·속눈썹 7장(eye-fox·eye-fox-m·eye-pouty·eye-pouty-m·eye-smile·eye-smile-m·eye-sharp-m)을 바깥(귀) 방향으로 정상화(바깥 눈꼬리 유지), 나머지 33장 이상 없음. ③ nose-dot-m·nose-mini-m 10px 상향(y208~211→y198~201 / y205~209→y195~199) — 남자 코 5종 y195~201 대 정렬, 입(210~219)과 겹침 0. 파츠 796장 유지(파일 추가 0). 캐시버스터 ?v=20261217p84.",
   "81차: 볼터치·얼굴 얼룩 긴급 패치. ① 볼터치 22장 중 수줍은 볼(blush-soft·soft-m)은 귀 조각·얼굴 피부 사각 패치·눈가 잔여 픽셀이 섞여 있어 볼 두 곳의 부드러운 홍조(페더 알파)만 남겨 재작도했고, 햇살 홍조(sunkissed)는 얼굴을 가로지르는 하드 밴드 → 부드러운 광대 홍조로, 복숭아 블러셔·인형 볼은 하드 엣지 → 페더 엣지로 다시 그렸다. ② 눈 42장은 파츠에 함께 구워져 있던 '얼굴 피부 사각 블록'(아래 볼 패치·눈두덩 크림)을 바깥에서 이어진 피부만 지우는 방식으로 제거하고 잔여 섬을 정리했다(눈당 평균 1,000px → 50px 이하). ③ 눈썹 16장은 크림/흰 테두리와 밝은 잔여 픽셀을 제거해 머리색 착색 시 흰 반점이 생기지 않게 했다. ④ 코 mini 2장은 피부 덩어리 → 깔끔한 코 선으로 재작도. ⑤ 헤어 앞/뒤 파츠 360장에서 얼굴·귀·턱 위에 떨어져 떠 있던 조각(주 덩어리와 분리된 900px 이하, y140~280)을 제거하고, 민머리(m-bald) 2장은 떠 있던 옆머리 조각 대신 깨끗한 민머리로 비웠다. ⑥ index.html: 홍조 착색 경로(SD_BLUSH_ROSY_STYLES)에 soft·sunkissed·doll 추가 — 예전에는 이 셋이 일반 이목구비 착색을 타서 볼터치가 피부톤으로 덮여 탁한 회갈색 얼룩이 남았다. 캐시버스터 ?v=20261216p81.",
-  "80차: 남성 민머리/대머리 파츠 2장 신규(hair-m-bald-front·back, pair m-bald) — 79차 480×600 SD 화풍(1px 웜다크브라운 외곽선 계열 RGB(92,64,46)·2.91등신)을 그대로 따르는 옆머리·뒤통수 레이어만 남기고 정수리는 베이스 바디의 피부가 드러나게 했다(대머리 인식 #40·#41·#48). 기존 파츠 794장 변경 0장 → 796장. 캐시버스터 ?v=20261216p80."
+  "80차: 남성 민머리/대머리 파츠 2장 신규(hair-m-bald-front·back, pair m-bald) — 79차 480×600 SD 화풍(1px 웜다크브라운 외곽선 계열 RGB(92,64,46)·2.91등신)을 그대로 따르는 옆머리·뒤통수 레이어만 남기고 정수리는 베이스 바디의 피부가 드러나게 했다(대머리 인식 #40·#41·#48). 기존 파츠 794장 변경 0장 → 796장. 캐시버스터 ?v=20261216p80.",
+  "94차: 중장년·시니어 신규 헤어 6종(f-seniorperm·f-ajummaperm·f-elegantshort·f-mrsbob·m-seniorvol·m-seniorpart) front/back 12장 추가 · 파츠 790→802 · manifest v102."
  ],
  "defaults": {
   "f": {
@@ -13340,6 +13341,210 @@
    "label": "레이어드 크롭 뒤",
    "fit": "m",
    "pair": "m-layeredcrop",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-seniorperm-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-seniorperm-front.png",
+   "label": "시니어 뽀글 볼륨 파마 앞머리",
+   "fit": "f",
+   "pair": "f-seniorperm",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-seniorperm-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-seniorperm-back.png",
+   "label": "시니어 뽀글 볼륨 파마 뒤",
+   "fit": "f",
+   "pair": "f-seniorperm",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-ajummaperm-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-ajummaperm-front.png",
+   "label": "어머님 볼륨 숏펌 앞머리",
+   "fit": "f",
+   "pair": "f-ajummaperm",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-ajummaperm-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-ajummaperm-back.png",
+   "label": "어머님 볼륨 숏펌 뒤",
+   "fit": "f",
+   "pair": "f-ajummaperm",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-elegantshort-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-elegantshort-front.png",
+   "label": "우아한 중년 숏컷 앞머리",
+   "fit": "f",
+   "pair": "f-elegantshort",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-elegantshort-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-elegantshort-back.png",
+   "label": "우아한 중년 숏컷 뒤",
+   "fit": "f",
+   "pair": "f-elegantshort",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-mrsbob-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-mrsbob-front.png",
+   "label": "사모님 볼륨 단발 앞머리",
+   "fit": "f",
+   "pair": "f-mrsbob",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-mrsbob-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-mrsbob-back.png",
+   "label": "사모님 볼륨 단발 뒤",
+   "fit": "f",
+   "pair": "f-mrsbob",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-seniorvol-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-seniorvol-front.png",
+   "label": "중장년 자연 볼륨컷 앞머리",
+   "fit": "m",
+   "pair": "m-seniorvol",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-seniorvol-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-seniorvol-back.png",
+   "label": "중장년 자연 볼륨컷 뒤",
+   "fit": "m",
+   "pair": "m-seniorvol",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-seniorpart-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-seniorpart-front.png",
+   "label": "중장년 품격 가르마 앞머리",
+   "fit": "m",
+   "pair": "m-seniorpart",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-seniorpart-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-seniorpart-back.png",
+   "label": "중장년 품격 가르마 뒤",
+   "fit": "m",
+   "pair": "m-seniorpart",
    "size": [
     480,
     600
