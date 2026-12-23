@@ -1,8 +1,8 @@
 {
  "name": "wedding-invitation 1px dot SD parts (phase 80 · 480x600)",
- "version": 102,
- "phase": 94,
- "updated": "2026-12-21",
+ "version": 103,
+ "phase": 98,
+ "updated": "2026-12-22",
  "canvas": {
   "width": 480,
   "height": 600,
@@ -60,7 +60,8 @@
   "82차 3단계 보완2: 눈꼬리 방향 — ① eye-cat·eye-cat-m 재작도: 코 쪽(눈머리)에 남아 있던 5px 갈고리를 없애 둥근 코너로 정리하고, 귀 쪽 눈꼬리·속눈썹만 위로 올린 한 겹 외곽선으로 다시 그렸다(눈꼬리 아래 1px 잔선 제거, 축 x=239.5 미러 좌우 완전 대칭, 여 668px·남 614px). ② 눈 42장 전수 확인: 코 쪽으로 반전된 눈꼬리·속눈썹 7장(eye-fox·eye-fox-m·eye-pouty·eye-pouty-m·eye-smile·eye-smile-m·eye-sharp-m)을 바깥(귀) 방향으로 정상화(바깥 눈꼬리 유지), 나머지 33장 이상 없음. ③ nose-dot-m·nose-mini-m 10px 상향(y208~211→y198~201 / y205~209→y195~199) — 남자 코 5종 y195~201 대 정렬, 입(210~219)과 겹침 0. 파츠 796장 유지(파일 추가 0). 캐시버스터 ?v=20261217p84.",
   "81차: 볼터치·얼굴 얼룩 긴급 패치. ① 볼터치 22장 중 수줍은 볼(blush-soft·soft-m)은 귀 조각·얼굴 피부 사각 패치·눈가 잔여 픽셀이 섞여 있어 볼 두 곳의 부드러운 홍조(페더 알파)만 남겨 재작도했고, 햇살 홍조(sunkissed)는 얼굴을 가로지르는 하드 밴드 → 부드러운 광대 홍조로, 복숭아 블러셔·인형 볼은 하드 엣지 → 페더 엣지로 다시 그렸다. ② 눈 42장은 파츠에 함께 구워져 있던 '얼굴 피부 사각 블록'(아래 볼 패치·눈두덩 크림)을 바깥에서 이어진 피부만 지우는 방식으로 제거하고 잔여 섬을 정리했다(눈당 평균 1,000px → 50px 이하). ③ 눈썹 16장은 크림/흰 테두리와 밝은 잔여 픽셀을 제거해 머리색 착색 시 흰 반점이 생기지 않게 했다. ④ 코 mini 2장은 피부 덩어리 → 깔끔한 코 선으로 재작도. ⑤ 헤어 앞/뒤 파츠 360장에서 얼굴·귀·턱 위에 떨어져 떠 있던 조각(주 덩어리와 분리된 900px 이하, y140~280)을 제거하고, 민머리(m-bald) 2장은 떠 있던 옆머리 조각 대신 깨끗한 민머리로 비웠다. ⑥ index.html: 홍조 착색 경로(SD_BLUSH_ROSY_STYLES)에 soft·sunkissed·doll 추가 — 예전에는 이 셋이 일반 이목구비 착색을 타서 볼터치가 피부톤으로 덮여 탁한 회갈색 얼룩이 남았다. 캐시버스터 ?v=20261216p81.",
   "80차: 남성 민머리/대머리 파츠 2장 신규(hair-m-bald-front·back, pair m-bald) — 79차 480×600 SD 화풍(1px 웜다크브라운 외곽선 계열 RGB(92,64,46)·2.91등신)을 그대로 따르는 옆머리·뒤통수 레이어만 남기고 정수리는 베이스 바디의 피부가 드러나게 했다(대머리 인식 #40·#41·#48). 기존 파츠 794장 변경 0장 → 796장. 캐시버스터 ?v=20261216p80.",
-  "94차: 중장년·시니어 신규 헤어 6종(f-seniorperm·f-ajummaperm·f-elegantshort·f-mrsbob·m-seniorvol·m-seniorpart) front/back 12장 추가 · 파츠 790→802 · manifest v102."
+  "94차: 중장년·시니어 신규 헤어 6종(f-seniorperm·f-ajummaperm·f-elegantshort·f-mrsbob·m-seniorvol·m-seniorpart) front/back 12장 추가 · 파츠 790→802 · manifest v102.",
+  "98차 Phase 2: 인간 P0 파츠 정비 — 시니어 헤어 6종(f-seniorlong·f-seniorwave·f-seniorlowbun·f-seniorupdo·m-seniorreceding·m-seniorthin) 추가 · eye-wink-m 재작도 · 흰 수염 2종·노안 안경 2종(남녀)·주름 2단계 추가. 파츠 802→822 · manifest v103."
  ],
  "defaults": {
   "f": {
@@ -13545,6 +13546,338 @@
    "label": "중장년 품격 가르마 뒤",
    "fit": "m",
    "pair": "m-seniorpart",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-seniorlong-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-seniorlong-front.png",
+   "label": "시니어 단정 긴 생머리 앞머리",
+   "fit": "f",
+   "pair": "f-seniorlong",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-seniorlong-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-seniorlong-back.png",
+   "label": "시니어 단정 긴 생머리 뒤",
+   "fit": "f",
+   "pair": "f-seniorlong",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-seniorwave-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-seniorwave-front.png",
+   "label": "시니어 차분한 롱웨이브 앞머리",
+   "fit": "f",
+   "pair": "f-seniorwave",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-seniorwave-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-seniorwave-back.png",
+   "label": "시니어 차분한 롱웨이브 뒤",
+   "fit": "f",
+   "pair": "f-seniorwave",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-seniorlowbun-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-seniorlowbun-front.png",
+   "label": "시니어 단정한 낮은 번 앞머리",
+   "fit": "f",
+   "pair": "f-seniorlowbun",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-seniorlowbun-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-seniorlowbun-back.png",
+   "label": "시니어 단정한 낮은 번 뒤",
+   "fit": "f",
+   "pair": "f-seniorlowbun",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-seniorupdo-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-f-seniorupdo-front.png",
+   "label": "시니어 우아한 올림머리 앞머리",
+   "fit": "f",
+   "pair": "f-seniorupdo",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-f-seniorupdo-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-f-seniorupdo-back.png",
+   "label": "시니어 우아한 올림머리 뒤",
+   "fit": "f",
+   "pair": "f-seniorupdo",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-seniorreceding-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-seniorreceding-front.png",
+   "label": "중장년 M자 헤어라인 앞머리",
+   "fit": "m",
+   "pair": "m-seniorreceding",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-seniorreceding-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-seniorreceding-back.png",
+   "label": "중장년 M자 헤어라인 뒤",
+   "fit": "m",
+   "pair": "m-seniorreceding",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-seniorthin-front",
+   "kind": "hair-front",
+   "slot": "hair-front",
+   "file": "parts/hair-m-seniorthin-front.png",
+   "label": "중장년 정수리 숱 적은 헤어 앞머리",
+   "fit": "m",
+   "pair": "m-seniorthin",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hair-m-seniorthin-back",
+   "kind": "hair-back",
+   "slot": "hair-back",
+   "file": "parts/hair-m-seniorthin-back.png",
+   "label": "중장년 정수리 숱 적은 헤어 뒤",
+   "fit": "m",
+   "pair": "m-seniorthin",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "facial-mustachewhite-m",
+   "kind": "facial",
+   "slot": "facial",
+   "file": "parts/facial-mustachewhite-m.png",
+   "label": "흰 콧수염",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "facial-beardwhite-m",
+   "kind": "facial",
+   "slot": "facial",
+   "file": "parts/facial-beardwhite-m.png",
+   "label": "흰 턱수염",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "glasses-readergold",
+   "kind": "glasses",
+   "slot": "glasses",
+   "file": "parts/glasses-readergold.png",
+   "label": "노안 금테 반무테",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "glasses-readergold-m",
+   "kind": "glasses",
+   "slot": "glasses",
+   "file": "parts/glasses-readergold-m.png",
+   "label": "노안 금테 반무테",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "glasses-readerbrown",
+   "kind": "glasses",
+   "slot": "glasses",
+   "file": "parts/glasses-readerbrown.png",
+   "label": "노안 갈색 뿔테",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "glasses-readerbrown-m",
+   "kind": "glasses",
+   "slot": "glasses",
+   "file": "parts/glasses-readerbrown-m.png",
+   "label": "노안 갈색 뿔테",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "wrinkle-light",
+   "kind": "wrinkle",
+   "slot": "wrinkle",
+   "file": "parts/wrinkle-light.png",
+   "label": "잔주름(이마·눈가 경미)",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "wrinkle-deep",
+   "kind": "wrinkle",
+   "slot": "wrinkle",
+   "file": "parts/wrinkle-deep.png",
+   "label": "깊은 주름(이마·눈가·법령선)",
+   "fit": "f",
    "size": [
     480,
     600

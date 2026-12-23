@@ -1862,6 +1862,35 @@
       padding: 3px 10px;
       white-space: nowrap;
     }
+    /* 98차 Phase 1: 셀카 분석 진행률 바 — 기존 로딩 오버레이와 같은 크림·세이지 톤 */
+    .sd-loading-prog {
+      width: 128px;
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(255, 253, 249, 0.92);
+      border: 1px solid #cfdcc7;
+      box-shadow: 0 1px 0 rgba(59, 40, 32, 0.10);
+      overflow: hidden;
+    }
+    .sd-loading-prog > i {
+      display: block;
+      width: 0%;
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #a7c9a0 0%, #6f9c6e 55%, #4f7350 100%);
+      transition: width 0.22s ease;
+    }
+    .sd-loading-pct {
+      font-family: "Galmuri11", monospace;
+      font-size: 10px;
+      font-weight: 700;
+      color: #4f7350;
+      background: rgba(255, 253, 249, 0.9);
+      border-radius: 8px;
+      padding: 1px 7px;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
     /* 86차: 반려동물 이름 전용 입력 영역 (반려동물을 고르면 열린다) */
     #pet-name-wrap {
       margin-top: 10px;
@@ -2174,7 +2203,9 @@
             </div>
             <div class="sd-loading" id="sd-loading" aria-hidden="true" aria-live="polite">
               <span class="sd-spinner" aria-hidden="true"></span>
-              <span class="sd-loading-txt">✨ 셀카 변환 중...</span>
+              <span class="sd-loading-txt" id="sd-loading-txt">✨ 셀카 변환 중...</span>
+              <span class="sd-loading-prog" aria-hidden="true"><i id="sd-loading-fill"></i></span>
+              <span class="sd-loading-pct" id="sd-loading-pct">0%</span>
             </div>
             <div class="sd-stage-toast" id="sd-dice-toast" aria-live="polite"></div>
           </div>
@@ -3514,7 +3545,7 @@
       const petDx = petPos ? (petPos.x - x) / GUEST_MAP_SCALE : 15;
       const petDy = petPos ? (petPos.y - y) / GUEST_MAP_SCALE : 0;
       const petDesc = avatarPetDesc(cfg);
-      if (petDesc && petDesc.breed && petDesc.breed !== "default" && petDesc.breed !== "photo" && !PET_BREED_IMGS[petDesc.breed]) ensureBreedImages();
+      if (petDesc && petDesc.breed && petDesc.breed !== "default" && petDesc.breed !== "photo" && !PET_BREED_IMGS[petDesc.breed]) ensureBreedImage(petDesc.breed);
       if (petDesc) {
         drawSdPuppy(ctx, petDx, petDy, 18, petDesc);
       } else if (cfg && Array.isArray(cfg.petGrid) && cfg.petGrid.length) {
@@ -5887,6 +5918,39 @@
     const SD_LM_PKG = "0.10.14";
     const SD_LM_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + SD_LM_PKG + "/wasm";
     const SD_LM_MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+    /* 98차 Phase 1: 두 분석기(FaceLandmarker · ImageSegmenter)가 공유하는 로더.
+       · vision_bundle.mjs 는 한 번만 import 한다.
+       · vision_wasm_internal.wasm(2.0MB)은 한 번만 내려받아 blob URL 로 두 분석기에 함께 넘긴다
+         (Emscripten glue 가 locateFile 로 wasmBinaryPath 를 그대로 쓰므로 blob URL 이면 네트워크
+          요청 없이 같은 바이트를 쓴다) → 셀카 분석 시 wasm 2회 중복 요청(4.01MB)을 1회(2.0MB)로.
+       · (두 분석기의 createFromOptions 는 이전과 같이 병렬로 시작한다 — 공유하는 것은 모듈·wasm 바이트뿐) */
+    let sdVisionModPromise = null;
+    let sdVisionFilesetPromise = null;
+    function sdVisionModule() {
+      if (!sdVisionModPromise) sdVisionModPromise = import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + SD_LM_PKG + "/vision_bundle.mjs");
+      return sdVisionModPromise;
+    }
+    function sdVisionFileset() {
+      if (!sdVisionFilesetPromise) {
+        sdVisionFilesetPromise = (async () => {
+          const mod = await sdVisionModule();
+          const base = await mod.FilesetResolver.forVisionTasks(SD_LM_WASM);
+          try {
+            if (typeof fetch !== "function" || typeof URL === "undefined" || !URL.createObjectURL) return base;
+            const res = await fetch(base.wasmBinaryPath, { cache: "force-cache" });
+            if (!res || !res.ok) return base;
+            const buf = await res.arrayBuffer();
+            if (!buf || buf.byteLength < 1024) return base;
+            const url = URL.createObjectURL(new Blob([buf], { type: "application/wasm" }));
+            return { wasmLoaderPath: base.wasmLoaderPath, wasmBinaryPath: url };
+          } catch (err) {
+            try { console.warn("[selfie] 공유 wasm 준비 실패 — 기본 경로로 계속:", err); } catch (_) {}
+            return base;
+          }
+        })();
+      }
+      return sdVisionFilesetPromise;
+    }
     let sdLmPromise = null;
     let sdLmState = "idle";
     let sdLmError = "";
@@ -5894,9 +5958,10 @@
     function sdLoadLandmarker() {
       if (sdLmPromise) return sdLmPromise;
       sdLmState = "loading";
+      try { if (typeof sdSelfieStep === "function") sdSelfieStep(26, "✨ 얼굴 분석기 준비 중…"); } catch (_) {}
       sdLmPromise = (async () => {
-        const mod = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + SD_LM_PKG + "/vision_bundle.mjs");
-        const fileset = await mod.FilesetResolver.forVisionTasks(SD_LM_WASM);
+        const mod = await sdVisionModule();
+        const fileset = await sdVisionFileset();
         const build = (delegate) => mod.FaceLandmarker.createFromOptions(fileset, {
           baseOptions: { modelAssetPath: SD_LM_MODEL, delegate: delegate },
           runningMode: "IMAGE",
@@ -6003,9 +6068,10 @@
     function sdLoadSegmenter() {
       if (sdSegPromise) return sdSegPromise;
       sdSegState = "loading";
+      try { if (typeof sdSelfieStep === "function") sdSelfieStep(40, "✨ 머리카락 분리기 준비 중…"); } catch (_) {}
       sdSegPromise = (async () => {
-        const mod = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + SD_LM_PKG + "/vision_bundle.mjs");
-        const fileset = await mod.FilesetResolver.forVisionTasks(SD_LM_WASM);
+        const mod = await sdVisionModule();
+        const fileset = await sdVisionFileset();
         const build = (delegate) => mod.ImageSegmenter.createFromOptions(fileset, {
           baseOptions: { modelAssetPath: SD_SEG_MODEL, delegate: delegate },
           runningMode: "IMAGE",
@@ -8484,12 +8550,15 @@
       const ar = ih / Math.max(1, iw);
       /* 86차: 무거운 모델 단계 전에 한 프레임을 양보해 로딩 오버레이가 먼저 그려지게 한다 */
       try { if (typeof sdYieldFrame === "function") await sdYieldFrame(); } catch (_) {}
+      try { if (typeof sdSelfieStep === "function") sdSelfieStep(55, "🔍 얼굴 특징 분석 중…"); } catch (_) {}
       // 25차: 얼굴 랜드마크와 머리카락/피부 분할을 동시에 돌린다 (분할은 실패해도 색 밴드로 계속)
       const detP = sdDetectFace(img);
       const segP = sdSegmentSelfie(img).catch(() => null);
       const det = await detP;
+      try { if (typeof sdSelfieStep === "function") sdSelfieStep(70, "📐 얼굴 비율을 재는 중…"); } catch (_) {}
       let seg = null;
       try { seg = await segP; } catch (_) { seg = null; }
+      try { if (typeof sdSelfieStep === "function") sdSelfieStep(84, "🎨 머리·피부를 읽는 중…"); } catch (_) {}
       try { if (typeof sdYieldFrame === "function") await sdYieldFrame(); } catch (_) {}
       const face = det && det.pts ? det : null;
       const loadFailed = !!(det && det.failed);
@@ -9603,7 +9672,12 @@
         { id: "seniorperm", label: "시니어 뽀글 볼륨 파마" },
         { id: "ajummaperm", label: "어머님 볼륨 숏펌" },
         { id: "elegantshort", label: "우아한 중년 숏컷" },
-        { id: "mrsbob", label: "사모님 볼륨 단발" }
+        { id: "mrsbob", label: "사모님 볼륨 단발" },
+        /* 98차 Phase 2 신규(60~70대 시니어 여성): 단정 긴 생머리 · 차분한 롱웨이브 · 낮은 번 · 올림머리 */
+        { id: "seniorlong", label: "시니어 단정 긴 생머리" },
+        { id: "seniorwave", label: "시니어 차분한 롱웨이브" },
+        { id: "seniorlowbun", label: "시니어 단정한 낮은 번" },
+        { id: "seniorupdo", label: "시니어 우아한 올림머리" }
       ],male: [
         { id: "dandy", label: "댄디컷" },
         { id: "comma", label: "쉼표머리" },
@@ -9779,7 +9853,10 @@
         { id: "bald", label: "민머리" },
         /* 94차 신규(중장년·시니어): 자연 볼륨컷 · 품격 7:3 가르마 */
         { id: "seniorvol", label: "중장년 자연 볼륨컷" },
-        { id: "seniorpart", label: "중장년 품격 가르마" }
+        { id: "seniorpart", label: "중장년 품격 가르마" },
+        /* 98차 Phase 2 신규(50+ 남성): M자 헤어라인 · 정수리 숱 적은 헤어 */
+        { id: "seniorreceding", label: "중장년 M자 헤어라인" },
+        { id: "seniorthin", label: "중장년 정수리 숱 적은 헤어" }
       ]
     };
     // 9차 이전 저장값(헤어 id)을 지금 AI 헤어로 이어 준다
@@ -9853,7 +9930,10 @@
       "bananabun", "topbun", "sidetwist", "cocoonbob", "shagbob", "braidedbob", "flipbob", "layeredbob",
       /* 88차 신규 매칭 데일리 단발·숏컷 중 짧은 몸통 계열 */ "bobperm", "crescentbob", "hush", "messylob", "shortshag",
       /* 94차 신규(중장년·시니어): 뽀글 파마·숏펌·중년 숏컷·볼륨 단발 — 모두 턱~목 길이의 단발 몸통 계열 */
-      "seniorperm", "ajummaperm", "elegantshort", "mrsbob"];
+      "seniorperm", "ajummaperm", "elegantshort", "mrsbob",
+      /* 98차 신규 시니어 묶은머리: 낮은 번·올림머리 — 올림/번 계열이라 단발 몸통을 쓴다.
+         시니어 긴 생머리(seniorlong)·롱웨이브(seniorwave)는 어깨 아래로 흐르는 긴 몸통 계열이라 제외. */
+      "seniorlowbun", "seniorupdo"];
     const SD_PART_EYES = [
       /* 11차: AI 원화 눈 6종 (여: 윙크·수줍은 눈 / 남: 윙크·시크 눈매)
          12차: +3종 (처진 강아지 눈 · 별빛 눈 · 나른한 눈) — 여·남 각각 */
@@ -9945,7 +10025,10 @@
       { id: "browline", label: "브라우라인" },
       /* 22차 신규: 엠버 틴트 · 스퀘어 블랙 */
       { id: "tintedamber", label: "엠버 틴트" },
-      { id: "blackframe", label: "스퀘어 블랙" }
+      { id: "blackframe", label: "스퀘어 블랙" },
+      /* 98차 Phase 2 신규(노안·돋보기): 금테 반무테 · 갈색 뿔테 */
+      { id: "readergold", label: "노안 금테 반무테" },
+      { id: "readerbrown", label: "노안 갈색 뿔테" }
     ];
     /* ---------- 새 부위: 눈썹 · 볼터치/주근깨 · 포인트 액세서리 ---------- */
     const SD_PART_BROWS = [
@@ -9984,13 +10067,19 @@
        기본값은 둘 다 'none' 이라 젊은 하객과 기존 저장 데이터는 그대로 보인다. */
     const SD_PART_WRINKLES = [
       { id: "none", label: "없음" },
+      /* 98차 Phase 2: 2장 → 4단계 (light=40~50대 경미 · smile · full · deep=70대+ 깊은 주름) */
+      { id: "light", label: "잔주름(경미)" },
       { id: "smile", label: "은은한 미소 주름" },
-      { id: "full", label: "잔주름(이마·눈가)" }
+      { id: "full", label: "잔주름(이마·눈가)" },
+      { id: "deep", label: "깊은 주름(이마·눈가·법령선)" }
     ];
     const SD_PART_FACIALS = [
       { id: "none", label: "없음" },
       { id: "mustache", label: "깔끔한 콧수염" },
-      { id: "beard", label: "짧은 턱수염" }
+      { id: "beard", label: "짧은 턱수염" },
+      /* 98차 Phase 2 신규(50+): 흰 콧수염 · 흰 턱수염 (facialColor 백발 착색) */
+      { id: "mustachewhite", label: "흰 콧수염" },
+      { id: "beardwhite", label: "흰 턱수염" }
     ];
     const SD_PART_ACCESSORIES = [
       /* 11차: AI 원화 액세서리 5종 (parts/acc-*.png) */
@@ -10430,7 +10519,9 @@
           else if (hTop >= 0.48) p.hair = sdV3Pick(src, ["seniorpart","seniorvol","seniorpart","classicpomade","volumedandy","gentleman"], 55);
           else if (hTop >= 0.30) p.hair = sdV3Pick(src, ["seniorpart","seniorvol","seniorpart","side28","gentleman","volumedandy","seniorvol"], 55);
           else if (hTop >= 0.18) p.hair = sdV3Pick(src, ["seniorvol","seniorpart","texturedcrop","natshort","seniorvol","seniorpart"], 56);
-          else p.hair = sdV3Pick(src, ["seniorvol","seniorpart","crewcut","natshort","seniorvol"], 56);
+          /* 98차 Phase 2: 정수리 볼륨이 낮은(hTop<0.18) 50+ 남성은 M자 헤어라인(seniorreceding)·정수리 숱 적은 헤어(seniorthin) 우선.
+             기존 풀(0.18~)은 건드리지 않아 50+ aged 남성의 기존 매칭은 그대로 둔다. */
+          else p.hair = sdV3Pick(src, ["seniorreceding","seniorthin","seniorreceding","seniorthin","seniorvol","seniorpart","crewcut","natshort","seniorvol"], 56);
         } else if (src.style === "long") p.hair = sdV3Pick(src, mAged ? ["longm", "longstraight", "longwave"] : M_LONG, 40);
         else if (src.style === "updo") p.hair = sdV3Pick(src, M_UPDO, 41);
         else if (src.style === "bob") p.hair = sdV3Pick(src, M_SHORT, 42);
@@ -10504,6 +10595,19 @@
           } else {
             p.hair = sdV3Pick(src, ["elegantshort","ajummaperm","mrsbob","elegantshort","seniorperm"], 65);
           }
+        /* 98차 Phase 2: 시니어 라우팅 조건 확장 — 기존 short/bob 만 적용되던 한계 개선.
+           aged 관문 + ageScore ≥ 2.2 인 60~70대 여성은 긴머리(long)·묶은머리(tied/updo/pony)도
+           시니어 전용 파츠(seniorlong·seniorwave·seniorlowbun·seniorupdo)로 보낸다.
+           긴머리는 웨이브 결(wvScore)에 따라 생머리/롱웨이브, 묶은머리는 정수리 볼륨(hTopMax)에 따라
+           올림머리/낮은 번을 고른다. 젊은 층·40대 풀은 그대로다. */
+        } else if (_seniorAgeF && src.style === "long") {
+          p.hair = wvScore >= 1
+            ? sdV3Pick(src, ["seniorwave","seniorwave","seniorlong","gracewave"], 66)
+            : sdV3Pick(src, ["seniorlong","seniorlong","seniorlong","seniorwave"], 66);
+        } else if (_seniorAgeF && (src.style === "tied" || src.style === "updo" || src.style === "pony")) {
+          p.hair = hTopMax >= 0.55
+            ? sdV3Pick(src, ["seniorupdo","seniorupdo","seniorlowbun"], 67)
+            : sdV3Pick(src, ["seniorlowbun","seniorlowbun","seniorlowbun","seniorupdo"], 67);
         } else if (src.style === "pony") {
           p.hair = src.bangs ? sdV3Pick(src, ["bangpony","pony","highpony"], 21) : sdV3Pick(src, PONY, 21);
         } else if (src.style === "updo") {
@@ -10814,16 +10918,23 @@
       const agedStrong = (wrScore >= 0) && (ageScore2 >= 1.60);
       const aged = grayish || agedStrong;
       if (aged) {
-        p.wrinkle = (ageScore2 >= 2.2 || (grayish && wrScore >= 0.35)) ? "full" : "smile";
+        /* 98차 Phase 2: 주름 4단계 세분화 — deep(70대+ 깊음 · ageScore≥3.0) / full / smile / light(40~50대 경미 · 1.6≤ageScore<1.9, 비은발) */
+        p.wrinkle = ageScore2 >= 3.0 ? "deep"
+          : (ageScore2 >= 2.2 || (grayish && wrScore >= 0.35)) ? "full"
+          : (grayish || ageScore2 >= 1.90) ? "smile" : "light";
         if ((_eyeOld === "almond" || _eyeOld === "big") && (grayish || agedStrong)) {
           p.eye = ageScore2 >= 2.55 ? "crow" : "kind";
         }
       }
-      if (beardStrong) p.facial = "beard";
-      else if (stacheStrong) p.facial = "mustache";
+      /* 98차 Phase 2: 노년 신호(aged 또는 ageScore≥1.6)가 있으면 흰 수염 파츠 + 백발(#f4f3f0) 착색.
+         젊은 층 수염은 기존 파츠(beard·mustache)+실제 수염색(beardHex) 그대로다. */
+      const _seniorBeard = aged || ageScore2 >= 1.6;
+      if (beardStrong) p.facial = _seniorBeard ? "beardwhite" : "beard";
+      else if (stacheStrong) p.facial = _seniorBeard ? "mustachewhite" : "mustache";
+      if (p.facial === "beardwhite" || p.facial === "mustachewhite") p.facialColor = "#f4f3f0";
       /* 80차: 수염·콧수염은 수염 영역의 실제 색으로 착색한다 — 회색·흰 수염을 머리색(흑발)으로
          칠하면 자식이 검은 수염이 된다(#34 · #42 · #47). */
-      if ((p.facial === "beard" || p.facial === "mustache") && src.beardHex) p.facialColor = src.beardHex;
+      else if ((p.facial === "beard" || p.facial === "mustache") && src.beardHex) p.facialColor = src.beardHex;
       /* 80차: 민머리 파츠 — 정수리 피부가 드러난 머리. */
       if (src.bald) p.hair = male ? "bald" : "pixie";
       return p;
@@ -13229,7 +13340,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261222p102";
+    const SD_PNG_VER = "?v=20261223p103";
 
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face", "wrinkle", "facial"];
     const SD_PNG_SLOT_KIND = {
@@ -13442,7 +13553,10 @@
       sdPngIngest(SD_PNG_BUILTIN);
       try {
         if (typeof fetch !== "function") return;
-        fetch("parts/manifest.json?ts=" + Date.now(), { cache: "no-cache" })
+        /* 98차 Phase 1: Date.now() 캐시버스터(?ts=) 제거 — 파츠 PNG 와 같은 버전 쿼리(SD_PNG_VER)로
+           버전 고정 URL 이 되어 Service Worker 가 영구 캐시할 수 있다. 다음 릴리스에서
+           SD_PNG_VER 이 올라가면 새 URL 로 자동 갱신된다. */
+        fetch("parts/manifest.json" + SD_PNG_VER)
           .then(r => (r && r.ok) ? r.json() : null)
           .then(j => {
             if (!j) return;
@@ -15646,14 +15760,19 @@
       "cat-white": 1, "cat-black": 1, "cat-calico": 1, "cat-tabby": 1, "cat-mackerel": 1, "cat-russian": 1 };
     /* 36차: 동물 PNG를 다시 그렸으므로 반려동물 이미지에만 캐시 버스팅 쿼리를 붙인다.
        (파츠 PNG 는 그대로라 SD_PNG_VER 은 건드리지 않는다 — 불필요한 442장 재다운로드 방지) */
-    const PET_IMG_VER = "?v=20261222p102";
+    const PET_IMG_VER = "?v=20261223p103";
     const PET_IMGS = {};
-    Object.keys(PET_VARIANTS).forEach(k => {
+    /* 98차 Phase 1: 반려동물 스프라이트(pets/*.png 178장 · 8.45MB)는 첫 화면에서 미리 받지 않는다.
+       실제로 그 동물을 그려야 할 때(지도에 해당 하객 등장 · 반려동물 선택/업로드)만 한 장씩 받는다. */
+    function petVariantImg(key) {
+      const k = PET_VARIANTS[key] ? key : "golden";
+      if (PET_IMGS[k]) return PET_IMGS[k];
       const im = new Image();
       im.onload = () => { im._loaded = true; try { renderAvatarPreview(); } catch (_) {} };
       im.src = "pets/pet-" + k + ".png" + PET_IMG_VER;
       PET_IMGS[k] = im;
-    });
+      return im;
+    }
 
     /* ===== 견종별 SD 반려동물 스프라이트 (pets/pet-<breed>.png, 202px 높이·투명 배경) =====
        size: 소/중/대형견 크기 차이를 맵·방명록 렌더링에서 실제로 다르게 보이게 한다. */
@@ -16010,22 +16129,22 @@
       PET_LEGACY_BREED_IDS = ids;
       return ids;
     }
-    // 견종 스프라이트는 첫 렌더를 막지 않도록 필요할 때(모달 열기·해당 하객 등장) 불러온다.
+    /* 98차 Phase 1: 견종 스프라이트는 '그 견종을 실제로 그릴 때' 한 장씩만 받는다.
+       (첫 화면 load+600ms 자동 선로딩 · 모달 열기 일괄 로딩 제거 — pets/ 178장 8.45MB) */
+    function ensureBreedImage(id) {
+      if (!id || id === "none" || id === "default" || id === "photo") return null;
+      if (PET_BREED_IMGS[id]) return PET_BREED_IMGS[id];
+      const b = PET_BREEDS.find(x => x.id === id);
+      const im = new Image();
+      im.onload = () => { im._loaded = true; try { renderAvatarPreview(); } catch (_) {} };
+      im.src = (b ? b.src : ("pets/pet-" + id + ".png")) + PET_IMG_VER;
+      PET_BREED_IMGS[id] = im;
+      return im;
+    }
+    // (호환) 전체 견종을 한 번에 받아야 할 때만 명시적으로 호출한다 — 지금은 자동 호출 없음
     function ensureBreedImages() {
-      PET_BREEDS.forEach(b => {
-        if (PET_BREED_IMGS[b.id]) return;
-        const im = new Image();
-        im.onload = () => { im._loaded = true; try { renderAvatarPreview(); } catch (_) {} };
-        im.src = b.src + PET_IMG_VER;
-        PET_BREED_IMGS[b.id] = im;
-      });
-      petLegacyBreedIds().forEach(id => {
-        if (PET_BREED_IMGS[id]) return;
-        const im = new Image();
-        im.onload = () => { im._loaded = true; try { renderAvatarPreview(); } catch (_) {} };
-        im.src = "pets/pet-" + id + ".png" + PET_IMG_VER;
-        PET_BREED_IMGS[id] = im;
-      });
+      PET_BREEDS.forEach(b => { ensureBreedImage(b.id); });
+      petLegacyBreedIds().forEach(id => { ensureBreedImage(id); });
     }
 
     // 선택한 표정을 견종 미리보기 이미지에도 그대로 얹는다
@@ -17451,9 +17570,10 @@
     function drawSdPuppy(ctx, px, py, size, f) {
       const ff = f || {};
       const info = petBreedInfo(ff.breed);
+      if (ff.breed && ff.breed !== "default" && ff.breed !== "photo" && !PET_BREED_IMGS[ff.breed]) ensureBreedImage(ff.breed);
       const breedImg = ff.breed && ff.breed !== "default" && ff.breed !== "photo" ? PET_BREED_IMGS[ff.breed] : null;
       const key = petVariantFor(ff);
-      let im = (breedImg && breedImg._loaded && breedImg.naturalWidth) ? breedImg : (PET_IMGS[key] || PET_IMGS.golden);
+      let im = (breedImg && breedImg._loaded && breedImg.naturalWidth) ? breedImg : petVariantImg(key);
       const prev = ctx.imageSmoothingEnabled;
       // 55차: 생성창 카메라는 확대해서 보므로 smooth:true 면 보간한다(지도는 픽셀 그대로)
       ctx.imageSmoothingEnabled = (ff.smooth === true);
@@ -17733,6 +17853,7 @@
     let sdCamAnim = 0, sdCamInit = false;
     let sdPreviewState = null;
     let sdCamSnap = null;
+    let sdPreviewDirty = false;   // 98차: 닫힌 모달에서 미뤄 둔 미리보기 렌더 표시
     let sdCamForce = null;
     let sdCamModeCur = "full";
 
@@ -17759,9 +17880,10 @@
       const h = units * scale * SD_VIEW.PXR;
       let ratio = 0.72;
       try {
+        if (petDesc.breed && petDesc.breed !== "default" && petDesc.breed !== "photo" && !PET_BREED_IMGS[petDesc.breed]) ensureBreedImage(petDesc.breed);
         const breedImg = petDesc.breed && petDesc.breed !== "default" && petDesc.breed !== "photo" ? PET_BREED_IMGS[petDesc.breed] : null;
         const key = petVariantFor(petDesc);
-        const im = (breedImg && breedImg._loaded && breedImg.naturalWidth) ? breedImg : (PET_IMGS[key] || PET_IMGS.golden);
+        const im = (breedImg && breedImg._loaded && breedImg.naturalWidth) ? breedImg : petVariantImg(key);
         const iw = im && (im.naturalWidth || im.width), ih = im && (im.naturalHeight || im.height);
         if (iw && ih) ratio = iw / ih;
       } catch (_) {}
@@ -17905,6 +18027,12 @@
     function renderAvatarPreview() {
       const c = document.getElementById("avatar-preview");
       if (!c) return;
+      /* 98차 Phase 1: 방명록 작성 모달이 닫혀 있으면 600×600 미리보기를 그리지 않는다.
+         (닫힌 모달 캔버스를 그리느라 guest-base-*.png 25장(2.24MB)이 첫 화면에서 일괄
+          내려받던 것을 막는다. 모달을 열 때 btn-write-open 핸들러가 다시 그린다.) */
+      const mw = document.getElementById("modal-write");
+      if (!mw || !mw.classList.contains("open")) { sdPreviewDirty = true; return; }
+      sdPreviewDirty = false;
       const petDesc = avatarPetDesc(draftAvatar);
       const sprite = getGuestSpriteImg(draftAvatar);
       const petLay = petDesc ? sdPetLayoutSprite(petDesc) : null;
@@ -18092,7 +18220,12 @@
               key: "facial", label: "수염",
               items: SD_PART_FACIALS.map(f2 => ({ id: f2.id, label: f2.label })),
               current: () => parts.facial || "none",
-              onPick: (id) => setPart("facial", id)
+              onPick: (id) => {
+                /* 98차: 흰 수염(id×white)은 백발 착색 고정, 일반 수염은 머리색 착색 */
+                parts.facial = id;
+                parts.facialColor = (id === "mustachewhite" || id === "beardwhite") ? "#f4f3f0" : null;
+                buildCustomizerChips(); renderAvatarPreview();
+              }
             });
           }
         }
@@ -18151,7 +18284,7 @@
             const pClr = document.getElementById("btn-clear-pet");
             if (pClr) pClr.style.display = "none";
           } else if (petBreedInfo(p)) {
-            ensureBreedImages();
+            ensureBreedImage(p);
           }
           buildCustomizerChips();
           renderAvatarPreview();
@@ -18383,9 +18516,8 @@
       });
     })();
 
-    // 견종 스프라이트는 화면이 뜨자마자 미리 받아 둔다 (지도에 하객 반려동물이 바로 보이도록)
-    try { ensureBreedImages(); } catch (_) {}
-    window.addEventListener("load", () => { setTimeout(ensureBreedImages, 600); });
+    // 98차 Phase 1: 견종 스프라이트(178장 · 8.45MB) 첫 화면 자동 선로딩 제거 — 필요한 견종만 온디맨드 로드
+    // (기존: 즉시 ensureBreedImages() + load 후 600ms ensureBreedImages())
 
     // 강아지/고양이 칩 활성 상태를 코드에서 바꿀 때 쓰는 헬퍼
     function setPetKind(kind) {
@@ -18588,6 +18720,31 @@
       const inp = document.getElementById("selfie-input");
       if (inp) inp.disabled = !!on;
     }
+    /* 98차 Phase 1: 셀카 분석 진행률 — 로딩 오버레이의 문구·진행 바·퍼센트를 단계별로 갱신한다.
+       (오버레이가 보일 때만 UI 를 건드린다 — 모달을 열 때의 백그라운드 워밍업은 조용히 지나간다) */
+    let sdSelfiePct = 0;
+    function sdSelfieProgressReset() {
+      sdSelfiePct = 0;
+      const fill = document.getElementById("sd-loading-fill");
+      const pctEl = document.getElementById("sd-loading-pct");
+      const txt = document.getElementById("sd-loading-txt");
+      if (fill) fill.style.width = "0%";
+      if (pctEl) pctEl.textContent = "0%";
+      if (txt) txt.textContent = "✨ 셀카 변환 중...";
+    }
+    function sdSelfieStep(pct, text) {
+      const ov = document.getElementById("sd-loading");
+      if (!ov || !ov.classList.contains("show")) return;
+      const p = Math.max(0, Math.min(100, Math.round(pct)));
+      if (!(p > sdSelfiePct) && text !== "done") return;
+      if (p > sdSelfiePct) sdSelfiePct = p;
+      const fill = document.getElementById("sd-loading-fill");
+      const pctEl = document.getElementById("sd-loading-pct");
+      const txt = document.getElementById("sd-loading-txt");
+      if (fill) fill.style.width = sdSelfiePct + "%";
+      if (pctEl) pctEl.textContent = sdSelfiePct + "%";
+      if (txt && text) txt.textContent = text;
+    }
     /* 86차: 다운스케일용 캔버스는 **하나를 재사용**한다.
        사진마다 캔버스를 새로 만들면 백킹 스토어가 GC 전까지 쌓여(800px ≈ 2.5MB/장)
        수십 장 뒤에 GPU 컨텍스트가 죽고 얼굴 검출이 통째로 실패한다(500명 검증에서 51장째). */
@@ -18646,6 +18803,8 @@
         statusEl.textContent = "🔍 얼굴 특징 분석 중… (처음 한 번은 3~5초 걸려요)";
       }
       sdSelfieBusy(true);      // 사진을 고른 '즉시' 로딩 오버레이 + 버튼 잠금
+      sdSelfieProgressReset();
+      sdSelfieStep(8, "📷 셀카를 불러오는 중…");
       const selfieT0 = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
       (async () => {
         let decoded = null;
@@ -18654,6 +18813,7 @@
           decoded = await sdSelfieDecode(file);
           if (!decoded || !decoded.src) throw new Error("decode");
           await sdYieldFrame();
+          sdSelfieStep(16, "✨ 분석 준비 중…");
           const img = sdSelfieDownscale(decoded.src, SD_SELFIE_MAX_DIM);
           const nowMs = () => (((typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now()));
           window.__sdSelfiePerf = {
@@ -18667,6 +18827,7 @@
             analyzeStart: Math.round(nowMs())
           };
           if (statusEl) statusEl.textContent = "🔍 얼굴 특징 분석 중… (처음 한 번은 3~5초 걸려요)";
+          sdSelfieStep(20, "✨ 분석 모델을 준비하는 중…");
           await sdYieldFrame();
           let f = null;
           try {
@@ -18704,6 +18865,7 @@
               }
             }
             // 🧩 셀카 랜드마크 → 부위별 파츠 자동 조립 (눈·코·입·피부톤·헤어·안경)
+            sdSelfieStep(92, "🧩 캐릭터 파츠를 조합하는 중…");
             const keepEyeColor = draftAvatar.sdParts ? draftAvatar.sdParts.eyeColor : null;
             /* 86차: 고른 표정 '효과'(오버레이)는 셀카 분석 후에도 그대로 유지한다 */
             const keepExpr = draftAvatar.sdParts ? sdExprId(draftAvatar.sdParts.expr) : "basic";
@@ -18713,6 +18875,7 @@
             draftAvatar.sdParts.gender = draftAvatar.gender;
             buildCustomizerChips();
             renderSelfieTags(f);
+            sdSelfieStep(100, "✅ 완성! 캐릭터에 적용했어요");
             if (statusEl) {
               statusEl.textContent = f.engine === "landmark"
                 ? "✅ 얼굴 랜드마크 468개로 정밀 분석했어요!"
@@ -20564,10 +20727,11 @@
       document.head.appendChild(apiScript);
     })();
     document.getElementById("btn-write-open").addEventListener("click", () => {
-      ensureBreedImages();
+      // 98차 Phase 1: 견종 178장을 한꺼번에 받지 않고, 지금 고른 반려동물이 있을 때만 그 한 장을 받는다
+      if (draftAvatar && draftAvatar.petBreed) ensureBreedImage(draftAvatar.petBreed);
       openModal("modal-write");
       // 파츠 PNG 가 이미 다 도착한 뒤에 모달을 열면 첫 프레임이 민머리로 남으므로
-      // 열 때마다 칩·미리보기를 한 번 다시 그린다
+      // 열 때마다 칩·미리보기를 한 번 다시 그린다 (98차: 닫힌 동안 미뤄 둔 렌더도 여기서 처리)
       try { buildCustomizerChips(); renderAvatarPreview(); } catch (_) {}
     });
     /* ================= 일정(.ics) 내려받기 ================= */
@@ -20910,6 +21074,79 @@
         renderGallery();
         renderGuestList();
       } catch (_) {}
+    })();
+
+    /* ================= 98차 Phase 1: Service Worker 영구 캐시 =================
+       - GitHub Pages 의 Cache-Control: max-age=600(10분) 한계를 우회한다.
+       - sw.js 가 같은 출처 정적 자산(파츠·펫·하객 베이스·스프라이트·배경·MediaPipe CDN)을
+         Cache API 에 버전 키(CACHE_NAME)로 보관하고, index.html 만 백그라운드로 재검증
+         (stale-while-revalidate)해 변경 시 다음 방문부터 새 버전이 보이게 한다.
+       - Supabase(방명록·스토리 DB/Storage) 등 동적 API 는 sw.js 가 가로채지 않는다(항상 네트워크).
+       - 첫 방문에서 페이지가 이미 받은 같은 출처 자원을 모아 SW 캐시에 워밍해 둔다 → 재방문 시 네트워크 0. */
+    (function sdRegisterServiceWorker() {
+      if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+      if (location.protocol !== "https:" && location.hostname !== "127.0.0.1" && location.hostname !== "localhost") return;
+      window.__sdSw = { registered: false, controlled: false, warmSent: false, warm: null, error: "", warmUrls: 0 };
+      let reg = null;
+      const collectWarmUrls = () => {
+        const out = [];
+        const add = (u) => { if (u && out.indexOf(u) < 0) out.push(u); };
+        try {
+          performance.getEntriesByType("resource").forEach(e => {
+            if (!e || !e.name) return;
+            if (e.name.indexOf(location.origin + "/") !== 0) return;   // 같은 출처 정적 자원만
+            if (/\/sw\.js(\?|$)/.test(e.name)) return;
+            add(e.name.split("#")[0]);
+          });
+        } catch (_) {}
+        return out;
+      };
+      const sendWarm = () => {
+        try {
+          const sw = (reg && reg.active) || navigator.serviceWorker.controller;
+          if (!sw) return;
+          const urls = collectWarmUrls();
+          window.__sdSw.warmSent = true;
+          window.__sdSw.warmUrls = urls.length;
+          const ch = new MessageChannel();
+          ch.port1.onmessage = (ev) => { window.__sdSw.warm = ev.data || null; };
+          // index.html 은 SW 가 네트워크로 다시 받지 않도록, 이 페이지가 방금 받아 HTTP 캐시에 있는
+          // 같은 URL(location.href)을 only-if-cached 로 읽어(네트워크 0) 원문을 그대로 넘긴다.
+          const storeIndex = () => {
+            try {
+              const p = (typeof fetch === "function") ? fetch(location.href, { cache: "only-if-cached", mode: "same-origin" }) : null;
+              if (!p) { sw.postMessage({ type: "sd-warm", urls: urls }, [ch.port2]); return; }
+              p.then(r => (r && r.ok) ? r.text() : null).then(t => {
+                sw.postMessage({ type: "sd-warm", urls: urls, index: (t != null ? { text: t } : null) }, [ch.port2]);
+              }).catch(() => { sw.postMessage({ type: "sd-warm", urls: urls }, [ch.port2]); });
+            } catch (_) { try { sw.postMessage({ type: "sd-warm", urls: urls }, [ch.port2]); } catch (_2) {} }
+          };
+          storeIndex();
+        } catch (_) {}
+      };
+      const boot = () => {
+        try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (_) {}
+        const fire = () => {
+          window.__sdSw.controlled = !!navigator.serviceWorker.controller;
+          // 첫 화면 로딩이 끝난 뒤에만 워밍 — load 시간·LCP 에 영향 0
+          setTimeout(sendWarm, 900);
+        };
+        if (navigator.serviceWorker.controller) fire();
+        else {
+          navigator.serviceWorker.addEventListener("controllerchange", function onCtl() {
+            window.__sdSw.controlled = true;
+            try { navigator.serviceWorker.removeEventListener("controllerchange", onCtl); } catch (_) {}
+            fire();
+          });
+          setTimeout(fire, 2500);   // claim 이 늦어도 한 번 더 시도(이미 받은 키는 SW 가 건너뛴다)
+        }
+      };
+      navigator.serviceWorker.register("sw.js", { scope: "./" }).then(r => {
+        reg = r;
+        window.__sdSw.registered = true;
+        if (document.readyState === "complete") boot();
+        else window.addEventListener("load", boot, { once: true });
+      }).catch(err => { window.__sdSw.error = String((err && err.message) || err); });
     })();
   </script>
 </body>
