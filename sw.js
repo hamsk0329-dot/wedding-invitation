@@ -1,4 +1,8 @@
-/* 청첩장 Service Worker — 98차 Phase 1 (로딩 최적화 · 온디바이스 유지)
+/* 청첩장 Service Worker — 98차 2단계 통합 (Phase 1 로딩 최적화 · Phase 2-C CNN 온디맨드 캐시)
+ *
+ * 98차 2단계: 셀카 업로드 때만 받는 cnn/* 6파일(ort.wasm.min.js · ort-wasm-simd-threaded.{mjs,wasm} ·
+ *   w600k_mbf_int8.onnx · head_98c.json · NOTICE.md)도 같은 출처 GET 이므로 아래 cache-first 로 자동 캐시된다.
+ *   첫 화면에서는 cnn/* 를 요청하지 않는다(index.html 이 지연 로드).
  *
  * 목적
  *  - GitHub Pages 는 모든 파일에 Cache-Control: max-age=600(10분)만 주므로, 10분이 지난 재방문마다
@@ -12,11 +16,11 @@
  *  - 같은 URL 이 동시에 두 번 요청되면(in-flight coalescing) 네트워크는 1회만 탄다.
  *    → MediaPipe FaceLandmarker/ImageSegmenter 가 같은 wasm 을 동시에 요청해도 1회.
  *  - 버전 관리: 아래 SW_BUILD / CACHE_NAME 을 올리면 activate 에서 옛 캐시(wedding-inv-*)를 지운다.
- *    (릴리스 규칙: sw.js 를 바꿀 때마다 CACHE_NAME 의 rNNsN-날짜를 올린다 → 이번: wedding-inv-r98s1-20261223)
+ *    (릴리스 규칙: sw.js 를 바꿀 때마다 CACHE_NAME 의 rNNsN-날짜를 올린다 → 이번: wedding-inv-r98s2-20261223)
  */
 'use strict';
 
-const SW_BUILD = "98s1-20261223";
+const SW_BUILD = "98s2-20261223";
 const CACHE_PREFIX = "wedding-inv-";
 const CACHE_NAME = CACHE_PREFIX + "r" + SW_BUILD;
 
