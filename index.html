@@ -10450,7 +10450,7 @@
       { id: "crowsoft", label: "온화한 주름 눈" },
       { id: "kindlong", label: "긴 인자한 눈" },
       { id: "kindround", label: "둥근 인자한 눈" },
-      /* 102차 200장 확장: 신규 눈 30종(f/m) */
+      /* 102차 200장 확장: 신규 눈 29종(f/m) */
       { id: "catlong", label: "가로로 긴 고양이" },
       { id: "catwing", label: "눈꼬리 윙 고양이" },
       { id: "catround", label: "둥근 고양이" },
@@ -10458,7 +10458,6 @@
       { id: "deeplid", label: "깊은 뚜렷한 쌍꺼풀" },
       { id: "deepwide", label: "넓은 깊은 쌍꺼풀" },
       { id: "droopsoft", label: "부드러운 처진 큰 눈" },
-      { id: "drooplow", label: "깊이 처진 눈" },
       { id: "sharplong", label: "가는 매서운 긴 눈" },
       { id: "sharpopen", label: "큰 매서운 눈" },
       { id: "puppylow", label: "넓게 뜬 처진 강아지" },
@@ -10512,18 +10511,12 @@
       { id: "seniorround", label: "노년 둥근 코" },
       { id: "seniorflat", label: "노년 납작한 코" },
       { id: "seniorlong", label: "노년 긴 코" },
-      /* 102차 200장 확장: 신규 코 33종(f/m) */
+      /* 102차 200장 확장: 신규 코 27종(f/m) */
       { id: "buttonw", label: "더 넓은 동글 코" },
       { id: "buttonlow", label: "낮은 동글 코" },
-      { id: "buttonround", label: "둥근 동글 코" },
       { id: "miniw", label: "넓은 작은 코" },
-      { id: "minilow", label: "낮은 작은 코" },
       { id: "miniround", label: "둥근 작은 코" },
-      { id: "bulbw", label: "넓은 복코" },
-      { id: "bulbflat", label: "납작한 복코" },
-      { id: "bulbround", label: "둥근 복코" },
       { id: "upturnw", label: "넓은 들린 코" },
-      { id: "upturnnarrow", label: "좁은 들린 코" },
       { id: "minisoftw", label: "넓은 작은 순한 코" },
       { id: "minisoftlow", label: "낮은 작은 순한 코" },
       { id: "roundlongw", label: "넓은 긴 둥근 코" },
@@ -10534,18 +10527,19 @@
       { id: "bridgelong", label: "긴 콧대" },
       { id: "bwwide", label: "한층 넓은 동글" },
       { id: "bwlow", label: "낮은 넓은 동글" },
-      { id: "narroww", label: "넓은 좁은 코" },
-      { id: "narrowlow", label: "낮은 좁은 코" },
-      { id: "bridgetall", label: "더 긴 콧대" },
-      { id: "bridgew2", label: "넓은 콧대 2" },
-      { id: "dotw", label: "넓은 작은 콧끝" },
       { id: "dotsoftw", label: "넓은 작은 콧끝 2" },
-      { id: "dotsoftflat", label: "납작한 작은 콧끝" },
       { id: "buttonsoftlow", label: "낮은 부드러운 동글" },
       { id: "buttonsoftround", label: "둥근 부드러운 동글" },
       { id: "seniorroundw", label: "더 넓은 노년 둥근 코" },
       { id: "upturnsoftlow", label: "덜 들린 부드러운 코" },
-      { id: "upturnsoftw", label: "넓은 부드러운 들린 코" }
+      { id: "upturnsoftw", label: "넓은 부드러운 들린 코" },
+      /* 핫픽스: manifest·게이트에 있으나 배열에서 빠져 있던 102차 신규 코 6종(f/m) 복원 */
+      { id: "roundw", label: "넓은 둥근 코" },
+      { id: "roundsoft", label: "둥근 부드러운 코" },
+      { id: "longnarrow", label: "길쭉한 좁은 코" },
+      { id: "tinyround", label: "둥근 작은 동글" },
+      { id: "upturnmid", label: "중간 들린 코" },
+      { id: "upturnlow", label: "낮은 들린 코" }
     ];
     const SD_PART_MOUTHS = [
       /* 11차: AI 원화 입 8종 (parts/mouth-*.png) */
@@ -10600,14 +10594,13 @@
       { id: "seniorsmile", label: "잔잔한 노년 미소" },
       { id: "seniordown", label: "입가 처진 노년 입" },
       { id: "seniorthin", label: "얇은 노년 미소" },
-      /* 102차 200장 확장: 신규 입 26종(f/m) */
+      /* 102차 200장 확장: 신규 입 23종(f/m) */
       { id: "teethbig", label: "큰 치아 미소" },
       { id: "teethlaugh", label: "활짝 웃은 치아" },
       { id: "fullpoutbig", label: "더 도톰한 입" },
       { id: "fullpoutsoft", label: "부드러운 도톰한 입" },
       { id: "smilewideplump", label: "도톰한 넓은 미소" },
       { id: "smallsmilethin", label: "얇은 작은 미소" },
-      { id: "smallsmileup", label: "입꼬리 올라간 작은 미소" },
       { id: "seniorthinw", label: "넓은 얇은 노년 미소" },
       { id: "seniorthinmale", label: "남성 얇은 노년 미소" },
       { id: "plumpsmileflat", label: "평평한 도톰 입꼬리 미소" },
@@ -10624,9 +10617,7 @@
       { id: "softfullthin", label: "얇은 도톰한 순한 입" },
       { id: "fullsmilemale", label: "남성 풍만한 미소" },
       { id: "cheerflat", label: "평평한 활짝 입" },
-      { id: "softthinmale", label: "남성 얇은 순한 입" },
-      { id: "softyoung", label: "젊은 순한 입" },
-      { id: "chicslimyoung", label: "젊은 얇은 새침 입" }
+      { id: "softthinmale", label: "남성 얇은 순한 입" }
     ];
     const SD_PART_GLASSES = [
       /* 11차: AI 원화 안경 6종 (parts/glasses-*.png) */
@@ -10688,19 +10679,16 @@
       { id: "seniordroop", label: "처진 노년 눈썹" },
       { id: "seniorshort", label: "짧은 노년 눈썹" },
       { id: "seniorsubtle", label: "은은한 아치 눈썹" },
-      /* 102차 200장 확장: 신규 눈썹 24종(f/m) */
+      /* 102차 200장 확장: 신규 눈썹 21종(f/m) */
       { id: "bushythick", label: "아주 두꺼운 자연 결" },
       { id: "bushyflat", label: "일자 자연 두꺼운 결" },
       { id: "bushyarch", label: "아치진 두꺼운 결" },
       { id: "softarchhigh", label: "높은 부드러운 아치" },
       { id: "softarchlow", label: "낮은 부드러운 아치" },
-      { id: "softarchcurl", label: "곡선 부드러운 아치" },
       { id: "naturalhigh", label: "높은 자연 눈썹" },
       { id: "naturalflat", label: "평평한 자연 눈썹" },
-      { id: "naturalvis", label: "보이는 자연 눈썹" },
       { id: "straightthick", label: "두꺼운 일자 눈썹" },
       { id: "straightup", label: "살짝 올라간 일자" },
-      { id: "straightdown", label: "내려앉은 일자" },
       { id: "taperedlow", label: "낮은 꼬리 가는 눈썹" },
       { id: "taperedcurl", label: "곡선 꼬리 가는 눈썹" },
       { id: "tapereddown", label: "처진 꼬리 가는 눈썹" },
@@ -11701,7 +11689,7 @@
           /* ===== 102차 200장: 가림(비가시) 눈썹 세분화 — 100차 체인 '결과' 기준(_b102) · 26차 승인 가드 ===== */
           _b102 = (_browNew !== null ? _browNew : _browOld);
           if (!browVisible && !(guard102 && guard102.brow)) if (_b102 === "softarch" && archN >= 0.30) _browNew = "softarchhigh";
-          else if (_b102 === "softarch" && curvN >= 0.40) _browNew = "softarchcurl";
+          else if (_b102 === "softarch" && curvN >= 0.40) _browNew = "softarchlow";
           else if (_b102 === "softarch") _browNew = "softarchlow";
           else if (_b102 === "tapered" && archN <= -0.40) _browNew = "taperedlow";
           else if (_b102 === "tapered" && curvN >= 0.20) _browNew = "taperedcurl";
@@ -14552,7 +14540,7 @@
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261223p103";
+    const SD_PNG_VER = "?v=20261224p107";
     /* 99차: manifest 만 별도 버전 쿼리로 승격 — 기존 822장 PNG URL(?v=20261223p103) 캐시는 그대로 유지 */
     const SD_MANIFEST_VER = "?v=20261224p106";
 
