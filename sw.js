@@ -16,11 +16,11 @@
  *  - 같은 URL 이 동시에 두 번 요청되면(in-flight coalescing) 네트워크는 1회만 탄다.
  *    → MediaPipe FaceLandmarker/ImageSegmenter 가 같은 wasm 을 동시에 요청해도 1회.
  *  - 버전 관리: 아래 SW_BUILD / CACHE_NAME 을 올리면 activate 에서 옛 캐시(wedding-inv-*)를 지운다.
- *    (릴리스 규칙: sw.js 를 바꿀 때마다 CACHE_NAME 의 rNNsN-날짜를 올린다 → 이번: wedding-inv-r98s2-20261223)
+ *    (릴리스 규칙: sw.js 를 바꿀 때마다 CACHE_NAME 의 rNNsN-날짜를 올린다 → 이번: wedding-inv-r104-20261224)
  */
 'use strict';
 
-const SW_BUILD = "98s2-20261223";
+const SW_BUILD = "104-20261224";
 const CACHE_PREFIX = "wedding-inv-";
 const CACHE_NAME = CACHE_PREFIX + "r" + SW_BUILD;
 
