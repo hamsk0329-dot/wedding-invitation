@@ -7730,6 +7730,7 @@
       const rEye = rows && rows.eye != null ? rowOf(rows.eye) : ft + fh * (feat && feat.eyeYr != null ? feat.eyeYr : 0.45);
       const rBrow = rows && rows.brow != null ? rowOf(rows.brow) : (rEye - fh * (feat && feat.browGap != null ? feat.browGap : 0.07));
       const rMouth = rows && rows.mouth != null ? rowOf(rows.mouth) : ft + fh * (feat && feat.mouthYr != null ? feat.mouthYr : 0.60);
+      const rChin = rows && rows.chin != null ? rowOf(rows.chin) : ft + fh * 0.83;   // 107차: 얼굴 위 흰 수염 상자 아래 끝
       const yRef = rBrow;   // (호환용) 이제 brow 기준
       const fEyeYr = rEye, fBrowGap = rBrow, fMouthYr = rMouth;   // 아래 코드가 쓰는 '행' 변수
       /* 25차: 머리카락·피부·옷을 분할 마스크로 구분한다 (없으면 예전 색 규칙) */
@@ -8376,6 +8377,28 @@
       const _wbM = whiteBeardIn.apply(null, mouthBox), _wbC = whiteBeardIn.apply(null, chinBox);
       const whiteBeardFrac = Math.max(_wbM[0], _wbC[0]);
       const whiteBeardSoft = Math.max(_wbM[1], _wbC[1]);
+      /* ---------- 107차: 온얼굴(입술 아래~턱) 흰 털 비율 — 셔츠 칼라·배경 분리 ----------
+         106차 흰 수염 규칙(silChin·silJawL/R·silSide)은 사진 전역 격자에서 턱선 아래의 '흰 셔츠
+         칼라'와 얼굴 옆 '밝은 배경'까지 세어, 흰 셔츠를 입은 무수염자(K817 배경훈 외 16명)를
+         흰 턱수염으로 오탐했다. 수염은 얼굴 위(입술 아래~턱선)에 있어야 하므로, 96×96 얼굴 크롭의
+         안쪽 띠(좌우 0.30~0.70 폭)에서 피부보다 확실히 밝고 무채색인 픽셀 비율을 따로 잰다 —
+         셔츠 칼라·배경·관자 옆은 이 상자 밖이다. 밝기 상한(L<190)으로 이빨·순백 옷깃의 순백은
+         '회백색 수염'에서 뺀다(K381 장동혁의 이빨이 흰 수염으로 세지지 않게). */
+      const _wbFaceBox = [fl + fw * 0.30, mouthY + fh * 0.03, fr - fw * 0.30, Math.min(S - 1, rChin)];
+      const _wbFace = (() => {
+        const x0 = Math.round(_wbFaceBox[0]), x1 = Math.round(_wbFaceBox[2]);
+        const y0 = Math.round(_wbFaceBox[1]), y1 = _wbFaceBox[3];
+        let n = 0, h = 0;
+        for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+          if (x < 0 || y < 0 || x >= S || y >= S) continue;
+          const p = at(x, y), L = sdLuma(p[0], p[1], p[2]);
+          const mx3 = Math.max(p[0], p[1], p[2]), mn3 = Math.min(p[0], p[1], p[2]);
+          const sat3 = mx3 ? (mx3 - mn3) / mx3 : 0;
+          n++;
+          if (L >= skinMedLum + 28 && L < 190 && sat3 < 0.24) h++;
+        }
+        return n >= 20 ? h / n : 0;
+      })();
       const _wbStat = (box) => {
         let n = 0, sL = 0, mx = 0, b10 = 0, b25 = 0;
         for (let y = Math.round(box[1]); y < box[3]; y++) for (let x = Math.round(box[0]); x < box[2]; x++) {
@@ -8740,7 +8763,7 @@
         bald: baldNow,
         beardHex: beardHex,
         grayscale: grayscale,
-        dbgBeard: { b1: +mb1.toFixed(2), b2: +mb2.toFixed(2), b3: +mb3.toFixed(2), chin: +chinDark.toFixed(2), lipRed: +lipRed.toFixed(2), musHair: +moustacheHair.toFixed(2), chinHair: +chinHair.toFixed(2), beardTex: +beardTex.toFixed(2), mouth: Math.round(mouthY), skin: Math.round(skinMedLum), fh: Math.round(fh), wbM: +_wbM[0].toFixed(2), wbC: +_wbC[0].toFixed(2), wbMs: +_wbM[1].toFixed(2), wbCs: +_wbC[1].toFixed(2), sM: _wbSM, sC: _wbSC, wbWide: +_wbWide[0].toFixed(2), wbWideS: +_wbWide[1].toFixed(2), hairWide: +_bhW.toFixed(2) },
+        dbgBeard: { b1: +mb1.toFixed(2), b2: +mb2.toFixed(2), b3: +mb3.toFixed(2), chin: +chinDark.toFixed(2), lipRed: +lipRed.toFixed(2), musHair: +moustacheHair.toFixed(2), chinHair: +chinHair.toFixed(2), beardTex: +beardTex.toFixed(2), mouth: Math.round(mouthY), skin: Math.round(skinMedLum), fh: Math.round(fh), wbM: +_wbM[0].toFixed(2), wbC: +_wbC[0].toFixed(2), wbMs: +_wbM[1].toFixed(2), wbCs: +_wbC[1].toFixed(2), sM: _wbSM, sC: _wbSC, wbWide: +_wbWide[0].toFixed(2), wbWideS: +_wbWide[1].toFixed(2), hairWide: +_bhW.toFixed(2), wbFace: +_wbFace.toFixed(2) },
         dbgWrinkle: wrHigh,
         style: style,
         bangs: bangs,
@@ -10686,7 +10709,22 @@
       { id: "catwidesoftwingout", label: "눈꼬리 더 뻗은 부드러운 둥근 고양이" },
       { id: "foxsharpopenlidcrisp", label: "윗눈꺼풀 또렷한 크게 뜬 날카로운 여우" },
       { id: "crowupslimlowopen", label: "더 낮게 뜬 가는 완만한 주름 눈" },
-      { id: "catlidlift", label: "눈꼬리 더 올라간 눈꺼풀 고양이" }
+      { id: "catlidlift", label: "눈꼬리 더 올라간 눈꺼풀 고양이" },
+      /* 107차: 신규 눈 14종(f/m) */
+      { id: "droopbiglidcrispwingout", label: "눈꼬리 더 뻗은 윗눈꺼풀 또렷한 처진 큰 눈" },
+      { id: "droopbiglidcrispslimx", label: "더 가는 윗눈꺼풀 또렷한 처진 큰 눈" },
+      { id: "innerdbllidcrispwidex", label: "더 넓은 윗눈꺼풀 또렷한 속쌍 눈" },
+      { id: "senioropenlowlidcrisp", label: "윗눈꺼풀 또렷한 처진 노년 순한 눈" },
+      { id: "longmonolidcrispwingout", label: "눈꼬리 더 뻗은 윗눈꺼풀 또렷한 긴 무쌍" },
+      { id: "puppyroundlidcrisp", label: "윗눈꺼풀 또렷한 둥근 처진 강아지" },
+      { id: "softdblopenlidcrisp", label: "윗눈꺼풀 또렷한 넓게 뜬 완만한 속쌍" },
+      { id: "slitwidelidcrispdroopx", label: "눈꼬리 더 처진 윗눈꺼풀 또렷한 넓은 긴 눈" },
+      { id: "sharpopenlidcrisp", label: "윗눈꺼풀 또렷한 큰 매서운 눈" },
+      { id: "starrywidex", label: "더 넓은 작은 별빛 눈" },
+      { id: "starrydroopx", label: "눈꼬리 더 처진 작은 별빛 눈" },
+      { id: "puppydroopwingout", label: "눈꼬리 더 뻗은 처진 강아지" },
+      { id: "senioropenuplidcrisp", label: "윗눈꺼풀 또렷한 올라간 노년 순한 눈" },
+      { id: "kindroundwidelidcrisp", label: "윗눈꺼풀 또렷한 넓은 둥근 인자한 눈" }
     ];
     function sdEyeList(gender) {
       const g = gender === "male" ? "male" : "female";
@@ -10838,7 +10876,19 @@
       { id: "tinywshortx", label: "더 짧은 넓은 작은 동글" },
       { id: "tinywlongxb", label: "한층 더 긴 넓은 작은 동글" },
       { id: "buttonlowwideshortx", label: "더 짧은 넓은 낮은 동글 코" },
-      { id: "buttonsoftlowslimlongx", label: "더 긴 가는 낮은 부드러운 동글" }
+      { id: "buttonsoftlowslimlongx", label: "더 긴 가는 낮은 부드러운 동글" },
+      /* 107차: 신규 코 11종(f/m) */
+      { id: "bulblongxwidex", label: "더 넓은 더 긴 복코" },
+      { id: "bridgelongxwidex", label: "더 넓은 더 긴 콧대 선명" },
+      { id: "narrowlongxslimx", label: "더 좁은 더 긴 좁고 작은 코" },
+      { id: "bulbslimxshortx", label: "더 짧은 더 좁은 복코" },
+      { id: "buttonlowslimlongx", label: "더 긴 가는 낮은 동글 코" },
+      { id: "bridgewidexwidex", label: "더 넓은 더 넓은 콧대 선명" },
+      { id: "bulblongxslimx", label: "더 좁은 더 긴 복코" },
+      { id: "buttonslimxlongx", label: "더 긴 더 좁은 동글 코" },
+      { id: "bridgelongxslimx", label: "더 좁은 더 긴 콧대 선명" },
+      { id: "narrowlongxwidex", label: "더 넓은 더 긴 좁고 작은 코" },
+      { id: "longnarrowlongwidexshortx", label: "더 짧은 더 넓은 긴 길쭉한 좁은 코" }
     ];
     const SD_PART_MOUTHS = [
       /* 11차: AI 원화 입 8종 (parts/mouth-*.png) */
@@ -11004,7 +11054,30 @@
       { id: "softfullwidex", label: "더 넓은 도톰한 순한 입" },
       { id: "plumpsmileflatwidex", label: "더 넓은 평평한 도톰 입꼬리 미소" },
       { id: "softfullthinwidex", label: "더 넓은 얇은 도톰한 순한 입" },
-      { id: "fullsmileslimx", label: "더 좁은 풍만한 미소" }
+      { id: "fullsmileslimx", label: "더 좁은 풍만한 미소" },
+      /* 107차: 신규 입 22종(f/m) */
+      { id: "bigteethfulldownx", label: "입꼬리 더 내린 풍만한 활짝 치아 미소" },
+      { id: "plumpsmilelowdownx", label: "입꼬리 더 내린 낮은 입꼬리 미소" },
+      { id: "plumpflatthindownx", label: "입꼬리 더 내린 얇은 도톰한 일자" },
+      { id: "cheerflatdownx", label: "입꼬리 더 내린 평평한 활짝 입" },
+      { id: "smilebroaddownx", label: "입꼬리 더 내린 환한 넓은 미소" },
+      { id: "plumpsmileflatdownx", label: "입꼬리 더 내린 평평한 도톰 입꼬리 미소" },
+      { id: "plumpsmilebigdownx", label: "입꼬리 더 내린 더 도톰한 입꼬리 미소" },
+      { id: "fullsoftdownx", label: "입꼬리 더 내린 풍만한 입" },
+      { id: "thinflatdownx", label: "입꼬리 더 내린 얇은 일자 입" },
+      { id: "seniorthinwplusdownx", label: "입꼬리 더 내린 더 넓은 얇은 노년 미소" },
+      { id: "teethbigsoftdownx", label: "입꼬리 더 내린 부드러운 큰 치아 미소" },
+      { id: "seniorsmiledownxwidex", label: "더 넓은 입꼬리 더 내린 잔잔한 노년 미소" },
+      { id: "seniorthinwsoftdownx", label: "입꼬리 더 내린 덜 넓은 얇은 노년 미소" },
+      { id: "plumpdownx", label: "입꼬리 더 내린 도톰한 입술" },
+      { id: "bigteeththindownx", label: "입꼬리 더 내린 얇은 활짝 치아 미소" },
+      { id: "plumpflatfulldownx", label: "입꼬리 더 내린 풍만한 도톰한 일자" },
+      { id: "plumpflatwidedownx", label: "입꼬리 더 내린 넓은 도톰한 일자" },
+      { id: "seniorsmilethindownx", label: "입꼬리 더 내린 얇은 잔잔한 노년 미소" },
+      { id: "seniorthinmalenarrowdownx", label: "입꼬리 더 내린 좁은 남성 얇은 노년 미소" },
+      { id: "seniordowndeepthinxdownx", label: "입꼬리 더 내린 더 얇은 깊게 처진 노년 입" },
+      { id: "naturalteethdownxdownx", label: "입꼬리 더 내린 입꼬리 더 내린 자연 치아 미소" },
+      { id: "smilesoftslimdownx", label: "입꼬리 더 내린 가는 부드러운 미소" }
     ];
     const SD_PART_GLASSES = [
       /* 11차: AI 원화 안경 6종 (parts/glasses-*.png) */
@@ -11173,7 +11246,30 @@
       { id: "seniorshorttailuparchlow", label: "아치 더 낮은 짧은 노년 눈썹" },
       { id: "seniorsubtlehighthinxarchlow", label: "아치 더 낮은 높은 은은한 아치 눈썹" },
       { id: "thicksoftlowthickxarchup", label: "아치 더 높은 낮은 부드러운 두꺼운 눈썹" },
-      { id: "straightarchtailupthinx", label: "더 얇은 아치진 일자 눈썹" }
+      { id: "straightarchtailupthinx", label: "더 얇은 아치진 일자 눈썹" },
+      /* 107차: 신규 눈썹 22종(f/m) */
+      { id: "seniorshorttailupthickx", label: "더 두꺼운 꼬리 덜 내린 짧은 노년 눈썹" },
+      { id: "seniorshorttailupthinx", label: "더 얇은 꼬리 덜 내린 짧은 노년 눈썹" },
+      { id: "thicksoftlowthickxtaildown", label: "꼬리 더 내린 한층 더 두꺼운 낮은 부드러운 눈썹" },
+      { id: "archthickx", label: "더 두꺼운 아치 눈썹" },
+      { id: "archthinx", label: "더 얇은 아치 눈썹" },
+      { id: "straightsoftflatxtaildown", label: "꼬리 더 내린 더 평평한 부드러운 일자 눈썹" },
+      { id: "straightsoftflatxthickx", label: "더 두꺼운 더 평평한 부드러운 일자 눈썹" },
+      { id: "thicksoftlowthickxtailup", label: "꼬리 덜 내린 한층 더 두꺼운 낮은 부드러운 눈썹" },
+      { id: "angledflatx", label: "더 평평한 치켜올린 눈썹" },
+      { id: "angledthickx", label: "더 두꺼운 치켜올린 눈썹" },
+      { id: "naturallowdowntaildown", label: "꼬리 더 내린 내려앉은 낮은 자연" },
+      { id: "naturallowdowntailupflatx", label: "더 평평한 꼬리 덜 내린 내려앉은 낮은 자연 눈썹" },
+      { id: "naturallowdowntailupcurly", label: "더 굽은 꼬리 덜 내린 내려앉은 낮은 자연 눈썹" },
+      { id: "naturallowdownflatx", label: "더 평평한 내려앉은 낮은 자연" },
+      { id: "seniorfadeddowntaildownthickx", label: "더 두꺼운 꼬리 더 내린 처진 흐린 노년 눈썹" },
+      { id: "seniorfadeddowntaildownthinx", label: "더 얇은 꼬리 더 내린 처진 흐린 노년 눈썹" },
+      { id: "taperedlowdownflatxtaildown", label: "꼬리 더 내린 더 평평한 처진 낮은 꼬리 눈썹" },
+      { id: "thincurvedtailuparchup", label: "아치 더 높은 꼬리 덜 내린 굽은 얇은 무쌍 눈썹" },
+      { id: "thickroundcurlarchup", label: "아치 더 높은 곡선 둥근 두꺼운" },
+      { id: "seniordrooptaildownarchlow", label: "아치 더 낮은 꼬리 더 내린 처진 노년 눈썹" },
+      { id: "thickroundlowthickxarchlow", label: "아치 더 낮은 한층 더 두꺼운 낮은 둥근 눈썹" },
+      { id: "thicksofttailup", label: "꼬리 덜 내린 부드러운 두꺼운 눈썹" }
     ];
     const SD_PART_BLUSHES = [
       /* 11차: AI 원화 볼터치 4종 (parts/blush-*.png). 눈 파츠에 옅은 홍조가 이미 있어 '없음'은 그 자연 홍조만 남긴다. */
@@ -12138,6 +12234,21 @@ else if (_e103 === "catwide") _eyeNew = (tPos >= 1.15) ? "catwideup" : "catwides
               else if (_eT === "sharpslimwingout" && tPos <= 0.7656544585484935) _eyeNew = "foxgentlelowopen";
               else if (_eT === "catslimlidcrisp" && wing >= 0.7282913165266107) _eyeNew = "foxround";
             }
+            /* ===== 107차: 비노년 눈 — 6f6cafd(105 tuned) 결과(_e107) 기준 · 부모 버킷 꼬리 분할 · 26차 승인 가드 ===== */
+            const _e107 = (_eyeNew !== null) ? _eyeNew : _oldE;
+            if (!(guard102 && guard102.eye)) {
+              if (_e107 === "droopbiglidcrisp" && wing >= 0.8500) _eyeNew = "droopbiglidcrispwingout";
+              else if (_e107 === "droopbiglidcrisp" && ewZ <= -0.5000) _eyeNew = "droopbiglidcrispslimx";
+              else if (_e107 === "innerdbllidcrisp" && ewZ >= 0.2900) _eyeNew = "innerdbllidcrispwidex";
+              else if (_e107 === "longmonolidcrisp" && wing >= 0.9100) _eyeNew = "longmonolidcrispwingout";
+              else if (_e107 === "puppyround" && hood <= 0.1000) _eyeNew = "puppyroundlidcrisp";
+              else if (_e107 === "softdblopen" && hood <= 0.1000) _eyeNew = "softdblopenlidcrisp";
+              else if (_e107 === "slitwidelidcrisp" && tPos <= -1.1700) _eyeNew = "slitwidelidcrispdroopx";
+              else if (_e107 === "sharpopen" && hood <= 0.2800) _eyeNew = "sharpopenlidcrisp";
+              else if (_e107 === "starry" && ewZ >= 0.9000) _eyeNew = "starrywidex";
+              else if (_e107 === "starry" && tPos <= -1.4100) _eyeNew = "starrydroopx";
+              else if (_e107 === "puppydroop" && wing >= 0.6900) _eyeNew = "puppydroopwingout";
+            }
           _eyeKindThinOK = (ewZ <= -0.30 && oPos <= 0.60 && tPos <= 0.35);
           /* 100차 100장: 노년(aged) 눈 파라미터 캡처 — kind/crow/kindthin 분기에 사용 */
           _eyeKindDbl = _dbl; _eyeKindEW = ewZ; _eyeCrowOK = (oPos > -1.5 || ewZ > -1.5);
@@ -12406,6 +12517,26 @@ else if (_b103n === "thin") _browNew = (curvN >= 0.86) ? "thincurved" : "thinhar
             else if (_bT === "higharchthickflatx" && curvN <= -0.6897117023105633) _browNew = "bushythickflattailup";
             else if (_bT === "angled" && curvN >= 0.7219294887537937) _browNew = "tapereddown";
           }
+          /* ===== 107차: 비노년 눈썹 — 6f6cafd(105 tuned) 결과(_b107) 기준 · 부모 버킷 꼬리 분할 · 26차 승인 가드 ===== */
+          const _b107 = (_browNew !== null) ? _browNew : _browOld;
+          if (!(guard102 && guard102.brow)) {
+            if (_b107 === "thicksoftlowthickx" && downN >= 1.2900) _browNew = "thicksoftlowthickxtaildown";
+            else if (_b107 === "arch" && thickN >= 0.4100) _browNew = "archthickx";
+            else if (_b107 === "arch" && thickN <= -0.4100) _browNew = "archthinx";
+            else if (_b107 === "straightsoftflatx" && downN >= 1.3600) _browNew = "straightsoftflatxtaildown";
+            else if (_b107 === "straightsoftflatx" && thickN >= 0.8700) _browNew = "straightsoftflatxthickx";
+            else if (_b107 === "thicksoftlowthickx" && downN <= 0.5241) _browNew = "thicksoftlowthickxtailup";
+            else if (_b107 === "angled" && thickN >= 0.5400) _browNew = "angledthickx";
+            else if (_b107 === "naturallowdown" && downN >= 1.3500) _browNew = "naturallowdowntaildown";
+            else if (_b107 === "naturallowdowntailup" && curvN <= 0.1100) _browNew = "naturallowdowntailupflatx";
+            else if (_b107 === "naturallowdowntailup" && curvN >= 0.8600) _browNew = "naturallowdowntailupcurly";
+            else if (_b107 === "naturallowdown" && curvN <= 0.0300) _browNew = "naturallowdownflatx";
+            else if (_b107 === "taperedlowdownflatx" && downN >= 1.2400) _browNew = "taperedlowdownflatxtaildown";
+            else if (_b107 === "thincurvedtailup" && archN >= -0.1300) _browNew = "thincurvedtailuparchup";
+            else if (_b107 === "thickroundcurl" && archN >= 0.1500) _browNew = "thickroundcurlarchup";
+            else if (_b107 === "thickroundlowthickx" && archN <= -0.6200) _browNew = "thickroundlowthickxarchlow";
+            else if (_b107 === "thicksoft" && downN <= 0.7300) _browNew = "thicksofttailup";
+          }
         }
       }
 
@@ -12598,6 +12729,20 @@ else if (_n103 === "upturnlow") _noseNew = (nzW >= -0.34) ? "upturnlowwide" : "u
             else if (_nT === "roundlongw" && nzY >= 1.5826433047896635) _noseNew = "bridgewidex";
             else if (_nT === "bridgewlongshortx" && nzY <= 0.2502559404024029) _noseNew = "bridgewlow";
             else if (_nT === "longnarrowlong" && nzW >= -1.168814572563406) _noseNew = "upturnsoftlowslimx";
+          }
+          /* ===== 107차: 비노년 코 — 6f6cafd(105 tuned) 결과(_n107) 기준 · 부모 버킷 꼬리 분할 · 26차 승인 가드 ===== */
+          const _n107 = (_noseNew !== null) ? _noseNew : _noseOld;
+          if (!(guard102 && guard102.nose)) {
+            if (_n107 === "bulblongx" && nzW >= 1.7300) _noseNew = "bulblongxwidex";
+            else if (_n107 === "bridgelongx" && nzW >= 0.3700) _noseNew = "bridgelongxwidex";
+            else if (_n107 === "narrowlongx" && nzW <= -1.9200) _noseNew = "narrowlongxslimx";
+            else if (_n107 === "bulbslimx" && nzY <= -1.1600) _noseNew = "bulbslimxshortx";
+            else if (_n107 === "buttonlowslim" && nzY >= 1.3900) _noseNew = "buttonlowslimlongx";
+            else if (_n107 === "bridgewidex" && nzW >= 0.9800) _noseNew = "bridgewidexwidex";
+            else if (_n107 === "bulblongx" && nzW <= 1.0700) _noseNew = "bulblongxslimx";
+            else if (_n107 === "bridgelongx" && nzW <= -0.3000) _noseNew = "bridgelongxslimx";
+            else if (_n107 === "narrowlongx" && nzW >= -1.2600) _noseNew = "narrowlongxwidex";
+            else if (_n107 === "longnarrowlongwidex" && nzY <= 0.9800) _noseNew = "longnarrowlongwidexshortx";
           }
         }
       }
@@ -12824,6 +12969,25 @@ else if (_m103 === "smile") _mouthNew = (wN >= 0.28) ? "smilebroad" : "smilesmal
             if (_mT === "pout" && aN <= -0.7897585126646307) _mouthNew = "plumpslimx";
             else if (_mT === "teethlaugh" && lfN >= -1.0227664233576894) _mouthNew = "cheerthinx";
           }
+          /* ===== 107차: 비노년 입 — 6f6cafd(105 tuned) 결과(_m107) 기준 · 부모 버킷 꼬리 분할 · 26차 승인 가드 ===== */
+          const _m107 = (_mouthNew !== null) ? _mouthNew : _mouthOld;
+          if (!(guard102 && guard102.mouth)) {
+            if (_m107 === "bigteethfull" && aN <= -0.8900) _mouthNew = "bigteethfulldownx";
+            else if (_m107 === "plumpsmilelow" && aN <= -0.8800) _mouthNew = "plumpsmilelowdownx";
+            else if (_m107 === "plumpflatthin" && aN <= -0.9100) _mouthNew = "plumpflatthindownx";
+            else if (_m107 === "smilebroad" && aN <= -0.9000) _mouthNew = "smilebroaddownx";
+            else if (_m107 === "plumpsmileflat" && aN <= -0.8400) _mouthNew = "plumpsmileflatdownx";
+            else if (_m107 === "plumpsmilebig" && aN <= -0.9000) _mouthNew = "plumpsmilebigdownx";
+            else if (_m107 === "fullsoft" && aN <= -0.8900) _mouthNew = "fullsoftdownx";
+            else if (_m107 === "thinflat" && aN <= -0.8300) _mouthNew = "thinflatdownx";
+            else if (_m107 === "teethbigsoft" && aN <= -0.8100) _mouthNew = "teethbigsoftdownx";
+            else if (_m107 === "plump" && aN <= -0.9100) _mouthNew = "plumpdownx";
+            else if (_m107 === "bigteeththin" && aN <= -0.9300) _mouthNew = "bigteeththindownx";
+            else if (_m107 === "plumpflatfull" && aN <= -0.9300) _mouthNew = "plumpflatfulldownx";
+            else if (_m107 === "plumpflatwide" && aN <= -0.9400) _mouthNew = "plumpflatwidedownx";
+            else if (_m107 === "naturalteethdownx" && aN <= -0.9700) _mouthNew = "naturalteethdownxdownx";
+            else if (_m107 === "smilesoftslim" && aN <= -0.9500) _mouthNew = "smilesoftslimdownx";
+          }
       }
 
       // 안경 (테 스타일까지)
@@ -12879,7 +13043,11 @@ else if (_m103 === "smile") _mouthNew = (wN >= 0.28) ? "smilebroad" : "smilesmal
       const _silJawMin = Math.min(_hEndB.silJawL || 0, _hEndB.silJawR || 0);
       const _silSideMaxB = Math.max(_hEndB.silSideL || 0, _hEndB.silSideR || 0);
       const _whiteBeardSig = (_hEndB.silChin || 0) >= 0.50 && _silJawMin >= 0.50 && _silSideMaxB >= 0.50;
-      const whiteBeardV = !!(male && !guardAll && !femHairStyle && _whiteBeardSig
+      /* 107차: 얼굴 위(입술 아래~턱) 안쪽 띠에 회백색 털이 실제로 보여야(wbFace≥0.02) 흰 수염으로 인정한다.
+         턱 밖 흰 셔츠 칼라·밝은 배경만으로 발동하던 오탐 17명(K817 배경훈 외)과 이빨·배경으로 'beard'가
+         되던 6명(K182·K183·K192·K370·K381·K926)을 차단하고, 진짜 흰 수염 K284 폴 선형 리(실측 wbFace 0.04)는 통과한다. */
+      const _whiteBeardOnFace = (_dbgB.wbFace || 0) >= 0.02;
+      const whiteBeardV = !!(male && !guardAll && !femHairStyle && _whiteBeardSig && _whiteBeardOnFace
         && (src.chinFrac || 0) < 0.50 && ((src.ageScore || 0) >= 1.0 || (_pAged != null && _pAged >= 0.55)));
       const shadowOnlyOK = (src.chinFrac || 0) >= 0.60 && (src.moustacheFrac || 0) >= 0.60 && (_dbgB.skin || 0) <= 150;
       const beardStrong = (male && !guardAll && !(femHairStyle && beardTexV < 0.10) && !beardGeoF
@@ -12982,6 +13150,13 @@ else if (p.eye === "senioropen") p.eye = (_eyeOPos >= 0.25) ? "senioropenup" : "
           else if (p.eye === "seniorsoftlidcrisp" && _eyeKindT >= 1.2881846153471523) p.eye = "pouty";
           else if (p.eye === "crowsoftfold" && _eyeOPos >= 0.48647294371688365) p.eye = "mildroopslim";
         }
+        /* ===== 107차: 노년 눈 — 6f6cafd(105 tuned) 결과(p.eye) 기준 · 부모 버킷 꼬리 분할 · 26차 승인 가드 ===== */
+        if (!(guard102 && guard102.eye)) {
+          if (p.eye === "droopbiglidcrisp" && _eyeKindEW <= -0.5000) p.eye = "droopbiglidcrispslimx";
+          else if (p.eye === "senioropenlow" && _eyeHood <= 0.1500) p.eye = "senioropenlowlidcrisp";
+          else if (p.eye === "senioropenup" && _eyeHood <= 0.1700) p.eye = "senioropenuplidcrisp";
+          else if (p.eye === "kindroundwide" && _eyeHood <= 0.4400) p.eye = "kindroundwidelidcrisp";
+        }
         if (_browCtx && p.brow === _browOld) {
           const bc = _browCtx;
           if (bc.vis) {
@@ -13041,6 +13216,16 @@ else if (p.eye === "senioropen") p.eye = (_eyeOPos >= 0.25) ? "senioropenup" : "
           else if (p.brow === "seniorshorttailup" && bc.brVis >= 0.9375) p.brow = "higharch";
           else if (p.brow === "seniordrooptaildownarchup" && bc.curvN >= 1.436978749441838) p.brow = "thicksoftcurl";
         }
+        /* ===== 107차: 노년 눈썹 — 6f6cafd(105 tuned) 결과(p.brow) 기준 · 부모 버킷 꼬리 분할 · 26차 승인 가드 ===== */
+        if (_browCtx && !(guard102 && guard102.brow)) {
+          const bc = _browCtx;
+          if (p.brow === "seniorshorttailup" && bc.thickN >= -0.3400) p.brow = "seniorshorttailupthickx";
+          else if (p.brow === "seniorshorttailup" && bc.thickN <= -1.4300) p.brow = "seniorshorttailupthinx";
+          else if (p.brow === "angled" && bc.curvN <= -0.3600) p.brow = "angledflatx";
+          else if (p.brow === "seniorfadeddowntaildown" && bc.thickN >= 0.9700) p.brow = "seniorfadeddowntaildownthickx";
+          else if (p.brow === "seniorfadeddowntaildown" && bc.thickN <= 0.0100) p.brow = "seniorfadeddowntaildownthinx";
+          else if (p.brow === "seniordrooptaildown" && bc.archN <= -0.5100) p.brow = "seniordrooptaildownarchlow";
+        }
         if (_noseAgedCtx && p.nose === _noseOld && Math.abs(_pn.yawDeg || 0) <= 12) {
           const nz = _noseAgedCtx;
           if (p.nose === "round" && nz.nzW >= 0.85) p.nose = "seniorround";
@@ -13086,6 +13271,18 @@ else if (p.nose === "seniorround") p.nose = (nz.nzW >= 1.10) ? "seniorroundwide"
             if (p.nose === "dot" && nz.nzY >= 0.5920188527762725) p.nose = "buttonlowslim";
             else if (p.nose === "round" && nz.nzY >= 0.7340499202305979) p.nose = "longnarrowlongwidex";
             else if (p.nose === "round" && nz.nzW <= 0.8479929294175385) p.nose = "roundsoft";
+          }
+          /* ===== 107차: 노년 코 — 6f6cafd(105 tuned) 결과(p.nose) 기준 · 부모 버킷 꼬리 분할 · 26차 승인 가드 ===== */
+          if (!(guard102 && guard102.nose)) {
+            if (p.nose === "bulblongx" && nz.nzW >= 1.7300) p.nose = "bulblongxwidex";
+            else if (p.nose === "bridgelongx" && nz.nzW >= 0.3700) p.nose = "bridgelongxwidex";
+            else if (p.nose === "narrowlongx" && nz.nzW <= -1.9200) p.nose = "narrowlongxslimx";
+            else if (p.nose === "bulbslimx" && nz.nzY <= -1.1600) p.nose = "bulbslimxshortx";
+            else if (p.nose === "buttonlowslim" && nz.nzY >= 1.3900) p.nose = "buttonlowslimlongx";
+            else if (p.nose === "bulblongx" && nz.nzW <= 1.0700) p.nose = "bulblongxslimx";
+            else if (p.nose === "buttonslimx" && nz.nzY >= -0.7300) p.nose = "buttonslimxlongx";
+            else if (p.nose === "narrowlongx" && nz.nzW >= -1.2600) p.nose = "narrowlongxwidex";
+            else if (p.nose === "longnarrowlongwidex" && nz.nzY <= 0.9800) p.nose = "longnarrowlongwidexshortx";
           }
         }
         if (_mouthAgedCtx && p.mouth === _mouthOld) {
@@ -13135,6 +13332,15 @@ else if (p.nose === "seniorround") p.nose = (nz.nzW >= 1.10) ? "seniorroundwide"
           if (p.mouth === "grin" && mc.wN <= 0.5395734641804499) p.mouth = "smileopendownx";
           else if (p.mouth === "seniorthinmalewide" && mc.aN >= -0.5449406710937998) p.mouth = "upsmilethinx";
           else if (p.mouth === "seniordowndeep" && mc.lfN >= -1.0171842312346575) p.mouth = "smallsmilelowdownx";
+          /* ===== 107차: 노년 입 — 6f6cafd(105 tuned) 결과(p.mouth) 기준 · 부모 버킷 꼬리 분할 · 26차 승인 가드 ===== */
+          if (p.mouth === "cheerflat" && mc.aN <= -0.9300) p.mouth = "cheerflatdownx";
+          else if (p.mouth === "seniorthinwplus" && mc.aN <= -0.8900) p.mouth = "seniorthinwplusdownx";
+          else if (p.mouth === "seniorsmiledownx" && mc.wN >= -0.0100) p.mouth = "seniorsmiledownxwidex";
+          else if (p.mouth === "seniorthinwsoft" && mc.aN <= -0.9500) p.mouth = "seniorthinwsoftdownx";
+          else if (p.mouth === "plump" && mc.aN <= -0.9100) p.mouth = "plumpdownx";
+          else if (p.mouth === "seniorsmilethin" && mc.aN <= -0.9100) p.mouth = "seniorsmilethindownx";
+          else if (p.mouth === "seniorthinmalenarrow" && mc.aN <= -0.7500) p.mouth = "seniorthinmalenarrowdownx";
+          else if (p.mouth === "seniordowndeepthinx" && mc.aN <= -0.8200) p.mouth = "seniordowndeepthinxdownx";
         }
       }
       const _seniorBeard = aged || ageScore2 >= 1.6;
@@ -15558,7 +15764,7 @@ else if (p.nose === "seniorround") p.nose = (nz.nzW >= 1.10) ? "seniorroundwide"
        ============================================================ */
     const SD_PNG_VER = "?v=20261224p109";
     /* 99차: manifest 만 별도 버전 쿼리로 승격 — 기존 822장 PNG URL(?v=20261223p103) 캐시는 그대로 유지 */
-    const SD_MANIFEST_VER = "?v=20261225p109";
+    const SD_MANIFEST_VER = "?v=20261225p110";
 
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face", "wrinkle", "facial"];
     const SD_PNG_SLOT_KIND = {

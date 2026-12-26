@@ -1,7 +1,7 @@
 {
  "name": "wedding-invitation 1px dot SD parts (phase 80 · 480x600)",
- "version": 109,
- "phase": 105,
+ "version": 110,
+ "phase": 107,
  "updated": "2026-12-25",
  "canvas": {
   "width": 480,
@@ -41,6 +41,7 @@
   "scale": 5.7143
  },
  "notes": [
+  "107차 이목구비 +138장(69종 f/m): 6f6cafd(105 tuned) 999명 진단 후 잔존 꼬리·쏠림 버킷 선별 세분화 — 눈 14종·눈썹 22종·코 11종·입 22종. 새 파츠 기준벡터 = 게이트 임계에 대한 부모(6f6cafd 배정 표본) centroid 거울상 2t−c, 꼬리 표본 전원 오차 감소(증가 0). 이목구비 1,187→1,325장 · 전체 1,906→2,044장 · 신규 PNG 255색 이하 하드알파 무손실 P-mode(104차 호환) · 승인 셀카 3종·26차 승인 355건 불변 · sw.js·glasses 무수정 · SD_MANIFEST_VER=?v=20261225p110 (SD_PNG_VER ?v=20261224p109 유지) · 라이브 기준 6f6cafd(p106_sdfaces_fix) 통합.",
   "105차 이목구비 +500장(250종 f/m = 500장): 배치1 눈 64종(128장)+눈썹 60종(120장) · 배치2 코 64종(128장)+입 62종(124장) · 잔존 버킷 특징벡터 꼬리(tail) 세분화(새 파츠 기준벡터=게이트 임계에 대한 부모 centroid 거울상 2t−c · 코 DEV 0.12σ·입 0.25σ·코는 yaw 가드 |yaw|<=12 와 동일 표본) · 이목구비 687→1,187장 · 전체 1,406→1,906장 · 신규 PNG 255색 이하 하드알파 무손실 P-mode(104차 호환) · 승인 셀카 3종·26차 승인 355건 불변 · sw.js·glasses 무수정 · SD_MANIFEST_VER=?v=20261225p109 (SD_PNG_VER ?v=20261224p109 유지) · 라이브 기준 bb73d6b(p104_release) 통합.",
   "103차 이목구비 확장 = 200장(100종 f/m 페어): 눈 26종 + 눈썹 24종 + 코 26종 + 입 24종(노년 전용 16종 포함) · 102차 잔존 최대 버킷(눈 droopbig 47 · 눈썹 softarchlow 52 · 코 bulb 75 · 입 smilewide 52) 전부 2분할 · 102차 신규 코 4쌍(miniw↔tinyw · minisoftlow↔tinylow · miniround↔tinyround · buttonsoftround↔roundlongw) 동일 픽셀 재작도로 코 SHA256 중복 0건. 이목구비 487→687장 · 전체 1,206→1,406장. 승인 셀카 3종·99차 대표 승인 26차 355건 불변 · sw.js 무수정 · SD_PNG_VER 유지 · SD_MANIFEST_VER=?v=20261224p107.",
   "102차 이목구비 확장 = 200장(100종 f/m 페어): 눈 29종 + 눈썹 21종 + 코 27종 + 입 23종(게이트 등록 100종) · 잔존 Top1 버킷(catwide 5.0% · bushy 8.8% · button 8.9% · bigteeth 8.9%) 전부 분해. 이목구비 287→487장 · 전체 1,006→1,206장. 5단계 게이트는 기존 100차 체인 뒤 else-if(조건부 업그레이드) · 승인 셀카 3종(함선경 cat·K497 crow·K225 cat-mono) 불변 · sw.js 무수정 · SD_PNG_VER 유지 · SD_MANIFEST_VER=?v=20261224p106.",
@@ -31728,6 +31729,2302 @@
    "slot": "mouth",
    "file": "parts/mouth-fullsmileslimx-m.png",
    "label": "더 좁은 풍만한 미소",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-droopbiglidcrispwingout",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-droopbiglidcrispwingout.png",
+   "label": "눈꼬리 더 뻗은 윗눈꺼풀 또렷한 처진 큰 눈",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-droopbiglidcrispwingout-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-droopbiglidcrispwingout-m.png",
+   "label": "눈꼬리 더 뻗은 윗눈꺼풀 또렷한 처진 큰 눈",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-droopbiglidcrispslimx",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-droopbiglidcrispslimx.png",
+   "label": "더 가는 윗눈꺼풀 또렷한 처진 큰 눈",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-droopbiglidcrispslimx-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-droopbiglidcrispslimx-m.png",
+   "label": "더 가는 윗눈꺼풀 또렷한 처진 큰 눈",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-innerdbllidcrispwidex",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-innerdbllidcrispwidex.png",
+   "label": "더 넓은 윗눈꺼풀 또렷한 속쌍 눈",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-innerdbllidcrispwidex-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-innerdbllidcrispwidex-m.png",
+   "label": "더 넓은 윗눈꺼풀 또렷한 속쌍 눈",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-senioropenlowlidcrisp",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-senioropenlowlidcrisp.png",
+   "label": "윗눈꺼풀 또렷한 처진 노년 순한 눈",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-senioropenlowlidcrisp-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-senioropenlowlidcrisp-m.png",
+   "label": "윗눈꺼풀 또렷한 처진 노년 순한 눈",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-longmonolidcrispwingout",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-longmonolidcrispwingout.png",
+   "label": "눈꼬리 더 뻗은 윗눈꺼풀 또렷한 긴 무쌍",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-longmonolidcrispwingout-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-longmonolidcrispwingout-m.png",
+   "label": "눈꼬리 더 뻗은 윗눈꺼풀 또렷한 긴 무쌍",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-puppyroundlidcrisp",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-puppyroundlidcrisp.png",
+   "label": "윗눈꺼풀 또렷한 둥근 처진 강아지",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-puppyroundlidcrisp-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-puppyroundlidcrisp-m.png",
+   "label": "윗눈꺼풀 또렷한 둥근 처진 강아지",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-softdblopenlidcrisp",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-softdblopenlidcrisp.png",
+   "label": "윗눈꺼풀 또렷한 넓게 뜬 완만한 속쌍",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-softdblopenlidcrisp-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-softdblopenlidcrisp-m.png",
+   "label": "윗눈꺼풀 또렷한 넓게 뜬 완만한 속쌍",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-slitwidelidcrispdroopx",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-slitwidelidcrispdroopx.png",
+   "label": "눈꼬리 더 처진 윗눈꺼풀 또렷한 넓은 긴 눈",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-slitwidelidcrispdroopx-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-slitwidelidcrispdroopx-m.png",
+   "label": "눈꼬리 더 처진 윗눈꺼풀 또렷한 넓은 긴 눈",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-sharpopenlidcrisp",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-sharpopenlidcrisp.png",
+   "label": "윗눈꺼풀 또렷한 큰 매서운 눈",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-sharpopenlidcrisp-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-sharpopenlidcrisp-m.png",
+   "label": "윗눈꺼풀 또렷한 큰 매서운 눈",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-starrywidex",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-starrywidex.png",
+   "label": "더 넓은 작은 별빛 눈",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-starrywidex-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-starrywidex-m.png",
+   "label": "더 넓은 작은 별빛 눈",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-starrydroopx",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-starrydroopx.png",
+   "label": "눈꼬리 더 처진 작은 별빛 눈",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-starrydroopx-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-starrydroopx-m.png",
+   "label": "눈꼬리 더 처진 작은 별빛 눈",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-puppydroopwingout",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-puppydroopwingout.png",
+   "label": "눈꼬리 더 뻗은 처진 강아지",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-puppydroopwingout-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-puppydroopwingout-m.png",
+   "label": "눈꼬리 더 뻗은 처진 강아지",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-senioropenuplidcrisp",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-senioropenuplidcrisp.png",
+   "label": "윗눈꺼풀 또렷한 올라간 노년 순한 눈",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-senioropenuplidcrisp-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-senioropenuplidcrisp-m.png",
+   "label": "윗눈꺼풀 또렷한 올라간 노년 순한 눈",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-kindroundwidelidcrisp",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-kindroundwidelidcrisp.png",
+   "label": "윗눈꺼풀 또렷한 넓은 둥근 인자한 눈",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eye-kindroundwidelidcrisp-m",
+   "kind": "eye",
+   "slot": "eye",
+   "file": "parts/eye-kindroundwidelidcrisp-m.png",
+   "label": "윗눈꺼풀 또렷한 넓은 둥근 인자한 눈",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "brow-seniorshorttailupthickx",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-seniorshorttailupthickx.png",
+   "label": "더 두꺼운 꼬리 덜 내린 짧은 노년 눈썹",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-seniorshorttailupthickx-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-seniorshorttailupthickx-m.png",
+   "label": "더 두꺼운 꼬리 덜 내린 짧은 노년 눈썹",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-seniorshorttailupthinx",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-seniorshorttailupthinx.png",
+   "label": "더 얇은 꼬리 덜 내린 짧은 노년 눈썹",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-seniorshorttailupthinx-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-seniorshorttailupthinx-m.png",
+   "label": "더 얇은 꼬리 덜 내린 짧은 노년 눈썹",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-thicksoftlowthickxtaildown",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-thicksoftlowthickxtaildown.png",
+   "label": "꼬리 더 내린 한층 더 두꺼운 낮은 부드러운 눈썹",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-thicksoftlowthickxtaildown-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-thicksoftlowthickxtaildown-m.png",
+   "label": "꼬리 더 내린 한층 더 두꺼운 낮은 부드러운 눈썹",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-archthickx",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-archthickx.png",
+   "label": "더 두꺼운 아치 눈썹",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-archthickx-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-archthickx-m.png",
+   "label": "더 두꺼운 아치 눈썹",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-archthinx",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-archthinx.png",
+   "label": "더 얇은 아치 눈썹",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-archthinx-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-archthinx-m.png",
+   "label": "더 얇은 아치 눈썹",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-straightsoftflatxtaildown",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-straightsoftflatxtaildown.png",
+   "label": "꼬리 더 내린 더 평평한 부드러운 일자 눈썹",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-straightsoftflatxtaildown-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-straightsoftflatxtaildown-m.png",
+   "label": "꼬리 더 내린 더 평평한 부드러운 일자 눈썹",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-straightsoftflatxthickx",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-straightsoftflatxthickx.png",
+   "label": "더 두꺼운 더 평평한 부드러운 일자 눈썹",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-straightsoftflatxthickx-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-straightsoftflatxthickx-m.png",
+   "label": "더 두꺼운 더 평평한 부드러운 일자 눈썹",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-thicksoftlowthickxtailup",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-thicksoftlowthickxtailup.png",
+   "label": "꼬리 덜 내린 한층 더 두꺼운 낮은 부드러운 눈썹",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-thicksoftlowthickxtailup-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-thicksoftlowthickxtailup-m.png",
+   "label": "꼬리 덜 내린 한층 더 두꺼운 낮은 부드러운 눈썹",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-angledflatx",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-angledflatx.png",
+   "label": "더 평평한 치켜올린 눈썹",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-angledflatx-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-angledflatx-m.png",
+   "label": "더 평평한 치켜올린 눈썹",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-angledthickx",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-angledthickx.png",
+   "label": "더 두꺼운 치켜올린 눈썹",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-angledthickx-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-angledthickx-m.png",
+   "label": "더 두꺼운 치켜올린 눈썹",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-naturallowdowntaildown",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-naturallowdowntaildown.png",
+   "label": "꼬리 더 내린 내려앉은 낮은 자연",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-naturallowdowntaildown-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-naturallowdowntaildown-m.png",
+   "label": "꼬리 더 내린 내려앉은 낮은 자연",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-naturallowdowntailupflatx",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-naturallowdowntailupflatx.png",
+   "label": "더 평평한 꼬리 덜 내린 내려앉은 낮은 자연 눈썹",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-naturallowdowntailupflatx-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-naturallowdowntailupflatx-m.png",
+   "label": "더 평평한 꼬리 덜 내린 내려앉은 낮은 자연 눈썹",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-naturallowdowntailupcurly",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-naturallowdowntailupcurly.png",
+   "label": "더 굽은 꼬리 덜 내린 내려앉은 낮은 자연 눈썹",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-naturallowdowntailupcurly-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-naturallowdowntailupcurly-m.png",
+   "label": "더 굽은 꼬리 덜 내린 내려앉은 낮은 자연 눈썹",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-naturallowdownflatx",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-naturallowdownflatx.png",
+   "label": "더 평평한 내려앉은 낮은 자연",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-naturallowdownflatx-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-naturallowdownflatx-m.png",
+   "label": "더 평평한 내려앉은 낮은 자연",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-seniorfadeddowntaildownthickx",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-seniorfadeddowntaildownthickx.png",
+   "label": "더 두꺼운 꼬리 더 내린 처진 흐린 노년 눈썹",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-seniorfadeddowntaildownthickx-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-seniorfadeddowntaildownthickx-m.png",
+   "label": "더 두꺼운 꼬리 더 내린 처진 흐린 노년 눈썹",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-seniorfadeddowntaildownthinx",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-seniorfadeddowntaildownthinx.png",
+   "label": "더 얇은 꼬리 더 내린 처진 흐린 노년 눈썹",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-seniorfadeddowntaildownthinx-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-seniorfadeddowntaildownthinx-m.png",
+   "label": "더 얇은 꼬리 더 내린 처진 흐린 노년 눈썹",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-taperedlowdownflatxtaildown",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-taperedlowdownflatxtaildown.png",
+   "label": "꼬리 더 내린 더 평평한 처진 낮은 꼬리 눈썹",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-taperedlowdownflatxtaildown-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-taperedlowdownflatxtaildown-m.png",
+   "label": "꼬리 더 내린 더 평평한 처진 낮은 꼬리 눈썹",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-thincurvedtailuparchup",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-thincurvedtailuparchup.png",
+   "label": "아치 더 높은 꼬리 덜 내린 굽은 얇은 무쌍 눈썹",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-thincurvedtailuparchup-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-thincurvedtailuparchup-m.png",
+   "label": "아치 더 높은 꼬리 덜 내린 굽은 얇은 무쌍 눈썹",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-thickroundcurlarchup",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-thickroundcurlarchup.png",
+   "label": "아치 더 높은 곡선 둥근 두꺼운",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-thickroundcurlarchup-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-thickroundcurlarchup-m.png",
+   "label": "아치 더 높은 곡선 둥근 두꺼운",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-seniordrooptaildownarchlow",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-seniordrooptaildownarchlow.png",
+   "label": "아치 더 낮은 꼬리 더 내린 처진 노년 눈썹",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-seniordrooptaildownarchlow-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-seniordrooptaildownarchlow-m.png",
+   "label": "아치 더 낮은 꼬리 더 내린 처진 노년 눈썹",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-thickroundlowthickxarchlow",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-thickroundlowthickxarchlow.png",
+   "label": "아치 더 낮은 한층 더 두꺼운 낮은 둥근 눈썹",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-thickroundlowthickxarchlow-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-thickroundlowthickxarchlow-m.png",
+   "label": "아치 더 낮은 한층 더 두꺼운 낮은 둥근 눈썹",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-thicksofttailup",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-thicksofttailup.png",
+   "label": "꼬리 덜 내린 부드러운 두꺼운 눈썹",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "brow-thicksofttailup-m",
+   "kind": "brow",
+   "slot": "brow",
+   "file": "parts/brow-thicksofttailup-m.png",
+   "label": "꼬리 덜 내린 부드러운 두꺼운 눈썹",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ],
+   "tint": "hair",
+   "alpha": "matte"
+  },
+  {
+   "id": "nose-bulblongxwidex",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-bulblongxwidex.png",
+   "label": "더 넓은 더 긴 복코",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-bulblongxwidex-m",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-bulblongxwidex-m.png",
+   "label": "더 넓은 더 긴 복코",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-bridgelongxwidex",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-bridgelongxwidex.png",
+   "label": "더 넓은 더 긴 콧대 선명",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-bridgelongxwidex-m",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-bridgelongxwidex-m.png",
+   "label": "더 넓은 더 긴 콧대 선명",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-narrowlongxslimx",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-narrowlongxslimx.png",
+   "label": "더 좁은 더 긴 좁고 작은 코",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-narrowlongxslimx-m",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-narrowlongxslimx-m.png",
+   "label": "더 좁은 더 긴 좁고 작은 코",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-bulbslimxshortx",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-bulbslimxshortx.png",
+   "label": "더 짧은 더 좁은 복코",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-bulbslimxshortx-m",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-bulbslimxshortx-m.png",
+   "label": "더 짧은 더 좁은 복코",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-buttonlowslimlongx",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-buttonlowslimlongx.png",
+   "label": "더 긴 가는 낮은 동글 코",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-buttonlowslimlongx-m",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-buttonlowslimlongx-m.png",
+   "label": "더 긴 가는 낮은 동글 코",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-bridgewidexwidex",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-bridgewidexwidex.png",
+   "label": "더 넓은 더 넓은 콧대 선명",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-bridgewidexwidex-m",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-bridgewidexwidex-m.png",
+   "label": "더 넓은 더 넓은 콧대 선명",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-bulblongxslimx",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-bulblongxslimx.png",
+   "label": "더 좁은 더 긴 복코",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-bulblongxslimx-m",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-bulblongxslimx-m.png",
+   "label": "더 좁은 더 긴 복코",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-buttonslimxlongx",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-buttonslimxlongx.png",
+   "label": "더 긴 더 좁은 동글 코",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-buttonslimxlongx-m",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-buttonslimxlongx-m.png",
+   "label": "더 긴 더 좁은 동글 코",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-bridgelongxslimx",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-bridgelongxslimx.png",
+   "label": "더 좁은 더 긴 콧대 선명",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-bridgelongxslimx-m",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-bridgelongxslimx-m.png",
+   "label": "더 좁은 더 긴 콧대 선명",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-narrowlongxwidex",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-narrowlongxwidex.png",
+   "label": "더 넓은 더 긴 좁고 작은 코",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-narrowlongxwidex-m",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-narrowlongxwidex-m.png",
+   "label": "더 넓은 더 긴 좁고 작은 코",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-longnarrowlongwidexshortx",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-longnarrowlongwidexshortx.png",
+   "label": "더 짧은 더 넓은 긴 길쭉한 좁은 코",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-longnarrowlongwidexshortx-m",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-longnarrowlongwidexshortx-m.png",
+   "label": "더 짧은 더 넓은 긴 길쭉한 좁은 코",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-bigteethfulldownx",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-bigteethfulldownx.png",
+   "label": "입꼬리 더 내린 풍만한 활짝 치아 미소",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-bigteethfulldownx-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-bigteethfulldownx-m.png",
+   "label": "입꼬리 더 내린 풍만한 활짝 치아 미소",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-plumpsmilelowdownx",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-plumpsmilelowdownx.png",
+   "label": "입꼬리 더 내린 낮은 입꼬리 미소",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-plumpsmilelowdownx-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-plumpsmilelowdownx-m.png",
+   "label": "입꼬리 더 내린 낮은 입꼬리 미소",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-plumpflatthindownx",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-plumpflatthindownx.png",
+   "label": "입꼬리 더 내린 얇은 도톰한 일자",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-plumpflatthindownx-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-plumpflatthindownx-m.png",
+   "label": "입꼬리 더 내린 얇은 도톰한 일자",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-cheerflatdownx",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-cheerflatdownx.png",
+   "label": "입꼬리 더 내린 평평한 활짝 입",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-cheerflatdownx-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-cheerflatdownx-m.png",
+   "label": "입꼬리 더 내린 평평한 활짝 입",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-smilebroaddownx",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-smilebroaddownx.png",
+   "label": "입꼬리 더 내린 환한 넓은 미소",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-smilebroaddownx-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-smilebroaddownx-m.png",
+   "label": "입꼬리 더 내린 환한 넓은 미소",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-plumpsmileflatdownx",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-plumpsmileflatdownx.png",
+   "label": "입꼬리 더 내린 평평한 도톰 입꼬리 미소",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-plumpsmileflatdownx-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-plumpsmileflatdownx-m.png",
+   "label": "입꼬리 더 내린 평평한 도톰 입꼬리 미소",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-plumpsmilebigdownx",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-plumpsmilebigdownx.png",
+   "label": "입꼬리 더 내린 더 도톰한 입꼬리 미소",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-plumpsmilebigdownx-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-plumpsmilebigdownx-m.png",
+   "label": "입꼬리 더 내린 더 도톰한 입꼬리 미소",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-fullsoftdownx",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-fullsoftdownx.png",
+   "label": "입꼬리 더 내린 풍만한 입",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-fullsoftdownx-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-fullsoftdownx-m.png",
+   "label": "입꼬리 더 내린 풍만한 입",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-thinflatdownx",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-thinflatdownx.png",
+   "label": "입꼬리 더 내린 얇은 일자 입",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-thinflatdownx-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-thinflatdownx-m.png",
+   "label": "입꼬리 더 내린 얇은 일자 입",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-seniorthinwplusdownx",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-seniorthinwplusdownx.png",
+   "label": "입꼬리 더 내린 더 넓은 얇은 노년 미소",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-seniorthinwplusdownx-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-seniorthinwplusdownx-m.png",
+   "label": "입꼬리 더 내린 더 넓은 얇은 노년 미소",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-teethbigsoftdownx",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-teethbigsoftdownx.png",
+   "label": "입꼬리 더 내린 부드러운 큰 치아 미소",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-teethbigsoftdownx-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-teethbigsoftdownx-m.png",
+   "label": "입꼬리 더 내린 부드러운 큰 치아 미소",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-seniorsmiledownxwidex",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-seniorsmiledownxwidex.png",
+   "label": "더 넓은 입꼬리 더 내린 잔잔한 노년 미소",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-seniorsmiledownxwidex-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-seniorsmiledownxwidex-m.png",
+   "label": "더 넓은 입꼬리 더 내린 잔잔한 노년 미소",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-seniorthinwsoftdownx",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-seniorthinwsoftdownx.png",
+   "label": "입꼬리 더 내린 덜 넓은 얇은 노년 미소",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-seniorthinwsoftdownx-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-seniorthinwsoftdownx-m.png",
+   "label": "입꼬리 더 내린 덜 넓은 얇은 노년 미소",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-plumpdownx",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-plumpdownx.png",
+   "label": "입꼬리 더 내린 도톰한 입술",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-plumpdownx-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-plumpdownx-m.png",
+   "label": "입꼬리 더 내린 도톰한 입술",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-bigteeththindownx",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-bigteeththindownx.png",
+   "label": "입꼬리 더 내린 얇은 활짝 치아 미소",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-bigteeththindownx-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-bigteeththindownx-m.png",
+   "label": "입꼬리 더 내린 얇은 활짝 치아 미소",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-plumpflatfulldownx",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-plumpflatfulldownx.png",
+   "label": "입꼬리 더 내린 풍만한 도톰한 일자",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-plumpflatfulldownx-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-plumpflatfulldownx-m.png",
+   "label": "입꼬리 더 내린 풍만한 도톰한 일자",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-plumpflatwidedownx",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-plumpflatwidedownx.png",
+   "label": "입꼬리 더 내린 넓은 도톰한 일자",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-plumpflatwidedownx-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-plumpflatwidedownx-m.png",
+   "label": "입꼬리 더 내린 넓은 도톰한 일자",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-seniorsmilethindownx",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-seniorsmilethindownx.png",
+   "label": "입꼬리 더 내린 얇은 잔잔한 노년 미소",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-seniorsmilethindownx-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-seniorsmilethindownx-m.png",
+   "label": "입꼬리 더 내린 얇은 잔잔한 노년 미소",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-seniorthinmalenarrowdownx",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-seniorthinmalenarrowdownx.png",
+   "label": "입꼬리 더 내린 좁은 남성 얇은 노년 미소",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-seniorthinmalenarrowdownx-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-seniorthinmalenarrowdownx-m.png",
+   "label": "입꼬리 더 내린 좁은 남성 얇은 노년 미소",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-seniordowndeepthinxdownx",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-seniordowndeepthinxdownx.png",
+   "label": "입꼬리 더 내린 더 얇은 깊게 처진 노년 입",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-seniordowndeepthinxdownx-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-seniordowndeepthinxdownx-m.png",
+   "label": "입꼬리 더 내린 더 얇은 깊게 처진 노년 입",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-naturalteethdownxdownx",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-naturalteethdownxdownx.png",
+   "label": "입꼬리 더 내린 입꼬리 더 내린 자연 치아 미소",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-naturalteethdownxdownx-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-naturalteethdownxdownx-m.png",
+   "label": "입꼬리 더 내린 입꼬리 더 내린 자연 치아 미소",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-smilesoftslimdownx",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-smilesoftslimdownx.png",
+   "label": "입꼬리 더 내린 가는 부드러운 미소",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mouth-smilesoftslimdownx-m",
+   "kind": "mouth",
+   "slot": "mouth",
+   "file": "parts/mouth-smilesoftslimdownx-m.png",
+   "label": "입꼬리 더 내린 가는 부드러운 미소",
    "fit": "m",
    "size": [
     480,
