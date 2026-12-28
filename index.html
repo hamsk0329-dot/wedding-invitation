@@ -18205,12 +18205,64 @@ else if (p.nose === "seniorround") p.nose = (nz.nzW >= 1.10) ? "seniorroundwide"
     }
     /* 한 레이어(베이스·뒤머리·앞머리·액세서리)를 얼굴형 행별 배율로 워프해 g 에 그린다.
        yTop(0.10H=60) 위와 yEnd(0.43H=258) 아래(어깨·몸통·긴머리 끝)는 1:1 그대로. */
-    function sdWarpFaceRows(g, img, sx, jaw, W, H, earTuck) {
+    /* ---------- 110차: 머리 크라운(정수리) 돔 볼륨 + 롱헤어 하단 A라인 완화 ----------
+       · k: 헤어 자체 top~bottom 기준 depth d=(y-top)/H 의 0→0.16 상승 · 0.16~0.34 유지 · 0.66 에서 0 으로 감쇠하는
+            정수리 돔 볼륨 가로 배율(+k). 정수리 어깨(상단 16~34%)을 바깥으로 키워 돔을 둥글고 채운다.
+       · j: d>t0 부터 t1 까지 j 만큼 행 폭을 줄여(하단 플레어 완화) A라인 원뿔 인상을 없앤다.
+            턱 아래로 내려오는 롱헤어(bot>230)만 (bot-230)/60 게이트로 강도 적용(보브·숏컷·올림머리는 거의 0).
+       기존 얼굴형 워프(sdFaceWarpAt)·earTuck 과 같은 행별 가로 배율에 곱해진다(헤어 레이어에만 적용, 베이스·이목구비 무수정). */
+    const SD_CROWN_PROFILE = { k: 0.13, j: 0.14, t0: 0.45, t1: 0.74 };
+    const SD_HAIR_EXTENT_CACHE = new WeakMap();
+    function sdHairExtentMini(img) {
+      if (!img) return null;
+      if (SD_HAIR_EXTENT_CACHE.has(img)) return SD_HAIR_EXTENT_CACHE.get(img);
+      let out = null;
+      try {
+        const w0 = img.naturalWidth || img.width || 0, h0 = img.naturalHeight || img.height || 0;
+        if (!w0 || !h0) return null;
+        const sw = 240, sh = Math.round(240 * h0 / w0);
+        const c = document.createElement("canvas"); c.width = sw; c.height = sh;
+        const g2 = c.getContext("2d", { willReadFrequently: true });
+        g2.drawImage(img, 0, 0, sw, sh);
+        const d = g2.getImageData(0, 0, sw, sh).data;
+        let top = -1, bot = -1;
+        for (let y = 0; y < sh; y++) {
+          let any = false;
+          for (let x = 0; x < sw; x++) { if (d[(y * sw + x) * 4 + 3] >= 40) { any = true; break; } }
+          if (any) { if (top < 0) top = y; bot = y; }
+        }
+        if (top >= 0) {
+          const ky = h0 / sh;
+          out = { top: Math.max(0, Math.round(top * ky)), bot: Math.min(h0 - 1, Math.round((bot + 1) * ky)) };
+        }
+      } catch (_) { out = null; }
+      SD_HAIR_EXTENT_CACHE.set(img, out);
+      return out;
+    }
+    function sdCrownFactor(y, top, bot, k, j, t0, t1) {
+      if ((!k && !j) || top == null || bot == null) return 1;
+      const Hh = Math.max(1, bot - top), d = (y - top) / Hh;
+      let a = 0;
+      if (d > 0 && k) {
+        if (d < 0.16) { const t = d / 0.16; a = k * t * t * (3 - 2 * t); }
+        else if (d <= 0.34) a = k;
+        else if (d < 0.66) { const t = (d - 0.34) / 0.32; a = k * (1 - t * t * (3 - 2 * t)); }
+      }
+      let b = 0;
+      const tt0 = (t0 == null ? 0.55 : t0), tt1 = (t1 == null ? 0.85 : t1);
+      if (j && d > tt0) {
+        const gate = Math.max(0, Math.min(1, (bot - 230) / 60));
+        if (gate > 0) { const t = Math.max(0, Math.min(1, (d - tt0) / (tt1 - tt0))); b = j * gate * t * t * (3 - 2 * t); }
+      }
+      return 1 + a - b;
+    }
+    function sdWarpFaceRows(g, img, sx, jaw, W, H, earTuck, crown) {
       if (!img) return;
       const _id = sdFaceWarpIsIdentity(sx, jaw);
-      if (_id && !earTuck) { g.drawImage(img, 0, 0, W, H); return; }
-      const yTop = Math.round(H * SD_FACE_WARP_TOP);
-      const yEnd = Math.round(H * SD_FACE_WARP_END);
+      const cOn = !!(crown && (crown.k || crown.j));
+      if (_id && !earTuck && !cOn) { g.drawImage(img, 0, 0, W, H); return; }
+      const yTop = cOn ? 0 : Math.round(H * SD_FACE_WARP_TOP);
+      const yEnd = cOn ? H : Math.round(H * SD_FACE_WARP_END);
       const STEP = SD_FACE_WARP_STEP;
       const tmp = document.createElement("canvas");
       tmp.width = W; tmp.height = H;
@@ -18222,6 +18274,18 @@ else if (p.nose === "seniorround") p.nose = (nz.nzW >= 1.10) ? "seniorroundwide"
       for (let y = yTop; y < yEnd; y += STEP) {
         const hh = Math.min(STEP, yEnd - y);
         let s = sdFaceWarpAt(y + hh * 0.5, H, sx, jaw);
+        if (cOn) {
+          const yc = y + hh * 0.5;
+          let cf = sdCrownFactor(yc, crown.top, crown.bot, crown.k, crown.j, crown.t0, crown.t1);
+          if (earTuck) {
+            /* 110차: 귀 노출 헤어는 106차 earTuck 접힘 밴드(0.265H~0.365H)와 겹치지 않게 크라운 볼륨을 밴드 앞에서 0으로 페이드하고,
+               밴드(+페더) 안에서는 크라운 워프를 1로 둔다(하단 트림은 밴드 뒤부터). */
+            const yF0 = H * 0.150, yF1 = H * 0.205;
+            if (yc > yF0 && yc < yF1) { const tt = (yc - yF0) / (yF1 - yF0); const mm = 1 - tt * tt * (3 - 2 * tt); cf = 1 + (cf - 1) * mm; }
+            else if (yc >= yF1 && yc < H * 0.365 + H * 0.025) cf = 1;
+          }
+          s *= cf;
+        }
         if (earTuck) {
           /* 106차: 귀 노출 얼굴은 하관(0.317H~)이 턱으로 좁아지는 정도를 완화해 삼각형 인상을 없앤다(앞머리·뒤머리·베이스 공통). */
           const a = (y + hh * 0.5) / H;
@@ -18233,17 +18297,27 @@ else if (p.nose === "seniorround") p.nose = (nz.nzW >= 1.10) ? "seniorroundwide"
       }
       if (yEnd < H) tg.drawImage(img, 0, yEnd, W, H - yEnd, 0, yEnd, W, H - yEnd);
       if (earTuck) {
-        /* 106차 ear tuck: 귀 구간(0.265H~0.365H)의 바깥 실루엣(|dx|>0.108W)을 가로 0.50배로 안쪽에 접는다. */
+        /* 106차 ear tuck: 귀 구간(0.265H~0.365H)의 바깥 실루엣(|dx|>0.108W)을 가로 0.50배로 안쪽에 접는다.
+           110차: 밴드 상·하 경계를 F행(0.025H=15행) 동안 부드럽게 페더해 접힘 시작/끝의 '계단 턱'을 없앤다. */
         const out = document.createElement("canvas"); out.width = W; out.height = H;
         const og = out.getContext("2d"); og.imageSmoothingEnabled = false;
-        const A = Math.round(W * 0.108), f = 0.50;
-        const ey0 = Math.round(H * 0.265), ey1 = Math.round(H * 0.365), eh = ey1 - ey0;
+        const A = Math.round(W * 0.108), fMax = 0.50;
+        const ey0 = Math.round(H * 0.265), ey1 = Math.round(H * 0.365);
+        const F0 = Math.round(H * 0.060), F1 = Math.round(H * 0.025);   /* 위쪽은 0.205H 부터 36행 완만히, 아래쪽은 15행 */
         og.drawImage(tmp, 0, 0);
         const outer = cx - A;
-        og.clearRect(0, ey0, outer, eh);
-        og.drawImage(tmp, 0, ey0, outer, eh, cx - A - outer * f, ey0, outer * f, eh);
-        og.clearRect(cx + A, ey0, outer, eh);
-        og.drawImage(tmp, cx + A, ey0, outer, eh, cx + A, ey0, outer * f, eh);
+        for (let y = Math.max(0, ey0 - F0); y < Math.min(H, ey1 + F1); y++) {
+          let wf = 1;
+          if (y < ey0) wf = smE((y - (ey0 - F0)) / F0);
+          else if (y > ey1) wf = 1 - smE((y - ey1) / F1);
+          if (wf <= 0) continue;
+          const f = 1 - (1 - fMax) * wf;
+          const sx0 = cx - A - outer * f;
+          og.clearRect(0, y, outer, 1);
+          og.drawImage(tmp, 0, y, outer, 1, sx0, y, outer * f, 1);
+          og.clearRect(cx + A, y, outer, 1);
+          og.drawImage(tmp, cx + A, y, outer, 1, cx + A, y, outer * f, 1);
+        }
         g.imageSmoothingEnabled = false;
         g.drawImage(out, 0, 0);
         g.imageSmoothingEnabled = true;
@@ -18532,7 +18606,15 @@ else if (p.nose === "seniorround") p.nose = (nz.nzW >= 1.10) ? "seniorroundwide"
       const faceSx = sdFaceSxOf(faceShapeId), faceJaw = sdFaceJawOf(faceShapeId);
       const earExposed = SD_EAR_EXPOSED.has((gender === "male" ? "m:" : "f:") + String(hairId || "").replace(/-m$/, ""));
       // ① 뒤머리 — 91차: 베이스·앞머리와 같은 얼굴형 행별 배율로 함께 워프한다
-      if (hairBackP) sdWarpFaceRows(g, sdSealHairCanvas(tinted(hairBackP, rec("hairBack"))), faceSx, faceJaw, W, H, earExposed);
+      /* 110차: 헤어 레이어에만 크라운 워프(같은 헤어의 front/back 공통 top·bot 기준) */
+      const crownOn = (typeof SD_CROWN_PROFILE !== "undefined") && SD_CROWN_PROFILE && (SD_CROWN_PROFILE.k || SD_CROWN_PROFILE.j);
+      let crownInfo = null;
+      if (crownOn) {
+        const e1 = sdHairExtentMini(hairBackP), e2 = sdHairExtentMini(hairFrontP);
+        const ex = [e1, e2].filter(Boolean);
+        if (ex.length) crownInfo = { top: Math.min.apply(null, ex.map(e => e.top)), bot: Math.max.apply(null, ex.map(e => e.bot)), k: SD_CROWN_PROFILE.k, j: SD_CROWN_PROFILE.j, t0: SD_CROWN_PROFILE.t0, t1: SD_CROWN_PROFILE.t1 };
+      }
+      if (hairBackP) sdWarpFaceRows(g, sdSealHairCanvas(tinted(hairBackP, rec("hairBack"))), faceSx, faceJaw, W, H, earExposed, crownInfo);
       // ② 민머리 베이스 바디 (원화 얼굴·코·피부톤) — 피부톤 선택값에 맞춰 다시 칠한다
       const baseTinted = skinHex ? sdSkinTintCanvas(base, skinHex, { zones: true, outfit: cfg.outfit, skinMask: sdSkinMaskFor(cfg.outfit) }) : base;
       sdDrawBaseShaped(g, baseTinted, faceSx, W, H, null, faceJaw, earExposed);
@@ -18574,7 +18656,41 @@ else if (p.nose === "seniorround") p.nose = (nz.nzW >= 1.10) ? "seniorroundwide"
       }
       // ⑦ 안경(이목구비와 함께 워프 없음) ⑧ 앞머리(91차: 얼굴형 워프) ⑨ 액세서리(91차: 헤어와 함께 워프)
       if (glassesP) put(glassesP);
-      if (hairFrontP) sdWarpFaceRows(g, sdSealHairCanvas(tinted(hairFrontP, rec("hairFront"))), faceSx, faceJaw, W, H, earExposed);
+      /* 110차 v2: 소매 외곽선 슬라이버 제거 — hair-front 하단 수렴(j)은 "base 실루엣 밖"에서만 적용하고,
+         base(의상·피부) 위에서 B안 트림이 더 이상 덮지 못하게 된 픽셀만 j=0 위치(109차와 같은 자리)의 hair-front 로 되덮는다.
+         · c1 = B안 그대로(k·j) 워프한 hair-front, c0 = j만 0으로 둔 hair-front(k·earTuck·faceShape 동일)
+         · cm = (워프된 base 실루엣) ∩ (c1 투명)  →  cp = cm ∩ c0 (색은 c0 = hair-front 색)  →  c1 위에 cp 를 덮음
+         · base 바깥의 hair-front 실루엣은 c1 그대로이므로 정수리·하단 폭·반원 이탈률 등 B안 지표 불변 */
+      if (hairFrontP) {
+        const hfImg = sdSealHairCanvas(tinted(hairFrontP, rec("hairFront")));
+        if (crownOn && crownInfo && crownInfo.j > 0) {
+          const c1 = document.createElement("canvas"); c1.width = W; c1.height = H;
+          const g1 = c1.getContext("2d"); g1.imageSmoothingEnabled = true;
+          sdWarpFaceRows(g1, hfImg, faceSx, faceJaw, W, H, earExposed, crownInfo);
+          const c0 = document.createElement("canvas"); c0.width = W; c0.height = H;
+          const g0 = c0.getContext("2d"); g0.imageSmoothingEnabled = true;
+          sdWarpFaceRows(g0, hfImg, faceSx, faceJaw, W, H, earExposed, Object.assign({}, crownInfo, { j: 0 }));
+          /* base 는 얼굴형 워프(faceShape)·earTuck 이 적용된 실루엣을 쓰므로, 실제로 그려지는 베이스 모양을 한 번 더 계산해 마스크로 쓴다 */
+          const cb = document.createElement("canvas"); cb.width = W; cb.height = H;
+          const gb = cb.getContext("2d"); gb.imageSmoothingEnabled = true;
+          sdDrawBaseShaped(gb, baseTinted, faceSx, W, H, null, faceJaw, earExposed);
+          const cm = document.createElement("canvas"); cm.width = W; cm.height = H;
+          const gm = cm.getContext("2d");
+          gm.drawImage(cb, 0, 0, W, H);
+          gm.globalCompositeOperation = "destination-out";
+          gm.drawImage(c1, 0, 0);
+          const cp = document.createElement("canvas"); cp.width = W; cp.height = H;
+          const gp = cp.getContext("2d");
+          gp.drawImage(c0, 0, 0);
+          gp.globalCompositeOperation = "destination-in";
+          gp.drawImage(cm, 0, 0);
+          gp.globalCompositeOperation = "source-over";
+          g.drawImage(c1, 0, 0);
+          g.drawImage(cp, 0, 0);
+        } else {
+          sdWarpFaceRows(g, hfImg, faceSx, faceJaw, W, H, earExposed, crownInfo);
+        }
+      }
       if (accP) {
         // 남자 전용(fit:"m") 소품은 이미 남자 좌표이므로 건드리지 않는다
         const accRec = rec("acc", parts.accessory);
