@@ -18656,11 +18656,11 @@ else if (p.nose === "seniorround") p.nose = (nz.nzW >= 1.10) ? "seniorroundwide"
       }
       // ⑦ 안경(이목구비와 함께 워프 없음) ⑧ 앞머리(91차: 얼굴형 워프) ⑨ 액세서리(91차: 헤어와 함께 워프)
       if (glassesP) put(glassesP);
-      /* 110차 v2: 소매 외곽선 슬라이버 제거 — hair-front 하단 수렴(j)은 "base 실루엣 밖"에서만 적용하고,
-         base(의상·피부) 위에서 B안 트림이 더 이상 덮지 못하게 된 픽셀만 j=0 위치(109차와 같은 자리)의 hair-front 로 되덮는다.
+      /* 111차 1단계: 소매 외곽선 그린 아일랜드(모발 안쪽 연두 슬라이버) 해소 — hair-front 하단 수렴(j)은 "base 실루엣 밖"에서만 적용하고,
+         base(의상·피부) 위에서는 109차 자리(j=0)의 hair-front 로 덮는다.
          · c1 = B안 그대로(k·j) 워프한 hair-front, c0 = j만 0으로 둔 hair-front(k·earTuck·faceShape 동일)
-         · cm = (워프된 base 실루엣) ∩ (c1 투명)  →  cp = cm ∩ c0 (색은 c0 = hair-front 색)  →  c1 위에 cp 를 덮음
-         · base 바깥의 hair-front 실루엣은 c1 그대로이므로 정수리·하단 폭·반원 이탈률 등 B안 지표 불변 */
+         · c1out = c1 ∩ (base 투명)  →  base 바깥의 hair-front 실루엣은 c1 그대로이므로 정수리·하단 폭·반원 이탈률 등 B안 지표 불변
+         · cp = c0 ∩ (base 불투명)   →  base 위 머리카락은 109차 자리와 동일(110차 v2 처럼 c1 이 base 위에 새 머리카락을 그어 소매를 가르지 않음) */
       if (hairFrontP) {
         const hfImg = sdSealHairCanvas(tinted(hairFrontP, rec("hairFront")));
         if (crownOn && crownInfo && crownInfo.j > 0) {
@@ -18674,18 +18674,19 @@ else if (p.nose === "seniorround") p.nose = (nz.nzW >= 1.10) ? "seniorroundwide"
           const cb = document.createElement("canvas"); cb.width = W; cb.height = H;
           const gb = cb.getContext("2d"); gb.imageSmoothingEnabled = true;
           sdDrawBaseShaped(gb, baseTinted, faceSx, W, H, null, faceJaw, earExposed);
-          const cm = document.createElement("canvas"); cm.width = W; cm.height = H;
-          const gm = cm.getContext("2d");
-          gm.drawImage(cb, 0, 0, W, H);
-          gm.globalCompositeOperation = "destination-out";
-          gm.drawImage(c1, 0, 0);
+          const c1out = document.createElement("canvas"); c1out.width = W; c1out.height = H;
+          const go = c1out.getContext("2d");
+          go.drawImage(c1, 0, 0);
+          go.globalCompositeOperation = "destination-out";
+          go.drawImage(cb, 0, 0);
+          go.globalCompositeOperation = "source-over";
           const cp = document.createElement("canvas"); cp.width = W; cp.height = H;
           const gp = cp.getContext("2d");
           gp.drawImage(c0, 0, 0);
           gp.globalCompositeOperation = "destination-in";
-          gp.drawImage(cm, 0, 0);
+          gp.drawImage(cb, 0, 0);
           gp.globalCompositeOperation = "source-over";
-          g.drawImage(c1, 0, 0);
+          g.drawImage(c1out, 0, 0);
           g.drawImage(cp, 0, 0);
         } else {
           sdWarpFaceRows(g, hfImg, faceSx, faceJaw, W, H, earExposed, crownInfo);
