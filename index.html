@@ -6180,7 +6180,7 @@
       const _bv2 = d.bv2 || 0, _rMax = Math.max(d.ringL || 0, d.ringR || 0), _bG = d.bridgeEdgeGrad || 0;
       const _keepOld = _bv2 >= 5 || _rMax >= 10 || _bG >= 13;
       const _newBridge = !d.grayscale && _bv2 >= 8 && _bG >= 10;
-      const glasses = (_oldGl && _keepOld) || _newBridge;
+      let glasses = (_oldGl && _keepOld) || _newBridge;
       let style = "none";
       if (glasses) {
         if (tintedFrame && !(wireFrameTight || wireThinTight || solidFrameTight || wireThinAlt)) style = (d.lensDark || 0) >= 0.55 ? "tint" : "tintsug";
@@ -6202,16 +6202,47 @@
          · K718 tintsug 등 틴트 프레임은 위 분기 이전에 확정되어 불변. */
       if (glasses && style !== "tint" && style !== "tintsug" && d.sf) {
         const sf = d.sf;
-        const _thick = sf.tT >= 3.5 && sf.bT >= 3.5 && sf.tLm <= 70 && sf.bLm <= 110;
-        const _brow = !_thick && sf.tLm <= 30 && sf.tD >= 150 && sf.bLm >= 90 && sf.bT <= 5.0;
-        const _rimlessThick = sf.tT >= 5.0 && sf.tD >= 100 && sf.tLm <= 50 && sf.bLm <= 115 && sf.bT >= 3.0;
-        if (style === "square") {
-          if (_thick) style = "square";
-          else if (_brow) style = "browline";
-          else if (sf.tLm < 50 && sf.bLm < 100) style = "oval";
-          else style = "round";
-        } else if (style === "rimless") {
-          if (_rimlessThick) style = "square";
+        /* 112차: 무안경 오탐(FP) 정리 — '눈썹이 위테로 잡힌' 패턴 veto (검출만 취소, 스타일 로직과 독립).
+           · 검출된 위테 행이 모두 탐색창 첫 행(topL/topR <= win[0]) → 눈썹 자리에서 시작한 위테
+           · 320px 위테 두께 FWHM sf.tT >= 5.8 → 얇은 테가 아니라 눈썹 굵기
+           · 브리지 증거가 약함: bv2 < 15 && bridgeEdgeGrad < 40
+           · 브리지 행이 없거나 높음: bridge 없음 또는 <= 80
+           · 위테 얇은 선 카운트 max(rimThin) >= 100 (얇은 금속테 TP K922·K991·틴트 K718 보호)
+           다섯 조건을 모두 만족하면 glasses=false, style="none". tint/tintsug 는 위 조건에서 제외. */
+        const _tops = [d.topL, d.topR].filter(function (v) { return v != null; });
+        const _browVeto = _tops.length > 0 && _tops.every(function (v) { return v <= d.win[0]; })
+          && sf.tT >= 5.8
+          && (d.bv2 || 0) < 15 && (d.bridgeEdgeGrad || 0) < 40
+          && (d.bridge == null || d.bridge <= 80)
+          && Math.max(rL, rR) >= 100;
+        if (_browVeto) {
+          glasses = false; style = "none";
+        } else {
+          const _thick = sf.tT >= 3.5 && sf.bT >= 3.5 && sf.tLm <= 70 && sf.bLm <= 110;
+          const _brow = !_thick && sf.tLm <= 30 && sf.tD >= 150 && sf.bLm >= 90 && sf.bT <= 5.0;
+          const _rimlessThick = sf.tT >= 5.0 && sf.tD >= 100 && sf.tLm <= 50 && sf.bLm <= 115 && sf.bT >= 3.0;
+          if (style === "square") {
+            if (_thick) style = "square";
+            else if (_brow) style = "browline";
+            else if (sf.tLm < 50 && sf.bLm < 100) style = "oval";
+            else style = "round";
+          } else if (style === "rimless") {
+            if (_rimlessThick) style = "square";
+          }
+          /* 112차 스타일 미스 3건 보완 (640px 확대 육안 확인):
+             · K831 조재윤: 검은 얇은 와이어 원형 테(thin<=2 가느다란 브리지)인데 _thick 으로 square — 와이어 브리지는 뿔테가 아니므로
+               기존 얇은 테 분기(tLm<50 && bLm<100 → oval, 그 외 round)로 보낸다.
+             · K523 리정: 검은 두꺼운 위테 막대 + 얇은 아래테(브라우라인) — sf.tT>=7 & tLm<=30(검정) & 위테 얇은 선 카운트 극소(max(rimThin)<=60) → browline.
+             · K947 조한혜정: 흐린 갈색 뚜껑 뿔테인데 rimless 유지 — sf.bT>=6.0 & 렌즈 어두움(lensDark>=0.70) & 렌즈 밝기비<=0.75 → square. */
+          if (style === "square" && thin <= 2) {
+            style = (sf.tLm < 50 && sf.bLm < 100) ? "oval" : "round";
+          }
+          if (style === "square" && sf.tT >= 7.0 && sf.tLm <= 30 && Math.max(rL, rR) <= 60) {
+            style = "browline";
+          }
+          if (style === "rimless" && sf.bT >= 6.0 && (d.lensDark || 0) >= 0.70 && ratio > 0 && ratio <= 0.75) {
+            style = "square";
+          }
         }
       }
       return { glasses: glasses, style: style, wireFrameTight: wireFrameTight, wireThinTight: wireThinTight,
@@ -18778,6 +18809,22 @@ else if (p.nose === "seniorround") p.nose = (nz.nzW >= 1.10) ? "seniorroundwide"
         return cv;
       } catch (_) { return img; }
     }
+    /* 112차: f-long 앞머리 PNG 의 관자 쪽 1px 투명 결함 픽셀(282,161 — 좌우 이웃 모두 불투명)만 메운다.
+       PNG 재배포(SD_PNG_VER 범프 = 전체 파츠 재다운로드) 없이 index.html 안에서 1px만 보정한다. */
+    function sdFixLongFrontNotch(cv) {
+      try {
+        if (!cv || cv._longFrontNotchFixed || !cv.getContext) return cv;
+        const gx = cv.getContext("2d", { willReadFrequently: true });
+        const px = gx.getImageData(281, 161, 3, 1).data;
+        if (px[7] < 40) {   /* 가운데(282,161)가 투명 → 좌우 이웃 색 평균으로 1px 메움 */
+          const r = Math.round((px[0] + px[8]) / 2), g2 = Math.round((px[1] + px[9]) / 2), b2 = Math.round((px[2] + px[10]) / 2);
+          gx.fillStyle = "rgb(" + r + "," + g2 + "," + b2 + ")";
+          gx.fillRect(282, 161, 1, 1);
+        }
+        cv._longFrontNotchFixed = true;
+      } catch (_) {}
+      return cv;
+    }
     function sdPngComposite(cfg) {
       const base = sdPngBaseBody(cfg);
       if (!base) return null;
@@ -18905,17 +18952,23 @@ else if (p.nose === "seniorround") p.nose = (nz.nzW >= 1.10) ? "seniorroundwide"
       /* 111차 1단계: 소매 외곽선 그린 아일랜드(모발 안쪽 연두 슬라이버) 해소 — hair-front 하단 수렴(j)은 "base 실루엣 밖"에서만 적용하고,
          base(의상·피부) 위에서는 109차 자리(j=0)의 hair-front 로 덮는다.
          · c1 = B안 그대로(k·j) 워프한 hair-front, c0 = j만 0으로 둔 hair-front(k·earTuck·faceShape 동일)
+           112차 시안 S3: c0 는 k 도 0 으로 둔다 → base(얼굴·귀·귀걸이·드레스) 위 hair-front 는 109 좌표 그대로(앞머리 헤어라인·귀 컷아웃·귀걸이 정렬 복원),
+           base 바깥 실루엣만 110차 B안(k·j) 그대로 → 정수리·외곽 실루엣 B안 지표 유지.
          · c1out = c1 ∩ (base 투명)  →  base 바깥의 hair-front 실루엣은 c1 그대로이므로 정수리·하단 폭·반원 이탈률 등 B안 지표 불변
-         · cp = c0 ∩ (base 불투명)   →  base 위 머리카락은 109차 자리와 동일(110차 v2 처럼 c1 이 base 위에 새 머리카락을 그어 소매를 가르지 않음) */
+         · cp = c0 ∩ (base 불투명)   →  base 위 머리카락은 109차 자리와 동일(110차 v2 처럼 c1 이 base 위에 새 머리카락을 그어 소매를 가르지 않음)
+         · 112차 통합(턱 아래~어깨 seam 해소): 행 R0(480×600 기준 254행, = 턱 아래 시작) 이상은 c1/c0 분할을 쓰지 않고
+           109 좌표 c0 를 "이미 그려진 실루엣(알파) 안"에만 source-atop 으로 덮는다 → base 경계에서 c1↔c0 가 바뀌며 생기던 j 단차/계단이 사라지고
+           (base 바깥 hair-back·c1out 위에도 p109 자리 hair-front 가 이어짐), source-atop 은 목적지 알파를 보존하므로 실루엣(alpha) diff 0px. */
       if (hairFrontP) {
         const hfImg = sdSealHairCanvas(tinted(hairFrontP, rec("hairFront")));
+        if (gender === "female" && hairId === "long") sdFixLongFrontNotch(hfImg);   /* 112차: 관자 1px 결함 픽셀 */
         if (crownOn && crownInfo && crownInfo.j > 0) {
           const c1 = document.createElement("canvas"); c1.width = W; c1.height = H;
           const g1 = c1.getContext("2d"); g1.imageSmoothingEnabled = true;
           sdWarpFaceRows(g1, hfImg, faceSx, faceJaw, W, H, earExposed, crownInfo);
           const c0 = document.createElement("canvas"); c0.width = W; c0.height = H;
           const g0 = c0.getContext("2d"); g0.imageSmoothingEnabled = true;
-          sdWarpFaceRows(g0, hfImg, faceSx, faceJaw, W, H, earExposed, Object.assign({}, crownInfo, { j: 0 }));
+          sdWarpFaceRows(g0, hfImg, faceSx, faceJaw, W, H, earExposed, Object.assign({}, crownInfo, { j: 0, k: 0 }));   /* 112차 S3: base 위 = 109 좌표(k=0·j=0) */
           /* base 는 얼굴형 워프(faceShape)·earTuck 이 적용된 실루엣을 쓰므로, 실제로 그려지는 베이스 모양을 한 번 더 계산해 마스크로 쓴다 */
           const cb = document.createElement("canvas"); cb.width = W; cb.height = H;
           const gb = cb.getContext("2d"); gb.imageSmoothingEnabled = true;
@@ -18934,6 +18987,20 @@ else if (p.nose === "seniorround") p.nose = (nz.nzW >= 1.10) ? "seniorroundwide"
           gp.globalCompositeOperation = "source-over";
           g.drawImage(c1out, 0, 0);
           g.drawImage(cp, 0, 0);
+          /* 112차 통합: 턱 아래(R0 행 ~) c1/c0 seam 해소 — 109 좌표 c0 를 기존 실루엣 알파 안에만 source-atop 으로 덮는다.
+             · base 경계에서 c1(j)·c0(j=0) 가 바뀌던 단차 제거: base 밖 hair-back·c1out 위에도 c0 가 이어진다(행 ≥ R0).
+             · base 위 픽셀은 cp 와 같은 c0 → 111차 1단계 연두 슬라이버 핫픽스(p109 자리) 그대로.
+             · source-atop 은 목적지 알파를 보존 → 실루엣 alpha 변화 0px (305ee6b 와 동일). */
+          const R0 = Math.round(H * 254 / 600);
+          if (R0 < H) {
+            const c0lo = document.createElement("canvas"); c0lo.width = W; c0lo.height = H;
+            const glo = c0lo.getContext("2d");
+            glo.drawImage(c0, 0, 0);
+            glo.clearRect(0, 0, W, R0);
+            g.globalCompositeOperation = "source-atop";
+            g.drawImage(c0lo, 0, 0);
+            g.globalCompositeOperation = "source-over";
+          }
         } else {
           sdWarpFaceRows(g, hfImg, faceSx, faceJaw, W, H, earExposed, crownInfo);
         }
