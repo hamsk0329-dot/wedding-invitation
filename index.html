@@ -9116,6 +9116,34 @@
       const smileAsymD = Math.abs((Yd(61) - Yd(13)) - (Yd(291) - Yd(13))) / faceW;
       const smileDiffD = ((Yd(61) - Yd(13)) - (Yd(291) - Yd(13))) / faceW;
 
+      /* ---------- 113차: 코 5계열 판별용 형상 실측 ----------
+         머리 기울기(pitch)의 영향을 빼기 위해, 이마(10)→턱(152) 축을 얼굴의 '아래' 방향(t), 그 직각(카메라 쪽)을 '앞' 방향(n)으로
+         랜드마크 (y,z)를 얼굴 좌표계에 투영한다. 좌표 단위는 x 와 같은 등방 단위(y 에 ar 곱).
+         · noseCurv   : 콧대 중간(6·197·195·5)이 콧대 시작(168)→코끝(4) 직선보다 얼굴 앞쪽으로 볼록한 정도 ÷ 코 길이  (매부리)
+         · noseProj   : 코끝(4)이 코 시작(168)보다 얼굴 앞쪽으로 튀어나온 정도 ÷ 코 길이                      (직선 오뚝)
+         · noseTipUp  : 코끝(4)이 코밑(2)보다 얼굴 위쪽에 있는 정도 ÷ 코 길이 (양수 = 들린 코끝, 음수 = 처진 코끝)  (들창 / 화살)
+         · noseNostril: 콧방울 위(64·294)가 코 시작(168)보다 얼굴 아래쪽에 있는 정도 ÷ 코 길이                 (콧구멍 위치)
+         · noseSlender: 코 길이 ÷ 콧방울 폭                                                                   (뾰족 코끝)
+         · noseTipW   : 코끝 좌우(98·327) 폭 ÷ 콧방울 폭                                                       (뾰족 코끝) */
+      const _n11dy = _Yi(152) - _Yi(10), _n11dz = (P(152).z || 0) - (P(10).z || 0);
+      const _n11nn = Math.max(1e-6, Math.hypot(_n11dy, _n11dz));
+      const _n11ty = _n11dy / _n11nn, _n11tz = _n11dz / _n11nn;      /* 얼굴 아래 방향 */
+      const _n11fy = _n11tz, _n11fz = -_n11ty;                        /* 얼굴 앞 방향(카메라 쪽) */
+      const _n11up = (i, j) => -(((P(i).y - P(j).y) * ar) * _n11ty + ((P(i).z || 0) - (P(j).z || 0)) * _n11tz);
+      const _n11fw = (i, j) => ((P(i).y - P(j).y) * ar) * _n11fy + ((P(i).z || 0) - (P(j).z || 0)) * _n11fz;
+      const _n11len = Math.max(1e-6, _n11up(168, 2));                /* 168 → 코밑(2) 아래 방향 길이 */
+      const _n11up4 = Math.max(1e-6, _n11up(168, 4));
+      const _n11alar = Math.max(1e-6, dist(48, 278));
+      let _n11hump = 0;
+      [6, 197, 195, 5].forEach(i => { _n11hump += (_n11fw(i, 168) - _n11fw(4, 168) * (_n11up(168, i) / _n11up4)) / _n11len; });
+      _n11hump /= 4;
+      const noseCurv = +_n11hump.toFixed(5);                          /* 콧대 중간 볼록 */
+      const noseProj = +(_n11fw(4, 168) / _n11len).toFixed(5);        /* 코끝 전방 돌출 */
+      const noseTipUp = +(_n11up(4, 2) / _n11len).toFixed(5);         /* 코끝 상하 각도 */
+      const noseNostril = +(((_n11up(168, 64) + _n11up(168, 294)) / 2) / _n11len).toFixed(5);
+      const noseSlender = +(_n11len / _n11alar).toFixed(5);           /* 코 길이 / 콧방울 폭 */
+      const noseTipW = +(dist(98, 327) / _n11alar).toFixed(5);        /* 코끝 폭 / 콧방울 폭 */
+
       const faceShape = sdFaceShapeFromMetrics({ aspect: faceLen, lowCheek: lowCheekW, jaw: jawRatio, chin: chinWide });
 
       let eyeShape = "almond";
@@ -9184,6 +9212,12 @@
           poseSmileDiffD: smileDiffD,
           noseW: alarW,
           noseYr: noseYr,
+          noseCurv: noseCurv,
+          noseProj: noseProj,
+          noseTipUp: noseTipUp,
+          noseNostril: noseNostril,
+          noseSlender: noseSlender,
+          noseTipW: noseTipW,
           mouthW: mouthW,
           lipFull: lipFull,
           lipShape: lipShape,
@@ -11258,7 +11292,13 @@
       { id: "bridgewlowshortx", label: "더 짧은 낮은 넓은 콧대" },
       { id: "buttonwshortx", label: "더 짧은 더 넓은 동글 코" },
       { id: "upturnlowwidelongx", label: "더 긴 넓은 낮은 들린 코" },
-      { id: "narrowlongxwidexlongx", label: "더 긴 더 넓은 더 긴 좁고 작은 코" }
+      { id: "narrowlongxwidexlongx", label: "더 긴 더 넓은 더 긴 좁고 작은 코" },
+      /* 113차 코 5계열: 매부리 · 직선 오뚝 · 뾰족 코끝 · 화살 처진 코끝 · 들창 (f/m 각 1장 = 10장) */
+      { id: "hawk", label: "매부리 코" },
+      { id: "straight", label: "직선 오뚝 코" },
+      { id: "pointed", label: "뾰족 코끝" },
+      { id: "arrow", label: "화살 처진 코끝" },
+      { id: "snub", label: "들창 코" }
     ];
     const SD_PART_MOUTHS = [
       /* 11차: AI 원화 입 8종 (parts/mouth-*.png) */
@@ -13633,6 +13673,27 @@ else if (_n103 === "upturnlow") _noseNew = (nzW >= -0.34) ? "upturnlowwide" : "u
             else if (_n109 === "buttonw" && nzY <= 0.1000) _noseNew = "buttonwshortx";
             else if (_n109 === "upturnlowwide" && nzY >= 0.1300) _noseNew = "upturnlowwidelongx";
             else if (_n109 === "narrowlongxwidex" && nzY >= -0.0100) _noseNew = "narrowlongxwidexlongx";
+          }
+          /* ===== 113차 코 5계열: 매부리 · 직선 오뚝 · 뾰족 코끝 · 화살 처진 코끝 · 들창 =====
+             실사진 500명 실측(얼굴 좌표계 랜드마크)으로 얻은 6개 형상 특징을 500명 평균·표준편차로 표준화한 z 로 판정한다.
+             · 정면·수평 게이트(|yaw|≤12 · |pitch|≤12) 표본에만 적용 — 측면·위/아래 각도 사진의 원근 왜곡 제외.
+             · 억지 분산 없음: 각 계열 임계(z)를 넘는 꼬리 표본에만 배정, 다중 조건은 우선순위(들창→처짐→매부리→직선→뾰족).
+             · 26차 승인 가드(guard102.nose) 표본은 불변. 구 저장 sdFace(특징 없음)는 자동으로 통과(규칙 미적용). */
+          if (!(guard102 && guard102.nose)
+              && src.noseCurv != null && src.noseProj != null && src.noseTipUp != null
+              && src.noseNostril != null && src.noseSlender != null && src.noseTipW != null
+              && Math.abs(_pn.pitchDeg || 0) <= 12) {
+            const _zCurv = (src.noseCurv - 0.01640) / 0.00587;
+            const _zProj = (src.noseProj - 0.52285) / 0.04025;
+            const _zTipUp = (src.noseTipUp - 0.28849) / 0.02540;
+            const _zNostril = (src.noseNostril - 0.88683) / 0.01813;
+            const _zSlender = (src.noseSlender - 1.34691) / 0.12235;
+            const _zTipW = (src.noseTipW - 0.91774) / 0.02431;
+            if (_zTipUp >= 1.40 && _zNostril >= 0.0) _noseNew = "snub";              /* 들창: 코끝이 위로 들리고 콧구멍이 드러남 */
+            else if (_zTipUp <= -1.50) _noseNew = "arrow";                           /* 화살/처진 코끝: 코끝이 아래로 길게 처짐 */
+            else if (_zCurv >= 1.60) _noseNew = "hawk";                              /* 매부리: 콧대 중간이 볼록하게 솟음 */
+            else if (_zProj >= 1.50) _noseNew = "straight";                          /* 직선 오뚝: 콧대가 높고 곧게 뻗음 */
+            else if (_zSlender >= 0.90 && _zTipW <= -0.40) _noseNew = "pointed";     /* 뾰족 코끝: 가늘고 코끝이 좁게 모임 */
           }
         }
       }
@@ -16940,9 +17001,9 @@ else if (p.nose === "seniorround") p.nose = (nz.nzW >= 1.10) ? "seniorroundwide"
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261224p109";
+    const SD_PNG_VER = "?v=20261229p115";
     /* 99차: manifest 만 별도 버전 쿼리로 승격 — 기존 822장 PNG URL(?v=20261223p103) 캐시는 그대로 유지 */
-    const SD_MANIFEST_VER = "?v=20261225p114";
+    const SD_MANIFEST_VER = "?v=20261229p115";
 
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face", "wrinkle", "facial"];
     const SD_PNG_SLOT_KIND = {

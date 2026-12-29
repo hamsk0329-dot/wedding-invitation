@@ -1,8 +1,8 @@
 {
  "name": "wedding-invitation 1px dot SD parts (phase 80 · 480x600)",
- "version": 114,
- "phase": 109,
- "updated": "2026-12-27",
+ "version": 115,
+ "phase": 113,
+ "updated": "2026-12-29",
  "canvas": {
   "width": 480,
   "height": 600,
@@ -73,7 +73,8 @@
   "81차: 볼터치·얼굴 얼룩 긴급 패치. ① 볼터치 22장 중 수줍은 볼(blush-soft·soft-m)은 귀 조각·얼굴 피부 사각 패치·눈가 잔여 픽셀이 섞여 있어 볼 두 곳의 부드러운 홍조(페더 알파)만 남겨 재작도했고, 햇살 홍조(sunkissed)는 얼굴을 가로지르는 하드 밴드 → 부드러운 광대 홍조로, 복숭아 블러셔·인형 볼은 하드 엣지 → 페더 엣지로 다시 그렸다. ② 눈 42장은 파츠에 함께 구워져 있던 '얼굴 피부 사각 블록'(아래 볼 패치·눈두덩 크림)을 바깥에서 이어진 피부만 지우는 방식으로 제거하고 잔여 섬을 정리했다(눈당 평균 1,000px → 50px 이하). ③ 눈썹 16장은 크림/흰 테두리와 밝은 잔여 픽셀을 제거해 머리색 착색 시 흰 반점이 생기지 않게 했다. ④ 코 mini 2장은 피부 덩어리 → 깔끔한 코 선으로 재작도. ⑤ 헤어 앞/뒤 파츠 360장에서 얼굴·귀·턱 위에 떨어져 떠 있던 조각(주 덩어리와 분리된 900px 이하, y140~280)을 제거하고, 민머리(m-bald) 2장은 떠 있던 옆머리 조각 대신 깨끗한 민머리로 비웠다. ⑥ index.html: 홍조 착색 경로(SD_BLUSH_ROSY_STYLES)에 soft·sunkissed·doll 추가 — 예전에는 이 셋이 일반 이목구비 착색을 타서 볼터치가 피부톤으로 덮여 탁한 회갈색 얼룩이 남았다. 캐시버스터 ?v=20261216p81.",
   "80차: 남성 민머리/대머리 파츠 2장 신규(hair-m-bald-front·back, pair m-bald) — 79차 480×600 SD 화풍(1px 웜다크브라운 외곽선 계열 RGB(92,64,46)·2.91등신)을 그대로 따르는 옆머리·뒤통수 레이어만 남기고 정수리는 베이스 바디의 피부가 드러나게 했다(대머리 인식 #40·#41·#48). 기존 파츠 794장 변경 0장 → 796장. 캐시버스터 ?v=20261216p80.",
   "94차: 중장년·시니어 신규 헤어 6종(f-seniorperm·f-ajummaperm·f-elegantshort·f-mrsbob·m-seniorvol·m-seniorpart) front/back 12장 추가 · 파츠 790→802 · manifest v102.",
-  "98차 Phase 2: 인간 P0 파츠 정비 — 시니어 헤어 6종(f-seniorlong·f-seniorwave·f-seniorlowbun·f-seniorupdo·m-seniorreceding·m-seniorthin) 추가 · eye-wink-m 재작도 · 흰 수염 2종·노안 안경 2종(남녀)·주름 2단계 추가. 파츠 802→822 · manifest v103."
+  "98차 Phase 2: 인간 P0 파츠 정비 — 시니어 헤어 6종(f-seniorlong·f-seniorwave·f-seniorlowbun·f-seniorupdo·m-seniorreceding·m-seniorthin) 추가 · eye-wink-m 재작도 · 흰 수염 2종·노안 안경 2종(남녀)·주름 2단계 추가. 파츠 802→822 · manifest v103.",
+  "113차 코 5계열(매부리·직선 오뚝·뾰족 코끝·화살 처진 코끝·들창) 신규 10장(nose-hawk·straight·pointed·arrow·snub 각 f/m) — 기존 480×600 무손실 P-mode·하드알파·팔레트(NP 6색 이내)·좌우 미러대칭·짝수폭(6px), 남녀 y −10 오프셋 동일. 기존 202종 변경 0장 → 2,844→2,854장(코 202→207종) · manifest v114→v115 · index.html SD_PNG_VER/SD_MANIFEST_VER ?v=20261229p115 · sw.js 무수정."
  ],
  "defaults": {
   "f": {
@@ -44353,6 +44354,166 @@
    "slot": "nose",
    "file": "parts/nose-narrowlongxwidexlongx-m.png",
    "label": "더 긴 더 넓은 더 긴 좁고 작은 코",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-hawk",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-hawk.png",
+   "label": "매부리 코",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-hawk-m",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-hawk-m.png",
+   "label": "매부리 코",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-straight",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-straight.png",
+   "label": "직선 오뚝 코",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-straight-m",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-straight-m.png",
+   "label": "직선 오뚝 코",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-pointed",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-pointed.png",
+   "label": "뾰족 코끝",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-pointed-m",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-pointed-m.png",
+   "label": "뾰족 코끝",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-arrow",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-arrow.png",
+   "label": "화살 처진 코끝",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-arrow-m",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-arrow-m.png",
+   "label": "화살 처진 코끝",
+   "fit": "m",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-snub",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-snub.png",
+   "label": "들창 코",
+   "fit": "f",
+   "size": [
+    480,
+    600
+   ],
+   "drawAt": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "nose-snub-m",
+   "kind": "nose",
+   "slot": "nose",
+   "file": "parts/nose-snub-m.png",
+   "label": "들창 코",
    "fit": "m",
    "size": [
     480,
