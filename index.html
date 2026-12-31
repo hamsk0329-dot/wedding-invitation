@@ -9015,15 +9015,23 @@
       };
     }
 
-    /* 랜드마크 윤곽 지표 → 얼굴형 5종
+    /* 랜드마크 윤곽 지표 → 얼굴형 8종 (기존 5종 + 114차 3계열: vshape 하트/V라인 · long 긴 얼굴형 · diamond 다이아몬드/광대형)
        aspect: 얼굴 세로/가로, lowCheek: 광대 아래 볼 폭, jaw: 턱 폭, chin: 턱끝 위 폭 (모두 가로 폭 대비).
-       실제 사진 분포(aspect 1.10~1.30, lowCheek 0.93~0.98, jaw 0.78~0.85, chin 0.53~0.61)에 맞춘 원형. */
+       실제 사진 분포(aspect 1.10~1.30, lowCheek 0.93~0.98, jaw 0.78~0.85, chin 0.53~0.61)에 맞춘 원형.
+       114차 신규 3종은 한국인 500명 실측(pts500) 분포에서 계열별 꼬리 표본을 기준으로 잡았다.
+         · vshape  : 볼·턱 중간(lowCheek)은 넓게 유지하고 턱끝 위(chin)가 가장 좁은 역삼각 꼬리 (lo 0.964 · cw 0.516)
+         · long    : aspect 가 slender(1.300)보다 긴 꼬리, 볼~턱 비율은 평균대(자연스러운 선) (a 1.340 · lo 0.962 · jw 0.800 · cw 0.559)
+         · diamond : 광대(폭 기준) 대비 광대 아래·턱·턱끝이 모두 가는 꼬리 (a 1.088 · lo 0.927 · jw 0.754 · cw 0.524)
+       3원형 위치는 승인 셀카 3종(함선경 slender · K497 나문희 oval · K225 서예지 slender)의 판정이 바뀌지 않게 잡았다. */
     const SD_FACE_PROTOS = {
       oval:    { a: 1.200, lo: 0.950, jw: 0.805, cw: 0.552 },
       round:   { a: 1.130, lo: 0.962, jw: 0.800, cw: 0.545 },
       slender: { a: 1.300, lo: 0.938, jw: 0.782, cw: 0.540 },
       angular: { a: 1.230, lo: 0.960, jw: 0.848, cw: 0.600 },
-      chubby:  { a: 1.160, lo: 0.975, jw: 0.825, cw: 0.565 }
+      chubby:  { a: 1.160, lo: 0.975, jw: 0.825, cw: 0.565 },
+      vshape:  { a: 1.172, lo: 0.964, jw: 0.790, cw: 0.516 },
+      long:    { a: 1.340, lo: 0.962, jw: 0.800, cw: 0.559 },
+      diamond: { a: 1.088, lo: 0.927, jw: 0.754, cw: 0.524 }
     };
     function sdFaceShapeFromMetrics(m) {
       if (!m) return "oval";
@@ -12013,7 +12021,11 @@
       round:   { cheek: 2.20, cheekY: 15.0, n: 1.85, chinDrop: 0.80, shift: -2.0, earOut: 1.20, sideOut: 1.30, blushOut: 1.00, blushR: 1.05, chinR: 1.06 },
       slender: { cheek: 0.10, cheekY: 16.0, n: 1.45, chinDrop: 1.40, shift: 0.9, earOut: -0.40, sideOut: 0.00, blushOut: -0.60, blushR: 0.94, chinR: 0.90 },
       angular: { cheek: 1.70, cheekY: 13.5, n: 2.70, chinDrop: 0.85, shift: 0.0, earOut: 1.00, sideOut: 1.20, blushOut: 0.80, blushR: 1.00, chinR: 1.00 },
-      chubby:  { cheek: 3.20, cheekY: 21.0, n: 2.60, chinDrop: 1.00, shift: -0.3, earOut: 1.90, sideOut: 2.20, blushOut: 1.70, blushR: 1.12, chinR: 1.06 }
+      chubby:  { cheek: 3.20, cheekY: 21.0, n: 2.60, chinDrop: 1.00, shift: -0.3, earOut: 1.90, sideOut: 2.20, blushOut: 1.70, blushR: 1.12, chinR: 1.06 },
+      /* 114차 3계열(레거시 캔버스 경로 호환용 — PNG 합성은 SD_FACE_CURVE 가 담당) */
+      vshape:  { cheek: 1.10, cheekY: 16.5, n: 1.55, chinDrop: 1.55, shift: 0.6, earOut: -0.20, sideOut: 0.20, blushOut: -0.20, blushR: 0.95, chinR: 0.84 },
+      long:    { cheek: 0.30, cheekY: 14.5, n: 1.50, chinDrop: 1.75, shift: 1.5, earOut: -0.35, sideOut: -0.35, blushOut: -0.50, blushR: 0.92, chinR: 0.94 },
+      diamond: { cheek: 2.00, cheekY: 12.0, n: 2.40, chinDrop: 1.05, shift: 0.0, earOut: 0.40, sideOut: 0.95, blushOut: 0.55, blushR: 1.02, chinR: 0.86 }
     };
     const SD_FACE_ALIAS = { square: "angular", jaw: "angular", heart: "slender", v: "slender", vline: "slender", egg: "oval", oval2: "oval", plump: "chubby" };
     /* ---------- 🎭 한 번에 고르는 표정 프리셋 ----------
@@ -14088,7 +14100,7 @@ else if (_m103 === "smile") _mouthNew = (wN >= 0.28) ? "smilebroad" : "smilesmal
       else if ((src.blushStrength || 0) >= 0.45) p.blushStyle = "doll";
       else if ((src.blushStrength || 0) > 0.02) p.blushStyle = "soft";
       else p.blushStyle = "none";
-      // 얼굴형: 랜드마크 윤곽 지표 → 5종 (기본값 계란형)
+      // 얼굴형: 랜드마크 윤곽 지표 → 8종 (기본값 계란형; 114차 vshape·long·diamond 추가)
       p.faceShape = sdPartId("faceShape", src.faceShape || "oval");
       p.accessory = "none";
       /* 56차: 중장년 얼굴 특징 — 주름·인자한 눈매·수염.
@@ -17001,9 +17013,9 @@ else if (p.nose === "seniorround") p.nose = (nz.nzW >= 1.10) ? "seniorroundwide"
            눈·눈썹·입·볼터치 → 베이스 바디 원화 얼굴을 그대로 살린다
        · manifest.json 이 없거나 비어 있으면 5차와 완전히 똑같이 동작한다.
        ============================================================ */
-    const SD_PNG_VER = "?v=20261229p115";
+    const SD_PNG_VER = "?v=20261231p116";
     /* 99차: manifest 만 별도 버전 쿼리로 승격 — 기존 822장 PNG URL(?v=20261223p103) 캐시는 그대로 유지 */
-    const SD_MANIFEST_VER = "?v=20261229p115";
+    const SD_MANIFEST_VER = "?v=20261231p116";
 
     const SD_PNG_KINDS = ["hairBack", "hairFront", "mouth", "eye", "brow", "blush", "nose", "glasses", "acc", "face", "wrinkle", "facial"];
     const SD_PNG_SLOT_KIND = {
@@ -18486,13 +18498,22 @@ else if (p.nose === "seniorround") p.nose = (nz.nzW >= 1.10) ? "seniorroundwide"
                      (턱 옆 모서리 y217~241 을 1.100 로 잡고 y258(목)까지 복귀)
        각 구간은 smoothstep 단조 이음 — 겹침 합산 없음. 키프레임에 없는 (sx,jaw) 조합은
        v2의 [1 → top → sx → jaw → 1] 연쇄식으로 폴백한다. */
-    const SD_FACE_SX = { round: 1.075, chubby: 1.15, slender: 0.945, angular: 1.045, oval: 1 };
-    const SD_FACE_JAW = { round: 1.005, chubby: 1.12, slender: 0.915, angular: 1.10, oval: 1 };
+    const SD_FACE_SX = { round: 1.075, chubby: 1.15, slender: 0.945, angular: 1.045, oval: 1, vshape: 1.01, long: 0.972, diamond: 1.04 };
+    const SD_FACE_JAW = { round: 1.005, chubby: 1.12, slender: 0.915, angular: 1.10, oval: 1, vshape: 0.885, long: 0.90, diamond: 0.895 };
     const SD_FACE_CURVE = {
       slender: [[0.100, 1], [0.205, 0.945], [0.250, 0.945], [0.317, 0.945], [0.382, 0.915], [0.400, 0.915], [0.430, 1]],
       round:   [[0.100, 1], [0.205, 1], [0.250, 1.075], [0.317, 1.075], [0.382, 1.005], [0.400, 1.005], [0.430, 1]],
       chubby:  [[0.100, 1], [0.205, 1], [0.250, 1.15], [0.352, 1.15], [0.398, 1.12], [0.400, 1.12], [0.430, 1]],
-      angular: [[0.100, 1], [0.205, 1], [0.250, 1.045], [0.300, 1.045], [0.328, 1.02], [0.362, 1.10], [0.402, 1.10], [0.430, 1]]
+      angular: [[0.100, 1], [0.205, 1], [0.250, 1.045], [0.300, 1.045], [0.328, 1.02], [0.362, 1.10], [0.402, 1.10], [0.430, 1]],
+      /* 114차 신규 3계열 — 행별 가로 배율(y/H). 세로(높이) 워프는 쓰지 않는다(안경·이목구비 레이어가 무워프 좌표라 회귀 방지).
+         "긴 얼굴"은 같은 높이에서 가로를 좁혀(aspect = 높이/폭 ↑) 표현한다. */
+      /* 114차 v2 — 얼굴-머리 경계 완화(함선경 님 피드백 "얼굴이랑 머리 사이 좀 어색해").
+         · diamond: 관자·이마 0.95~0.96 → 0.98~0.985, 광대 1.09 → 1.04 (관자→광대 급팽창 +14% → +5.6%). SX 1.09 → 1.04.
+         · long: 상단(이마~관자) 0.94~0.922 → 0.99~0.955 로 1.0 에 가깝게, 좁힘은 턱선~하관(0.382: 0.90 · 0.400: 0.895) 위주로 이동. SX 0.922 → 0.972 · JAW 0.895 → 0.90.
+         · vshape 는 관자~볼 구간 단차 없음(0.25~0.31 1.01 유지, 최대 기울기 9.0%/0.03H 는 턱끝 0.395~0.400·단조 감소) → 변경 없음. */
+      vshape:  [[0.100, 1], [0.205, 1], [0.250, 1.01], [0.310, 1.01], [0.345, 0.975], [0.375, 0.93], [0.395, 0.895], [0.400, 0.885], [0.430, 1]],
+      long:    [[0.100, 1], [0.205, 0.99], [0.250, 0.972], [0.317, 0.955], [0.382, 0.90], [0.400, 0.895], [0.430, 1]],
+      diamond: [[0.100, 1], [0.130, 0.985], [0.180, 0.98], [0.220, 0.985], [0.250, 1.01], [0.285, 1.04], [0.315, 1.038], [0.345, 0.985], [0.382, 0.895], [0.400, 0.895], [0.430, 1]]
     };
     function sdFaceSxOf(id) { return SD_FACE_SX[String(id || "").replace(/-m$/, "")] || 1; }
     function sdFaceJawOf(id) { return SD_FACE_JAW[String(id || "").replace(/-m$/, "")] || 1; }
